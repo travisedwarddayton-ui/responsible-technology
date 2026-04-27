@@ -87,7 +87,12 @@ function appendAssistant(text, toolCalls) {
 function appendThinking() {
   const el = document.createElement('div');
   el.className = 'msg assistant';
-  el.innerHTML = `<div class="role">virtual marker</div><div class="thinking">thinking…</div>`;
+  el.innerHTML = `<div class="role">virtual marker</div>
+    <div class="thinking">
+      <span class="t-text">thinking…</span>
+      <span class="t-elapsed" style="margin-left:8px;color:var(--dim);font-size:11px;">0s</span>
+      <button type="button" class="t-cancel" style="margin-left:auto;background:transparent;border:1px solid var(--border);color:var(--dim);font-size:11px;padding:2px 8px;border-radius:4px;cursor:pointer;">cancel</button>
+    </div>`;
   $messages.appendChild(el);
   $messages.scrollTop = $messages.scrollHeight;
   return el;
@@ -105,6 +110,8 @@ function escapeHtml(s) {
 }
 
 // ── send ────────────────────────────────────────────────────────────────
+const REQUEST_TIMEOUT_MS = 120000;   // 2 min — plenty for local LLM
+
 async function send(text) {
   const trimmed = text.trim();
   if (!trimmed) return;
@@ -115,26 +122,38 @@ async function send(text) {
   $input.disabled = true;
   const thinkingEl = appendThinking();
 
+  // Live elapsed counter
+  const t0 = Date.now();
+  const elapsedEl = thinkingEl.querySelector('.t-elapsed');
+  const tick = setInterval(() => {
+    elapsedEl.textContent = `${Math.floor((Date.now() - t0) / 1000)}s`;
+  }, 500);
+
+  // Cancel control
+  const ctrl = new AbortController();
+  const timeoutId = setTimeout(() => ctrl.abort('timeout'), REQUEST_TIMEOUT_MS);
+  const cancelBtn = thinkingEl.querySelector('.t-cancel');
+  cancelBtn.addEventListener('click', () => ctrl.abort('user_cancel'));
+
   try {
     const resp = await fetch('/chat', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ messages: history }),
+      signal: ctrl.signal,
     });
     if (!resp.ok) {
       thinkingEl.remove();
       const err = await resp.text();
       appendError(`error ${resp.status}: ${err}`);
+      // roll back the user message we added so retry doesn't double it
+      history.pop();
       return;
     }
     const data = await resp.json();
     thinkingEl.remove();
 
-    // Replace history with the server's full message list
-    // (it includes the assistant + tool roundtrips)
     history = data.messages;
-
-    // Find the LAST assistant message with content (the synthesised reply)
     const lastAsst = [...data.messages].reverse().find(
       m => m.role === 'assistant' && m.content
     );
@@ -142,8 +161,16 @@ async function send(text) {
                     data.tool_calls || []);
   } catch (e) {
     thinkingEl.remove();
-    appendError(`network error: ${e.message || e}`);
+    history.pop();   // roll back user message
+    if (ctrl.signal.aborted) {
+      const reason = ctrl.signal.reason === 'user_cancel' ? 'cancelled' : 'timed out (>2 min)';
+      appendError(`request ${reason}. Local LLM may be slow under load — try a shorter question or check the workbench GPU.`);
+    } else {
+      appendError(`network error: ${e.message || e}`);
+    }
   } finally {
+    clearInterval(tick);
+    clearTimeout(timeoutId);
     $send.disabled = false;
     $input.disabled = false;
     $input.focus();

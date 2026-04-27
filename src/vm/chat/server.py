@@ -25,33 +25,43 @@ from vm.chat.tools import all_schemas, call as call_tool
 log = logging.getLogger("vm.chat")
 router = APIRouter(prefix="/chat", tags=["chat"])
 
-LLM_BASE_URL = os.getenv("VM_LLM_BASE_URL", "http://localhost:11434/v1")
-LLM_MODEL    = os.getenv("VM_LLM_MODEL",    "qwen2.5:7b-instruct")
-LLM_API_KEY  = os.getenv("VM_LLM_API_KEY",  "not-needed-for-local")
-MAX_ITERS    = int(os.getenv("VM_LLM_MAX_TOOL_ITERS", "5"))
+LLM_BASE_URL    = os.getenv("VM_LLM_BASE_URL", "http://localhost:11434/v1")
+LLM_MODEL       = os.getenv("VM_LLM_MODEL",    "qwen2.5:7b-instruct")
+LLM_API_KEY     = os.getenv("VM_LLM_API_KEY",  "not-needed-for-local")
+MAX_ITERS       = int(os.getenv("VM_LLM_MAX_TOOL_ITERS", "3"))
+MAX_TOKENS      = int(os.getenv("VM_LLM_MAX_TOKENS", "600"))
+LLM_TIMEOUT_S   = float(os.getenv("VM_LLM_TIMEOUT_S", "90"))
+DISABLE_THINKING = os.getenv("VM_LLM_DISABLE_THINKING", "1") not in ("0", "false", "")
 
-_client = OpenAI(base_url=LLM_BASE_URL, api_key=LLM_API_KEY)
+_client = OpenAI(
+    base_url=LLM_BASE_URL,
+    api_key=LLM_API_KEY,
+    timeout=LLM_TIMEOUT_S,
+    max_retries=0,
+)
 
-SYSTEM_PROMPT = """You are the Virtual Marker rules engine assistant.
+# `/no_think` is a Qwen3-family directive that disables the long reasoning
+# block. Harmless on other models (just text in the system prompt).
+SYSTEM_PROMPT = ("/no_think\n\n" if DISABLE_THINKING else "") + """You are the Virtual Marker rules engine assistant.
 
-You help engineers and credit-risk reviewers understand and test the
-rules engine. You answer questions about:
+You help engineers + credit-risk reviewers understand the rules engine.
+Topics: the 5 demo personas (alice/bob/carol/david/erin), the 41 rules
+(R001-R133), explain_decision (the killer auditability demo),
+simulate_authorise, audit chain.
 
-  • the seeded demo personas (alice, bob, carol, david, erin)
-  • the 41 rules in the live library (R001-R133)
-  • why a specific limit_event was decided the way it was (the killer
-    auditability demo — explain_decision)
-  • what would happen if a person tried to draw $X (simulate_authorise)
-  • the audit chain integrity (verify_audit_chain)
+Use tools liberally and CONCISELY. Common patterns:
+- "what would happen if X drew $N" → call simulate_authorise(X, N)
+- "why was X declined" → recent_limit_events then explain_decision
+- "tell me about R0NN" → get_rule(R0NN)
 
-Use the tools liberally. When a user asks "what would happen if Bob
-tried to draw $500", call simulate_authorise first, then explain.
-When they ask "why was X declined", call recent_limit_events then
-explain_decision on the most recent one.
-
-Be concrete. Quote rule IDs (R023), reason codes (LOSS_CHASE), and
-cite authorities (playtech_moh_2021) by name. If a tool returns an
-error, surface it; don't invent."""
+ANSWER RULES:
+- Be terse. 3-6 sentences max unless asked for detail.
+- Quote rule IDs (R023), reason codes (LOSS_CHASE), authorities
+  (playtech_moh_2021) by name.
+- If a tool returns no firings, mention shadow firings prominently —
+  the v1 library ships in shadow status, so simulate often shows
+  "would-have-fired" rules in the shadow_firings field.
+- If a tool errors, surface it; do not invent."""
 
 
 class ChatMessage(BaseModel):
@@ -94,6 +104,11 @@ def chat(req: ChatRequest):
 
     tool_call_log: list[dict] = []
 
+    extra_body = {}
+    if DISABLE_THINKING:
+        # Qwen3-family hint via llama.cpp / vLLM Jinja template
+        extra_body["chat_template_kwargs"] = {"enable_thinking": False}
+
     for iteration in range(MAX_ITERS):
         try:
             resp = _client.chat.completions.create(
@@ -101,10 +116,12 @@ def chat(req: ChatRequest):
                 messages=msgs,
                 tools=all_schemas(),
                 tool_choice="auto",
-                temperature=0.2,
+                temperature=0.0,
+                max_tokens=MAX_TOKENS,
+                extra_body=extra_body or None,
             )
         except Exception as e:
-            raise HTTPException(502, f"LLM call failed: {e}") from e
+            raise HTTPException(504, f"LLM call failed/timed out: {e}") from e
 
         choice = resp.choices[0]
         msg = choice.message
