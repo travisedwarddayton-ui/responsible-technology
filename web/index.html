@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1014">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Virtual Marker — Rules Engine Console</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
@@ -13,28 +16,60 @@
       <h1>Virtual Marker™ <span class="dim">· Rules Engine Console</span></h1>
     </div>
     <div class="hint" id="health">checking…</div>
+    <button id="menu-toggle" aria-label="Toggle prompts panel" aria-expanded="false">☰</button>
   </header>
 
   <main>
-    <aside>
-      <h2>Try asking</h2>
-      <ul class="prompts">
-        <li>List the demo personas.</li>
-        <li>What would happen if Bob tried to draw $500?</li>
-        <li>Why is David's facility frozen?</li>
-        <li>Show me Carol's recent limit events.</li>
-        <li>Find rules about deposits.</li>
-        <li>Tell me everything about R023.</li>
-        <li>Verify the audit chain.</li>
-        <li>Explain the most recent decline for Carol.</li>
-      </ul>
+    <aside id="sidebar">
       <h2>Personas</h2>
       <ul class="personas">
         <li><b>Alice</b> — clean, low utilisation</li>
-        <li><b>Bob</b> — loss-chaser (R023)</li>
-        <li><b>Carol</b> — structurer (R121)</li>
-        <li><b>David</b> — KYC expired (R111)</li>
+        <li><b>Bob</b> — loss-chaser (R023 candidate)</li>
+        <li><b>Carol</b> — structurer (R121 candidate)</li>
+        <li><b>David</b> — KYC expired (R111 freeze)</li>
         <li><b>Erin</b> — recent self-exclusion (R061)</li>
+      </ul>
+
+      <h2>Simulations</h2>
+      <ul class="prompts">
+        <li>What happens if Bob tries to draw $500?</li>
+        <li>Simulate a $9,500 deposit by Carol — should we file a SAR?</li>
+        <li>What's the smallest stake that would freeze Bob's facility?</li>
+        <li>If David tries to draw any amount, what does the engine return?</li>
+        <li>Erin tries to draw $1,000 — what fires?</li>
+        <li>Compare what would happen if Alice vs Bob both drew $200.</li>
+      </ul>
+
+      <h2>Audit &amp; explainability</h2>
+      <ul class="prompts">
+        <li>Verify the audit chain hasn't been tampered with.</li>
+        <li>Show me Carol's recent limit events and explain the most recent one.</li>
+        <li>Walk me through a full ECOA Reg B notice for any decision in the system.</li>
+        <li>If a regulator asked "why did you act on this person?" — what would my system answer?</li>
+      </ul>
+
+      <h2>Compliance scenarios</h2>
+      <ul class="prompts">
+        <li>What happens if a PEP requests a limit increase?</li>
+        <li>If a customer self-discloses a financial concern, what does the engine do?</li>
+        <li>What's our response if a sanctions hit lands on an active facility?</li>
+        <li>Which rules govern AML / structuring detection?</li>
+      </ul>
+
+      <h2>Provenance</h2>
+      <ul class="prompts">
+        <li>List every rule grounded in Playtech 2021 research.</li>
+        <li>Which rules cite NICE NG248?</li>
+        <li>Why is R023's threshold "3 deposits within 15 minutes"? Cite the source.</li>
+        <li>Show me R061 — full details with citations.</li>
+      </ul>
+
+      <h2>Edge cases</h2>
+      <ul class="prompts">
+        <li>Can a player avoid R023 by waiting 16 minutes between losses and deposits?</li>
+        <li>If both R010 (velocity) and R012 (affordability) fire, which wins?</li>
+        <li>What's our weakest behavioural rule by Playtech weight, and why is it still in the library?</li>
+        <li>How many rules are in shadow vs active right now?</li>
       </ul>
     </aside>
 
@@ -42,11 +77,13 @@
       <div id="messages"></div>
       <form id="composer">
         <textarea id="input" placeholder="Ask anything about the rules engine…"
-                  rows="2" autofocus></textarea>
-        <button type="submit" id="send">Send</button>
+                  rows="2" autofocus inputmode="text" enterkeyhint="send"></textarea>
+        <button type="submit" id="send" aria-label="Send">↑</button>
       </form>
     </section>
   </main>
+
+  <div id="sidebar-backdrop" hidden></div>
 
   <script src="/static/app.js"></script>
 </body>

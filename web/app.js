@@ -191,11 +191,35 @@ $input.addEventListener('keydown', (e) => {
   }
 });
 
-document.querySelectorAll('aside .prompts li').forEach(li => {
-  li.addEventListener('click', () => {
-    $input.value = li.textContent;
-    $input.focus();
-  });
+// Click any prompt → fill the input (and close mobile drawer)
+document.addEventListener('click', (e) => {
+  const li = e.target.closest('aside .prompts li');
+  if (!li) return;
+  $input.value = li.textContent.trim();
+  closeSidebar();
+  $input.focus();
+});
+
+// ── Mobile sidebar drawer ───────────────────────────────────────────────
+const $menuToggle = document.getElementById('menu-toggle');
+const $backdrop   = document.getElementById('sidebar-backdrop');
+
+function openSidebar() {
+  document.body.classList.add('sidebar-open');
+  $menuToggle.setAttribute('aria-expanded', 'true');
+  $backdrop.hidden = false;
+}
+function closeSidebar() {
+  document.body.classList.remove('sidebar-open');
+  $menuToggle.setAttribute('aria-expanded', 'false');
+}
+$menuToggle.addEventListener('click', () => {
+  if (document.body.classList.contains('sidebar-open')) closeSidebar();
+  else openSidebar();
+});
+$backdrop.addEventListener('click', closeSidebar);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSidebar();
 });
 
 // First-load welcome
