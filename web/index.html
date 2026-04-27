@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Virtual Marker — Rules Engine Console</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>Virtual Marker™ <span class="dim">· Rules Engine Console</span></h1>
+    </div>
+    <div class="hint" id="health">checking…</div>
+  </header>
+
+  <main>
+    <aside>
+      <h2>Try asking</h2>
+      <ul class="prompts">
+        <li>List the demo personas.</li>
+        <li>What would happen if Bob tried to draw $500?</li>
+        <li>Why is David's facility frozen?</li>
+        <li>Show me Carol's recent limit events.</li>
+        <li>Find rules about deposits.</li>
+        <li>Tell me everything about R023.</li>
+        <li>Verify the audit chain.</li>
+        <li>Explain the most recent decline for Carol.</li>
+      </ul>
+      <h2>Personas</h2>
+      <ul class="personas">
+        <li><b>Alice</b> — clean, low utilisation</li>
+        <li><b>Bob</b> — loss-chaser (R023)</li>
+        <li><b>Carol</b> — structurer (R121)</li>
+        <li><b>David</b> — KYC expired (R111)</li>
+        <li><b>Erin</b> — recent self-exclusion (R061)</li>
+      </ul>
+    </aside>
+
+    <section id="chat">
+      <div id="messages"></div>
+      <form id="composer">
+        <textarea id="input" placeholder="Ask anything about the rules engine…"
+                  rows="2" autofocus></textarea>
+        <button type="submit" id="send">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

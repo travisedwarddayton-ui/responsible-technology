@@ -1,0 +1,120 @@
+name: virtual-marker
+
+# Attach to the existing workbench network so the service can reach the
+# already-running Qwen3.6 LLM at workbench:8088. This also avoids the
+# isolated-bridge issue on hosts where new compose networks have no
+# inter-container routing.
+networks:
+  default:
+    name: workbench_default
+    external: true
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: vm-postgres
+    environment:
+      POSTGRES_USER: vm
+      POSTGRES_PASSWORD: vm
+      POSTGRES_DB: vm
+    ports:
+      - "5433:5432"
+    volumes:
+      - vm-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vm -d vm"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  vmfalkor:
+    image: falkordb/falkordb:latest
+    container_name: vm-falkordb
+    ports:
+      - "6380:6379"
+    volumes:
+      - vm-falkordata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  dragonfly:
+    image: docker.dragonflydb.io/dragonflydb/dragonfly:latest
+    container_name: vm-dragonfly
+    ports:
+      - "6381:6379"
+    ulimits:
+      memlock: -1
+    volumes:
+      - vm-dragonfly:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  init:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vm-init
+    depends_on:
+      postgres:    {condition: service_healthy}
+      vmfalkor:    {condition: service_healthy}
+      dragonfly:   {condition: service_healthy}
+    environment:
+      VM_DATABASE_URL:  postgresql://vm:vm@postgres:5432/vm
+      VM_FALKOR_HOST:   vmfalkor
+      VM_FALKOR_PORT:   "6379"
+      VM_FALKOR_GRAPH:  vm
+      VM_DRAGONFLY_URL: redis://dragonfly:6379/0
+      VM_WORKSPACE:     responsible-technology
+      VM_JWT_SECRET:    dev-secret-change-me
+      VM_EMBED_BASE_URL: ${VM_EMBED_BASE_URL:-http://workbench:8081/v1}
+      VM_EMBED_MODEL:   ${VM_EMBED_MODEL:-jina-code-v2}
+    command: ["python", "-m", "scripts.bootstrap"]
+    restart: "no"
+
+  service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vm-service
+    depends_on:
+      init: {condition: service_completed_successfully}
+    ports:
+      - "8000:8000"
+    environment:
+      VM_DATABASE_URL:  postgresql://vm:vm@postgres:5432/vm
+      VM_FALKOR_HOST:   vmfalkor
+      VM_FALKOR_PORT:   "6379"
+      VM_FALKOR_GRAPH:  vm
+      VM_DRAGONFLY_URL: redis://dragonfly:6379/0
+      VM_WORKSPACE:     responsible-technology
+      VM_JWT_SECRET:    dev-secret-change-me
+      VM_LLM_BASE_URL:    ${VM_LLM_BASE_URL:-http://workbench:8082/v1}
+      VM_LLM_MODEL:       ${VM_LLM_MODEL:-qwen3.6-27b}
+      VM_LLM_API_KEY:     ${VM_LLM_API_KEY:-not-needed-for-local}
+      VM_EMBED_BASE_URL:  ${VM_EMBED_BASE_URL:-http://workbench:8081/v1}
+      VM_EMBED_MODEL:     ${VM_EMBED_MODEL:-jina-code-v2}
+    command: ["uvicorn", "vm.service.api:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  projector:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vm-projector
+    depends_on:
+      init: {condition: service_completed_successfully}
+    environment:
+      VM_DATABASE_URL:  postgresql://vm:vm@postgres:5432/vm
+      VM_DRAGONFLY_URL: redis://dragonfly:6379/0
+    command: ["python", "-m", "vm.features.projector"]
+
+volumes:
+  vm-pgdata:
+  vm-falkordata:
+  vm-dragonfly:

@@ -32,6 +32,40 @@ ontology/
 rules-engine.json                 — exported live state from FalkorDB (60 KB)
 ```
 
+## Quick start (the chat console)
+
+```bash
+# Bring up postgres + falkordb + dragonfly + the service + projector
+make up
+
+# Open the rules-engine chat console
+open http://localhost:8000/    # or just visit it in a browser
+```
+
+You'll get a ChatGPT-style window. Try:
+
+- *"List the demo personas."*
+- *"What would happen if Bob tried to draw $500?"*
+- *"Why is David's facility frozen?"*
+- *"Tell me everything about R023."*
+- *"Verify the audit chain."*
+
+The agent uses 9 tools to query the live rules engine: `list_personas`,
+`get_facility`, `recent_limit_events`, **`explain_decision`** (the killer
+auditability demo), `simulate_authorise`, `search_rules`, `get_rule`,
+`shadow_report`, `verify_audit_chain`. Tool calls render inline as
+collapsible sections so you can see exactly what was looked up.
+
+By default the LLM is **local** — points at Ollama on `host.docker.internal:11434`
+running `qwen2.5:7b-instruct`. Override via env:
+
+```bash
+VM_LLM_BASE_URL=https://api.openai.com/v1 \
+VM_LLM_MODEL=gpt-4o-mini \
+VM_LLM_API_KEY=sk-... \
+make up
+```
+
 ## Read this first
 
 1. `docs/rules-engine-architecture.md` — the comprehensive spec

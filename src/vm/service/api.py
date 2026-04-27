@@ -15,13 +15,17 @@ Plus admin:
 from __future__ import annotations
 
 import logging
+import pathlib
 from decimal import Decimal
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, HTTPException, Header, Path
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from vm.audit import append_event
+from vm.chat.server import router as chat_router
 from vm.db import cursor
 from vm.evaluator import Evaluator
 from vm.evaluator.loader import load_rules
@@ -30,6 +34,18 @@ from vm.service.auth import authenticate, revoke as revoke_binding
 
 log = logging.getLogger("vm.service")
 app = FastAPI(title="Virtual Marker Decision Service", version="0.1.0")
+
+# Chat backend
+app.include_router(chat_router)
+
+# Static UI
+WEB_DIR = pathlib.Path(__file__).parent.parent.parent.parent / "web"
+if WEB_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
+
+    @app.get("/")
+    def root():
+        return FileResponse(str(WEB_DIR / "index.html"))
 
 
 # ── Module-level evaluator (warm + reloadable) ───────────────────────────

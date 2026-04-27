@@ -1,0 +1,178 @@
+// Virtual Marker rules engine console
+// One-page chat client. Talks to /chat (the LLM tool-using loop).
+
+const $messages = document.getElementById('messages');
+const $input    = document.getElementById('input');
+const $send     = document.getElementById('send');
+const $form     = document.getElementById('composer');
+const $health   = document.getElementById('health');
+
+let history = []; // { role, content, tool_calls?, tool_call_id?, name? }
+
+// ── health ──────────────────────────────────────────────────────────────
+async function checkHealth() {
+  try {
+    const r = await fetch('/chat/health');
+    const j = await r.json();
+    if (j.llm === 'ok') {
+      $health.textContent = `LLM ok · ${j.model} · ${j.tools} tools`;
+      $health.className = 'hint ok';
+    } else {
+      $health.textContent = `LLM unreachable (${j.endpoint}) · ${j.error || ''}`;
+      $health.className = 'hint err';
+    }
+  } catch (e) {
+    $health.textContent = `health check failed: ${e}`;
+    $health.className = 'hint err';
+  }
+}
+checkHealth();
+
+// ── render ──────────────────────────────────────────────────────────────
+function renderMarkdownLite(text) {
+  if (!text) return '';
+  // VERY light markdown — bold, code, lists, paragraphs
+  let html = text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/```([\s\S]*?)```/g, (_, c) => `<pre>${c.trim()}</pre>`);
+  // paragraph splits + lists
+  const blocks = html.split(/\n{2,}/).map(b => {
+    if (/^[-*]\s/.test(b)) {
+      const items = b.split(/\n/).map(line =>
+        `<li>${line.replace(/^[-*]\s/, '')}</li>`).join('');
+      return `<ul>${items}</ul>`;
+    }
+    if (/^\d+\.\s/.test(b)) {
+      const items = b.split(/\n/).map(line =>
+        `<li>${line.replace(/^\d+\.\s/, '')}</li>`).join('');
+      return `<ol>${items}</ol>`;
+    }
+    return `<p>${b.replace(/\n/g, '<br>')}</p>`;
+  });
+  return blocks.join('');
+}
+
+function appendUser(text) {
+  const el = document.createElement('div');
+  el.className = 'msg user';
+  el.innerHTML = `<div class="role">you</div><div class="body">${renderMarkdownLite(text)}</div>`;
+  $messages.appendChild(el);
+  $messages.scrollTop = $messages.scrollHeight;
+}
+
+function appendAssistant(text, toolCalls) {
+  const el = document.createElement('div');
+  el.className = 'msg assistant';
+  let body = '';
+  if (toolCalls && toolCalls.length) {
+    for (const tc of toolCalls) {
+      body += `
+        <details class="tool-call">
+          <summary>${escapeHtml(tc.name)}(${escapeHtml(JSON.stringify(tc.arguments))})</summary>
+          <div class="body">
+            <pre>${escapeHtml(JSON.stringify(tc.result, null, 2))}</pre>
+          </div>
+        </details>
+      `;
+    }
+  }
+  body += renderMarkdownLite(text || '');
+  el.innerHTML = `<div class="role">virtual marker</div><div class="body">${body}</div>`;
+  $messages.appendChild(el);
+  $messages.scrollTop = $messages.scrollHeight;
+}
+
+function appendThinking() {
+  const el = document.createElement('div');
+  el.className = 'msg assistant';
+  el.innerHTML = `<div class="role">virtual marker</div><div class="thinking">thinking…</div>`;
+  $messages.appendChild(el);
+  $messages.scrollTop = $messages.scrollHeight;
+  return el;
+}
+
+function appendError(text) {
+  const el = document.createElement('div');
+  el.className = 'msg system';
+  el.textContent = text;
+  $messages.appendChild(el);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ── send ────────────────────────────────────────────────────────────────
+async function send(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return;
+  appendUser(trimmed);
+  history.push({ role: 'user', content: trimmed });
+
+  $send.disabled = true;
+  $input.disabled = true;
+  const thinkingEl = appendThinking();
+
+  try {
+    const resp = await fetch('/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ messages: history }),
+    });
+    if (!resp.ok) {
+      thinkingEl.remove();
+      const err = await resp.text();
+      appendError(`error ${resp.status}: ${err}`);
+      return;
+    }
+    const data = await resp.json();
+    thinkingEl.remove();
+
+    // Replace history with the server's full message list
+    // (it includes the assistant + tool roundtrips)
+    history = data.messages;
+
+    // Find the LAST assistant message with content (the synthesised reply)
+    const lastAsst = [...data.messages].reverse().find(
+      m => m.role === 'assistant' && m.content
+    );
+    appendAssistant(lastAsst ? lastAsst.content : '(no reply)',
+                    data.tool_calls || []);
+  } catch (e) {
+    thinkingEl.remove();
+    appendError(`network error: ${e.message || e}`);
+  } finally {
+    $send.disabled = false;
+    $input.disabled = false;
+    $input.focus();
+  }
+}
+
+// ── wire ────────────────────────────────────────────────────────────────
+$form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = $input.value;
+  $input.value = '';
+  send(text);
+});
+$input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    $form.requestSubmit();
+  }
+});
+
+document.querySelectorAll('aside .prompts li').forEach(li => {
+  li.addEventListener('click', () => {
+    $input.value = li.textContent;
+    $input.focus();
+  });
+});
+
+// First-load welcome
+appendAssistant(
+  "Welcome. Ask me anything about the rules engine — personas, decisions, " +
+  "rules, simulations, audit chain. Click a prompt on the left to try one."
+);
