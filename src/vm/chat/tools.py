@@ -201,17 +201,22 @@ def simulate_authorise(person_name_or_id: str, amount: float) -> dict:
 
 
 def search_rules(query: str, limit: int = 10) -> dict:
-    """Keyword-match across rule names + descriptions + DSL."""
+    """Case-insensitive keyword search across rule name + description + DSL.
+    Uses CONTAINS (FalkorDB has no =~ regex operator)."""
     g = _falkor()
-    needle = f"(?i){query}"
-    rows = _rows(g.query("""
+    needle = (query or "").lower()
+    if not needle:
+        return {"query": query, "results": [], "count": 0}
+    rows = _rows(g.query(f"""
         MATCH (r:Rule) WHERE r.workspace = $ws
-        AND (r.name =~ $needle OR r.description =~ $needle OR r.condition_dsl =~ $needle)
+        AND (toLower(r.name)          CONTAINS $needle
+          OR toLower(r.description)   CONTAINS $needle
+          OR toLower(r.condition_dsl) CONTAINS $needle)
         RETURN r.id AS id, r.name AS name, r.tier AS tier, r.effect AS effect,
                r.priority AS priority, r.status AS status,
                r.threshold_provenance AS provenance, r.description AS description
-        ORDER BY r.priority DESC LIMIT $n
-    """, {"ws": WORKSPACE, "needle": needle, "n": limit}))
+        ORDER BY r.priority DESC LIMIT {int(limit)}
+    """, {"ws": WORKSPACE, "needle": needle}))
     return {"query": query, "results": rows, "count": len(rows)}
 
 
