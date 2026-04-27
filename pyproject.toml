@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "virtual-marker"
+version = "0.1.0"
+description = "Virtual Marker™ — credit-decisioning runtime"
+requires-python = ">=3.11"
+dependencies = [
+    "psycopg[binary]>=3.2",
+    "redis>=5.0",
+    "falkordb>=1.0",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.6",
+    "PyJWT>=2.8",
+    "PyYAML>=6.0",
+    "langgraph>=0.2",
+    "openai>=1.40",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "yamllint>=1.35",
+    "ruff>=0.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vm"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

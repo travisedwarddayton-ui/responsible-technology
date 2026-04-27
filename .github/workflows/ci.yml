@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          pip install -e '.[dev]'
+
+      - name: yamllint (ontology + workflows)
+        run: yamllint -c .yamllint.yaml ontology/ .github/
+
+      - name: Validate rules + reasons + references + DSL
+        run: python scripts/ci_validate.py
+
+      - name: Run unit tests
+        run: PYTHONPATH=src pytest -q
+
+  graph-schema-drift:
+    # This job lights up only in environments where FalkorDB is reachable.
+    # On GitHub-hosted runners, we install + start a FalkorDB service.
+    runs-on: ubuntu-latest
+    services:
+      falkordb:
+        image: falkordb/falkordb:latest
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -e '.[dev]'
+
+      - name: Apply DDL + assert no drift
+        env:
+          VM_FALKOR_HOST: localhost
+          VM_FALKOR_PORT: "6379"
+          VM_FALKOR_GRAPH: workbench_memory
+          VM_WORKSPACE: responsible-technology
+        run: python ontology/_ddl_apply.py

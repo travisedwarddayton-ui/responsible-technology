@@ -1,0 +1,274 @@
+"""Decision Service — FastAPI app exposing the 5 spec §5.2 endpoints.
+
+Endpoints (all under /v1/wallets/{binding_id}/...):
+    POST   authorise   — reserve funds for a bet
+    POST   settle      — commit win/loss
+    POST   cancel      — release a hold
+    GET    balance     — available credit + cash
+    POST   revoke      — operator-initiated unbind
+
+Plus admin:
+    POST   /v1/admin/rules/reload     — reload from FalkorDB
+    GET    /healthz
+"""
+
+from __future__ import annotations
+
+import logging
+from decimal import Decimal
+from uuid import UUID, uuid4
+
+from fastapi import FastAPI, HTTPException, Header, Path
+from pydantic import BaseModel, Field
+
+from vm.audit import append_event
+from vm.db import cursor
+from vm.evaluator import Evaluator
+from vm.evaluator.loader import load_rules
+from vm.features.cache import FeatureCache
+from vm.service.auth import authenticate, revoke as revoke_binding
+
+log = logging.getLogger("vm.service")
+app = FastAPI(title="Virtual Marker Decision Service", version="0.1.0")
+
+
+# ── Module-level evaluator (warm + reloadable) ───────────────────────────
+
+_features = FeatureCache()
+_rules = load_rules(statuses=("active", "shadow"))
+_evaluator = Evaluator(rules=_rules, features=_features)
+
+
+def _reload_rules() -> int:
+    global _rules, _evaluator
+    _rules = load_rules(statuses=("active", "shadow"))
+    _evaluator = Evaluator(rules=_rules, features=_features)
+    return len(_rules)
+
+
+# ── Request models ──────────────────────────────────────────────────────
+
+class AuthoriseReq(BaseModel):
+    bet_id: UUID = Field(default_factory=uuid4)
+    stake: Decimal
+    currency: str = "USD"
+    funding_source: str = "credit"
+    market: str | None = None
+
+class SettleReq(BaseModel):
+    bet_id: UUID
+    outcome: str  # 'won' | 'lost' | 'void' | 'cashout'
+    payout: Decimal | None = None
+
+class CancelReq(BaseModel):
+    bet_id: UUID
+
+class RevokeReq(BaseModel):
+    reason: str = "operator-initiated"
+
+
+def _principal(binding_id: str, token: str | None):
+    if not token:
+        raise HTTPException(401, "missing X-Binding-Token")
+    try:
+        return authenticate(binding_id, token)
+    except ValueError as e:
+        raise HTTPException(401, str(e)) from e
+
+
+def _facility_for(person_id: UUID) -> dict:
+    with cursor() as cur:
+        cur.execute(
+            "SELECT facility_id, current_limit, available_credit, "
+            "       outstanding_balance, utilisation_pct, affordability_score, status "
+            "FROM credit.facility WHERE person_id = %s "
+            "AND status NOT IN ('closed') ORDER BY originated_at DESC LIMIT 1",
+            (str(person_id),),
+        )
+        return dict(cur.fetchone() or {})
+
+
+# ── Routes ──────────────────────────────────────────────────────────────
+
+@app.get("/healthz")
+def health():
+    return {
+        "status": "ok",
+        "rules_loaded": len(_rules),
+        "active_rules": sum(1 for r in _rules if r.status == "active"),
+        "shadow_rules": sum(1 for r in _rules if r.status == "shadow"),
+    }
+
+
+@app.post("/v1/wallets/{binding_id}/authorise")
+def authorise(
+    req: AuthoriseReq,
+    binding_id: str = Path(...),
+    x_binding_token: str | None = Header(default=None),
+):
+    p = _principal(binding_id, x_binding_token)
+    if "authorise_bet" not in p.scopes:
+        raise HTTPException(403, "scope missing: authorise_bet")
+
+    facility = _facility_for(p.person_id)
+    if not facility:
+        raise HTTPException(409, "no active credit facility")
+
+    if facility["status"] == "frozen":
+        return {"decision": "DECLINE", "reason_code": "FACILITY_FROZEN"}
+
+    decision = _evaluator.decide(
+        person_id=str(p.person_id),
+        facility=facility,
+        event_ctx={"drawdown": {"amount": float(req.stake)}},
+        jurisdiction="US-NJ",
+    )
+
+    # Tier-1/2 hard limit hit → decline
+    if decision.winning and decision.winning.effect in ("block_drawdown", "revoke", "freeze"):
+        commit_result = _evaluator.commit(
+            decision, facility_id=facility["facility_id"],
+            actor_id=f"binding:{binding_id}",
+        )
+        return {
+            "decision": "DECLINE",
+            "reason_code": decision.winning.reason_code,
+            "rule_id": decision.winning.rule_id,
+            "audit_sequence_no": commit_result.get("audit_sequence_no"),
+        }
+
+    # Soft signals (alert / require_review / decrease) — record + still authorise
+    if decision.winning and decision.winning.effect in ("alert", "require_review", "decrease"):
+        commit_result = _evaluator.commit(
+            decision, facility_id=facility["facility_id"],
+            actor_id=f"binding:{binding_id}",
+        )
+        return {
+            "decision": "AUTHORISE_WITH_REASON",
+            "reason_code": decision.winning.reason_code,
+            "rule_id": decision.winning.rule_id,
+            "soft_effect": decision.winning.effect,
+            "audit_sequence_no": commit_result.get("audit_sequence_no"),
+        }
+
+    # Authorise: write the drawdown row + audit event
+    drawdown_id = uuid4()
+    with cursor() as cur:
+        cur.execute(
+            "INSERT INTO credit.drawdown (drawdown_id, facility_id, amount, "
+            "operator_id, bet_id, drawn_at) "
+            "VALUES (%s, %s, %s, %s, %s, now())",
+            (str(drawdown_id), str(facility["facility_id"]),
+             float(req.stake), str(p.operator_id), str(req.bet_id)),
+        )
+    audit = append_event(
+        actor_type="operator", actor_id=str(p.operator_id),
+        action="DRAWDOWN_AUTHORISED",
+        resource_type="credit.drawdown", resource_id=drawdown_id,
+        payload={"bet_id": str(req.bet_id), "amount": str(req.stake),
+                 "binding_id": binding_id},
+    )
+    return {
+        "decision": "AUTHORISE",
+        "drawdown_id": str(drawdown_id),
+        "bet_id": str(req.bet_id),
+        "audit_sequence_no": audit["sequence_no"],
+    }
+
+
+@app.post("/v1/wallets/{binding_id}/settle")
+def settle(
+    req: SettleReq,
+    binding_id: str = Path(...),
+    x_binding_token: str | None = Header(default=None),
+):
+    p = _principal(binding_id, x_binding_token)
+    if "settle" not in p.scopes:
+        raise HTTPException(403, "scope missing: settle")
+    with cursor() as cur:
+        cur.execute(
+            "UPDATE activity.bet SET status = %s, settled_at = now() "
+            "WHERE bet_id = %s AND person_id = %s "
+            "RETURNING bet_id",
+            (req.outcome, str(req.bet_id), str(p.person_id)),
+        )
+        row = cur.fetchone()
+    if not row:
+        raise HTTPException(404, "bet not found")
+    audit = append_event(
+        actor_type="operator", actor_id=str(p.operator_id),
+        action="BET_SETTLED",
+        resource_type="activity.bet", resource_id=req.bet_id,
+        payload={"outcome": req.outcome, "payout": str(req.payout) if req.payout else None},
+    )
+    return {"settled": True, "bet_id": str(req.bet_id),
+            "audit_sequence_no": audit["sequence_no"]}
+
+
+@app.post("/v1/wallets/{binding_id}/cancel")
+def cancel(
+    req: CancelReq,
+    binding_id: str = Path(...),
+    x_binding_token: str | None = Header(default=None),
+):
+    p = _principal(binding_id, x_binding_token)
+    with cursor() as cur:
+        cur.execute(
+            "UPDATE activity.bet SET status = 'void', settled_at = now() "
+            "WHERE bet_id = %s AND person_id = %s",
+            (str(req.bet_id), str(p.person_id)),
+        )
+    audit = append_event(
+        actor_type="operator", actor_id=str(p.operator_id),
+        action="BET_CANCELLED",
+        resource_type="activity.bet", resource_id=req.bet_id,
+        payload={"binding_id": binding_id},
+    )
+    return {"cancelled": True, "audit_sequence_no": audit["sequence_no"]}
+
+
+@app.get("/v1/wallets/{binding_id}/balance")
+def balance(
+    binding_id: str = Path(...),
+    x_binding_token: str | None = Header(default=None),
+):
+    p = _principal(binding_id, x_binding_token)
+    with cursor() as cur:
+        cur.execute(
+            "SELECT coalesce(sum(available_balance), 0) AS cash "
+            "FROM wallet.account WHERE person_id = %s AND status = 'active'",
+            (str(p.person_id),),
+        )
+        cash = cur.fetchone()["cash"]
+    facility = _facility_for(p.person_id)
+    return {
+        "binding_id": binding_id,
+        "person_id": str(p.person_id),
+        "cash_available": str(cash),
+        "credit_available": str(facility.get("available_credit", 0)),
+        "credit_limit": str(facility.get("current_limit", 0)),
+        "facility_status": facility.get("status"),
+    }
+
+
+@app.post("/v1/wallets/{binding_id}/revoke")
+def revoke(
+    req: RevokeReq,
+    binding_id: str = Path(...),
+    x_binding_token: str | None = Header(default=None),
+):
+    p = _principal(binding_id, x_binding_token)
+    revoke_binding(binding_id, reason=req.reason)
+    audit = append_event(
+        actor_type="operator", actor_id=str(p.operator_id),
+        action="BINDING_REVOKED",
+        resource_type="platform.binding", resource_id=p.binding_id,
+        payload={"reason": req.reason},
+    )
+    return {"revoked": True, "audit_sequence_no": audit["sequence_no"]}
+
+
+@app.post("/v1/admin/rules/reload")
+def reload_rules():
+    n = _reload_rules()
+    return {"rules_loaded": n}
