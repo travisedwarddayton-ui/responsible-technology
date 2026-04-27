@@ -1,0 +1,61 @@
+%%{init: {'theme':'base', 'themeVariables': {
+    'fontFamily':'Inter, -apple-system, sans-serif',
+    'fontSize':'15px',
+    'primaryColor':'#fafafa',
+    'primaryBorderColor':'#444',
+    'lineColor':'#555'
+}}}%%
+flowchart LR
+
+  classDef event   fill:#dceefb,stroke:#0a4f8a,color:#0a4f8a,stroke-width:2px
+  classDef agent   fill:#ede0f5,stroke:#5b2d80,color:#3a1d50,stroke-width:2px
+  classDef rule    fill:#fff3c4,stroke:#a07000,color:#3a2a00,stroke-width:1.5px
+  classDef code    fill:#fcd6d6,stroke:#a01010,color:#3a0000,stroke-width:1.5px
+  classDef ref     fill:#c9e8d0,stroke:#1a6c2e,color:#003a10,stroke-width:1.5px
+  classDef concept fill:#d8e3ef,stroke:#2c4d7c,color:#0a1f3a,stroke-width:1.5px
+  classDef out     fill:#f7e6b8,stroke:#5a4500,color:#3a2a00,stroke-width:2px
+  classDef store   fill:#ffffff,stroke:#222,color:#222,stroke-dasharray:4 3
+
+  REQ(("Bet / drawdown<br/>authorisation<br/>request")):::event
+
+  subgraph SERVICE["<b>Decision Service</b> · sub-100ms"]
+    direction TB
+    T2["<b>Tier 2</b><br/>Compiled rule evaluator<br/>2–5 ms · DragonflyDB cache"]:::agent
+    T3["<b>Tier 3</b><br/>LangGraph Agent<br/>edge cases · rule proposals"]:::agent
+    T2 -. "escalate when<br/>ambiguous" .-> T3
+  end
+
+  subgraph GRAPH["<b>FalkorDB</b> — live rule graph (the moat)"]
+    direction TB
+    RULE["<b>41 :Rule</b><br/>condition_dsl · effect · priority<br/>· threshold_provenance · embedding"]:::rule
+    REASON["<b>41 :ReasonCode</b><br/>notice-grade text<br/>(ECOA Reg B §1002.9)"]:::code
+    REFER["<b>9 :Reference</b><br/>Playtech · NICE NG248<br/>GLI-19 · AML/BSA · UKGC"]:::ref
+    CONC["<b>11 :Concept + 49 Features</b><br/>Person · Facility · Drawdown<br/>(agent's semantic vocabulary)"]:::concept
+    RULE -- "READS" --> CONC
+    RULE -- "CARRIES" --> REASON
+    RULE -- "CITES" --> REFER
+  end
+
+  subgraph OUT["<b>Decision + Audit</b>"]
+    direction TB
+    DEC["AUTHORISE / DECLINE /<br/>FREEZE / DECREASE"]:::out
+    EVT["credit.limit_event row<br/>(append-only, hash-chained)"]:::out
+    NOTICE["Adverse Action Notice<br/>citing rule + reason + authority"]:::out
+    DEC --> EVT --> NOTICE
+  end
+
+  PG[("Postgres<br/>state + history")]:::store
+  DF[("DragonflyDB<br/>compiled rule cache<br/>+ online features")]:::store
+
+  REQ ==> SERVICE
+  SERVICE == "&nbsp;<b>①</b> GraphRAG retrieve&nbsp;<br/>vector recall + neighbourhood walk" ==> GRAPH
+  GRAPH == "&nbsp;<b>②</b> evaluate against&nbsp;<br/>feature snapshot" ==> OUT
+  NOTICE -. "&nbsp;<b>③</b> mechanical backward traversal proves WHY&nbsp;<br/>(LimitEvent)→(:Rule)→(:ReasonCode)→(:Reference)" .-> GRAPH
+
+  T2 -.-> DF
+  EVT -.-> PG
+
+  %% Caption
+  CAP["<b>Forward path</b> = decision · <b>Backward path</b> = explanation<br/>Same graph. Every threshold cites an authority. Auditability by construction."]
+  style CAP fill:#fafafa,stroke:#bbb,color:#444,stroke-dasharray:0
+  GRAPH -.-> CAP

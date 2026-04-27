@@ -1,0 +1,37 @@
+%%{init: {'theme':'base', 'themeVariables': {
+    'fontFamily':'Inter, -apple-system, sans-serif',
+    'fontSize':'14px',
+    'primaryColor':'#fafafa',
+    'primaryBorderColor':'#444',
+    'lineColor':'#555'
+}}}%%
+flowchart TB
+
+  classDef rule    fill:#fff3c4,stroke:#a07000,color:#3a2a00,stroke-width:3px
+  classDef code    fill:#fcd6d6,stroke:#a01010,color:#3a0000,stroke-width:1.5px
+  classDef ref     fill:#c9e8d0,stroke:#1a6c2e,color:#003a10,stroke-width:1.5px
+  classDef concept fill:#d8e3ef,stroke:#2c4d7c,color:#0a1f3a,stroke-width:1.5px
+  classDef juris   fill:#e8e8e8,stroke:#444,color:#222,stroke-width:1.5px
+  classDef state   fill:#f7e6b8,stroke:#5a4500,color:#3a2a00,stroke-width:1.5px
+
+  RULE["<b>:Rule R023</b><br/>name: <i>deposit_post_loss_chase</i><br/>tier: 2 · priority: 750<br/>effect: <b>decrease</b> (limit → 70%)<br/>condition_dsl:<br/><i>feature.deposit_within_15min_of_loss_count_7d ≥ 3</i><br/>status: shadow"]:::rule
+
+  FEAT["<b>:Concept Feature</b><br/>deposit_within_15min_of_loss_count_7d<br/><i>(derived in DragonflyDB from wallet.ledger_entry stream)</i>"]:::concept
+
+  CARDS["<b>:Concept CreditFacility</b><br/><i>(Postgres state — current_limit mutated)</i>"]:::state
+
+  CODE["<b>:ReasonCode LOSS_CHASE</b><br/>'<i>Repeated deposits within minutes of substantial losses — a behavioural marker associated with chasing. Credit limit reduced.</i>'<br/>ecoa_category: insufficient_capacity"]:::code
+
+  REF["<b>:Reference playtech_moh_2021</b><br/>Playtech BetBuddy<br/><i>'Behavioural Markers of Harm' — Industry Research Brief Vol 2(1), Dec 2021</i><br/>Empirical: ~5% feature importance, present in 60% of marker-of-harm models"]:::ref
+
+  JUR["<b>:Jurisdiction US-NJ</b><br/>regulator: NJDGE"]:::juris
+
+  RULE -- "<b>READS</b>" --> FEAT
+  RULE -- "<b>MUTATES</b>" --> CARDS
+  RULE -- "<b>CARRIES</b>" --> CODE
+  RULE -- "<b>CITES</b>" --> REF
+  RULE -- "<b>GOVERNED_BY</b>" --> JUR
+
+  CAPTION["<b>One rule, fully resolved.</b><br/>The agent walks these five edges to evaluate, decide, and explain.<br/>Same five edges every regulator query traverses to audit the decision."]
+  style CAPTION fill:#fafafa,stroke:#bbb,color:#444,stroke-dasharray:3 3
+  REF -.-> CAPTION
