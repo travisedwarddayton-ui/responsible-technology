@@ -1,0 +1,266 @@
+# All v1 reason codes in one file for review convenience.
+# CI splits these into per-code :ReasonCode nodes in FalkorDB.
+# Each description is notice-grade — fit for ECOA Reg B §1002.9 adverse-action notice.
+
+reason_codes:
+
+  # === Tier 1 hard-limit codes ===
+  - code: KYC_FAIL
+    ecoa_category: incomplete_application
+    description: >
+      Identity verification could not be completed or has been rejected.
+      Provide updated identification documents to proceed.
+
+  - code: SANCTIONS_HIT
+    ecoa_category: regulatory_prohibition
+    description: >
+      Account flagged on a government sanctions list (OFAC, UN, or EU).
+      Account closed; no further activity permitted under federal law.
+
+  - code: JURISDICTION_BANNED
+    ecoa_category: regulatory_prohibition
+    description: >
+      Activity originated from a jurisdiction in which Virtual Marker
+      credit is prohibited.
+
+  - code: SELF_EXCLUDED
+    ecoa_category: customer_request
+    description: >
+      Account is currently within an active self-exclusion period
+      requested by the customer. Account will reactivate at expiry.
+
+  - code: AGE_GATE
+    ecoa_category: regulatory_prohibition
+    description: >
+      Customer does not meet the legal minimum age in the operating
+      jurisdiction.
+
+  # === Tier 2 operational codes ===
+  - code: VELOCITY_SPIKE
+    ecoa_category: insufficient_capacity
+    description: >
+      Drawdown activity in the last 24 hours exceeded the temporary
+      velocity safeguard. Limit frozen pending review.
+
+  - code: UTILISATION_HIGH
+    ecoa_category: insufficient_capacity
+    description: >
+      Outstanding balance reached 85% of credit limit. Limit frozen to
+      prevent over-extension.
+
+  - code: AFFORD_BREACH
+    ecoa_category: insufficient_capacity
+    description: >
+      Most recent affordability assessment indicates reduced capacity to
+      service current credit. New drawdowns paused.
+
+  - code: AFFORD_DROP
+    ecoa_category: insufficient_capacity
+    description: >
+      Affordability score declined materially in the last 30 days.
+      Account routed to underwriter review.
+
+  - code: CONCENTRATION_HIGH
+    ecoa_category: information_other
+    description: >
+      Drawdown activity is heavily concentrated on a single operator
+      platform. Account routed to review.
+
+  # === Depositing codes (Playtech-derived) ===
+  - code: DEPOSIT_DENSITY
+    ecoa_category: information_other
+    description: >
+      Customer deposited on more than half of the last 30 calendar days
+      — a behavioural marker associated with elevated risk in published
+      industry research.
+
+  - code: DEPOSIT_BURST
+    ecoa_category: information_other
+    description: >
+      Multiple deposits made in a single 24-hour period. Account flagged
+      for monitoring.
+
+  - code: DEPOSIT_ESCALATION
+    ecoa_category: information_other
+    description: >
+      Multiple consecutive deposit-amount increases observed. Account
+      routed to underwriter review.
+
+  - code: LOSS_CHASE
+    ecoa_category: insufficient_capacity
+    description: >
+      Repeated deposits within minutes of substantial losses — a
+      behavioural marker associated with chasing. Credit limit reduced.
+
+  - code: DEPOSIT_STEP_UP
+    ecoa_category: information_other
+    description: >
+      Recent deposit-amount distribution materially exceeds the
+      90-day baseline. Account routed to review.
+
+  - code: DEPOSIT_TREND_UP
+    ecoa_category: information_other
+    description: >
+      Weekly deposit count is on a sustained upward trend over the
+      last four weeks.
+
+  # === Frequency codes (Playtech-derived) ===
+  - code: FREQ_HIGH
+    ecoa_category: information_other
+    description: >
+      Play-session frequency in the last 7 days is in the top 5% of the
+      cohort.
+
+  - code: FREQ_TREND_UP
+    ecoa_category: information_other
+    description: >
+      Play frequency has trended consistently upward over the last 8
+      weeks. Account routed to review.
+
+  - code: FREQ_BURST
+    ecoa_category: information_other
+    description: >
+      Recent 7-day play-session count materially exceeds the 30-day
+      average.
+
+  - code: ACTIVE_DAYS_HIGH
+    ecoa_category: information_other
+    description: >
+      Customer was active on more than 25 of the last 30 days. Account
+      routed to review.
+
+  # === Session-time codes (Playtech-derived) ===
+  - code: SESSION_LONG_AVG
+    ecoa_category: information_other
+    description: >
+      Average daily session length over the last week exceeded 4 hours.
+      Account routed to review.
+
+  - code: SESSION_MARATHON
+    ecoa_category: information_other
+    description: >
+      Single play session exceeded 6 hours. Account flagged for
+      monitoring.
+
+  # === Loss / chasing codes (Playtech-derived) ===
+  - code: LOSS_VELOCITY
+    ecoa_category: insufficient_capacity
+    description: >
+      Net losses in the last 7 days exceeded 30% of the credit limit.
+      Account routed to review.
+
+  - code: CHASING_LOSSES
+    ecoa_category: insufficient_capacity
+    description: >
+      Pattern of bet-size escalation immediately after losses observed
+      in the last 7 days. Credit limit reduced.
+
+  # === RG-tool usage codes (Playtech-derived + NICE NG248) ===
+  - code: LIMIT_THRASH
+    ecoa_category: information_other
+    description: >
+      Three or more limit-increase requests in the last 30 days. Account
+      routed to review.
+
+  - code: RECENT_SE
+    ecoa_category: customer_request
+    description: >
+      Less than 90 days since a previous self-exclusion ended. Limit
+      reduced as a precautionary measure consistent with NICE NG248
+      cooling-off guidance.
+
+  - code: COOLING_OFF_RECENT
+    ecoa_category: customer_request
+    description: >
+      Less than 14 days since a customer-initiated cooling-off period
+      ended.
+
+  # === Bet-pattern codes ===
+  - code: BET_VOLATILE
+    ecoa_category: information_other
+    description: >
+      Bet-size volatility in the last 7 days is materially elevated.
+
+  - code: BET_AMOUNT_UP
+    ecoa_category: information_other
+    description: >
+      Recent 7-day bet-amount distribution materially exceeds the
+      90-day baseline.
+
+  # === Declined deposits + night play (low-weight signals) ===
+  - code: DECLINE_BURST
+    ecoa_category: information_other
+    description: >
+      Three or more declined-deposit events in the last 24 hours.
+      Recorded as a supporting signal only.
+
+  - code: NIGHT_PLAY
+    ecoa_category: information_other
+    description: >
+      More than 40% of recent betting activity occurred between 1am and
+      5am local time.
+
+  # === KYC lifecycle codes ===
+  - code: KYC_EXPIRING_SOON
+    ecoa_category: incomplete_application
+    description: >
+      Identity verification will expire within 14 days. Re-verification
+      required to maintain credit.
+
+  - code: KYC_EXPIRED
+    ecoa_category: incomplete_application
+    description: >
+      Identity verification has expired. Limit frozen until
+      re-verification completes.
+
+  - code: PEP_REVIEW
+    ecoa_category: regulatory_prohibition
+    description: >
+      Customer flagged as a Politically Exposed Person. Limit increases
+      require enhanced due-diligence review.
+
+  - code: KYC_TIER_LOW
+    ecoa_category: incomplete_application
+    description: >
+      Customer's KYC tier does not authorise drawdowns at the requested
+      amount. Upgrade verification to proceed.
+
+  # === AML codes ===
+  - code: AML_SAR_THRESHOLD
+    ecoa_category: regulatory_prohibition
+    description: >
+      Single deposit reached or exceeded the BSA Suspicious Activity
+      Report threshold. Routed to compliance review.
+
+  - code: STRUCTURING_SUSPECT
+    ecoa_category: regulatory_prohibition
+    description: >
+      Pattern of multiple deposits just under the SAR reporting
+      threshold observed in the last 7 days. Routed to compliance
+      review.
+
+  # === NICE NG248 categorical risk codes ===
+  - code: PGSI_ELEVATED
+    ecoa_category: information_other
+    description: >
+      Customer-completed PGSI screening score indicates elevated risk
+      of gambling-related harm per NICE NG248 (January 2025) clinical
+      guidance.
+
+  - code: SOGS_ELEVATED
+    ecoa_category: information_other
+    description: >
+      Customer-completed SOGS screening score indicates elevated risk
+      of gambling-related harm per NICE NG248 clinical guidance.
+
+  - code: SAFEGUARDING
+    ecoa_category: regulatory_prohibition
+    description: >
+      External safeguarding alert received. Account frozen pending
+      review per NICE NG248 categorical risk-context guidance.
+
+  - code: SELF_DISCLOSED_FIN
+    ecoa_category: insufficient_capacity
+    description: >
+      Customer self-disclosed financial concern. Limit reduced and
+      support resources signposted per NICE NG248 guidance.

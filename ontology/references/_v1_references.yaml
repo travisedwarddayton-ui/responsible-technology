@@ -1,0 +1,129 @@
+# v1 :Reference nodes — external authorities cited by rules.
+# Every :Rule must CITES at least one of these.
+
+references:
+
+  - id: playtech_moh_2021
+    source: playtech_moh_2021
+    title: >
+      Behavioural Markers of Harm — Industry Research Brief, Vol 2(1)
+    publisher: Playtech BetBuddy
+    published_at: 2021-12-01
+    url: https://www.playtechprotect.com/research/markers-of-harm
+    summary: >
+      Empirical study of 5 random forest models (~70 features) trained
+      to predict serious self-exclusion (≥6 months) as the harm proxy.
+      Reports per-feature importance and per-category aggregate weight.
+      Key findings:
+        * Frequency of play (recent) — strongest individual feature (~10%)
+        * Depositing patterns — strongest category (30% aggregate)
+        * Declined deposits — surprisingly weak (~3.5% individual,
+          ~4% category) despite industry intuition to the contrary
+        * Trends + variability matter more than current levels alone
+      Used as the empirical anchor for VM rule thresholds (R020–R100).
+
+  - id: nice_ng248
+    source: nice_ng248
+    title: >
+      Gambling-related harms: identification, assessment and management
+      (NICE Guideline NG248)
+    publisher: National Institute for Health and Care Excellence (UK)
+    published_at: 2025-01-28
+    url: https://www.nice.org.uk/guidance/ng248
+    summary: >
+      Authoritative UK clinical guideline. Endorses PGSI (9-item) and
+      SOGS (20-item) as primary screening tools. Lists categorical
+      risk-presentation contexts (mental health, criminal justice,
+      substance abuse, financial concerns, safeguarding, family
+      history). Does not specify numeric thresholds or address
+      operator-level identification duties — but provides clinical
+      anchor for what counts as risk.
+      Used as the citation for VM categorical rules (R061, R062,
+      R130–R133).
+
+  - id: cen_tc_456
+    source: cen_tc_456
+    title: >
+      Responsible Gambling Measures (in development)
+    publisher: CEN/TC 456 (BSI secretariat)
+    published_at: null  # not yet published
+    url: https://standards.cencenelec.eu/dyn/www/f?p=205:7:0::::FSP_ORG_ID:2737486
+    summary: >
+      European voluntary standard for "markers of harm" identification
+      and operator response duties. Approved Dec 2022; work began Q1
+      2023. When published, will provide a common European vocabulary
+      for marker categories and minimum operator obligations. Member
+      states may make it legally binding.
+      Reserved as a provenance value; no rules cite it yet.
+
+  - id: ukgc_affordability_2022
+    source: ukgc_affordability_2022
+    title: Affordability and Customer Interaction Guidance
+    publisher: UK Gambling Commission
+    published_at: 2022-09-12
+    url: https://www.gamblingcommission.gov.uk/guidance/customer-interaction-guidance-formal-guidance-for-remote-gambling-operators
+    summary: >
+      UKGC formal guidance on affordability checks and customer
+      interaction. Drives the affordability_score band thresholds
+      (R012, R013) and self-exclusion handling (R004).
+
+  - id: ecoa_reg_b
+    source: ecoa_reg_b
+    title: Equal Credit Opportunity Act — Regulation B (12 CFR §1002)
+    publisher: Consumer Financial Protection Bureau
+    published_at: 2011-12-21
+    url: https://www.consumerfinance.gov/rules-policy/regulations/1002/
+    summary: >
+      Federal regulation requiring written notice of adverse action
+      with the principal reason(s) for the credit decision (§1002.9).
+      Drives :ReasonCode.description being notice-grade, not internal
+      slugs. Every limit_event with effect ∈ {decrease, freeze, revoke,
+      block_drawdown} generates a Reg B notice.
+
+  - id: nj_dge
+    source: nj_dge
+    title: New Jersey Division of Gaming Enforcement Technical Standards
+    publisher: NJDGE
+    published_at: 2024-01-01
+    url: https://www.nj.gov/oag/ge/2024docs/internet-gaming-tech-standards.pdf
+    summary: >
+      State-level technical standards for New Jersey internet gaming.
+      Drives jurisdiction-specific rules (R003, R005) and audit-log
+      requirements.
+
+  - id: aml_bsa_sar
+    source: aml_bsa_sar
+    title: >
+      Bank Secrecy Act / Anti-Money Laundering — SAR Reporting Threshold
+    publisher: FinCEN
+    published_at: 2003-01-01
+    url: https://www.fincen.gov/resources/statutes-regulations/bank-secrecy-act
+    summary: >
+      Federal AML obligations including the $10,000 SAR threshold and
+      structuring prohibitions. Drives R002 (sanctions revoke), R112
+      (PEP review), R120 (single deposit threshold), R121
+      (structuring).
+
+  - id: gli_19_v3
+    source: gli_19_v3
+    title: GLI-19 Interactive Gaming Systems v3.0
+    publisher: Gaming Laboratories International
+    published_at: 2018-01-01
+    url: https://gaminglabs.com/gli-standards/
+    summary: >
+      The keystone certification standard for online-gaming systems
+      adopted by ~25 US jurisdictions. Drives KYC lifecycle rules
+      (R001, R110, R111, R113) and audit-log/event-emission
+      requirements.
+
+  - id: operator_policy
+    source: operator_policy
+    title: Operator-Specified Policy Threshold
+    publisher: per-operator
+    published_at: null
+    url: null
+    summary: >
+      Threshold set by RT default policy or by an individual operator
+      via :RuleOverride. Used when the value is operationally chosen
+      rather than derived from external authority. Operators may
+      tighten via :RuleOverride; loosening is structurally rejected.

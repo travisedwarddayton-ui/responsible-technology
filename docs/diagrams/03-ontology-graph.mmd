@@ -1,0 +1,66 @@
+---
+title: "Virtual Marker™ — Ontology Graph (11 Concepts in FalkorDB)"
+---
+flowchart LR
+
+%% Stakeholder/identity anchor
+PERSON(["<b>Person</b><br/>verified-identity subject<br/>universal person_id"]):::anchor
+
+%% Money/credit core
+FACILITY(["<b>CreditFacility</b><br/>regulated quantity<br/>current_limit · status"]):::credit
+LIMITEVENT(["<b>LimitEvent</b><br/>append-only audit<br/>reason_code · trigger_source"]):::audit
+DRAWDOWN(["<b>Drawdown</b><br/>credit consumption<br/>linked to charge"]):::credit
+
+%% Decisioning
+RULE(["<b>Rule</b><br/>graph node + DSL<br/>(per ADR-014:<br/>:Rule nodes are<br/>first-class graph<br/>entities; READS edges<br/>declare features used)"]):::decision
+FEATURE(["<b>Feature</b><br/>derived signal<br/>name · value · SLA"]):::decision
+REASON(["<b>ReasonCode</b><br/>citable taxonomy<br/>AFFORD_BREACH ·<br/>VELOCITY_SPIKE · …<br/>(ECOA §1002.9 anchor)"]):::decision
+
+%% Surface
+OPERATOR(["<b>Operator</b><br/>regulated venue<br/>= 1 i2c merchant"]):::surface
+BINDING(["<b>Binding</b><br/>which operators may<br/>charge this person"]):::surface
+
+%% Welfare & compliance
+RISK(["<b>RiskSignal</b><br/>welfare signal<br/>self-exclusion · harm"]):::welfare
+COMPLIANCE(["<b>ComplianceCase</b><br/>regulator inquiry<br/>SAR/STR/DSR"]):::welfare
+
+%% Policy
+JURIS(["<b>Jurisdiction</b><br/>regulatory regime<br/>NJDGE · NGCB · …"]):::policy
+
+%% =================== EDGES ===================
+PERSON -->|HOLDS| FACILITY
+PERSON -->|AUTHORISED_AT| BINDING
+PERSON -->|UNDER_REGULATION_OF| JURIS
+RISK -->|RAISED_AGAINST| PERSON
+COMPLIANCE -->|CONCERNS| PERSON
+
+FACILITY -->|CHANGED_BY| LIMITEVENT
+FACILITY -->|DRAWN_VIA| DRAWDOWN
+FACILITY -->|GOVERNED_BY| JURIS
+
+DRAWDOWN -->|OCCURRED_AT| OPERATOR
+DRAWDOWN -->|CONSUMES| FACILITY
+
+RULE -->|READS| FEATURE
+RULE -->|MUTATES| FACILITY
+RULE -->|CARRIES| REASON
+RULE -->|GOVERNED_BY| JURIS
+LIMITEVENT -->|TRIGGERED_BY| RULE
+LIMITEVENT -->|HAS_REASON| REASON
+
+BINDING -->|FOR| OPERATOR
+
+FEATURE -->|DERIVED_FROM| DRAWDOWN
+FEATURE -->|DERIVED_FROM| LIMITEVENT
+FEATURE -->|DERIVED_FROM| RISK
+
+%% =================== STYLES ===================
+classDef anchor      fill:#fbbf24,stroke:#92400e,color:#000,stroke-width:3px
+classDef credit      fill:#3b82f6,stroke:#1e40af,color:#fff,stroke-width:2px
+classDef audit       fill:#dc2626,stroke:#7f1d1d,color:#fff,stroke-width:3px
+classDef decision    fill:#a855f7,stroke:#6b21a8,color:#fff,stroke-width:2px
+classDef surface     fill:#10b981,stroke:#047857,color:#fff,stroke-width:2px
+classDef welfare     fill:#f59e0b,stroke:#b45309,color:#fff,stroke-width:2px
+classDef policy      fill:#64748b,stroke:#1e293b,color:#fff,stroke-width:2px
+
+class REASON decision

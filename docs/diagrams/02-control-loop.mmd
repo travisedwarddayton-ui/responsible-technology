@@ -1,0 +1,65 @@
+---
+title: "Virtual Marker™ — Decision Control Loop (Operational View)"
+---
+flowchart LR
+
+%% Subject anchored at top via invisible link
+SUBJ(["Person<br/>(verified bettor)"]):::subject
+
+%% =================== SENSORS ===================
+subgraph SEN["SENSORS &nbsp;·&nbsp; Feature Store (DragonflyDB)"]
+  direction TB
+  F1["identity<br/>kyc_tier · jurisdiction"]
+  F2["spend windows<br/>stakes · deposits · velocity"]
+  F3["behaviour<br/>late-night · escalation"]
+  F4["financial<br/>affordability · utilisation"]
+  F5["cross-operator<br/>concentration · diversity"]
+  F6["compliance<br/>self-exclusion · SAR flags"]
+end
+
+%% =================== DECISION ===================
+subgraph DEC["DECISION FUNCTION"]
+  direction TB
+  T1["Tier 1: Hard Limits<br/><i>~1ms · pure functions</i><br/>KYC · self-exclusion ·<br/>sanctions · jurisdictional cap"]
+  T2["Tier 2: Declarative Rules<br/><i>~10ms · graph traversal +<br/>compiled cache</i><br/>:Rule nodes in FalkorDB,<br/>READS/MUTATES edges to<br/>:Concept; explainability<br/>via backward traversal<br/>(ADR-014)"]
+  T3["Tier 3: LLM Agent<br/><i>Phase 2 · LangGraph</i><br/>edge cases · narrative<br/>justification · interrupts"]
+  T1 --> T2
+  T2 --> T3
+end
+
+%% =================== ACTUATOR ===================
+subgraph ACT["ACTUATOR &nbsp;·&nbsp; i2c Auth Network"]
+  direction TB
+  ACT1["i2c authorizes<br/>(or declines)"]
+  ACT2["i2c posts to<br/>card transaction ledger"]
+  ACT1 --> ACT2
+end
+
+%% =================== AUDIT (Recorder) ===================
+subgraph AUD["AUDIT &nbsp;·&nbsp; VM credit.limit_event &nbsp;(append-only)"]
+  direction LR
+  AUDX["Every decision recorded:<br/>trigger_source · actor_id ·<br/>reason_code · reason_narrative ·<br/>delta · effective_at"]
+end
+
+%% =================== FLOW ===================
+SUBJ -->|"attempts to<br/>charge card"| SEN
+SEN -->|"feature vector<br/>(P99 &lt; 10ms)"| DEC
+DEC -->|"approve/decline<br/>+ amount"| ACT
+ACT -->|"transaction.posted<br/>webhook"| SEN
+DEC ==>|"writes"| AUD
+AUD -.->|"feeds back<br/>(rolling features)"| SEN
+
+%% =================== STYLES ===================
+classDef subject     fill:#fbbf24,stroke:#92400e,color:#000,stroke-width:3px,font-weight:bold
+classDef sensor      fill:#06b6d4,stroke:#0e7490,color:#fff,stroke-width:2px
+classDef tier        fill:#3b82f6,stroke:#1e40af,color:#fff,stroke-width:2px
+classDef tier3       fill:#a855f7,stroke:#6b21a8,color:#fff,stroke-width:2px,stroke-dasharray:5
+classDef actuator    fill:#10b981,stroke:#047857,color:#fff,stroke-width:2px
+classDef audit       fill:#dc2626,stroke:#7f1d1d,color:#fff,stroke-width:3px
+
+class SUBJ subject
+class F1,F2,F3,F4,F5,F6 sensor
+class T1,T2 tier
+class T3 tier3
+class ACT1,ACT2 actuator
+class AUDX audit

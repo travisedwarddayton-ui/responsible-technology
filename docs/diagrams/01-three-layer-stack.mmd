@@ -1,0 +1,82 @@
+---
+title: "Virtual Marker™ — Three-Layer Architecture (Strategic View)"
+---
+flowchart TB
+
+%% =================== LAYER 3: AGENTS ===================
+subgraph L3["LAYER 3 &nbsp;&nbsp;·&nbsp;&nbsp; AGENTS &nbsp;(LangGraph)"]
+  direction LR
+  A1["Limit-Tuning<br/>Agent"]
+  A2["Risk-Triage<br/>Agent"]
+  A3["Onboarding-<br/>Underwriter"]
+  A4["Compliance-<br/>Audit Agent"]
+  A5["DSR Agent<br/>(CCPA/GDPR)"]
+  A6["Operator-<br/>Onboarding"]
+end
+
+%% =================== LAYER 2: ONTOLOGY ===================
+subgraph L2["LAYER 2 &nbsp;&nbsp;·&nbsp;&nbsp; ONTOLOGY &nbsp;(FalkorDB)"]
+  direction LR
+  ONT["11 :Concept nodes<br/><br/>Person · CreditFacility · LimitEvent<br/>Drawdown · Rule · Feature<br/>Operator · Binding · RiskSignal<br/>ComplianceCase · Jurisdiction<br/><br/>+ typed edges, embeddings,<br/>per-substrate mappings"]
+end
+
+%% =================== EMBEDDER ===================
+subgraph EMB["EMBEDDING"]
+  V1["VoyageAI<br/>voyage-3-large<br/>(1024-d)<br/><br/>+ Jina Code v2<br/>(768-d, dual)"]
+end
+
+%% =================== LAYER 1: ADAPTERS ===================
+subgraph L1["LAYER 1 &nbsp;&nbsp;·&nbsp;&nbsp; SUBSTRATE ADAPTERS"]
+  direction LR
+  AD1["PostgresAdapter<br/>(Phase 1)"]
+  AD2["SnowflakeAdapter<br/>(per customer)"]
+  AD3["BigQueryAdapter<br/>(per customer)"]
+  AD4["DatabricksAdapter<br/>(per customer)"]
+  AD5["IcebergAdapter<br/>(per customer)"]
+end
+
+%% =================== SUBSTRATES ===================
+subgraph SUB["CUSTOMER DATABASES"]
+  direction LR
+  S1[("RT Capital Partners<br/>i2c + Postgres<br/>Phase 1 deployment")]
+  S2[("Acme Sportsbook<br/>Snowflake<br/>(future)")]
+  S3[("Other customer<br/>BigQuery / Databricks /<br/>Iceberg / …")]
+end
+
+%% =================== EDGES ===================
+A1 -.->|"reasons against"| ONT
+A2 -.->|"reasons against"| ONT
+A3 -.->|"reasons against"| ONT
+A4 -.->|"reasons against"| ONT
+A5 -.->|"reasons against"| ONT
+A6 -.->|"reasons against"| ONT
+
+V1 -->|"embeds concepts &<br/>discovery candidates"| ONT
+
+ONT -->|"ontology query<br/>get_concept(...)"| AD1
+ONT -.->|"future"| AD2
+ONT -.->|"future"| AD3
+ONT -.->|"future"| AD4
+ONT -.->|"future"| AD5
+
+AD1 -->|"SQL via mappings"| S1
+AD2 -.->|"SQL via mappings"| S2
+AD3 -.->|"SQL via mappings"| S3
+AD4 -.->|"SQL via mappings"| S3
+AD5 -.->|"SQL via mappings"| S3
+
+%% =================== STYLES ===================
+classDef agent       fill:#3b82f6,stroke:#1e40af,color:#fff,stroke-width:2px
+classDef ontology    fill:#a855f7,stroke:#6b21a8,color:#fff,stroke-width:3px
+classDef embed       fill:#f59e0b,stroke:#b45309,color:#fff,stroke-width:2px
+classDef adapter     fill:#10b981,stroke:#047857,color:#fff,stroke-width:2px
+classDef substrate   fill:#64748b,stroke:#1e293b,color:#fff,stroke-width:2px
+classDef phase1      fill:#dc2626,stroke:#7f1d1d,color:#fff,stroke-width:3px
+
+class A1,A2,A3,A4,A5,A6 agent
+class ONT ontology
+class V1 embed
+class AD1 phase1
+class AD2,AD3,AD4,AD5 adapter
+class S1 phase1
+class S2,S3 substrate

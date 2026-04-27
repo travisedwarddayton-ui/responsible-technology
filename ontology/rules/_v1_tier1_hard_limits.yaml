@@ -1,0 +1,90 @@
+# v1 Tier-1 hard-limit rules — regulatory invariants, never overrideable.
+# Bundled for review convenience. CI splits into per-rule :Rule nodes.
+# All rules have status=shadow; promotion to active requires backtest.
+
+defaults:
+  tier: 1
+  status: shadow
+  version: 1
+  shadow_until: 2026-06-15T00:00:00Z
+  jurisdiction_scope: [US-NJ]
+  operator_scope: []
+  segment_scope: []
+
+rules:
+
+  - id: R001
+    name: kyc_failed_block
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.kyc_status in ['rejected', 'expired']
+    threshold_provenance: gli_19_v3
+    description: >
+      Block any drawdown when KYC is rejected or expired. Per GLI-19
+      Interactive Gaming Systems standard, no value movement is
+      permitted on un-verified accounts.
+    reads: [person.kyc_status]
+    mutates: []
+    carries: [KYC_FAIL]
+    cites: [gli_19_v3]
+
+  - id: R002
+    name: sanctions_hit_revoke
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.sanctions_flag == true
+    threshold_provenance: aml_bsa_sar
+    description: >
+      Revoke credit facility on any sanctions list match (OFAC, UN, EU).
+      Mandatory under federal AML/BSA obligations.
+    reads: [person.sanctions_flag]
+    mutates: [credit.facility]
+    carries: [SANCTIONS_HIT]
+    cites: [aml_bsa_sar]
+
+  - id: R003
+    name: jurisdiction_prohibited_block
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.jurisdiction_code in jurisdiction.banned_list
+    threshold_provenance: nj_dge
+    description: >
+      Block drawdowns originating from jurisdictions in which Virtual
+      Marker credit is not authorised.
+    reads: [person.jurisdiction_code, jurisdiction.banned_list]
+    mutates: []
+    carries: [JURISDICTION_BANNED]
+    cites: [nj_dge]
+
+  - id: R004
+    name: self_exclusion_active_block
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.self_excluded_until > now()
+    threshold_provenance: ukgc_affordability_2022
+    description: >
+      Block any drawdown while customer's self-exclusion period is
+      active. Mandatory under all major regulatory frameworks.
+    reads: [person.self_excluded_until]
+    mutates: []
+    carries: [SELF_EXCLUDED]
+    cites: [ukgc_affordability_2022, nj_dge]
+
+  - id: R005
+    name: age_verification_block
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.age < 21 && person.jurisdiction_code == 'US-NJ'
+    threshold_provenance: nj_dge
+    description: >
+      Block drawdowns for under-21 customers in New Jersey. Replicate
+      per-jurisdiction with the local minimum age.
+    reads: [person.age, person.jurisdiction_code]
+    mutates: []
+    carries: [AGE_GATE]
+    cites: [nj_dge]

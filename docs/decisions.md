@@ -1,0 +1,810 @@
+# Decision Log — Virtual Marker™ / RT Capital Partners
+
+**Project:** Responsible Technology / RT Capital Partners — Virtual Marker™
+**Patent:** US 12,573,261 B2 (Mar 10, 2026) — Negussie & Ianuzzi
+**Source of truth:** FalkorDB workspace `responsible-technology` (`:Decision` nodes)
+**This document:** human-readable ADR log rendered from the workspace
+
+---
+
+## How to use this log (read this first)
+
+This is the single place to come when you need to ask: **why did we decide
+X?** It is the durable memory of the project. Every architecturally
+load-bearing call lives here, in the order it was made, with the
+alternatives we considered and why we ruled them out.
+
+**When you read it:**
+- Each ADR is self-contained — read just one cold and you should understand
+  what was decided and why.
+- Decisions later in the list often **refine** earlier ones (e.g., ADR-006
+  refines ADR-002). Refinements add detail without invalidating; if a
+  decision is ever invalidated, it is marked `Superseded by ADR-NNN`.
+- The "Settled Choices" appendix at the end captures the smaller technology
+  picks (databases, frameworks, regions) that were resolved as defaults
+  rather than full ADRs.
+
+**When you make a new decision:**
+1. Record it in the workspace via `mcp__workbench-memory__record_decision`
+   (or the direct-Python fallback into the `workbench` container).
+2. Regenerate this file from the workspace — the workspace is authoritative,
+   this markdown is the rendered view.
+3. The regeneration command lives at `/tmp/dump_decisions.py` (intent: move
+   into `scripts/regen_decisions.py` once the project repo is set up).
+
+**When you challenge a decision:**
+- Find the ADR. Read the "Alternatives considered" and "Why this and not
+  others" sections. The strongest challenges target the *reasoning*, not the
+  conclusion. If the reasoning was wrong, record a superseding ADR.
+- Don't silently change the architecture without an ADR. The whole point of
+  this log is that future-you (or future-anyone) can audit how we got here.
+
+**Cross-references:**
+- `architecture.md` (v0.2) — RT-specific i2c+Postgres deployment
+- `agent-flow.md` (v0.1) — LangGraph Tier-3 agent design
+- `ontology-driven-architecture.md` (v0.1) — portable ontology layer (the
+  productisation thesis)
+
+---
+
+## Quick reference
+
+| #     | Date           | Decision                                                                                          | Tags                                |
+|-------|----------------|---------------------------------------------------------------------------------------------------|-------------------------------------|
+| ADR-001 | 2026-04-27 15:47 | Agentic-first data architecture; reject commodity EDW                                          | strategy · positioning              |
+| ADR-002 | 2026-04-27 15:53 | Agentic posture sits ON TOP of the spec's OLTP spine (refines ADR-001)                          | architecture · refinement           |
+| ADR-003 | 2026-04-27 16:07 | Frame architecture as a regulator control loop, not as the spec's eight-domain noun list         | architecture · framing              |
+| ADR-004 | 2026-04-27 16:07 | Feature store is the architectural keystone — must close the spec's gap before Phase 1           | architecture · keystone · spec-gap  |
+| ADR-005 | 2026-04-27 16:07 | Three-tier decision function (hard limits / rules / agent), all writing the same audit schema    | decision-function · audit-trail     |
+| ADR-006 | 2026-04-27 16:29 | i2c is the platform substrate; VM is "decisioning brain on top of i2c" (refines ADR-002)         | platform · i2c · scope-boundary     |
+| ADR-007 | 2026-04-27 16:37 | Single i2c card per person — one portable credential across all bound operators                  | i2c · card-model · portability      |
+| ADR-008 | 2026-04-27 16:39 | Ship-fast posture: optimise for time-to-first-transaction with one US operator (~90-day v1)      | posture · phasing · scope-cut       |
+| ADR-009 | 2026-04-27 16:51 | Use LangGraph for the Tier-3 agent layer; Postgres checkpointer = audit trail                    | agent-layer · langgraph             |
+| ADR-010 | 2026-04-27 16:54 | **STRATEGIC PIVOT:** Portable ontology-driven decisioning overlay; FalkorDB holds the ontology   | strategy · ontology · platform-play |
+| ADR-011 | 2026-04-27 17:03 | VoyageAI embeddings for ontology layer (voyage-3-large + voyage-code-3); dual-embedding pattern  | embedding · vendor                  |
+| ADR-012 | 2026-04-27 17:09 | **Empirical confirmation:** voyage-finance-2 tested and rejected; stay with voyage-3-large       | embedding · empirical               |
+
+---
+
+## ADR-001 — Agentic-first data architecture; reject commodity EDW
+
+**Workspace ID:** `a9bfbe1e-1920-4caf-953d-76c5c5a695ce`
+**Date:** 2026-04-27 15:47 UTC
+**Status:** Active · refined by ADR-002, ADR-006, ADR-010
+**Tags:** architecture, positioning, agentic, engagement-strategy
+
+### Context
+First architectural framing for the engagement, made before the RT spec was
+in hand. The question was: what shape should we propose?
+
+### Decision
+Pursue an **agentic-first data architecture** for Responsible Technology /
+SWATS, **explicitly rejecting** a standard EDW (Snowflake/dbt) build.
+
+### Reasoning
+A standard EDW (ingest → dim/fact → BI semantic layer → dashboards) is a
+commodity deliverable in 2026 — competitively undifferentiated and a
+one-and-done engagement that ejects Travis the moment the warehouse stands
+up. An agentic architecture (LLM agents over a graph + ledger + MCP-tooled
+data plane, with the SWATS credit-governance domain encoded as queryable
+structure) is differentiated, defensible, and inherently iterative — every
+new agent / tool / metric is a new conversation, which keeps Travis in the
+loop as the architect across the lifetime of the system.
+
+### Alternatives considered
+- **(a) Standard Snowflake/dbt EDW** — rejected: commodity, low margin,
+  engagement ends at handoff.
+- **(b) Lakehouse (Databricks/Iceberg)** — rejected: same shape, slightly
+  fancier substrate, same engagement-ending dynamic.
+- **(c) Agentic data plane** — chosen: graph-of-the-business + agents
+  acting via MCP tools, with the credit-limit/risk-flagging domain modelled
+  as first-class graph entities.
+
+### Consequences
+Strategic positioning of the engagement is set. We do not propose EDW.
+Mitigation for the regulator-comfort risk (compliance teams may want a
+"normal warehouse"): keep an auditable, SQL-queryable ledger underneath the
+agents so "show me the warehouse" has an answer.
+
+---
+
+## ADR-002 — Agentic posture sits ON TOP of the spec's OLTP spine
+
+**Workspace ID:** `735a2c8f-f7f4-4df0-8c77-32a931e827eb`
+**Date:** 2026-04-27 15:53 UTC
+**Status:** Active · refines ADR-001 · further refined by ADR-006
+**Tags:** architecture, agentic, refinement, spec-aware
+
+### Context
+Recalibration after reading the RT Capital Partners "Virtual Marker™ Data
+Architecture Specification". The spec prescribes an event-driven,
+identity-anchored OLTP architecture with append-only audit trails (ledger,
+limit_event), a declarative jsonb rules DSL, and 8 bounded domains. ADR-001
+was made spec-blind; the spec is **NOT** an EDW — it is event-sourced OLTP,
+which is a defensible substrate for a regulated product.
+
+### Decision
+The agentic posture sits **on top of** the spec's event-sourced OLTP spine.
+It does **not** replace the relational schema or the event bus.
+
+### Reasoning
+The spec's substrate is correct for a regulated credit/gambling product and
+we should not fight it. The agentic differentiation lives one level up:
+1. **MCP tools** that wrap each domain's API for LLM agents to query/act
+2. **Curated graph projection** of the 8 domains for semantic recall over
+   the OLTP world
+3. **Agent set** (Onboarding-Underwriter, Limit-Tuning, Risk-Triage,
+   Compliance-Audit, Operator-Onboarding) operating against MCP tools and
+   graph, with every action emitting back to `credit.limit_event` with
+   `trigger_source = 'llm_agent'` (regulatory audit-trail compatible).
+
+### Alternatives considered
+- **(a) Argue against the spec's relational shape**, push graph-of-business
+  as primary — rejected: politically risky, fights the client's pre-existing
+  thinking, and the spec is well-formed.
+- **(b) Drop the agentic angle**, execute the spec straight — rejected:
+  kills the differentiation thesis from ADR-001.
+- **(c) Accept the OLTP+event-bus spine; add agents on top** — chosen.
+
+### Consequences
+ADR-001's strategic positioning still holds. This ADR operationalises it
+against the actual spec. Spec-defined components (event bus, jsonb rules,
+8 domains) are accepted as substrate. Agent layer + graph projection + MCP
+tools are the value-add layer above.
+
+---
+
+## ADR-003 — Frame architecture as a regulator control loop
+
+**Workspace ID:** `f9d8fb23-291a-45ff-916e-27bb3c095a1a`
+**Date:** 2026-04-27 16:07 UTC
+**Status:** Active
+**Tags:** architecture, framing, control-loop
+
+### Context
+Travis's distillation of the problem ("a database system that regulates
+betting amount based on risk/spend features") is a verb — an active control
+function. The spec's eight-domain framing is correct as a data-organisation
+map but presents the architecture as a passive data store.
+
+### Decision
+Frame Virtual Marker's architecture as a **regulator control loop**
+(sensors → decision → actuator + recorder), not as the spec's eight-domain
+noun list.
+
+### Reasoning
+- Surfaces the **missing centre of the spec** (the feature store — see
+  ADR-004).
+- Presents the architecture as an **active regulator** rather than a passive
+  warehouse.
+- Surfaces the cross-cutting properties doing the load-bearing work:
+  append-only-as-truth, `person_id`-as-universal-key.
+- Each spec domain maps cleanly onto a role in the loop (anchor / sensor /
+  decision / actuator / recorder / policy).
+
+### Alternatives considered
+- **Spec's top-down framing (8 domains)** — rejected: hides the
+  feature-store gap behind a TOC; understates the active control flow.
+
+### Consequences
+`architecture.md` v0.2 is structured around the control loop. Client-facing
+explanations lead with the loop, not the domain list.
+
+---
+
+## ADR-004 — Feature store is the architectural keystone
+
+**Workspace ID:** `a99878f9-3d6c-42ca-8d58-7e92c0de4695`
+**Date:** 2026-04-27 16:07 UTC
+**Status:** Active
+**Tags:** architecture, feature-store, keystone, spec-gap
+
+### Context
+The RT spec's `credit.rule.condition_json` evaluates "against feature
+store" but never specifies what the feature store is. Without it, the rules
+engine has nothing to read and the agent layer has nothing to reason over.
+
+### Decision
+The feature store is the **architectural keystone**. It must be specified
+and stood up before Phase 1 of the build, even though the RT spec does not
+specify it.
+
+### Reasoning
+Two-tier shape:
+- **Online store** for hot-path point reads at P99 < 10ms (rules engine on
+  every drawdown attempt).
+- **Offline store** (Parquet on S3) for backtesting / regulator inquiries /
+  agent training.
+
+Feature definitions live in a single declared, versioned catalogue so a
+regulator asking "what is feature X" gets one canonical answer.
+
+### Alternatives considered
+- **(a) Defer feature store to Phase 2; hard-code initial features into the
+  rules engine** — rejected: the spec explicitly designs the rules engine
+  around a feature store; removing it changes the contract.
+- **(b) Make feature store Phase 1; pick technology** — chosen.
+
+### Consequences
+Phase 1 must include:
+- Online feature store technology pick (resolved in ADR-008 / settled
+  choices: DragonflyDB).
+- ~10 hand-picked features (kyc_tier, affordability_score,
+  total_stakes_24h, etc.) — enough to run Tier 1 + Tier 2 logic on one
+  operator.
+
+---
+
+## ADR-005 — Three-tier decision function with shared audit schema
+
+**Workspace ID:** `aca15632-e632-48d4-8ff8-d04f82bab3ce`
+**Date:** 2026-04-27 16:07 UTC
+**Status:** Active
+**Tags:** architecture, decision-function, agentic, audit-trail
+
+### Context
+ADR-002 said agents go on top of the rules engine. This ADR pins down
+*how*, at the concrete decisioning point.
+
+### Decision
+The decision function has **three tiers**, evaluated in order:
+- **Tier 1 — Hard limits** (deterministic, ~1ms): KYC status, self-
+  exclusion, sanctions/PEP, jurisdictional cap, hard freeze. Pure functions
+  of anchor state. No feature-store reads. Short-circuit.
+- **Tier 2 — Declarative rules** (jsonb DSL, ~10ms): the spec's
+  `credit.rule` evaluated against the feature store. Priority-ordered,
+  feature-flagged.
+- **Tier 3 — LLM agent** (edge cases): manual limit-increase requests,
+  borderline patterns where a free-text rationale matters more than a
+  reason_code.
+
+**Non-negotiable:** all three tiers (and the manual underwriter) write to
+the **same** `credit.limit_event` schema with a populated `trigger_source`.
+
+### Reasoning
+Hard limits exist because some decisions must be unconditional safety. Rules
+exist because they handle the high-volume hot path. Agents exist because
+some decisions need narrative justification. The *shared audit schema* is
+what makes agents regulator-friendly — without it, agents are a compliance
+liability; with it, they are just another `trigger_source`.
+
+### Alternatives considered
+- Separate audit table per tier — rejected: regulator gets different
+  shapes of answer depending on who decided. Not defensible.
+- Agent decisions written through a "wrapper" that translates to
+  `limit_event` — rejected: same data with extra indirection.
+
+### Consequences
+- Schema addition: `trigger_source` enum extended with `'llm_agent'` and
+  later `'risk_triage_agent'` (ADR-009).
+- Threshold for human sign-off on agent decisions deferred to Phase 2;
+  tentative value: any limit change > 25% of `origination_limit`.
+- A regulator asking "why was this person's limit decreased on May 14"
+  gets the same shape of answer regardless of who/what decided.
+
+---
+
+## ADR-006 — i2c is the platform substrate; VM is "decisioning brain on top of i2c"
+
+**Workspace ID:** `af5abdad-8cba-46c4-8af3-70196f16f250`
+**Date:** 2026-04-27 16:29 UTC
+**Status:** Active · refines ADR-002 and ADR-005 with concrete substrate
+**Tags:** architecture, platform-substrate, i2c, scope-boundary
+
+### Context
+Brook (co-inventor / RT principal) confirmed that Virtual Marker is built
+on **i2c Inc.** as the issuer-processor. **Sightline Payments** uses the
+same stack (i2c processor + Cross River BIN sponsor) for US gaming, which
+establishes regulatory and operational precedent.
+
+### Decision
+Virtual Marker is a **"decisioning brain on top of i2c"**, not a
+greenfield wallet build.
+- **i2c** is books-of-record for card issuance, authorization processing,
+  the card transaction ledger, KYC orchestration, the fraud engine,
+  settlement, and PCI scope.
+- **Virtual Marker** is books-of-record for the credit facility state,
+  decision rationale, the responsible-gambling rules engine, the feature
+  store, and the agent layer.
+
+The cleanest articulation to a regulator:
+**i2c logs WHAT happened; Virtual Marker logs WHY.**
+
+### Reasoning
+- i2c already does payment-substrate concerns well. Duplicating creates
+  reconciliation nightmares.
+- We still need our own audit trail because regulators ask "why did you let
+  this person bet $500 on Tuesday" — i2c can't answer that; only we can,
+  because it was *our* rule that fired.
+- Sightline + Cross River + i2c is a known-good stack in regulated US
+  gaming. We follow the path.
+
+### Alternatives considered
+- **(a) Build a parallel wallet/ledger; treat i2c as just a card issuer** —
+  rejected: duplicates i2c's books, creates reconciliation issues with the
+  regulator, ignores why Brook chose i2c (PCI scope avoidance,
+  time-to-market).
+- **(b) Treat i2c as opaque; have minimal VM state** — rejected: we still
+  need our own state for facility, rules, features, agent decisions, and
+  the audit log of *why*.
+- **(c) i2c-on-top-of: i2c books for payment substrate; VM books for
+  decisioning** — chosen.
+
+### Consequences
+- Wallet & Ledger spec section becomes "i2c-owned with VM projection
+  mirror for analytics" — VM does not maintain its own double-entry
+  ledger.
+- Hot path: operator → i2c auth network → i2c calls VM `/decision`
+  webhook → VM responds approve/decline + amount → i2c authorizes → i2c
+  posts to its ledger → i2c webhooks `transaction.posted` → VM updates
+  feature store and projections.
+- Default BIN sponsor: **Cross River** (Sightline pattern) — see settled
+  choices.
+- VM stays out of PCI DSS scope.
+
+---
+
+## ADR-007 — Single i2c card per person
+
+**Workspace ID:** `1ab99aa9-c1c7-4685-b93e-f292d20ce820`
+**Date:** 2026-04-27 16:37 UTC
+**Status:** Active
+**Tags:** i2c, card-model, portability, closed-question
+
+### Context
+Open question raised by ADR-006: does each person get one i2c card
+accepted at all bound operators, or one card per person-per-operator?
+
+### Decision
+**Single i2c card per person.** One portable credential, accepted across
+all bound operators.
+
+Confirmed by Brook (via Travis 2026-04-27).
+
+### Reasoning
+This is the cleanest expression of the patent-claimed portability — one
+credential, one credit facility, one universal `person_id`, accepted on
+every operator the person is bound to. Operators are merchants in the
+i2c/network sense; portability is achieved natively by the card being on
+the network.
+
+### Consequences (architectural simplifications)
+- `credit.facility` is **1:1 with person**, regardless of operator.
+- `platform.binding` collapses: no longer about credential mapping, only
+  about **which operators are AUTHORISED** to charge this person + the
+  operator-side customer-id for analytics.
+- **Cross-operator concentration features come for free** (Herfindahl
+  across operators, drawdowns_per_operator) — every charge flows through
+  the same i2c BIN, so the cross-operator view is unified by construction.
+- Authorization decisioning hook fires once per attempted charge,
+  regardless of operator, against the same facility — uniform latency
+  budget.
+- **Self-exclusion is automatically system-wide** — kill the card, kill
+  access to every operator simultaneously. No coordination problem.
+
+---
+
+## ADR-008 — Ship-fast posture: 90-day v1 with one US operator
+
+**Workspace ID:** `08f19feb-f71d-464a-8445-4c378daf0996`
+**Date:** 2026-04-27 16:39 UTC
+**Status:** Active
+**Tags:** posture, ship-fast, phasing, scope-cut
+
+### Context
+Travis (2026-04-27): "early-stage with buyers ready, US-based … this is
+early stage with buyers ready. just need this up and going." The pressure
+is time-to-market, not architectural perfection.
+
+### Decision
+Optimise the architecture for **time-to-first-transaction with one US
+operator**, not for the eventual eight-domain regulated platform.
+v1 target: **~90 days**.
+
+Defer the agent layer, offline feature store, multi-jurisdiction policy
+bundles, schema registry, message broker, and regulator-direct APIs to
+Phase 2+.
+
+### Reasoning
+Lined-up operators and a patent's commercial thesis are waiting on revenue.
+Architectural elegance that doesn't contribute to the first transaction is
+deferred. The v1 must be **regulator-defensible** (audit log, append-only
+`credit.limit_event`, KYC on file, hard-limit short-circuits) but does not
+need to be **architecturally complete**.
+
+### What stays in v1 (non-negotiable)
+- Person master, `credit.facility`, `credit.limit_event` (append-only)
+- `credit.rule` (small library, jsonb DSL — even 5 rules is enough)
+- `credit.drawdown`, online feature store with ~7 features
+- Tier-1 hard limits, Tier-2 declarative rules
+- i2c webhook integration, KYC consumption from i2c
+- One operator binding, USD only
+- Audit log queryable by `person_id`
+
+### What is cut from v1 (deferred to Phase 2+)
+- Kafka/Redpanda — Postgres outbox + LISTEN/NOTIFY is enough for one
+  service
+- Agent layer (Tier 3) — manual underwriter handles edge cases
+- Offline feature store — defer until backtesting is needed
+- Schema registry — JSON in outbox is fine until a broker arrives
+- Multi-jurisdiction policy bundles — pick **one state** (NJDGE) for v1
+- Regulator-direct API — internal exports satisfy Phase 1 inquiries
+- Microservice splits (modular monolith only)
+- Full DSR / right-to-delete (CCPA precursor only)
+
+### Consequences
+- `architecture.md` v0.2 is structured around the 90-day plan in §10.
+- All ten of the v0.1 "open architectural decisions" are closed at
+  defaults (see Settled Choices).
+- Only **commercial decisions** remain blocking: Cross River + i2c
+  contracts, first pilot operator choice, underwriter staffing.
+
+---
+
+## ADR-009 — Use LangGraph for the Tier-3 agent layer
+
+**Workspace ID:** `fc98ef9d-5569-45b0-bf51-80f36e2f6248`
+**Date:** 2026-04-27 16:51 UTC
+**Status:** Active · Phase 2 (deferred per ADR-008)
+**Tags:** architecture, agent-layer, langgraph, tier-3, phase-2
+
+### Context
+ADR-005 introduced Tier-3 (LLM agent for edge cases). When Phase 2 ships
+the agent layer, what framework?
+
+### Decision
+Use **LangGraph**: typed `StateGraph`, conditional edges, parallel
+evaluator nodes, native human-in-the-loop interrupts, **Postgres-backed
+checkpointer**. The checkpointer doubles as the agent-reasoning audit
+trail.
+
+### Reasoning
+The Tier-3 work is multi-step, stateful, branching, tool-using,
+human-in-the-loop, and auditable — exactly LangGraph's shape. The Postgres
+checkpointer is the **killer feature**: every state mutation at every node
+is persisted automatically, giving us a regulator-friendly audit trail of
+agent reasoning **for free**, indexed by `agent_run_id` from
+`credit.limit_event`.
+
+### Alternatives considered
+- **(a) Raw LLM with tool calls (ReAct loop)** — rejected: contract gets
+  buried in prompt strings; a regulator can't be shown a clean diagram of
+  what happened.
+- **(b) Anthropic Managed Agents** — rejected for v2 because of Travis's
+  local-only LLM preference (memory file `feedback_local_only.md`); revisit
+  if local Qwen3.6 underperforms.
+- **(c) Custom DAG framework** — rejected: LangGraph already solves
+  checkpointing and interrupts.
+
+### Consequences
+- Schema additions: `trigger_source` enum gets `'llm_agent'` and
+  `'risk_triage_agent'`; new `agent.run` table indexes LangGraph
+  `thread_id`s to `credit.limit_event` rows for O(1) regulator lookups.
+- Six agents share one pattern (canonical = Limit-Tuning Agent):
+  Limit-Tuning, Risk-Triage, Onboarding-Underwriter, Compliance-Audit,
+  DSR, Operator-Onboarding. See `agent-flow.md`.
+- **Phase 2a starts only after Phase 1 has produced ~100 manually-
+  underwritten decisions** to anchor the agent's quality bar. Shipping
+  agents without ground truth is the standard agentic-failure mode.
+
+---
+
+## ADR-010 — STRATEGIC PIVOT: Portable ontology-driven decisioning overlay
+
+**Workspace ID:** `1d7c733f-09de-434c-b739-5eee952df680`
+**Date:** 2026-04-27 16:54 UTC
+**Status:** Active · refines (does not supersede) ADR-001, ADR-002,
+ADR-005, ADR-006, ADR-009 — all still apply, this changes the *frame*
+**Tags:** architecture, strategic-pivot, ontology, falkordb, portability,
+platform-play
+
+### Context
+Travis (2026-04-27): *"FalkorDB should hold the ontology for the agents.
+This way the system plugs into any database system or EDW and it indexes
+and discovers their database layer."*
+
+This is a strategic-level reframe, not a tactical adjustment. It comes
+after ADR-006 fixed RT's deployment to i2c+Postgres.
+
+### Decision
+Virtual Marker is a **portable ontology-driven decisioning overlay**:
+- **FalkorDB** holds the canonical ontology (`Person`, `CreditFacility`,
+  `LimitEvent`, `Drawdown`, `Rule`, `Feature`, `Operator`, `Binding`,
+  `RiskSignal`, `ComplianceCase`, `Jurisdiction`) as a labeled property
+  graph with embeddings.
+- **Agents reason against the ontology**, not against tables.
+- **Substrate adapters** discover and map any underlying database (OLTP,
+  EDW, lakehouse) onto the ontology.
+- **RT's i2c+Postgres is one instantiation** of the ontology, not the
+  architecture.
+
+### Reasoning
+- TAM expands from "operators that adopt the i2c credential" to "any
+  regulated organisation that needs RG / credit decisioning over data they
+  already have".
+- Finally lands ADR-001's "agentic-first NOT commodity EDW" positioning
+  with full force — VM does not fight EDWs; it sits on top of whatever the
+  customer has and adds the regulator-defensible decisioning layer they
+  cannot build themselves.
+- Generalises the same pattern Travis already built for Workbench memory
+  (FalkorDB + Jina + Qwen3.6 + DuckDB ledger) from "Claude memory" to
+  "enterprise regulated-decisioning brain".
+
+### What changes (from prior ADRs)
+1. **Agent tool surface (ADR-009):** no longer typed Postgres calls; becomes
+   typed ontology calls. Adapter layer translates.
+2. **New foundational component:** substrate discoverer + mapper. Reads
+   `information_schema`, semantically matches discovered tables/columns to
+   ontology concepts, surfaces proposals to a human, stores confirmed
+   mappings as properties on `:Concept` nodes.
+3. **New deliverable category:** per-substrate adapters. Phase 1 ships only
+   `PostgresAdapter` (RT's deployment). Future adapters ship as new
+   customers land.
+
+### What does NOT change
+- ADR-006 i2c integration — RT's specific deployment still runs on i2c;
+  the ontology has an `Operator` concept that maps to the i2c merchant
+  model in RT's case but could map differently for a customer not using
+  i2c.
+- ADR-005 three-tier decision function — still applies; tiers run against
+  ontology-projected feature values.
+- ADR-008 ship-fast posture — still applies, but Phase 1 scope re-examined.
+  **Recommendation: ship RT vertical first with the ontology layer in
+  place from day 1**, so the second customer's adapter is incremental work.
+
+### Risks & mitigations
+- **Scope creep** — "plugs into any database" is the kind of promise that
+  consumes 18 months. *Mitigation:* ship ONE adapter (Postgres) in v1 with
+  the ontology+adapter pattern proven; add adapters per-customer-deal.
+- **Performance** — dispatching every agent tool call through an adapter is
+  slower than direct SQL. *Mitigation:* feature store cache on hot path;
+  agent calls are not on the auth-decisioning hot path.
+- **Mapping quality** — semantic matching of customer schemas will produce
+  wrong guesses. *Mitigation:* human-in-the-loop confirmation is mandatory;
+  do NOT auto-apply mappings.
+
+### Consequences
+- `ontology-driven-architecture.md` v0.1 is the canonical for the platform
+  layer.
+- `architecture.md` v0.2 is now the *RT-specific instantiation detail* and
+  needs a v0.3 redraft to fully integrate the ontology layer (already
+  flagged at the top of v0.2).
+- Workspace gets 11 `:Concept` nodes (the ontology) plus typed edges plus
+  agent `REASONS_AGAINST → :Concept` and module `IMPLEMENTS → :Concept`
+  wiring.
+
+---
+
+## ADR-011 — VoyageAI embeddings for ontology layer (dual-embedding pattern)
+
+**Workspace ID:** `861b3f7e-639c-4478-a9c8-6c08ee9da3d1`
+**Date:** 2026-04-27 17:03 UTC
+**Status:** Active · empirically confirmed by ADR-012
+**Tags:** embedding, voyage, ontology, vendor-choice
+
+### Context
+ADR-010 made FalkorDB the ontology layer. The ontology and discovery flow
+both depend on embedding quality. What model?
+
+### Decision
+**VoyageAI** is the production embedding provider for the Virtual Marker
+ontology layer:
+- **`voyage-3-large` (1024-d)** for stored ontology concept embeddings
+- **`voyage-code-3`** for substrate discovery-flow schema matching (subject
+  to ADR-012's note that this should be empirically tested before Phase 2
+  ships)
+- **Jina Code v2 (768-d)** retained as the workspace-wide recall column on
+  every `:Concept` node — **dual-embedding pattern**
+
+### Reasoning (and the local-only tension)
+Considered the recorded local-only LLM preference
+(`feedback_local_only.md`). Concluded the local-only rationale (price,
+security, predictability) was about **LLM inference**, not embeddings.
+Embeddings are dramatically cheaper than LLM calls, are stored once with no
+recurring API dependency on the hot path, and the security concern (data
+leaving the perimeter) applies only to the discovery flow (customer schema
+metadata), which is mitigated by the `local_embedder=true` config flag.
+
+### Why dual-embedding?
+The existing `:Concept` nodes already had `embedding` (Jina 768-d) for
+workspace-wide `server.recall()` compatibility. Adding `voyage_embedding`
+(1024-d) for VM-production ontology recall preserves both:
+- Cross-workspace semantic recall (Jina 768) — `server.recall()` works
+- VM-production ontology recall (Voyage 1024) — better quality on hot path
+
+### Implementation notes
+- API key sourced from existing `/home/darthship/code/cao-agent-platform/.env`
+  (triple-replicated, primary). **TODO:** provision a dedicated
+  `responsible-technology` VoyageAI key for billing/rate-limit isolation.
+- `local_embedder=true` config flag swaps to a self-hosted embedder for
+  security-sensitive customers.
+
+### Consequences
+- 11 `:Concept` nodes get a second `voyage_embedding` property.
+- Production code uses custom Cypher with `vec.cosineDistance()` over
+  `voyage_embedding` for ontology recall.
+- Eventually (Phase 2+) the production system can drop the Jina embedding
+  from `:Concept` nodes if cross-workspace recall is no longer needed.
+
+---
+
+## ADR-012 — Empirical confirmation: voyage-finance-2 rejected
+
+**Workspace ID:** `59a70541-df2b-4d76-84a4-36223f5485f9`
+**Date:** 2026-04-27 17:09 UTC
+**Status:** Active · confirms ADR-011
+**Tags:** embedding, voyage, ontology, empirical, rejected-alternative
+
+### Context
+Travis (2026-04-27): *"given the financial matter, choose the right
+embedding model."* The intuitive answer was `voyage-finance-2` —
+VoyageAI's domain-specialised model trained on financial documents. Tested
+empirically before committing.
+
+### Decision
+**Confirmed `voyage-3-large` as the production ontology embedding model**
+after empirical head-to-head comparison with `voyage-finance-2`.
+`voyage-finance-2` underperforms severely on responsible-gambling /
+personal-line-of-credit semantic queries despite its "finance" naming.
+
+### Empirical evidence
+Re-embedded all 11 `:Concept` nodes with `voyage-finance-2` and ran 7
+representative smoke-test queries side-by-side against `voyage-3-large`.
+
+| Query | finance-2 result | voyage-3-large result |
+|---|---|---|
+| changes to a credit limit over time | Binding (d=**0.96**) ✗ | **LimitEvent (0.31)** ✓ |
+| universal identity of a verified bettor | Person ✓ | Person ✓ |
+| rules that decide whether to authorise a wager | ComplianceCase (**0.98**) ✗ | RiskSignal (0.52) (~Rule) |
+| where a wager is placed | LimitEvent (**0.95**) ✗ | **Drawdown (0.51)** ✓ |
+| regulator-defensible audit trail of credit decisioning | Binding (**1.01**) ✗ | **LimitEvent (0.44)** ✓ |
+| compulsive gambling patterns | RiskSignal ✓ | RiskSignal ✓ |
+| facility utilisation and outstanding balance | CreditFacility ✓ | CreditFacility ✓ |
+
+`voyage-finance-2` returned cosine distances near 1.0 (essentially "no
+semantic match") on **4 of 7 queries** that `voyage-3-large` answered
+correctly with distances 0.3-0.5.
+
+### Reasoning
+Likely explanation: `voyage-finance-2`'s training corpus skews to
+**corporate-finance** documents (10-Ks, earnings calls, equity research,
+bond ratings). Our domain is **BNPL / consumer-line-of-credit /
+responsible-gambling regulation** — much closer to what general-purpose
+models see in their consumer-finance and gambling-news training mix than
+to what a traditional-finance specialist sees. **Domain specialisation
+can hurt when the specialty doesn't overlap the actual use case.**
+
+### Methodological lesson (the durable takeaway)
+> **Do not trust domain-name match. Run head-to-head smoke tests with
+> representative queries before committing to a model.**
+
+This took ~5 minutes and saved us from shipping a worse model. The same
+applies to `voyage-code-3` for discovery: should be empirically tested
+against a representative set of customer schema columns vs `voyage-3-large`
+before the discovery flow ships in Phase 2.
+
+### Regulator-facing benefit
+"We chose embedding model X after empirical comparison with the
+alternatives, with these specific tests" is a much stronger answer than
+"we picked finance-2 because it had finance in the name."
+
+### Consequences
+- `voyage_embedding` on all 11 `:Concept` nodes restored to
+  `voyage-3-large` vectors.
+- `voyage-finance-2` recorded as a **tested-and-rejected** alternative —
+  do not revisit without new evidence.
+- Open question added to `ontology-driven-architecture.md` §10: empirically
+  test `voyage-code-3` vs `voyage-3-large` for schema matching before
+  Phase 2 discovery flow ships.
+
+---
+
+# Settled Choices Appendix
+
+These are smaller technology and tactical choices that were resolved at
+defaults during the ship-fast scoping (ADR-008). Not full ADRs because
+none of them required head-to-head deliberation, but recorded here so
+future-you knows what was picked and where.
+
+All resolved 2026-04-27.
+
+| ID | Choice | Resolution | Resolver |
+|---|---|---|---|
+| oq-i2c-card-model | i2c card model | one i2c card per person | Brook (via Travis) — see ADR-007 |
+| oq-i2c-bin-sponsor | BIN sponsor | Cross River (Sightline pattern) | Travis (ship-fast default) |
+| oq-i2c-fraud-overlap | Fraud-engine overlap | Both run in parallel: i2c=fraud, VM=responsible-gambling. Either can decline. | Travis |
+| oq-i2c-webhook-sla | Decisioning webhook P99 SLA | Target P99 ≤ 200ms VM-side; confirm with i2c during integration | Travis |
+| oq-i2c-merchant-model | Operators as merchants | Each operator a separate MID (chargeback isolation + per-operator analytics) | Travis |
+| oq-i2c-kyc-flow | KYC ownership | i2c orchestrates KYC providers; VM consumes verified events as identity master | Travis |
+| oq-i2c-settlement | Settlement & chargeback model | Cross River default unless commercial terms dictate | Travis |
+| oq-event-bus | Event bus technology | **Phase 1: Postgres outbox + LISTEN/NOTIFY** (no broker). Phase 2: Redpanda | Travis |
+| oq-feature-online | Online feature store | DragonflyDB (Redis-compatible, predictable tail latency) | Travis |
+| oq-feature-offline | Offline feature store | Parquet on S3 + DuckDB for ad-hoc | Travis |
+| oq-vault | Secret/PII vault | AWS KMS + AWS Secrets Manager | Travis |
+| oq-language | Application language | **Go** (regulated-fintech default; large hiring pool) | Travis |
+| oq-hosting | Hosting | **AWS us-east-1** (US gaming familiarity; Cross River + i2c patterns) | Travis |
+| oq-oltp | OLTP database | Postgres (managed: RDS/Aurora). Citus only if/when sharding required | Travis |
+| oq-schema-registry | Schema registry | Phase 1: not needed. Phase 2: Apicurio when broker introduced | Travis |
+| oq-agent-runtime | Agent runtime/model | Local Qwen3.6 for prototyping; production model TBD when agent layer ships | Travis |
+| oq-service-boundary | Service boundary at MVP | Modular monolith (single Go service); peel `credit-engine` only if latency demands | Travis |
+
+---
+
+# Lessons Learned
+
+Durable methodological lessons accumulated during this engagement.
+Re-read these before making the equivalent decision on the next project.
+
+### L1 — Don't trust domain-name match without empirical testing
+*(from ADR-012)* `voyage-finance-2` had "finance" in the name and is a
+real, well-trained model — but its training corpus (corporate finance) did
+not overlap our domain (consumer credit + gambling regulation). A 5-minute
+head-to-head test saved us from shipping a worse model. Apply this
+discipline to any vendor-named-with-domain-affinity choice.
+
+### L2 — Read the spec before proposing the architecture
+*(from ADR-002)* ADR-001 was made spec-blind and proposed an EDW-rejection
+posture against a strawman EDW. The actual spec was event-sourced OLTP — a
+defensible substrate that did not need rejection. Always read what already
+exists before proposing the alternative.
+
+### L3 — Frame architecture as the active verb, not the passive nouns
+*(from ADR-003)* Travis's distillation ("system that regulates betting
+based on risk/spend features") sharpened a 8-domain spec into a control
+loop. The verb framing surfaced the missing centre (feature store) that
+the noun framing had obscured. Always ask: what is the active question
+this system has to answer?
+
+### L4 — Agents are regulator-friendly only via shared audit schema
+*(from ADR-005, ADR-009)* The Tier-3 LLM-agent layer is defensible to a
+regulator only because every agent action ends up in `credit.limit_event`
+with the **same shape** as a rules-engine action. Without the shared
+schema, agents are a compliance liability. Apply this pattern to any
+agent-meets-regulated-system design.
+
+### L5 — Don't ship agents without ground-truth examples
+*(from ADR-009)* Phase 2a (first agent) starts only after Phase 1 has
+produced ~100 manually-underwritten decisions. Those become the few-shot
+examples and the quality bar. Shipping agents without ground truth is the
+standard agentic-failure mode.
+
+### L6 — Local-only is about LLM inference, not embeddings
+*(from ADR-011)* The recorded local-only preference
+(`feedback_local_only.md`) was about price/security/predictability of LLM
+inference. Embeddings are a different cost profile (cents/year vs
+dollars/hour), have different security mitigations, and can be cloud-vendor
+without violating the spirit of the preference. Don't apply preferences
+mechanically across distinct cost surfaces.
+
+### L7 — Refine, don't supersede, until proven wrong
+*(throughout)* Most ADRs in this log refine prior ones rather than
+supersede them. ADR-001's strategic positioning still holds; ADR-002,
+ADR-006, and ADR-010 all add detail without invalidating. Reserve
+`Superseded by` for cases where the prior reasoning is *wrong*, not where
+it is *incomplete*.
+
+---
+
+# How to Add a New Decision
+
+1. **Make the call.** Identify alternatives, weigh them, pick one.
+2. **Record to FalkorDB workspace** via the MCP tool or direct-Python
+   fallback:
+   ```python
+   server.record_decision(
+       summary="<one-sentence conclusion>",
+       rationale="<why this and not alternatives>",
+       workspace="responsible-technology",
+       tags=["..."],
+       thoughts="<full reasoning chain + alternatives considered>",
+       thoughts_summary="<2-3 sentence digest>",
+       supersedes=None,  # or prior decision UUID if invalidating
+   )
+   ```
+3. **Regenerate this file** by re-running the dump + render pipeline.
+4. **Update the cross-references** in `architecture.md`,
+   `agent-flow.md`, or `ontology-driven-architecture.md` if the new
+   decision touches those.
+5. **If the new decision invalidates a prior one**, set `supersedes` to
+   the prior decision's UUID and update the prior ADR's status here to
+   `Superseded by ADR-NNN`.

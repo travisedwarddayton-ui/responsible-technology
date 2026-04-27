@@ -1,0 +1,42 @@
+---
+title: "Virtual Marker™ — Hot Path Sequence (Authorization Decisioning)"
+---
+sequenceDiagram
+    autonumber
+
+    actor Bettor as 👤 Bettor
+    participant POS as Operator POS<br/>(e.g. DraftKings)
+    participant Network as Card Network<br/>(Visa/MC)
+    participant I2C as i2c Inc.<br/>(issuer-processor)
+    participant VM as Virtual Marker<br/>/decision webhook
+    participant DF as Feature Store<br/>(DragonflyDB)
+    participant PG as Postgres<br/>(facility, limit_event)
+    participant Ledger as i2c<br/>Transaction Ledger
+
+    Bettor->>+POS: place wager
+    POS->>+Network: authorise $X on card
+    Network->>+I2C: route auth request
+    par Fraud check (i2c-side)
+        I2C->>I2C: i2c fraud engine<br/>(250+ rules)
+    and Responsible-gambling check (VM-side)
+        I2C->>+VM: POST /decision<br/>{person, amount, merchant}
+        VM->>+DF: get_features(person_id)
+        DF-->>-VM: feature vector (~5ms)
+        VM->>VM: Tier 1 — hard limits (~1ms)
+        VM->>VM: Tier 2 — rules DSL (~10ms)
+        Note over VM: Tier 3 (LLM agent)<br/>is Phase 2 only
+        VM->>+PG: write credit.limit_event<br/>if rule mutated limit
+        PG-->>-VM: ack
+        VM-->>-I2C: { approve, max_amount, decision_id }
+    end
+    I2C-->>-Network: approve / decline
+    Network-->>-POS: result
+    POS-->>-Bettor: wager confirmed
+    I2C->>+Ledger: post transaction<br/>(if approved)
+    Ledger-->>-I2C: posted
+    I2C->>+VM: webhook 'transaction.posted'<br/>{txn_id, person, amount, merchant}
+    VM->>PG: insert credit.drawdown
+    VM->>DF: update rolling features<br/>(stakes_24h, etc.)
+    VM-->>-I2C: 200 OK
+
+    Note over VM,PG: P99 budget end-to-end<br/>≤ 200ms (VM-side)

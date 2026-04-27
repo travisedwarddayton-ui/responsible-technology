@@ -1,0 +1,791 @@
+# Virtual Marker™ spec requirements — derived from
+# 'VIRTUAL MARKER™ — RT CAPITAL PARTNERS' Data Architecture Specification
+# (Brook Negussie, RT Capital Partners), all 19 pages.
+#
+# Each entry becomes a :SpecRequirement node in FalkorDB.
+# Edges:
+#   (table)        -[:BELONGS_TO]->   (domain)
+#   (table)        -[:REALIZES]->     (:Concept)         where the spec table
+#                                                         maps onto our 11-concept
+#                                                         agent-facing ontology
+#   (event_topic)  -[:EMITTED_FROM]-> (table)            where derivable
+#
+# This is the regulator-facing answer to "are you implementing the spec?"
+# A single Cypher query enumerates compliance with §2 + §3 + §6 + §7 + §8 + §9.
+
+defaults:
+  workspace: responsible-technology
+
+# ─────────────────────────────────────────────────────────────────────
+# §2  THE EIGHT CORE DATA DOMAINS
+# ─────────────────────────────────────────────────────────────────────
+
+domains:
+  - id: D1
+    name: Identity & KYC
+    type: master_record
+    owns: Verified person, sanctions/PEP status, age & jurisdiction proofs.
+    spec_section: "§2 (1)"
+
+  - id: D2
+    name: Wallet & Ledger
+    type: money
+    owns: Double-entry ledger of all credits, debits, holds and settlements.
+    spec_section: "§2 (2)"
+
+  - id: D3
+    name: Credit Engine
+    type: risk
+    owns: Credit line, utilisation, limit history, real-time decisioning.
+    spec_section: "§2 (3)"
+
+  - id: D4
+    name: Platform Bindings
+    type: portability
+    owns: Mapping of one wallet to many operator platforms.
+    spec_section: "§2 (4)"
+
+  - id: D5
+    name: Transactions & Activity
+    type: behaviour
+    owns: Every bet, deposit, withdrawal, login, device fingerprint.
+    spec_section: "§2 (5)"
+
+  - id: D6
+    name: Responsible Play
+    type: welfare
+    owns: Limits, self-exclusions, affordability, harm signals.
+    spec_section: "§2 (6)"
+
+  - id: D7
+    name: Compliance & Audit
+    type: regulator
+    owns: Immutable audit log, SAR/STR cases, data-subject requests.
+    spec_section: "§2 (7)"
+
+  - id: D8
+    name: Reference & Config
+    type: control
+    owns: Operators, products, jurisdictions, policy rules, feature flags.
+    spec_section: "§2 (8)"
+
+
+# ─────────────────────────────────────────────────────────────────────
+# §3  DATA SET SPECIFICATIONS — TABLES
+# ─────────────────────────────────────────────────────────────────────
+
+tables:
+
+  # — D1 Identity & KYC —
+  - id: T_IDENTITY_PERSON
+    table_name: identity.person
+    domain_id: D1
+    realises_concept: Person
+    spec_section: "§3.1"
+    summary: >
+      Single source of truth for who a customer is. All other domains
+      reference person_id; nothing references operator-specific usernames.
+    fields_key:
+      - person_id (UUID, PK; stable across operators)
+      - legal_first_name (string, AES-256 at rest)
+      - legal_last_name (string, AES-256 at rest)
+      - date_of_birth (date)
+      - national_id_hash (string, SHA-256 + salt; raw never stored)
+      - country_of_residence (ISO-3166)
+      - jurisdiction_code (string, drives jurisdictional rules engine)
+      - kyc_tier (enum: tier_0|1|2|3 enhanced DD)
+      - kyc_status (enum: pending|verified|rejected|expired)
+      - kyc_verified_at, kyc_expires_at (timestamps)
+      - pep_flag, sanctions_flag (boolean)
+      - risk_rating (enum: low|medium|high|prohibited)
+
+  - id: T_IDENTITY_DOCUMENT
+    table_name: identity.document
+    domain_id: D1
+    realises_concept: Person
+    spec_section: "§3.1"
+    summary: KYC documents (passport, licence, etc.) with verification metadata. Hashed; raw stored only in HSM-backed vault.
+    fields_key:
+      - document_id (UUID, PK)
+      - person_id (UUID FK)
+      - document_type (enum: passport|drivers_licence|national_id|utility_bill)
+      - document_country (ISO-3166)
+      - document_number_hash (string)
+      - expiry_date (date)
+      - verification_provider (string; e.g. Onfido, Jumio, Veriff)
+      - verification_score (decimal 0.0-1.0)
+      - liveness_passed (boolean)
+
+  - id: T_IDENTITY_DEVICE
+    table_name: identity.device
+    domain_id: D1
+    realises_concept: Person
+    spec_section: "§3.1"
+    summary: Device fingerprints bound to person for fraud + RG signals.
+    fields_key:
+      - device_id (UUID, PK)
+      - person_id (UUID FK)
+      - device_fingerprint (string; FingerprintJS or equivalent)
+      - ip_address_hash (string, privacy-preserving)
+      - geo_country (ISO-3166)
+      - user_agent (string)
+      - first_seen_at, last_seen_at (timestamps)
+      - trust_score (decimal 0.0-1.0)
+
+  # — D2 Wallet & Ledger —
+  - id: T_WALLET_ACCOUNT
+    table_name: wallet.account
+    domain_id: D2
+    realises_concept: null   # GAP: no :Concept Wallet/Account in v1 ontology
+    spec_section: "§3.2"
+    summary: Per-person money account. account_type ∈ {cash, credit, bonus, reserve, suspense}. Cached balance reconciled hourly from ledger.
+    fields_key:
+      - account_id (UUID, PK)
+      - person_id (UUID FK)
+      - account_type (enum)
+      - currency (ISO-4217; one currency per account)
+      - balance (decimal 18,4; cached, reconciled hourly)
+      - available_balance (decimal 18,4; balance minus active holds)
+      - status (enum: active|frozen|closed)
+
+  - id: T_WALLET_LEDGER_ENTRY
+    table_name: wallet.ledger_entry
+    domain_id: D2
+    realises_concept: null   # GAP: no :Concept LedgerEntry
+    spec_section: "§3.2"
+    summary: >
+      Strict double-entry, append-only. Every value movement writes two
+      rows. Corrections are reversing entries, never UPDATEs.
+    fields_key:
+      - entry_id (UUID, PK)
+      - transaction_id (UUID; groups debit/credit pair)
+      - account_id (UUID FK)
+      - direction (enum: debit|credit)
+      - amount (decimal 18,4; always positive)
+      - currency (ISO-4217; must match account currency)
+      - entry_type (enum: deposit|withdrawal|bet_stake|bet_payout|credit_drawdown|credit_repayment|fee|adjustment|reversal)
+      - reference_type, reference_id (links to bet, deposit_request, credit_facility)
+      - operator_id (UUID FK)
+      - posted_at (immutable), effective_at (business)
+
+  - id: T_WALLET_HOLD
+    table_name: wallet.hold
+    domain_id: D2
+    realises_concept: null
+    spec_section: "§3.2"
+    summary: Auth-time holds for pending bets / withdrawals / risk reviews.
+    fields_key:
+      - hold_id (UUID, PK)
+      - account_id (UUID FK)
+      - amount (decimal 18,4)
+      - reason (enum: pending_bet|pending_withdrawal|risk_review|aml_review)
+      - expires_at, released_at (timestamps)
+
+  # — D3 Credit Engine —
+  - id: T_CREDIT_FACILITY
+    table_name: credit.facility
+    domain_id: D3
+    realises_concept: CreditFacility
+    spec_section: "§3.3"
+    summary: The heart of Virtual Marker. One row per person; current_limit mutable in real time.
+    fields_key:
+      - facility_id (UUID, PK)
+      - person_id (UUID FK)
+      - status (enum: pending|active|suspended|frozen|closed)
+      - currency (ISO-4217)
+      - origination_limit (decimal 18,4; at issue)
+      - current_limit (decimal 18,4; live, mutable)
+      - available_credit (decimal 18,4; current_limit minus outstanding)
+      - outstanding_balance (decimal 18,4)
+      - utilisation_pct (decimal 5,2)
+      - apr (decimal 5,2)
+      - repayment_terms_days (int)
+      - affordability_score (int 0-100; refreshed each material event)
+      - last_reviewed_at, next_review_due (timestamps)
+
+  - id: T_CREDIT_LIMIT_EVENT
+    table_name: credit.limit_event
+    domain_id: D3
+    realises_concept: LimitEvent
+    spec_section: "§3.3"
+    summary: >
+      Append-only audit of every change to current_limit. The audit trail
+      regulators ask for. ADR-014 means rule_id points at :Rule.id in
+      FalkorDB rather than a Postgres credit.rule row.
+    fields_key:
+      - event_id (UUID, PK)
+      - facility_id (UUID FK)
+      - previous_limit, new_limit, delta (decimal 18,4)
+      - change_type (enum: increase|decrease|freeze|unfreeze|revoke|reinstate)
+      - trigger_source (enum: rules_engine|manual_underwriter|customer_request|regulator_order|self_exclusion)
+      - rule_id (UUID FK to :Rule in FalkorDB if automated)
+      - actor_id (UUID; underwriter or system identifier)
+      - reason_code (string; e.g. AFFORD_BREACH, VELOCITY_SPIKE)
+      - reason_narrative (text; free-text justification)
+      - effective_at, created_at (timestamps)
+
+  - id: T_CREDIT_DRAWDOWN
+    table_name: credit.drawdown
+    domain_id: D3
+    realises_concept: Drawdown
+    spec_section: "§3.3"
+    summary: Each instance of credit being used to fund activity.
+    fields_key:
+      - drawdown_id (UUID, PK)
+      - facility_id (UUID FK)
+      - amount (decimal 18,4)
+      - operator_id (UUID FK; where drawn)
+      - bet_id (UUID; nullable)
+      - drawn_at, repaid_at (timestamps)
+
+  - id: T_CREDIT_RULE
+    table_name: credit.rule
+    domain_id: D3
+    realises_concept: Rule
+    spec_section: "§3.3"
+    summary: >
+      v0 spec placed declarative rules in Postgres jsonb. ADR-014
+      *supersedes this*: rules now live as :Rule nodes in FalkorDB with
+      typed edges (READS, MUTATES, CARRIES, GOVERNED_BY, CITES).
+      This row remains in the spec for historical reference; the
+      FalkorDB graph is the live source of truth.
+    fields_key:
+      - rule_id (UUID, PK)
+      - rule_name (string)
+      - rule_type (enum: increase|decrease|freeze|block_drawdown)
+      - condition_json (jsonb DSL — replaced by :Rule.condition_dsl in graph)
+      - action_json (jsonb)
+      - priority (int)
+      - active (boolean — replaced by :Rule.status in graph)
+    superseded_by: ADR-014 (rules live in FalkorDB)
+
+  # — D4 Platform Bindings —
+  - id: T_PLATFORM_OPERATOR
+    table_name: platform.operator
+    domain_id: D4
+    realises_concept: Operator
+    spec_section: "§3.4"
+    summary: Each onboarded operator platform.
+    fields_key:
+      - operator_id (UUID, PK)
+      - operator_name (string)
+      - operator_type (enum: sportsbook|casino|exchange|lottery|fantasy|poker)
+      - jurisdiction_code (string; operator's regulator)
+      - api_endpoint (string)
+      - webhook_secret_id (UUID; reference to vault)
+      - status (enum: onboarding|live|suspended|offboarded)
+
+  - id: T_PLATFORM_BINDING
+    table_name: platform.binding
+    domain_id: D4
+    realises_concept: Binding
+    spec_section: "§3.4"
+    summary: >
+      One row = one wallet authorised on one operator. Heart of portability.
+      Revoking a binding is instantaneous via the deny-list cache.
+    fields_key:
+      - binding_id (UUID, PK)
+      - person_id (UUID FK)
+      - operator_id (UUID FK)
+      - operator_player_id (string; their internal player ID)
+      - binding_token (string; signed JWT presented on every API call)
+      - scopes (string[]; e.g. ['read_balance','authorise_bet','settle','draw_credit'])
+      - status (enum: active|suspended|revoked)
+      - per_operator_limit (decimal 18,4; optional ceiling)
+      - bound_at, last_used_at, revoked_at (timestamps)
+      - revocation_reason (string)
+
+  # — D5 Transactions & Activity —
+  - id: T_ACTIVITY_BET
+    table_name: activity.bet
+    domain_id: D5
+    realises_concept: null   # GAP: no :Concept Bet/Wager
+    spec_section: "§3.5"
+    summary: Every bet across every operator. Feature-store input.
+    fields_key:
+      - bet_id (UUID, PK)
+      - person_id, operator_id, binding_id (UUID FKs)
+      - product_type (enum: sports|casino|live|lottery|poker)
+      - market (string; e.g. EPL_match_winner)
+      - stake (decimal 18,4)
+      - potential_payout (decimal 18,4)
+      - odds (decimal 10,4)
+      - funding_source (enum: cash|credit|bonus|mixed)
+      - credit_drawn (decimal 18,4)
+      - status (enum: pending|won|lost|void|cashout)
+      - placed_at, settled_at (timestamps)
+
+  - id: T_ACTIVITY_DEPOSIT
+    table_name: activity.deposit
+    domain_id: D5
+    realises_concept: null
+    spec_section: "§3.5"
+    summary: Mirror schema with activity.withdrawal.
+    fields_key:
+      - id, person_id, operator_id, payment_method, amount, currency, status, requested_at, completed_at, source_account_hash
+
+  - id: T_ACTIVITY_WITHDRAWAL
+    table_name: activity.withdrawal
+    domain_id: D5
+    realises_concept: null
+    spec_section: "§3.5"
+    summary: Mirror of activity.deposit + destination_account_hash + aml_review_id.
+    fields_key:
+      - id, person_id, operator_id, payment_method, amount, currency, status, requested_at, completed_at, source_account_hash, destination_account_hash, aml_review_id
+
+  - id: T_ACTIVITY_SESSION
+    table_name: activity.session
+    domain_id: D5
+    realises_concept: null
+    spec_section: "§3.5"
+    summary: Per-session aggregates feeding RG harm signals.
+    fields_key:
+      - session_id (UUID, PK)
+      - person_id, operator_id, device_id (UUID FKs)
+      - started_at, ended_at (timestamps)
+      - duration_seconds (int)
+      - bets_placed (int)
+      - net_position (decimal 18,4; profit/loss this session)
+
+  # — D6 Responsible Play —
+  - id: T_RG_PLAYER_LIMITS
+    table_name: rg.player_limits
+    domain_id: D6
+    realises_concept: null   # GAP
+    spec_section: "§3.6"
+    summary: >
+      Player- or operator- or regulator-set spending/time limits. Cooling-
+      off enforced on decreases (the limit doesn't apply until the cooling-
+      off window passes, but the decrease takes effect immediately).
+    fields_key:
+      - limit_id (UUID, PK)
+      - person_id (UUID FK)
+      - scope (enum: global|per_operator|per_product)
+      - operator_id (UUID FK; nullable for global)
+      - limit_type (enum: deposit_daily|deposit_weekly|deposit_monthly|loss_daily|loss_weekly|loss_monthly|session_duration|wager_daily)
+      - limit_value (decimal 18,4)
+      - currency (ISO-4217)
+      - set_by (enum: player|operator|regulator|system)
+      - effective_from, effective_to (timestamps)
+
+  - id: T_RG_SELF_EXCLUSION
+    table_name: rg.self_exclusion
+    domain_id: D6
+    realises_concept: null   # GAP
+    spec_section: "§3.6"
+    summary: Self-exclusions, including platform-wide and GAMSTOP-equivalent.
+    fields_key:
+      - exclusion_id (UUID, PK)
+      - person_id (UUID FK)
+      - scope (enum: single_operator|platform_wide|gamstop_equivalent)
+      - operator_id (UUID FK; nullable)
+      - duration (string; ISO 8601 or 'permanent')
+      - started_at, ends_at (timestamps; ends_at nullable for permanent)
+      - reason_category (enum: voluntary|regulator_imposed|provider_initiated)
+
+  - id: T_RG_AFFORDABILITY_ASSESSMENT
+    table_name: rg.affordability_assessment
+    domain_id: D6
+    realises_concept: null   # GAP
+    spec_section: "§3.6"
+    summary: Open-banking / declared-income / document-verified affordability assessments.
+    fields_key:
+      - assessment_id (UUID, PK)
+      - person_id (UUID FK)
+      - assessment_type (enum: open_banking|declared_income|document_verified|enhanced)
+      - disposable_income_band (enum: <500|500-1000|1000-2500|2500-5000|>5000)
+      - data_source (string; e.g. TrueLayer, Plaid, payslip upload)
+      - valid_until (timestamp; triggers re-assessment)
+
+  - id: T_RG_HARM_SIGNAL
+    table_name: rg.harm_signal
+    domain_id: D6
+    realises_concept: RiskSignal
+    spec_section: "§3.6"
+    summary: >
+      Computed feature store of harm indicators. Updated by streaming
+      pipeline; consumed by Credit Engine and RG case-management UI.
+    fields_key:
+      - signal_id (UUID, PK)
+      - person_id (UUID FK)
+      - signal_type (enum: loss_chasing|velocity_spike|night_play_increase|declined_card_retry|limit_breach_attempts|session_length_anomaly)
+      - severity (enum: info|low|medium|high|critical)
+      - score (decimal 5,2; 0.0-1.0)
+      - window_start, window_end (timestamps)
+      - features_json (jsonb; underlying feature values)
+      - actioned (boolean)
+      - action_taken (string; reference to limit_event or contact action)
+
+  # — D7 Compliance & Audit —
+  - id: T_AUDIT_EVENT_LOG
+    table_name: audit.event_log
+    domain_id: D7
+    realises_concept: null   # GAP
+    spec_section: "§3.7"
+    summary: >
+      Cryptographically chained, append-only audit log. Hash of row N
+      includes hash of row N-1. Tampering detectable by re-hashing.
+      Daily merkle roots written to S3 with Object Lock.
+    fields_key:
+      - log_id (UUID, PK)
+      - sequence_no (bigint; monotonic, no gaps)
+      - actor_type (enum: customer|operator|underwriter|system|regulator)
+      - actor_id (string)
+      - action (string; e.g. CREDIT_LIMIT_DECREASE)
+      - resource_type (string; e.g. credit.facility)
+      - resource_id (UUID)
+      - payload_hash (string; SHA-256 of full payload)
+      - previous_hash (string; chains to prior row)
+      - row_hash (string; hash of this row including previous_hash)
+      - occurred_at (timestamp)
+
+  - id: T_COMPLIANCE_CASE
+    table_name: compliance.case
+    domain_id: D7
+    realises_concept: ComplianceCase
+    spec_section: "§3.7"
+    summary: AML, fraud, and welfare cases (SAR/STR included).
+    fields_key:
+      - case_id (UUID, PK)
+      - person_id (UUID FK)
+      - case_type (enum incl. SAR, STR)
+      - severity, opened_at, opened_by, status, narrative
+      - supporting_evidence_refs (list)
+      - closed_at, regulator_filed_at, regulator_reference
+
+  - id: T_COMPLIANCE_DSR
+    table_name: compliance.dsr
+    domain_id: D7
+    realises_concept: null   # GAP — Data Subject Request not in v1 ontology
+    spec_section: "§3.7"
+    summary: GDPR / equivalent rights tracking (access, rectification, erasure, portability, restriction).
+    fields_key:
+      - dsr_id (UUID, PK)
+      - person_id (UUID FK)
+      - request_type (enum: access|rectification|erasure|portability|restriction)
+      - submitted_at, sla_due_at, fulfilled_at (timestamps)
+      - response_artefact_ref (string)
+
+  # — D8 Reference & Config —
+  - id: T_REF_JURISDICTIONS
+    table_name: ref.jurisdictions
+    domain_id: D8
+    realises_concept: Jurisdiction
+    spec_section: "§3.8"
+    summary: Slowly-changing dimension; versioned with effective_from / effective_to.
+
+  - id: T_REF_CURRENCIES
+    table_name: ref.currencies
+    domain_id: D8
+    realises_concept: null
+    spec_section: "§3.8"
+    summary: ISO-4217 currency reference data, versioned.
+
+  - id: T_REF_PRODUCTS
+    table_name: ref.products
+    domain_id: D8
+    realises_concept: null
+    spec_section: "§3.8"
+    summary: Operator-product reference (sportsbook, casino, etc.).
+
+  - id: T_REF_OPERATOR_CONTRACTS
+    table_name: ref.operator_contracts
+    domain_id: D8
+    realises_concept: null
+    spec_section: "§3.8"
+    summary: Per-operator contractual terms, versioned.
+
+  - id: T_REF_POLICY_RULES
+    table_name: ref.policy_rules
+    domain_id: D8
+    realises_concept: Rule
+    spec_section: "§3.8"
+    summary: Policy rules — per ADR-014 lives in FalkorDB as :Rule with overrides via :RuleOverride.
+
+  - id: T_REF_FEATURE_FLAGS
+    table_name: ref.feature_flags
+    domain_id: D8
+    realises_concept: null
+    spec_section: "§3.8"
+    summary: Feature flags for gradual rollout (e.g. rt_capital.exclusivity = single_operator).
+
+
+# ─────────────────────────────────────────────────────────────────────
+# §6  RESPONSIBLE TECHNOLOGY PRINCIPLES
+# ─────────────────────────────────────────────────────────────────────
+
+principles:
+  - id: P1
+    name: Lawful Basis Tagging
+    spec_section: "§6.1"
+    description: >
+      Every column in every table carries metadata: lawful_basis (consent |
+      contract | legal_obligation | legitimate_interest), purpose,
+      retention_days, encryption_at_rest. Enforced through a data
+      catalogue (DataHub, Collibra) — code cannot create a column without
+      the tags.
+
+  - id: P2
+    name: Purpose Binding
+    spec_section: "§6.2"
+    description: >
+      Marketing pipelines cannot read identity.document. Underwriting
+      pipelines cannot read marketing.engagement. Row-level security in
+      the warehouse + column masking enforce this. Welfare data (rg.*) is
+      its own security boundary — auditors and regulators have read
+      access; commercial teams do not.
+
+  - id: P3
+    name: Welfare Pre-empts Commerce
+    spec_section: "§6.3"
+    description: >
+      The Decision Service evaluates Responsible Play rules before
+      commercial credit rules. A self-exclusion always wins over a
+      'good standing increase'. Ordering is enforced in code and tested.
+
+  - id: P4
+    name: Right to Explanation
+    spec_section: "§6.4"
+    description: >
+      Every automated decline, freeze or limit change must be reproducible.
+      credit.limit_event stores rule_id + feature snapshot + policy version.
+      Given any limit_event we can reconstruct exactly why the system acted.
+      In the FalkorDB-rules architecture this is mechanical: backward
+      Cypher traversal LimitEvent → Rule → Concept → ReasonCode → Reference.
+
+  - id: P5
+    name: Immutable Audit Log
+    spec_section: "§6.5"
+    description: >
+      audit.event_log is hash-chained. Tampering detectable by re-hashing.
+      Daily merkle roots written to S3 with Object Lock.
+
+  - id: P6
+    name: Data Minimisation by Default
+    spec_section: "§6.6"
+    description: >
+      Raw national IDs and document numbers live only in an HSM-backed
+      vault. The relational warehouse only sees hashes. Free-text fields
+      are limited; analysts work on derived features, not raw payloads.
+
+
+# ─────────────────────────────────────────────────────────────────────
+# §5.2  STANDARDISED OPERATOR API
+# ─────────────────────────────────────────────────────────────────────
+
+api_endpoints:
+  - id: API_AUTHORISE
+    method: POST
+    path: /v1/wallets/{binding_id}/authorise
+    purpose: Reserve funds for a bet. Synchronous, < 100 ms.
+    spec_section: "§5.2"
+
+  - id: API_SETTLE
+    method: POST
+    path: /v1/wallets/{binding_id}/settle
+    purpose: Commit win/loss after bet resolves.
+    spec_section: "§5.2"
+
+  - id: API_CANCEL
+    method: POST
+    path: /v1/wallets/{binding_id}/cancel
+    purpose: Release a hold (cancelled bet).
+    spec_section: "§5.2"
+
+  - id: API_BALANCE
+    method: GET
+    path: /v1/wallets/{binding_id}/balance
+    purpose: Available credit + cash.
+    spec_section: "§5.2"
+
+  - id: API_REVOKE
+    method: POST
+    path: /v1/wallets/{binding_id}/revoke
+    purpose: Operator-initiated unbind.
+    spec_section: "§5.2"
+
+
+# ─────────────────────────────────────────────────────────────────────
+# §7  CANONICAL EVENT TOPICS (KAFKA)
+# ─────────────────────────────────────────────────────────────────────
+
+event_topics:
+  - id: E_IDENTITY_PERSON_VERIFIED
+    topic: identity.person.verified
+    emitted_when: KYC passes.
+    spec_section: "§7"
+
+  - id: E_IDENTITY_PERSON_RISK_CHANGED
+    topic: identity.person.risk_changed
+    emitted_when: PEP/sanctions update.
+    spec_section: "§7"
+
+  - id: E_WALLET_DEPOSIT_COMPLETED
+    topic: wallet.deposit.completed
+    emitted_when: Funds settled.
+    spec_section: "§7"
+
+  - id: E_WALLET_WITHDRAWAL_COMPLETED
+    topic: wallet.withdrawal.completed
+    emitted_when: Funds out.
+    spec_section: "§7"
+
+  - id: E_WALLET_LEDGER_ENTRY_POSTED
+    topic: wallet.ledger.entry_posted
+    emitted_when: Every double-entry posting.
+    spec_section: "§7"
+
+  - id: E_CREDIT_LIMIT_CHANGED
+    topic: credit.limit.changed
+    emitted_when: Limit mutated. Hot path for portability — operators subscribe.
+    spec_section: "§7"
+
+  - id: E_CREDIT_FACILITY_SUSPENDED
+    topic: credit.facility.suspended
+    emitted_when: Freeze.
+    spec_section: "§7"
+
+  - id: E_CREDIT_DRAWDOWN_POSTED
+    topic: credit.drawdown.posted
+    emitted_when: Credit used.
+    spec_section: "§7"
+
+  - id: E_ACTIVITY_BET_PLACED
+    topic: activity.bet.placed
+    emitted_when: Bet placed (universal stream).
+    spec_section: "§7"
+
+  - id: E_ACTIVITY_BET_SETTLED
+    topic: activity.bet.settled
+    emitted_when: Bet resolved.
+    spec_section: "§7"
+
+  - id: E_ACTIVITY_SESSION_STARTED
+    topic: activity.session.started
+    emitted_when: Session opens.
+    spec_section: "§7"
+
+  - id: E_ACTIVITY_SESSION_ENDED
+    topic: activity.session.ended
+    emitted_when: Session closes.
+    spec_section: "§7"
+
+  - id: E_RG_LIMIT_SET
+    topic: rg.limit.set
+    emitted_when: Player or operator limit change.
+    spec_section: "§7"
+
+  - id: E_RG_SELF_EXCLUSION_ACTIVATED
+    topic: rg.self_exclusion.activated
+    emitted_when: Self-exclusion starts. Triggers cross-operator broadcast.
+    spec_section: "§7"
+
+  - id: E_RG_HARM_SIGNAL_RAISED
+    topic: rg.harm_signal.raised
+    emitted_when: Harm signal computed. Feeds Credit Engine + case mgmt.
+    spec_section: "§7"
+
+  - id: E_PLATFORM_BINDING_CREATED
+    topic: platform.binding.created
+    emitted_when: New binding minted.
+    spec_section: "§7"
+
+  - id: E_PLATFORM_BINDING_REVOKED
+    topic: platform.binding.revoked
+    emitted_when: Binding revoked.
+    spec_section: "§7"
+
+  - id: E_AUDIT_EVENT_RECORDED
+    topic: audit.event.recorded
+    emitted_when: Mirror of audit.event_log.
+    spec_section: "§7"
+
+
+# ─────────────────────────────────────────────────────────────────────
+# §8  RECOMMENDED BUILD SEQUENCE
+# ─────────────────────────────────────────────────────────────────────
+
+build_stages:
+  - id: B1
+    stage_no: 1
+    name: Identity & Wallet
+    spec_section: "§8"
+    description: identity.* and wallet.* domains, ledger correctness, KYC integration. No credit yet.
+    depends_on: []
+
+  - id: B2
+    stage_no: 2
+    name: Single-Operator Credit
+    spec_section: "§8"
+    description: credit.* domain bound to one named operator. Manual underwriting only. Prove the ledger and audit log.
+    depends_on: [B1]
+
+  - id: B3
+    stage_no: 3
+    name: Real-Time Rules Engine
+    spec_section: "§8"
+    description: Stream pipeline + feature store + credit.rule engine. Replace manual underwriting with hot-deployable rules.
+    depends_on: [B2]
+
+  - id: B4
+    stage_no: 4
+    name: Responsible Play Integration
+    spec_section: "§8"
+    description: rg.* domain in front of credit decisions. Affordability assessments. Harm signals.
+    depends_on: [B3]
+
+  - id: B5
+    stage_no: 5
+    name: Multi-Operator Portability
+    spec_section: "§8"
+    description: platform.binding system, standardised operator API, deny-list propagation. Onboard second operator.
+    depends_on: [B4]
+
+  - id: B6
+    stage_no: 6
+    name: Cross-Operator Welfare
+    spec_section: "§8"
+    description: Self-exclusions and harm signals broadcast across all bindings. Single-customer view of risk regardless of where they play.
+    depends_on: [B5]
+
+
+# ─────────────────────────────────────────────────────────────────────
+# §9  OPEN QUESTIONS FOR THE DATA ARCHITECT
+# ─────────────────────────────────────────────────────────────────────
+
+open_decisions:
+  - id: SQ1
+    question: Database choice — PostgreSQL transactional + ClickHouse or BigQuery analytical?
+    spec_recommendation: Postgres + Kafka + Flink + ClickHouse.
+    spec_section: "§9 (1)"
+    status: open
+
+  - id: SQ2
+    question: Multi-currency — one ledger per currency or one with FX conversion?
+    spec_recommendation: Implication for credit.facility design — undecided.
+    spec_section: "§9 (2)"
+    status: open
+
+  - id: SQ3
+    question: Data residency — which jurisdictions require local storage?
+    spec_recommendation: Affects whether identity.* is global or sharded by country.
+    spec_section: "§9 (3)"
+    status: open
+
+  - id: SQ4
+    question: Identity vendor — Onfido vs Jumio vs Veriff?
+    spec_recommendation: Schema is provider-agnostic but valid_until logic depends on vendor.
+    spec_section: "§9 (4)"
+    status: open
+
+  - id: SQ5
+    question: Open banking provider for affordability — TrueLayer (UK/EU), Plaid (US), Stitch (Africa)?
+    spec_recommendation: undecided — likely Plaid for US v1.
+    spec_section: "§9 (5)"
+    status: open
+
+  - id: SQ6
+    question: Audit log backing store — PostgreSQL with hash chain, or QLDB / immutable ledger DB?
+    spec_recommendation: undecided.
+    spec_section: "§9 (6)"
+    status: open

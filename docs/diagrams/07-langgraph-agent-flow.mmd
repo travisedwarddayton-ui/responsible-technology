@@ -1,0 +1,74 @@
+---
+title: "Virtual Marker™ — Tier-3 LangGraph Agent Flow (canonical: Limit-Tuning Agent)"
+---
+flowchart TB
+
+%% =================== TRIGGER ===================
+TRIG(["<b>ENTRY</b> &nbsp;·&nbsp; trigger:<br/>rule flag · underwriter request ·<br/>batch sweep · customer limit-increase request"]):::trigger
+
+%% =================== STATE STORE ===================
+CKPT[("<b>Postgres-backed Checkpointer</b><br/>(LangGraph PostgresSaver)<br/>━━━━━━━━━━━━━━━━━━━━<br/>thread_id = agent_run_id<br/>full state persisted at every node<br/>= regulator-friendly reasoning audit trail")]:::checkpoint
+
+%% =================== STAGE 1: GATHER CONTEXT ===================
+GATHER["<b>1 · CONTEXT GATHERER</b><br/>━━━━━━━━━━━━━━━━━━<br/><b>tools (read-only):</b><br/>get_concept('CreditFacility', filter)<br/>get_concept('Feature', all_for_person)<br/>get_recent_drawdowns(person, 30d)<br/>get_limit_events(person, 90d)<br/>get_responsible_signals(person)<br/>get_kyc_record(person)"]:::stage
+
+%% =================== STAGE 2: PARALLEL EVALUATORS ===================
+EVAL_AFFORD["<b>2a · AFFORDABILITY<br/>EVALUATOR</b> &nbsp;<i>(LLM)</i><br/>━━━━━━━━━━━━━━━━━━<br/><b>inputs:</b><br/>declared_income · utilisation<br/>outstanding · repayment_punctuality<br/><br/><b>output:</b><br/>verdict ∈ {ok | strain | breach}<br/>+ reasoning (text)"]:::evaluator
+
+EVAL_HARM["<b>2b · HARM-PATTERN<br/>EVALUATOR</b> &nbsp;<i>(LLM)</i><br/>━━━━━━━━━━━━━━━━━━<br/><b>inputs:</b><br/>velocity windows · late_night_pct<br/>loss_chasing · stake_escalation<br/>operator_concentration<br/><br/><b>output:</b><br/>severity ∈ {none | low | med | high}<br/>+ patterns_found (list)<br/>+ reasoning (text)"]:::evaluator
+
+EVAL_POLICY["<b>3 · POLICY-FIT EVALUATOR</b> &nbsp;<i>(LLM)</i><br/>━━━━━━━━━━━━━━━━━━<br/><b>inputs:</b><br/>jurisdiction policy bundle (e.g. NJDGE)<br/>+ both upstream verdicts<br/><br/><b>output:</b><br/>policy_concerns (list[string])<br/>(empty if no regulatory red flag)"]:::evaluator
+
+%% =================== STAGE 3: SYNTHESIZE ===================
+SYNTH["<b>4 · PROPOSAL SYNTHESIZER</b> &nbsp;<i>(LLM)</i><br/>━━━━━━━━━━━━━━━━━━<br/>combines all 3 evaluator outputs<br/><br/><b>tool:</b> draft_limit_event(...)<br/><br/><b>output:</b><br/>proposed_delta (decimal, signed)<br/>proposed_new_limit (decimal)<br/>reason_code (from fixed taxonomy)<br/>reason_narrative (text)"]:::stage
+
+%% =================== STAGE 4: ROUTER ===================
+ROUTER{"<b>5 · ROUTER</b><br/>━━━━━━━━━━━━<br/>if &#124;delta&#124; &gt; 25% origination_limit<br/>OR policy_concerns is non-empty<br/>→ HUMAN SIGNOFF<br/>else<br/>→ AUTONOMOUS COMMIT"}:::router
+
+%% =================== STAGE 5: HUMAN OR AUTONOMOUS ===================
+HUMAN["<b>6a · HUMAN SIGNOFF</b><br/>━━━━━━━━━━━━━━━━━━<br/>LangGraph <b>interrupt()</b><br/>graph pauses; state persisted<br/><br/>tool: request_underwriter_review(state)<br/><br/>underwriter sees case in admin UI;<br/>approves / rejects / overrides;<br/>graph resumes via<br/>graph.invoke(None, config=resume)"]:::human
+
+AUTO["<b>6b · COMMIT (autonomous)</b><br/>━━━━━━━━━━━━━━━━━━<br/><b>tools (write):</b><br/>write_limit_event(<br/>&nbsp;&nbsp;trigger_source='llm_agent',<br/>&nbsp;&nbsp;actor_id=&lt;agent-uuid&gt;,<br/>&nbsp;&nbsp;agent_run_id=&lt;thread_id&gt;,<br/>&nbsp;&nbsp;reason_code=...,<br/>&nbsp;&nbsp;reason_narrative=...)<br/>update_facility(current_limit=...)"]:::commit
+
+COMMIT_HUMAN["<b>7 · COMMIT (with underwriter)</b><br/>━━━━━━━━━━━━━━━━━━<br/>write_limit_event(<br/>&nbsp;&nbsp;trigger_source='manual_underwriter',<br/>&nbsp;&nbsp;actor_id=&lt;underwriter-uuid&gt;,<br/>&nbsp;&nbsp;agent_run_id=&lt;thread_id&gt; (linked!)<br/>&nbsp;&nbsp;reason_narrative=&lt;underwriter-text&gt;<br/>&nbsp;&nbsp;&nbsp;&nbsp;+ &lt;agent-proposal-attached&gt;)"]:::commit
+
+%% =================== STAGE 6: POST-COMMIT ===================
+POST["<b>8 · POST-COMMIT</b><br/>━━━━━━━━━━━━━━━━━━<br/>emit 'credit.limit.changed' to outbox<br/>(downstream consumers update)<br/><br/>update DragonflyDB rolling features<br/>(utilisation_pct, etc.)<br/><br/>if facility frozen → notify operators"]:::stage
+
+END_NODE(["<b>END</b> &nbsp;·&nbsp; agent_run completed"]):::terminus
+
+%% =================== FLOWS ===================
+TRIG --> GATHER
+GATHER --> EVAL_AFFORD
+GATHER --> EVAL_HARM
+EVAL_AFFORD --> EVAL_POLICY
+EVAL_HARM --> EVAL_POLICY
+EVAL_POLICY --> SYNTH
+SYNTH --> ROUTER
+ROUTER -->|"|delta| > threshold<br/>OR policy concern"| HUMAN
+ROUTER -->|"otherwise"| AUTO
+HUMAN --> COMMIT_HUMAN
+COMMIT_HUMAN --> POST
+AUTO --> POST
+POST --> END_NODE
+
+%% Persistence (every node writes a checkpoint)
+GATHER -.->|"checkpoint"| CKPT
+EVAL_AFFORD -.->|"checkpoint"| CKPT
+EVAL_HARM -.->|"checkpoint"| CKPT
+EVAL_POLICY -.->|"checkpoint"| CKPT
+SYNTH -.->|"checkpoint"| CKPT
+HUMAN -.->|"checkpoint &nbsp;(state durable across interrupt)"| CKPT
+AUTO -.->|"checkpoint"| CKPT
+COMMIT_HUMAN -.->|"checkpoint"| CKPT
+POST -.->|"final checkpoint"| CKPT
+
+%% =================== STYLES ===================
+classDef trigger    fill:#fbbf24,stroke:#92400e,color:#000,stroke-width:3px,font-weight:bold
+classDef stage      fill:#3b82f6,stroke:#1e40af,color:#fff,stroke-width:2px
+classDef evaluator  fill:#a855f7,stroke:#6b21a8,color:#fff,stroke-width:2px
+classDef router     fill:#06b6d4,stroke:#0e7490,color:#fff,stroke-width:3px
+classDef human      fill:#f59e0b,stroke:#b45309,color:#fff,stroke-width:3px
+classDef commit     fill:#10b981,stroke:#047857,color:#fff,stroke-width:2px
+classDef checkpoint fill:#dc2626,stroke:#7f1d1d,color:#fff,stroke-width:3px
+classDef terminus   fill:#475569,stroke:#0f172a,color:#fff,stroke-width:2px

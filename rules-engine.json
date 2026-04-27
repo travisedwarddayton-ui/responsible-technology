@@ -1,0 +1,1913 @@
+{
+  "schema_version": "v0.1",
+  "generated_at": "2026-04-27T20:13:36.204353Z",
+  "workspace": "responsible-technology",
+  "source_of_truth": "ontology/rules/*.yaml + ontology/reason-codes/*.yaml + ontology/references/*.yaml",
+  "summary": {
+    "rules": 41,
+    "reason_codes": 41,
+    "references": 10,
+    "jurisdictions": 2,
+    "rules_by_tier_effect": {
+      "tier_1_block_drawdown": 4,
+      "tier_1_revoke": 1,
+      "tier_2_alert": 10,
+      "tier_2_block_drawdown": 2,
+      "tier_2_decrease": 6,
+      "tier_2_freeze": 4,
+      "tier_2_require_review": 14
+    },
+    "rules_by_provenance": {
+      "playtech_moh_2021": 19,
+      "nice_ng248": 6,
+      "gli_19_v3": 4,
+      "aml_bsa_sar": 4,
+      "ukgc_affordability_2022": 3,
+      "operator_policy": 3,
+      "nj_dge": 2
+    },
+    "reason_codes_by_ecoa_category": {
+      "information_other": 19,
+      "insufficient_capacity": 8,
+      "regulatory_prohibition": 7,
+      "incomplete_application": 4,
+      "customer_request": 3
+    }
+  },
+  "jurisdictions": [
+    {
+      "code": "NJDGE",
+      "name": "New Jersey Division of Gaming Enforcement",
+      "regulator": null
+    },
+    {
+      "code": "US-NJ",
+      "name": "New Jersey",
+      "regulator": "NJDGE"
+    }
+  ],
+  "references": [
+    {
+      "id": "aml_bsa_sar",
+      "source": "aml_bsa_sar",
+      "title": "Bank Secrecy Act / Anti-Money Laundering — SAR Reporting Threshold\n",
+      "publisher": "FinCEN",
+      "published_at": "2003-01-01",
+      "url": "https://www.fincen.gov/resources/statutes-regulations/bank-secrecy-act",
+      "summary": "Federal AML obligations including the $10,000 SAR threshold and structuring prohibitions. Drives R002 (sanctions revoke), R112 (PEP review), R120 (single deposit threshold), R121 (structuring)."
+    },
+    {
+      "id": "cen_tc_456",
+      "source": "cen_tc_456",
+      "title": "Responsible Gambling Measures (in development)\n",
+      "publisher": "CEN/TC 456 (BSI secretariat)",
+      "published_at": "",
+      "url": "https://standards.cencenelec.eu/dyn/www/f?p=205:7:0::::FSP_ORG_ID:2737486",
+      "summary": "European voluntary standard for \"markers of harm\" identification and operator response duties. Approved Dec 2022; work began Q1 2023. When published, will provide a common European vocabulary for marker categories and minimum operator obligations. Member states may make it legally binding. Reserved as a provenance value; no rules cite it yet."
+    },
+    {
+      "id": "ecoa_reg_b",
+      "source": "ecoa_reg_b",
+      "title": "Equal Credit Opportunity Act — Regulation B (12 CFR §1002)",
+      "publisher": "Consumer Financial Protection Bureau",
+      "published_at": "2011-12-21",
+      "url": "https://www.consumerfinance.gov/rules-policy/regulations/1002/",
+      "summary": "Federal regulation requiring written notice of adverse action with the principal reason(s) for the credit decision (§1002.9). Drives :ReasonCode.description being notice-grade, not internal slugs. Every limit_event with effect ∈ {decrease, freeze, revoke, block_drawdown} generates a Reg B notice."
+    },
+    {
+      "id": "gli_19_v3",
+      "source": "gli_19_v3",
+      "title": "GLI-19 Interactive Gaming Systems v3.0",
+      "publisher": "Gaming Laboratories International",
+      "published_at": "2018-01-01",
+      "url": "https://gaminglabs.com/gli-standards/",
+      "summary": "The keystone certification standard for online-gaming systems adopted by ~25 US jurisdictions. Drives KYC lifecycle rules (R001, R110, R111, R113) and audit-log/event-emission requirements."
+    },
+    {
+      "id": "nice_ng248",
+      "source": "nice_ng248",
+      "title": "Gambling-related harms: identification, assessment and management (NICE Guideline NG248)\n",
+      "publisher": "National Institute for Health and Care Excellence (UK)",
+      "published_at": "2025-01-28",
+      "url": "https://www.nice.org.uk/guidance/ng248",
+      "summary": "Authoritative UK clinical guideline. Endorses PGSI (9-item) and SOGS (20-item) as primary screening tools. Lists categorical risk-presentation contexts (mental health, criminal justice, substance abuse, financial concerns, safeguarding, family history). Does not specify numeric thresholds or address operator-level identification duties — but provides clinical anchor for what counts as risk. Used as the citation for VM categorical rules (R061, R062, R130–R133)."
+    },
+    {
+      "id": "nj_dge",
+      "source": "nj_dge",
+      "title": "New Jersey Division of Gaming Enforcement Technical Standards",
+      "publisher": "NJDGE",
+      "published_at": "2024-01-01",
+      "url": "https://www.nj.gov/oag/ge/2024docs/internet-gaming-tech-standards.pdf",
+      "summary": "State-level technical standards for New Jersey internet gaming. Drives jurisdiction-specific rules (R003, R005) and audit-log requirements."
+    },
+    {
+      "id": "operator_policy",
+      "source": "operator_policy",
+      "title": "Operator-Specified Policy Threshold",
+      "publisher": "per-operator",
+      "published_at": "",
+      "url": "",
+      "summary": "Threshold set by RT default policy or by an individual operator via :RuleOverride. Used when the value is operationally chosen rather than derived from external authority. Operators may tighten via :RuleOverride; loosening is structurally rejected."
+    },
+    {
+      "id": "playtech_moh_2021",
+      "source": "playtech_moh_2021",
+      "title": "Behavioural Markers of Harm — Industry Research Brief, Vol 2(1)\n",
+      "publisher": "Playtech BetBuddy",
+      "published_at": "2021-12-01",
+      "url": "https://www.playtechprotect.com/research/markers-of-harm",
+      "summary": "Empirical study of 5 random forest models (~70 features) trained to predict serious self-exclusion (≥6 months) as the harm proxy. Reports per-feature importance and per-category aggregate weight. Key findings:\n  * Frequency of play (recent) — strongest individual feature (~10%)\n  * Depositing patterns — strongest category (30% aggregate)\n  * Declined deposits — surprisingly weak (~3.5% individual,\n    ~4% category) despite industry intuition to the contrary\n  * Trends + variability matter more than current levels alone\nUsed as the empirical anchor for VM rule thresholds (R020–R100)."
+    },
+    {
+      "id": "ukgc_affordability_2022",
+      "source": "ukgc_affordability_2022",
+      "title": "Affordability and Customer Interaction Guidance",
+      "publisher": "UK Gambling Commission",
+      "published_at": "2022-09-12",
+      "url": "https://www.gamblingcommission.gov.uk/guidance/customer-interaction-guidance-formal-guidance-for-remote-gambling-operators",
+      "summary": "UKGC formal guidance on affordability checks and customer interaction. Drives the affordability_score band thresholds (R012, R013) and self-exclusion handling (R004)."
+    },
+    {
+      "id": "ref-sightline-precedent",
+      "source": null,
+      "title": null,
+      "publisher": null,
+      "published_at": null,
+      "url": "https://www.cuinsight.com/press-release/i2c-powers-sightline-payments-first-of-its-kind-payments-ecosystem-driving-innovation-in-u-s-gaming/",
+      "summary": ""
+    }
+  ],
+  "reason_codes": [
+    {
+      "code": "ACTIVE_DAYS_HIGH",
+      "ecoa_category": "information_other",
+      "description": "Customer was active on more than 25 of the last 30 days. Account routed to review."
+    },
+    {
+      "code": "AFFORD_BREACH",
+      "ecoa_category": "insufficient_capacity",
+      "description": "Most recent affordability assessment indicates reduced capacity to service current credit. New drawdowns paused."
+    },
+    {
+      "code": "AFFORD_DROP",
+      "ecoa_category": "insufficient_capacity",
+      "description": "Affordability score declined materially in the last 30 days. Account routed to underwriter review."
+    },
+    {
+      "code": "AGE_GATE",
+      "ecoa_category": "regulatory_prohibition",
+      "description": "Customer does not meet the legal minimum age in the operating jurisdiction."
+    },
+    {
+      "code": "AML_SAR_THRESHOLD",
+      "ecoa_category": "regulatory_prohibition",
+      "description": "Single deposit reached or exceeded the BSA Suspicious Activity Report threshold. Routed to compliance review."
+    },
+    {
+      "code": "BET_AMOUNT_UP",
+      "ecoa_category": "information_other",
+      "description": "Recent 7-day bet-amount distribution materially exceeds the 90-day baseline."
+    },
+    {
+      "code": "BET_VOLATILE",
+      "ecoa_category": "information_other",
+      "description": "Bet-size volatility in the last 7 days is materially elevated."
+    },
+    {
+      "code": "CHASING_LOSSES",
+      "ecoa_category": "insufficient_capacity",
+      "description": "Pattern of bet-size escalation immediately after losses observed in the last 7 days. Credit limit reduced."
+    },
+    {
+      "code": "CONCENTRATION_HIGH",
+      "ecoa_category": "information_other",
+      "description": "Drawdown activity is heavily concentrated on a single operator platform. Account routed to review."
+    },
+    {
+      "code": "COOLING_OFF_RECENT",
+      "ecoa_category": "customer_request",
+      "description": "Less than 14 days since a customer-initiated cooling-off period ended."
+    },
+    {
+      "code": "DECLINE_BURST",
+      "ecoa_category": "information_other",
+      "description": "Three or more declined-deposit events in the last 24 hours. Recorded as a supporting signal only."
+    },
+    {
+      "code": "DEPOSIT_BURST",
+      "ecoa_category": "information_other",
+      "description": "Multiple deposits made in a single 24-hour period. Account flagged for monitoring."
+    },
+    {
+      "code": "DEPOSIT_DENSITY",
+      "ecoa_category": "information_other",
+      "description": "Customer deposited on more than half of the last 30 calendar days — a behavioural marker associated with elevated risk in published industry research."
+    },
+    {
+      "code": "DEPOSIT_ESCALATION",
+      "ecoa_category": "information_other",
+      "description": "Multiple consecutive deposit-amount increases observed. Account routed to underwriter review."
+    },
+    {
+      "code": "DEPOSIT_STEP_UP",
+      "ecoa_category": "information_other",
+      "description": "Recent deposit-amount distribution materially exceeds the 90-day baseline. Account routed to review."
+    },
+    {
+      "code": "DEPOSIT_TREND_UP",
+      "ecoa_category": "information_other",
+      "description": "Weekly deposit count is on a sustained upward trend over the last four weeks."
+    },
+    {
+      "code": "FREQ_BURST",
+      "ecoa_category": "information_other",
+      "description": "Recent 7-day play-session count materially exceeds the 30-day average."
+    },
+    {
+      "code": "FREQ_HIGH",
+      "ecoa_category": "information_other",
+      "description": "Play-session frequency in the last 7 days is in the top 5% of the cohort."
+    },
+    {
+      "code": "FREQ_TREND_UP",
+      "ecoa_category": "information_other",
+      "description": "Play frequency has trended consistently upward over the last 8 weeks. Account routed to review."
+    },
+    {
+      "code": "JURISDICTION_BANNED",
+      "ecoa_category": "regulatory_prohibition",
+      "description": "Activity originated from a jurisdiction in which Virtual Marker credit is prohibited."
+    },
+    {
+      "code": "KYC_EXPIRED",
+      "ecoa_category": "incomplete_application",
+      "description": "Identity verification has expired. Limit frozen until re-verification completes."
+    },
+    {
+      "code": "KYC_EXPIRING_SOON",
+      "ecoa_category": "incomplete_application",
+      "description": "Identity verification will expire within 14 days. Re-verification required to maintain credit."
+    },
+    {
+      "code": "KYC_FAIL",
+      "ecoa_category": "incomplete_application",
+      "description": "Identity verification could not be completed or has been rejected. Provide updated identification documents to proceed."
+    },
+    {
+      "code": "KYC_TIER_LOW",
+      "ecoa_category": "incomplete_application",
+      "description": "Customer's KYC tier does not authorise drawdowns at the requested amount. Upgrade verification to proceed."
+    },
+    {
+      "code": "LIMIT_THRASH",
+      "ecoa_category": "information_other",
+      "description": "Three or more limit-increase requests in the last 30 days. Account routed to review."
+    },
+    {
+      "code": "LOSS_CHASE",
+      "ecoa_category": "insufficient_capacity",
+      "description": "Repeated deposits within minutes of substantial losses — a behavioural marker associated with chasing. Credit limit reduced."
+    },
+    {
+      "code": "LOSS_VELOCITY",
+      "ecoa_category": "insufficient_capacity",
+      "description": "Net losses in the last 7 days exceeded 30% of the credit limit. Account routed to review."
+    },
+    {
+      "code": "NIGHT_PLAY",
+      "ecoa_category": "information_other",
+      "description": "More than 40% of recent betting activity occurred between 1am and 5am local time."
+    },
+    {
+      "code": "PEP_REVIEW",
+      "ecoa_category": "regulatory_prohibition",
+      "description": "Customer flagged as a Politically Exposed Person. Limit increases require enhanced due-diligence review."
+    },
+    {
+      "code": "PGSI_ELEVATED",
+      "ecoa_category": "information_other",
+      "description": "Customer-completed PGSI screening score indicates elevated risk of gambling-related harm per NICE NG248 (January 2025) clinical guidance."
+    },
+    {
+      "code": "RECENT_SE",
+      "ecoa_category": "customer_request",
+      "description": "Less than 90 days since a previous self-exclusion ended. Limit reduced as a precautionary measure consistent with NICE NG248 cooling-off guidance."
+    },
+    {
+      "code": "SAFEGUARDING",
+      "ecoa_category": "regulatory_prohibition",
+      "description": "External safeguarding alert received. Account frozen pending review per NICE NG248 categorical risk-context guidance."
+    },
+    {
+      "code": "SANCTIONS_HIT",
+      "ecoa_category": "regulatory_prohibition",
+      "description": "Account flagged on a government sanctions list (OFAC, UN, or EU). Account closed; no further activity permitted under federal law."
+    },
+    {
+      "code": "SELF_DISCLOSED_FIN",
+      "ecoa_category": "insufficient_capacity",
+      "description": "Customer self-disclosed financial concern. Limit reduced and support resources signposted per NICE NG248 guidance."
+    },
+    {
+      "code": "SELF_EXCLUDED",
+      "ecoa_category": "customer_request",
+      "description": "Account is currently within an active self-exclusion period requested by the customer. Account will reactivate at expiry."
+    },
+    {
+      "code": "SESSION_LONG_AVG",
+      "ecoa_category": "information_other",
+      "description": "Average daily session length over the last week exceeded 4 hours. Account routed to review."
+    },
+    {
+      "code": "SESSION_MARATHON",
+      "ecoa_category": "information_other",
+      "description": "Single play session exceeded 6 hours. Account flagged for monitoring."
+    },
+    {
+      "code": "SOGS_ELEVATED",
+      "ecoa_category": "information_other",
+      "description": "Customer-completed SOGS screening score indicates elevated risk of gambling-related harm per NICE NG248 clinical guidance."
+    },
+    {
+      "code": "STRUCTURING_SUSPECT",
+      "ecoa_category": "regulatory_prohibition",
+      "description": "Pattern of multiple deposits just under the SAR reporting threshold observed in the last 7 days. Routed to compliance review."
+    },
+    {
+      "code": "UTILISATION_HIGH",
+      "ecoa_category": "insufficient_capacity",
+      "description": "Outstanding balance reached 85% of credit limit. Limit frozen to prevent over-extension."
+    },
+    {
+      "code": "VELOCITY_SPIKE",
+      "ecoa_category": "insufficient_capacity",
+      "description": "Drawdown activity in the last 24 hours exceeded the temporary velocity safeguard. Limit frozen pending review."
+    }
+  ],
+  "rules": [
+    {
+      "id": "R001",
+      "name": "kyc_failed_block",
+      "tier": 1,
+      "effect": "block_drawdown",
+      "priority": 1000,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "gli_19_v3",
+      "description": "Block any drawdown when KYC is rejected or expired. Per GLI-19 Interactive Gaming Systems standard, no value movement is permitted on un-verified accounts.",
+      "condition_dsl": "person.kyc_status in ['rejected', 'expired']",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier1_hard_limits.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "person.kyc_status"
+        ],
+        "mutates": [],
+        "carries": [
+          "KYC_FAIL"
+        ],
+        "cites": [
+          "gli_19_v3"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R002",
+      "name": "sanctions_hit_revoke",
+      "tier": 1,
+      "effect": "revoke",
+      "priority": 1000,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "aml_bsa_sar",
+      "description": "Revoke credit facility on any sanctions list match (OFAC, UN, EU). Mandatory under federal AML/BSA obligations.",
+      "condition_dsl": "person.sanctions_flag == true",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier1_hard_limits.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "person.sanctions_flag"
+        ],
+        "mutates": [
+          "credit.facility"
+        ],
+        "carries": [
+          "SANCTIONS_HIT"
+        ],
+        "cites": [
+          "aml_bsa_sar"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R003",
+      "name": "jurisdiction_prohibited_block",
+      "tier": 1,
+      "effect": "block_drawdown",
+      "priority": 1000,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "nj_dge",
+      "description": "Block drawdowns originating from jurisdictions in which Virtual Marker credit is not authorised.",
+      "condition_dsl": "person.jurisdiction_code in jurisdiction.banned_list",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier1_hard_limits.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "jurisdiction.banned_list",
+          "person.jurisdiction_code"
+        ],
+        "mutates": [],
+        "carries": [
+          "JURISDICTION_BANNED"
+        ],
+        "cites": [
+          "nj_dge"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R004",
+      "name": "self_exclusion_active_block",
+      "tier": 1,
+      "effect": "block_drawdown",
+      "priority": 1000,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "ukgc_affordability_2022",
+      "description": "Block any drawdown while customer's self-exclusion period is active. Mandatory under all major regulatory frameworks.",
+      "condition_dsl": "person.self_excluded_until > now()",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier1_hard_limits.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "person.self_excluded_until"
+        ],
+        "mutates": [],
+        "carries": [
+          "SELF_EXCLUDED"
+        ],
+        "cites": [
+          "nj_dge",
+          "ukgc_affordability_2022"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R005",
+      "name": "age_verification_block",
+      "tier": 1,
+      "effect": "block_drawdown",
+      "priority": 1000,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "nj_dge",
+      "description": "Block drawdowns for under-21 customers in New Jersey. Replicate per-jurisdiction with the local minimum age.",
+      "condition_dsl": "person.age < 21 && person.jurisdiction_code == 'US-NJ'",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier1_hard_limits.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "person.age",
+          "person.jurisdiction_code"
+        ],
+        "mutates": [],
+        "carries": [
+          "AGE_GATE"
+        ],
+        "cites": [
+          "nj_dge"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R010",
+      "name": "velocity_24h_cap",
+      "tier": 2,
+      "effect": "freeze",
+      "priority": 800,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "operator_policy",
+      "description": "Freeze the facility when single-day drawdown exceeds half the total limit. Default operator policy; tighter overrides allowed via :RuleOverride.",
+      "condition_dsl": "feature.drawdown_sum_24h > facility.current_limit * 0.5",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_velocity_affordability.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "facility.current_limit",
+          "feature.drawdown_sum_24h"
+        ],
+        "mutates": [
+          "credit.facility"
+        ],
+        "carries": [
+          "VELOCITY_SPIKE"
+        ],
+        "cites": [
+          "operator_policy"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R011",
+      "name": "utilisation_85_freeze",
+      "tier": 2,
+      "effect": "freeze",
+      "priority": 800,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "operator_policy",
+      "description": "Freeze when outstanding balance reaches 85% of limit. Prevents the customer from cycling near the cap and triggering compounding risk signals.",
+      "condition_dsl": "facility.utilisation_pct >= 85.0",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_velocity_affordability.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "facility.utilisation_pct"
+        ],
+        "mutates": [
+          "credit.facility"
+        ],
+        "carries": [
+          "UTILISATION_HIGH"
+        ],
+        "cites": [
+          "operator_policy"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R012",
+      "name": "affordability_low_block",
+      "tier": 2,
+      "effect": "block_drawdown",
+      "priority": 850,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "ukgc_affordability_2022",
+      "description": "Block new drawdowns when affordability score (0–100) falls below 30. Threshold derived from UKGC affordability check guidance adapted for the US market.",
+      "condition_dsl": "facility.affordability_score < 30",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_velocity_affordability.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "facility.affordability_score"
+        ],
+        "mutates": [],
+        "carries": [
+          "AFFORD_BREACH"
+        ],
+        "cites": [
+          "ukgc_affordability_2022"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R013",
+      "name": "affordability_drop_review",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 600,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "ukgc_affordability_2022",
+      "description": "Route to underwriter review if affordability score dropped by more than 25 points over the last 30 days. Captures fast financial deterioration even when the absolute score is still above the block threshold.",
+      "condition_dsl": "feature.affordability_score_delta_30d < -25",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_velocity_affordability.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.affordability_score_delta_30d"
+        ],
+        "mutates": [],
+        "carries": [
+          "AFFORD_DROP"
+        ],
+        "cites": [
+          "ukgc_affordability_2022"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R014",
+      "name": "concentration_single_operator",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 400,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "operator_policy",
+      "description": "Flag for review when more than 80% of 30-day drawdown is concentrated on a single operator. Concentration is an independent risk signal — even responsible-looking activity at one venue may indicate avoidance behaviour at others.",
+      "condition_dsl": "feature.share_of_drawdown_top_operator_30d > 0.8",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_velocity_affordability.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.share_of_drawdown_top_operator_30d"
+        ],
+        "mutates": [],
+        "carries": [
+          "CONCENTRATION_HIGH"
+        ],
+        "cites": [
+          "operator_policy"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R020",
+      "name": "deposit_calendar_density_high",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 700,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Customer deposited on more than half of the last 30 calendar days. Per Playtech 2021 empirics this feature has ~9.5% importance and appears in 100% of marker-of-harm models — second-strongest individual predictor after raw frequency of play.",
+      "condition_dsl": "feature.deposit_calendar_density_30d > 0.5",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.deposit_calendar_density_30d"
+        ],
+        "mutates": [],
+        "carries": [
+          "DEPOSIT_DENSITY"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R021",
+      "name": "deposits_per_day_burst",
+      "tier": 2,
+      "effect": "alert",
+      "priority": 300,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Five or more deposits in a 24-hour window. Per Playtech ~8.5% individual importance, present in 100% of models. Alert-only because a burst on one day is noisy without trend confirmation.",
+      "condition_dsl": "feature.deposits_count_24h >= 5",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.deposits_count_24h"
+        ],
+        "mutates": [],
+        "carries": [
+          "DEPOSIT_BURST"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R022",
+      "name": "deposit_amount_increase_streak",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 600,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Three or more consecutive deposit-amount step-ups in 30 days. Per Playtech ~5% individual importance present in 60% of models; escalating deposit size is one of the more robust signals.",
+      "condition_dsl": "feature.deposit_amount_increases_30d >= 3",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.deposit_amount_increases_30d"
+        ],
+        "mutates": [],
+        "carries": [
+          "DEPOSIT_ESCALATION"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R023",
+      "name": "deposit_post_loss_chase",
+      "tier": 2,
+      "effect": "decrease",
+      "priority": 750,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Three or more deposits made within 15 minutes of a substantial loss in the last 7 days. Classic chasing pattern; reduce limit to 70% pre-emptively.",
+      "condition_dsl": "feature.deposit_within_15min_of_loss_count_7d >= 3",
+      "effect_args": {
+        "new_limit_pct": 0.7
+      },
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.deposit_within_15min_of_loss_count_7d"
+        ],
+        "mutates": [
+          "credit.facility"
+        ],
+        "carries": [
+          "LOSS_CHASE"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R024",
+      "name": "deposit_amount_step_change",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 600,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "P95 deposit amount in the last 7 days more than doubled the 90-day P95. Detects a step-change in deposit-size distribution even when transaction count looks normal.",
+      "condition_dsl": "feature.deposit_amount_p95_7d > feature.deposit_amount_p95_90d * 2",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.deposit_amount_p95_7d",
+          "feature.deposit_amount_p95_90d"
+        ],
+        "mutates": [],
+        "carries": [
+          "DEPOSIT_STEP_UP"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R025",
+      "name": "weekly_deposit_count_trend_up",
+      "tier": 2,
+      "effect": "alert",
+      "priority": 250,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Weekly deposit count trending up at >0.5 deposits/week slope over the last 4 weeks. Alert-only — early warning before any single week breaches a hard threshold.",
+      "condition_dsl": "feature.deposit_count_trend_4w > 0.5",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.deposit_count_trend_4w"
+        ],
+        "mutates": [],
+        "carries": [
+          "DEPOSIT_TREND_UP"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R030",
+      "name": "play_frequency_recent_high",
+      "tier": 2,
+      "effect": "alert",
+      "priority": 350,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Recent 7-day session count is in the top 5% of the cohort. Per Playtech this is the single highest-importance feature (~10%). Alert-only because cohort-relative ranking flags many users; rule R031/R033 escalate when sustained.",
+      "condition_dsl": "feature.play_sessions_count_7d > feature.play_sessions_count_p95_cohort",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.play_sessions_count_7d",
+          "feature.play_sessions_count_p95_cohort"
+        ],
+        "mutates": [],
+        "carries": [
+          "FREQ_HIGH"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R031",
+      "name": "play_frequency_trend_consistent_up",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 650,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Play frequency on a sustained, consistent upward trend over the last 8 weeks (consistency > 0.7 means low variance around the slope). The \"trend consistency\" composite is one of Playtech's ~7% features and present in 100% of models.",
+      "condition_dsl": "feature.play_frequency_trend_consistency_8w > 0.7 &&\nfeature.play_frequency_slope_8w > 0",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.play_frequency_slope_8w",
+          "feature.play_frequency_trend_consistency_8w"
+        ],
+        "mutates": [],
+        "carries": [
+          "FREQ_TREND_UP"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R032",
+      "name": "play_frequency_burst",
+      "tier": 2,
+      "effect": "alert",
+      "priority": 250,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Last week's session count more than double the trailing 4-week average. Captures sudden onset rather than steady escalation.",
+      "condition_dsl": "feature.play_sessions_count_7d > (feature.play_sessions_count_30d / 4) * 2",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.play_sessions_count_30d",
+          "feature.play_sessions_count_7d"
+        ],
+        "mutates": [],
+        "carries": [
+          "FREQ_BURST"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R033",
+      "name": "play_active_days_calendar_density",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 550,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Customer was active on more than 25 of the last 30 days (essentially daily play). Aligns with depositing-density rule R020; together they capture the \"daily user\" pattern Playtech identified as high-risk.",
+      "condition_dsl": "feature.active_days_30d > 25",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.active_days_30d"
+        ],
+        "mutates": [],
+        "carries": [
+          "ACTIVE_DAYS_HIGH"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R040",
+      "name": "session_time_average_high",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 500,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Average daily session length over the last 7 days exceeded 4 hours. Threshold chosen to surface the top decile per Playtech observation that average session time is a 7%-importance feature present in half of models.",
+      "condition_dsl": "feature.avg_session_minutes_7d > 240",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.avg_session_minutes_7d"
+        ],
+        "mutates": [],
+        "carries": [
+          "SESSION_LONG_AVG"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R041",
+      "name": "single_session_marathon",
+      "tier": 2,
+      "effect": "alert",
+      "priority": 200,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "A single session in the last 24 hours exceeded 6 hours. Acute signal — alert-only without sustained session-length history.",
+      "condition_dsl": "feature.max_session_minutes_24h > 360",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.max_session_minutes_24h"
+        ],
+        "mutates": [],
+        "carries": [
+          "SESSION_MARATHON"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R050",
+      "name": "net_loss_velocity_high",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 700,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Net losses in the last 7 days exceeded 30% of the credit limit. Indicates the customer is using credit to absorb losses at a rate that erodes the safety margin.",
+      "condition_dsl": "feature.net_loss_7d > facility.current_limit * 0.3",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "facility.current_limit",
+          "feature.net_loss_7d"
+        ],
+        "mutates": [],
+        "carries": [
+          "LOSS_VELOCITY"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R051",
+      "name": "loss_chasing_pattern",
+      "tier": 2,
+      "effect": "decrease",
+      "priority": 750,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Bet size escalated after a loss on five or more occasions in the last 7 days. Direct chasing pattern; reduce limit to 70%.",
+      "condition_dsl": "feature.bet_size_increase_after_loss_count_7d >= 5",
+      "effect_args": {
+        "new_limit_pct": 0.7
+      },
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.bet_size_increase_after_loss_count_7d"
+        ],
+        "mutates": [
+          "credit.facility"
+        ],
+        "carries": [
+          "CHASING_LOSSES"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R060",
+      "name": "limit_change_burst",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 500,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Three or more limit-increase requests in 30 days. Playtech ranks this at ~7% importance present in ~50% of models — a strong signal that the customer is pushing against safeguards.",
+      "condition_dsl": "feature.limit_increase_requests_30d >= 3",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.limit_increase_requests_30d"
+        ],
+        "mutates": [],
+        "carries": [
+          "LIMIT_THRASH"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R061",
+      "name": "self_exclusion_recent_lapse",
+      "tier": 2,
+      "effect": "decrease",
+      "priority": 700,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "nice_ng248",
+      "description": "Less than 90 days since a previous self-exclusion ended. Per NICE NG248 (Jan 2025) cooling-off guidance, customers in this window are at elevated relapse risk. Limit reduced to 50% as a precautionary scaffold.",
+      "condition_dsl": "feature.days_since_self_exclusion_lifted < 90",
+      "effect_args": {
+        "new_limit_pct": 0.5
+      },
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.days_since_self_exclusion_lifted"
+        ],
+        "mutates": [
+          "credit.facility"
+        ],
+        "carries": [
+          "RECENT_SE"
+        ],
+        "cites": [
+          "nice_ng248"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R062",
+      "name": "cooling_off_lifted_recent",
+      "tier": 2,
+      "effect": "alert",
+      "priority": 200,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "nice_ng248",
+      "description": "Less than 14 days since a customer-initiated cooling-off period ended. Alert-only — informs the underwriter without changing limits automatically.",
+      "condition_dsl": "feature.days_since_cooling_off_lifted < 14",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.days_since_cooling_off_lifted"
+        ],
+        "mutates": [],
+        "carries": [
+          "COOLING_OFF_RECENT"
+        ],
+        "cites": [
+          "nice_ng248"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R070",
+      "name": "bet_size_variance_extreme",
+      "tier": 2,
+      "effect": "alert",
+      "priority": 200,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Bet-size coefficient of variation in the last 7 days exceeded 2.0 (extreme volatility). Captures erratic betting patterns independent of average bet size.",
+      "condition_dsl": "feature.bet_size_cv_7d > 2.0",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.bet_size_cv_7d"
+        ],
+        "mutates": [],
+        "carries": [
+          "BET_VOLATILE"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R080",
+      "name": "bet_amount_step_up",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 450,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "P95 bet amount in the last 7 days more than tripled the 90-day P95. Companion to R024 (deposits) — captures the same step-up pattern at the wagering layer.",
+      "condition_dsl": "feature.bet_amount_p95_7d > feature.bet_amount_p95_90d * 3",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.bet_amount_p95_7d",
+          "feature.bet_amount_p95_90d"
+        ],
+        "mutates": [],
+        "carries": [
+          "BET_AMOUNT_UP"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R090",
+      "name": "declined_deposits_burst",
+      "tier": 2,
+      "effect": "alert",
+      "priority": 100,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "Three or more declined-deposit events in 24 hours. Note: industry intuition over-weights this signal; Playtech empirics rank it 9th individually (~3.5%) and 10th by category (~4%). Alert-only — action only when corroborated by depositing or frequency rules.",
+      "condition_dsl": "feature.declined_deposit_count_24h >= 3",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.declined_deposit_count_24h"
+        ],
+        "mutates": [],
+        "carries": [
+          "DECLINE_BURST"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R100",
+      "name": "night_play_pattern",
+      "tier": 2,
+      "effect": "alert",
+      "priority": 100,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "playtech_moh_2021",
+      "description": "More than 40% of the last 30 days' betting activity occurred between 1am and 5am local time. Lowest-weight Playtech signal (~2%); alert-only.",
+      "condition_dsl": "feature.bets_during_1am_5am_pct_30d > 0.4",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_behavioural_markers.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.bets_during_1am_5am_pct_30d"
+        ],
+        "mutates": [],
+        "carries": [
+          "NIGHT_PLAY"
+        ],
+        "cites": [
+          "playtech_moh_2021"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R110",
+      "name": "kyc_expiring_soon",
+      "tier": 2,
+      "effect": "alert",
+      "priority": 300,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "gli_19_v3",
+      "description": "Notify when KYC expires within 14 days. Operational early-warning to give the customer time to re-verify before service is interrupted.",
+      "condition_dsl": "person.kyc_expires_at < now() + duration('14d')",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_compliance.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "person.kyc_expires_at"
+        ],
+        "mutates": [],
+        "carries": [
+          "KYC_EXPIRING_SOON"
+        ],
+        "cites": [
+          "gli_19_v3"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R111",
+      "name": "kyc_expired_freeze",
+      "tier": 2,
+      "effect": "freeze",
+      "priority": 950,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "gli_19_v3",
+      "description": "Freeze the facility once KYC has expired. Lower priority than Tier-1 R001 (which handles 'rejected' status) but high enough to dominate any operational rule.",
+      "condition_dsl": "person.kyc_expires_at < now()",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_compliance.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "person.kyc_expires_at"
+        ],
+        "mutates": [
+          "credit.facility"
+        ],
+        "carries": [
+          "KYC_EXPIRED"
+        ],
+        "cites": [
+          "gli_19_v3"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R112",
+      "name": "pep_flag_review",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 800,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "aml_bsa_sar",
+      "description": "Any limit increase for a Politically Exposed Person requires enhanced due-diligence underwriter review. Decreases and freezes proceed automatically.",
+      "condition_dsl": "person.pep_flag == true && limit_change.effect == 'increase'",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_compliance.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "limit_change.effect",
+          "person.pep_flag"
+        ],
+        "mutates": [],
+        "carries": [
+          "PEP_REVIEW"
+        ],
+        "cites": [
+          "aml_bsa_sar"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R113",
+      "name": "kyc_tier_insufficient",
+      "tier": 2,
+      "effect": "block_drawdown",
+      "priority": 900,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "gli_19_v3",
+      "description": "Block drawdowns over $1,000 for tier-0 (minimal) KYC customers. Threshold per RT internal underwriting policy aligned with GLI-19 enhanced-DD escalation triggers.",
+      "condition_dsl": "person.kyc_tier == 'tier_0' && drawdown.amount > 1000",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_compliance.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "drawdown.amount",
+          "person.kyc_tier"
+        ],
+        "mutates": [],
+        "carries": [
+          "KYC_TIER_LOW"
+        ],
+        "cites": [
+          "gli_19_v3"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R120",
+      "name": "single_deposit_sar_threshold",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 850,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "aml_bsa_sar",
+      "description": "Any single deposit of $10,000 or more triggers compliance review for potential SAR filing. Threshold is the BSA Currency Transaction Report / SAR statutory floor.",
+      "condition_dsl": "deposit.amount >= 10000",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_compliance.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "deposit.amount"
+        ],
+        "mutates": [],
+        "carries": [
+          "AML_SAR_THRESHOLD"
+        ],
+        "cites": [
+          "aml_bsa_sar"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R121",
+      "name": "structuring_pattern",
+      "tier": 2,
+      "effect": "require_review",
+      "priority": 850,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "aml_bsa_sar",
+      "description": "Three or more deposits just under the SAR threshold ($9,000– $9,999) in 7 days. Classic structuring pattern; mandatory compliance review under FinCEN guidance.",
+      "condition_dsl": "feature.deposits_just_under_sar_count_7d >= 3",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_compliance.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "feature.deposits_just_under_sar_count_7d"
+        ],
+        "mutates": [],
+        "carries": [
+          "STRUCTURING_SUSPECT"
+        ],
+        "cites": [
+          "aml_bsa_sar"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R130",
+      "name": "pgsi_score_elevated",
+      "tier": 2,
+      "effect": "decrease",
+      "priority": 700,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "nice_ng248",
+      "description": "PGSI (Problem Gambling Severity Index) score of 8 or above is classified as \"problem gambling\" per the standard PGSI cut-offs endorsed by NICE NG248. Reduce credit limit to 50% pending enhanced review and signposting.",
+      "condition_dsl": "person.screening_pgsi_score >= 8",
+      "effect_args": {
+        "new_limit_pct": 0.5
+      },
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_compliance.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "person.screening_pgsi_score"
+        ],
+        "mutates": [
+          "credit.facility"
+        ],
+        "carries": [
+          "PGSI_ELEVATED"
+        ],
+        "cites": [
+          "nice_ng248"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R131",
+      "name": "sogs_score_elevated",
+      "tier": 2,
+      "effect": "decrease",
+      "priority": 700,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "nice_ng248",
+      "description": "SOGS (South Oaks Gambling Screen) score of 5 or above indicates probable pathological gambling per the standard SOGS cut-off referenced in NICE NG248. Reduce credit limit to 50%.",
+      "condition_dsl": "person.screening_sogs_score >= 5",
+      "effect_args": {
+        "new_limit_pct": 0.5
+      },
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_compliance.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "person.screening_sogs_score"
+        ],
+        "mutates": [
+          "credit.facility"
+        ],
+        "carries": [
+          "SOGS_ELEVATED"
+        ],
+        "cites": [
+          "nice_ng248"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R132",
+      "name": "safeguarding_alert_external",
+      "tier": 2,
+      "effect": "freeze",
+      "priority": 950,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "nice_ng248",
+      "description": "External safeguarding alert (from a designated safeguarding partner, debt-advice charity, or family member referral) triggers immediate freeze pending review. NICE NG248 lists safeguarding as one of the categorical risk-presentation contexts.",
+      "condition_dsl": "person.safeguarding_alert == true",
+      "effect_args": {},
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_compliance.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "person.safeguarding_alert"
+        ],
+        "mutates": [
+          "credit.facility"
+        ],
+        "carries": [
+          "SAFEGUARDING"
+        ],
+        "cites": [
+          "nice_ng248"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    },
+    {
+      "id": "R133",
+      "name": "self_disclosed_financial_concern",
+      "tier": 2,
+      "effect": "decrease",
+      "priority": 650,
+      "status": "shadow",
+      "version": 1,
+      "threshold_provenance": "nice_ng248",
+      "description": "Customer self-disclosed financial concern (in app survey, support chat, or operator interaction). Reduce limit to 70% and surface support resources. NICE NG248 categorical risk-context guidance.",
+      "condition_dsl": "person.self_disclosed_financial_concern == true",
+      "effect_args": {
+        "new_limit_pct": 0.7
+      },
+      "jurisdiction_scope": [
+        "US-NJ"
+      ],
+      "operator_scope": [],
+      "segment_scope": [],
+      "shadow_until": "2026-06-15 00:00:00+00:00",
+      "source_files": [
+        "ontology/rules/_v1_tier2_compliance.yaml"
+      ],
+      "edges": {
+        "reads": [
+          "person.self_disclosed_financial_concern"
+        ],
+        "mutates": [
+          "credit.facility"
+        ],
+        "carries": [
+          "SELF_DISCLOSED_FIN"
+        ],
+        "cites": [
+          "nice_ng248"
+        ],
+        "governed_by": [
+          "US-NJ"
+        ]
+      }
+    }
+  ]
+}

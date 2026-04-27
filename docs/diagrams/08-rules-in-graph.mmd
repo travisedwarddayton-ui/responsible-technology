@@ -1,0 +1,83 @@
+---
+title: "Virtual Marker™ — Rules-in-Graph & GraphRAG (ADR-014)"
+---
+flowchart LR
+
+%% =================== EXAMPLE :Rule SUBGRAPH ===================
+subgraph EXAMPLE["Example: <b>velocity_24h_cap</b> rule fully wired in the graph"]
+  direction LR
+
+  RULE["<b>:Rule</b><br/>━━━━━━━━━━━━━━━━━<br/>id: rule-velocity-24h-cap<br/>name: velocity_24h_cap<br/>version: 1<br/>status: active<br/>priority: 100<br/>condition_dsl:<br/>&nbsp;&nbsp;feature.total_stakes_24h ><br/>&nbsp;&nbsp;(feature.declared_income_band_<br/>&nbsp;&nbsp;midpoint × 10 / 365)<br/>action_dsl:<br/>&nbsp;&nbsp;decline; freeze_facility(...)<br/>embedding: vecf32(1024)<br/>(GraphRAG-retrievable)"]:::rule
+
+  F_FEAT["<b>:Concept Feature</b><br/>━━━━━━━━━━━━━━━━━<br/>(specifically:<br/>total_stakes_24h,<br/>declared_income_band_<br/>midpoint)"]:::feature
+
+  F_FAC["<b>:Concept CreditFacility</b><br/>━━━━━━━━━━━━━━━━━<br/>(the regulated quantity<br/>being mutated)"]:::concept
+
+  RC["<b>:ReasonCode</b><br/>━━━━━━━━━━━━━━━━━<br/>code: VELOCITY_SPIKE<br/>regulator_facing_narrative:<br/>'Wager velocity exceeds<br/>tolerance for declared<br/>income band'"]:::reason
+
+  J["<b>:Jurisdiction</b><br/>━━━━━━━━━━━━━━━━━<br/>code: NJDGE<br/>name: New Jersey Division<br/>of Gaming Enforcement"]:::juris
+
+  RULE -->|"READS"| F_FEAT
+  RULE -->|"MUTATES"| F_FAC
+  RULE -->|"CARRIES"| RC
+  RULE -->|"GOVERNED_BY"| J
+end
+
+%% =================== HOT PATH: COMPILE & EVALUATE ===================
+subgraph HOT["Hot path &nbsp;·&nbsp; <b>compile → cache → evaluate</b> (~10ms target)"]
+  direction TB
+  COMP["<b>1 · COMPILE</b><br/>(deploy time / rule-change time)<br/>━━━━━━━━━━━━━━━━━<br/>walk graph: each :Rule's<br/>READS edges tell us what<br/>features it needs<br/><br/>compile condition_dsl + action_dsl<br/>into bytecode/closures"]:::stage
+
+  CACHE[("<b>2 · CACHE</b><br/>(DragonflyDB or in-process)<br/>━━━━━━━━━━━━━━━━━<br/>compiled rules indexed by<br/>jurisdiction + priority<br/><br/>refreshed on rule version bump<br/>(FalkorDB notifies via outbox)")]:::cache
+
+  EVAL["<b>3 · EVALUATE</b><br/>(per i2c webhook, ~10ms)<br/>━━━━━━━━━━━━━━━━━<br/>1. read feature vector from DragonflyDB<br/>2. iterate compiled rules in priority order<br/>3. first matching rule wins<br/>4. write LimitEvent w/ rule_id<br/>(FK to :Rule node — not magic string)"]:::stage
+end
+
+%% =================== EXPLAINABILITY: BACKWARD TRAVERSAL ===================
+subgraph EXPLAIN["Explainability &nbsp;·&nbsp; <b>backward graph traversal</b>"]
+  direction TB
+  LE["<b>LimitEvent</b><br/>(in Postgres — append-only)<br/>━━━━━━━━━━━━━━━━━<br/>event_id, facility_id<br/>previous_limit, new_limit, delta<br/>trigger_source: 'rules_engine'<br/>rule_id: <b>FK → :Rule</b><br/>reason_code: 'VELOCITY_SPIKE'<br/>reason_narrative: <i>generated</i><br/>effective_at, created_at"]:::audit
+
+  TRAV["<b>Traversal</b> — Cypher one-liner:<br/>━━━━━━━━━━━━━━━━━<br/>MATCH (le:LimitEvent {id: $X})<br/>&nbsp;&nbsp;-[:TRIGGERED_BY]→ (r:Rule)<br/>&nbsp;&nbsp;-[:READS]→ (c:Concept)<br/>&nbsp;&nbsp;-[:CARRIES]→ (rc:ReasonCode)<br/>&nbsp;&nbsp;-[:GOVERNED_BY]→ (j:Jurisdiction)<br/>RETURN r, collect(c), rc, j<br/><br/>+ historical feature values at<br/>&nbsp;&nbsp;event.effective_at"]:::explain
+
+  REGOUT["<b>Regulator-facing narrative</b><br/>(assembled mechanically — not LLM)<br/>━━━━━━━━━━━━━━━━━<br/>'On {effective_at}, facility {X}<br/>was {action} because rule<br/><b>{rule.name}</b> fired:<br/>{rule.condition_dsl} evaluated<br/>against feature values<br/>{readings} = TRUE.<br/>Principal reason:<br/><b>{reason_code}</b>.<br/>Governed by {jurisdiction}.'<br/><br/>SATISFIES: ECOA §1002.9,<br/>CFPB AI guidance,<br/>GDPR Art. 22, NJDGE recs."]:::output
+
+  LE -->|"trigger_source = rules_engine<br/>rule_id is a real FK"| TRAV
+  TRAV --> REGOUT
+end
+
+%% =================== AGENT GRAPHRAG ===================
+subgraph AGENT["Tier-3 Agent &nbsp;·&nbsp; <b>GraphRAG</b> over rules + ontology"]
+  direction TB
+  AG_TRIG(["agent triggered<br/>(Limit-Tuning, Risk-Triage, …)"]):::trigger
+
+  AG_RETRIEVE["<b>RETRIEVE subgraph</b> via:<br/>(a) graph traversal from person_id<br/>(b) embedding similarity over<br/>:Rule.embedding + :Concept.embedding<br/><br/>returns: applicable rules,<br/>related concepts, recent events,<br/>welfare signals, prior decisions"]:::stage
+
+  AG_REASON["<b>REASON over structured context</b><br/>(LangGraph evaluator nodes)<br/><br/>'These 3 rules currently apply to<br/>this person; here are their<br/>recent firings; here is the<br/>feature vector — is a 4th rule<br/>or a one-off override warranted?'"]:::evaluator
+
+  AG_PROPOSE["<b>PROPOSE</b> — write LimitEvent<br/>w/ trigger_source='llm_agent'<br/>+ agent_run_id<br/>+ reason_narrative (LLM-written)<br/>+ optional: propose new :Rule"]:::commit
+
+  AG_TRIG --> AG_RETRIEVE
+  AG_RETRIEVE --> AG_REASON
+  AG_REASON --> AG_PROPOSE
+end
+
+%% =================== CROSS-LINKS ===================
+EXAMPLE -.->|"compiled into"| HOT
+HOT -->|"writes"| LE
+EXAMPLE -.->|"retrieved by"| AG_RETRIEVE
+
+%% =================== STYLES ===================
+classDef rule       fill:#dc2626,stroke:#7f1d1d,color:#fff,stroke-width:3px
+classDef feature    fill:#a855f7,stroke:#6b21a8,color:#fff,stroke-width:2px
+classDef concept    fill:#3b82f6,stroke:#1e40af,color:#fff,stroke-width:2px
+classDef reason     fill:#f59e0b,stroke:#b45309,color:#fff,stroke-width:2px
+classDef juris      fill:#64748b,stroke:#1e293b,color:#fff,stroke-width:2px
+classDef stage      fill:#3b82f6,stroke:#1e40af,color:#fff,stroke-width:2px
+classDef cache      fill:#06b6d4,stroke:#0e7490,color:#fff,stroke-width:2px
+classDef audit      fill:#dc2626,stroke:#7f1d1d,color:#fff,stroke-width:3px
+classDef explain    fill:#10b981,stroke:#047857,color:#fff,stroke-width:2px
+classDef output     fill:#fbbf24,stroke:#92400e,color:#000,stroke-width:3px
+classDef trigger    fill:#fbbf24,stroke:#92400e,color:#000,stroke-width:3px
+classDef evaluator  fill:#a855f7,stroke:#6b21a8,color:#fff,stroke-width:2px
+classDef commit     fill:#10b981,stroke:#047857,color:#fff,stroke-width:2px

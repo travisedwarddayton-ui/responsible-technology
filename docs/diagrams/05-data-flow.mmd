@@ -1,0 +1,171 @@
+---
+title: "Virtual Marker™ — Data Flow & Database Products (with datatypes)"
+---
+flowchart LR
+
+%% ===================== EXTERNAL ACTORS =====================
+BETTOR(["👤 <b>Bettor</b><br/>verified person"]):::actor
+OPERATOR(["🏢 <b>Operator POS</b><br/>e.g. DraftKings<br/>NJDGE-licensed"]):::actor
+KYC_PROV(["🪪 <b>KYC providers</b><br/>Onfido · Jumio · Veriff"]):::actor
+
+%% ===================== i2c (vendor) =====================
+subgraph I2C_PLATFORM["☁️&nbsp;i2c Platform &nbsp;(vendor SaaS · books-of-record for payments · PCI-scoped)"]
+  I2C_CARD[("<b>card_account</b><br/>person ↔ card credential<br/>card_id (UUID)<br/>person_id (UUID, FK to VM)<br/>pan_token (string, vault)<br/>status (enum)")]
+  I2C_LEDGER[("<b>txn_ledger</b><br/>append-only auth + post log<br/>txn_id (UUID)<br/>card_id (UUID, FK)<br/>merchant_id (UUID)<br/>amount (decimal(18,4))<br/>auth_status (enum)<br/>posted_at (timestamptz)")]
+  I2C_KYC[("<b>kyc_record</b><br/>orchestrated KYC results<br/>person_id (UUID)<br/>tier (enum 0-3)<br/>status (enum)<br/>provider (enum)<br/>verified_at (timestamptz)<br/>expires_at (timestamptz)")]
+end
+
+%% ===================== VM CORE (single Go service) =====================
+subgraph VM_SERVICE["🟢&nbsp;Virtual Marker — Go service (AWS us-east-1, single monolith)"]
+  HANDLER["<b>/decision webhook</b><br/>HMAC-verified<br/>P99 ≤ 200ms"]
+  RULES["<b>Tier 1 + 2 evaluator</b><br/>jsonb DSL<br/>~10ms"]
+  PROJ["<b>Projection workers</b><br/>(in-process goroutines)<br/>consume i2c webhooks"]
+  OUTBOX_PUB["<b>Outbox publisher</b><br/>LISTEN/NOTIFY<br/>(no broker in v1)"]
+  HANDLER --> RULES
+end
+
+%% ===================== POSTGRES =====================
+subgraph PG["🐘&nbsp;Postgres &nbsp;(RDS/Aurora · VM OLTP · books-of-record for credit decisioning)"]
+  direction TB
+  PG_PERSON[("<b>identity.person</b><br/>person_id (UUID PK)<br/>kyc_tier (enum)<br/>kyc_status (enum)<br/>jurisdiction (varchar 8)<br/>encrypted_pii (bytea, KMS)<br/>national_id_hash (varchar 64)")]
+  PG_FACILITY[("<b>credit.facility</b><br/>facility_id (UUID PK)<br/>person_id (UUID FK)<br/>status (enum)<br/>currency (char 3)<br/>current_limit (decimal(18,4))<br/>outstanding_balance (decimal(18,4))<br/>utilisation_pct (decimal(5,2))<br/>affordability_score (int)")]
+  PG_LIMITEVT[("<b>credit.limit_event</b> &nbsp;⚠ <i>append-only</i><br/>event_id (UUID PK)<br/>facility_id (UUID FK)<br/>previous_limit, new_limit (decimal)<br/>delta (decimal, signed)<br/>change_type (enum)<br/>trigger_source (enum: rules/manual/<br/>llm_agent/risk_triage_agent)<br/>actor_id (UUID)<br/>agent_run_id (text NULL)<br/>reason_code (varchar 64)<br/>reason_narrative (text)<br/>effective_at (timestamptz)")]
+  PG_DRAW[("<b>credit.drawdown</b><br/>drawdown_id (UUID PK)<br/>facility_id (UUID FK)<br/>amount (decimal(18,4))<br/>operator_id (UUID FK)<br/>i2c_txn_id (UUID, materialised<br/> from i2c webhook)<br/>drawn_at (timestamptz)")]
+  PG_RULE_REF[("<b>credit.rule_ref</b> &nbsp;<i>(thin pointer; v1)</i><br/>rule_id (text PK = FK to FalkorDB :Rule.id)<br/>fired_count (int — analytics)<br/>last_fired_at (timestamptz)<br/><br/><b>NOTE per ADR-014:</b><br/>actual rule definitions live in<br/>FalkorDB :Rule nodes — this table<br/>is just the analytics-side reference")]
+  PG_OPER[("<b>platform.operator</b><br/>operator_id (UUID PK)<br/>name, type (enum)<br/>jurisdiction_code (varchar)<br/>i2c_merchant_id (varchar)<br/>status (enum)")]
+  PG_BIND[("<b>platform.binding</b><br/>binding_id (UUID PK)<br/>person_id, operator_id (FK)<br/>operator_side_customer_id (text)<br/>status (enum)<br/>created_at, revoked_at")]
+  PG_OUTBOX[("<b>*_outbox</b> tables<br/>(per domain)<br/>event_id (UUID PK)<br/>aggregate_id (UUID)<br/>event_type (varchar)<br/>payload (jsonb)<br/>created_at, dispatched_at")]
+  PG_LG[("<b>langgraph.checkpoint</b> &nbsp;<i>(Phase 2)</i><br/>thread_id (text PK)<br/>checkpoint_data (jsonb)<br/>metadata (jsonb)<br/>parent_id (text)<br/>created_at")]
+  PG_AGENT[("<b>agent.run</b> &nbsp;<i>(Phase 2)</i><br/>agent_run_id (text PK)<br/>agent_name (varchar)<br/>agent_version (semver)<br/>person_id (UUID)<br/>started_at, completed_at<br/>outcome (enum)<br/>final_limit_event_id (UUID FK)")]
+end
+
+%% ===================== DRAGONFLY (online feature store) =====================
+subgraph DF["⚡&nbsp;DragonflyDB &nbsp;(Redis-compat · online feature store · P99 < 10ms)"]
+  DF_FEAT[("<b>feature:{person_id}:{name}</b><br/>STRING — simple features<br/>HASH — composite features<br/>ZSET — rolling windows<br/>(scored by event timestamp)<br/><br/>e.g. feature:abc123:total_stakes_24h<br/>= '4500.00' (decimal as string)<br/>TTL: rolling-window-aware")]
+end
+
+%% ===================== FALKORDB (ontology + project graph) =====================
+subgraph FALKOR["🟣&nbsp;FalkorDB &nbsp;(graph · ontology + RULES + agent reasoning surface) &nbsp;⚙ ADR-014"]
+  direction TB
+  F_CONCEPT[("<b>:Concept</b> nodes ×11<br/>id (string)<br/>name, definition, description (text)<br/>fields (list[string])<br/>mappings (jsonb: substrate_id → table.col)<br/>embedding (vecf32(768) — Jina, workspace recall)<br/>voyage_embedding (vecf32(1024) — production)<br/><br/>+ typed edges: HOLDS, CHANGED_BY,<br/>DRAWN_VIA, READS, MUTATES, …")]
+
+  F_RULE[("<b>:Rule</b> nodes &nbsp;⚙ ADR-014<br/>id, name, version, status<br/>priority (int)<br/>condition_dsl (text — small expr lang)<br/>action_dsl (text)<br/>embedding (vecf32(1024) — GraphRAG-retrievable)<br/><br/>edges:<br/>:Rule -[:READS]→ :Concept<br/>:Rule -[:MUTATES]→ :Concept<br/>:Rule -[:CARRIES]→ :ReasonCode<br/>:Rule -[:GOVERNED_BY]→ :Jurisdiction")]
+
+  F_RC[("<b>:ReasonCode</b> nodes<br/>code (string — e.g. AFFORD_BREACH)<br/>regulator_facing_narrative (text)<br/>(citable for ECOA §1002.9 adverse-action<br/> notices — decoupled from rule names)")]
+
+  F_OTHER[("<b>:Decision</b>, <b>:Module</b>,<br/><b>:Integration</b>, <b>:Agent</b>,<br/><b>:OpenQuestion</b>, <b>:File</b><br/>(project knowledge graph<br/> — separate from ontology)")]
+end
+
+%% Compiled-rule cache for hot path
+DF_RULES[("<b>compiled-rules:&lt;version&gt;</b><br/>━━━━━━━━━━━━━━━━━━<br/>HASH — compiled rule bytecode/closures<br/>indexed by jurisdiction + priority<br/>refreshed on FalkorDB :Rule version bump<br/>(via outbox notification)<br/><br/>used by Tier 2 evaluator on hot path<br/>(no graph traversal during auth-decisioning)")]:::cache
+
+%% ===================== KMS / SECRETS =====================
+subgraph SEC["🔐&nbsp;AWS KMS + Secrets Manager"]
+  KMS[("<b>per-person data keys</b><br/>(crypto-shred target)<br/>key_id (string)<br/>person_id (UUID)<br/>state: active|destroyed")]
+  SM[("<b>Secrets Manager</b><br/>i2c API creds<br/>i2c webhook signing secret<br/>VoyageAI API key<br/>per-operator HMAC secrets")]
+end
+
+%% ===================== S3 PARQUET (Phase 2) =====================
+subgraph S3["🪣&nbsp;S3 Parquet &nbsp;<i>(Phase 2 — offline feature store + audit archive)</i>"]
+  S3_FEAT[("<b>features/</b><br/>partition: feature_date / person_bucket<br/>columns: person_id (binary 16),<br/>feature_name (string),<br/>value (decimal/string),<br/>computed_at (timestamp_micros)")]
+  S3_AUDIT[("<b>audit/limit_events/</b><br/>partition: year / month<br/>full credit.limit_event projection<br/>regulator-archive format")]
+end
+
+%% ===================== VOYAGEAI (cloud) =====================
+subgraph VOYAGE["🟠&nbsp;VoyageAI &nbsp;(cloud embedding API)"]
+  V_LARGE["<b>voyage-3-large</b><br/>input: text (max 32K tokens)<br/>output: vecf32(1024)<br/>used at: ontology seed +<br/>recall query time"]
+  V_CODE["<b>voyage-code-3</b><br/>input: SQL/schema metadata<br/>output: vecf32(1024)<br/>used at: discovery flow<br/>(Phase 2)"]
+end
+
+%% ===================== CUSTOMER SUBSTRATE (Phase 2+) =====================
+subgraph CUST["☁️&nbsp;Customer substrate &nbsp;<i>(future — per-customer plug-in)</i>"]
+  CUST_DB[("<b>Postgres / Snowflake /<br/>BigQuery / Databricks / Iceberg</b><br/>customer-owned, customer-hosted<br/>VM reads via SubstrateAdapter<br/>using mappings from FalkorDB<br/>:Concept.mappings[substrate_id]")]
+end
+
+%% ===================== DATA FLOWS =====================
+
+%% Onboarding
+KYC_PROV ==>|"verification submission<br/>document, liveness, score"| I2C_KYC
+I2C_KYC ==>|"webhook 'kyc.verified'<br/>{person_id, tier, expires_at}"| PROJ
+PROJ ==>|"INSERT identity.person<br/>(no raw PII; only hash + KMS-encrypted)"| PG_PERSON
+PROJ -.->|"create per-person data key"| KMS
+
+%% Card issuance
+I2C_KYC -.->|"trigger card issuance"| I2C_CARD
+
+%% Hot path — authorization decision
+BETTOR ==>|"swipe / online checkout<br/>$X on Visa/MC card"| OPERATOR
+OPERATOR ==>|"auth request to network<br/>(card_id, amount, merchant_id)"| I2C_LEDGER
+I2C_LEDGER ==>|"POST /decision<br/>HMAC-signed JSON<br/>{person_id, amount, merchant}"| HANDLER
+HANDLER ==>|"GET features<br/>(P99 < 10ms point reads)"| DF_FEAT
+DF_FEAT ==>|"feature vector"| RULES
+RULES -->|"SELECT facility, status, current_limit"| PG_FACILITY
+RULES -->|"read compiled rules<br/>(no FalkorDB hit on hot path)"| DF_RULES
+F_RULE -.->|"<i>compile + cache on rule version bump</i>"| DF_RULES
+RULES ==>|"if rule mutates limit:<br/>INSERT credit.limit_event"| PG_LIMITEVT
+RULES ==>|"approve/decline + max_amount<br/>+ decision_id"| HANDLER
+HANDLER ==>|"HTTP 200 + decision"| I2C_LEDGER
+
+%% Posting + projection
+I2C_LEDGER ==>|"webhook 'transaction.posted'<br/>{txn_id, amount, merchant_id, posted_at}"| PROJ
+PROJ ==>|"INSERT credit.drawdown"| PG_DRAW
+PROJ ==>|"INSERT into outbox"| PG_OUTBOX
+PG_OUTBOX -->|"LISTEN/NOTIFY wake-up"| OUTBOX_PUB
+OUTBOX_PUB ==>|"update rolling features<br/>ZADD feature:p:total_stakes_24h"| DF_FEAT
+
+%% Limit changes feed back to features
+PG_LIMITEVT -.->|"outbox event 'credit.limit.changed'"| OUTBOX_PUB
+OUTBOX_PUB -.->|"update utilisation_pct, etc."| DF_FEAT
+
+%% Operator binding
+OPERATOR -.->|"register as merchant<br/>+ platform binding"| PG_OPER
+PG_OPER -.->|"FK"| PG_BIND
+PG_BIND -.->|"(scope of which operators<br/> may charge this person)"| HANDLER
+
+%% Secrets used by the service
+SM -.->|"i2c HMAC secret<br/>(verify webhook)"| HANDLER
+SM -.->|"per-operator secrets"| PG_OPER
+KMS -.->|"data key envelope<br/>(encrypt PII at rest)"| PG_PERSON
+
+%% Ontology / agent paths (Phase 2)
+F_CONCEPT -.->|"<i>(Phase 2)</i><br/>concept.mappings[substrate_id]<br/>tells adapter where to find data"| RULES
+RULES -.->|"<i>(Phase 2 — agent layer)</i><br/>Tier 3 reasons against ontology"| F_CONCEPT
+F_CONCEPT ==>|"ontology recall query<br/>vec.cosineDistance(voyage_embedding)"| VOYAGE
+V_LARGE -.->|"vecf32(1024)<br/>at seed + recall time"| F_CONCEPT
+V_CODE -.->|"<i>(Phase 2 discovery)</i>"| CUST_DB
+
+%% Phase 2 archival
+PG_LIMITEVT -.->|"<i>(Phase 2)</i><br/>nightly Parquet export"| S3_AUDIT
+DF_FEAT -.->|"<i>(Phase 2)</i><br/>nightly snapshot to offline"| S3_FEAT
+
+%% LangGraph checkpointer
+PG_LIMITEVT -.->|"agent_run_id FK"| PG_LG
+PG_LG -.->|"thread_id index"| PG_AGENT
+
+%% Customer substrate (Phase 2+)
+CUST_DB -.->|"<i>SubstrateAdapter projects rows<br/>as ontology instances</i>"| F_CONCEPT
+
+%% ===================== STYLES =====================
+classDef actor      fill:#fbbf24,stroke:#92400e,color:#000,stroke-width:2px,font-weight:bold
+classDef vendor     fill:#fb923c,stroke:#9a3412,color:#fff,stroke-width:2px
+classDef oltp       fill:#3b82f6,stroke:#1e40af,color:#fff,stroke-width:2px
+classDef append     fill:#dc2626,stroke:#7f1d1d,color:#fff,stroke-width:3px
+classDef cache      fill:#06b6d4,stroke:#0e7490,color:#fff,stroke-width:2px
+classDef graphdb    fill:#a855f7,stroke:#6b21a8,color:#fff,stroke-width:2px
+classDef sec        fill:#475569,stroke:#0f172a,color:#fff,stroke-width:2px
+classDef cold       fill:#64748b,stroke:#1e293b,color:#fff,stroke-width:2px,stroke-dasharray:5
+classDef cloud      fill:#f59e0b,stroke:#b45309,color:#fff,stroke-width:2px
+classDef service    fill:#10b981,stroke:#047857,color:#fff,stroke-width:2px
+classDef customer   fill:#94a3b8,stroke:#334155,color:#000,stroke-width:2px,stroke-dasharray:5
+
+class BETTOR,OPERATOR,KYC_PROV actor
+class I2C_CARD,I2C_LEDGER,I2C_KYC vendor
+class PG_PERSON,PG_FACILITY,PG_DRAW,PG_RULE_REF,PG_OPER,PG_BIND,PG_OUTBOX,PG_LG,PG_AGENT oltp
+class PG_LIMITEVT append
+class DF_FEAT cache
+class F_CONCEPT,F_RULE,F_RC,F_OTHER graphdb
+class KMS,SM sec
+class S3_FEAT,S3_AUDIT cold
+class V_LARGE,V_CODE cloud
+class HANDLER,RULES,PROJ,OUTBOX_PUB service
+class CUST_DB customer

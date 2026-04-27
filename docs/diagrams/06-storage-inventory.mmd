@@ -1,0 +1,144 @@
+---
+title: "Virtual Marker™ — Storage Inventory (Databases & Datatypes)"
+---
+flowchart TB
+
+%% =================== LEGEND ===================
+subgraph LEGEND[" "]
+  direction LR
+  L1["🔴 append-only"]:::lAppend
+  L2["🟦 OLTP relational"]:::lOltp
+  L3["🟪 graph"]:::lGraph
+  L4["🟦 cache / KV"]:::lCache
+  L5["🟧 vendor SaaS"]:::lVendor
+  L6["⬛ secrets"]:::lSec
+  L7["⬜ cold storage"]:::lCold
+  L8["🟧 cloud API"]:::lCloud
+end
+
+%% =================== ROW 1: Vendor + Service ===================
+
+subgraph ROW1[" "]
+  direction LR
+
+  subgraph BOX_I2C["☁️&nbsp;<b>i2c Platform</b> &nbsp;·&nbsp; vendor SaaS &nbsp;·&nbsp; books-of-record for payments &nbsp;·&nbsp; PCI-scoped"]
+    direction TB
+    I2C_T1["<b>card_account</b><br/>━━━━━━━━━━━━━━━━━━<br/>card_id &nbsp;UUID<br/>person_id &nbsp;UUID&nbsp;(FK to VM)<br/>pan_token &nbsp;string&nbsp;(vault)<br/>status &nbsp;enum(active|frozen|closed)<br/>issued_at &nbsp;timestamptz"]:::vendor
+
+    I2C_T2["<b>txn_ledger</b> &nbsp;⚠ <i>append-only</i><br/>━━━━━━━━━━━━━━━━━━<br/>txn_id &nbsp;UUID<br/>card_id &nbsp;UUID&nbsp;(FK)<br/>merchant_id &nbsp;UUID<br/>amount &nbsp;decimal(18,4)<br/>currency &nbsp;char(3)<br/>auth_status &nbsp;enum<br/>posted_at &nbsp;timestamptz<br/>fraud_score &nbsp;decimal(5,4)"]:::vendor
+
+    I2C_T3["<b>kyc_record</b><br/>━━━━━━━━━━━━━━━━━━<br/>person_id &nbsp;UUID<br/>tier &nbsp;enum(0|1|2|3)<br/>status &nbsp;enum(pending|verified|<br/>&nbsp;&nbsp;&nbsp;rejected|expired)<br/>provider &nbsp;enum(Onfido|Jumio|Veriff)<br/>verified_at &nbsp;timestamptz<br/>expires_at &nbsp;timestamptz"]:::vendor
+  end
+
+  subgraph BOX_DF["⚡&nbsp;<b>DragonflyDB</b> &nbsp;·&nbsp; Redis-compatible KV &nbsp;·&nbsp; online feature store + compiled rules cache &nbsp;·&nbsp; P99 < 10 ms"]
+    direction TB
+    DF_K1["<b>feature:&lt;person_id&gt;:&lt;name&gt;</b><br/>━━━━━━━━━━━━━━━━━━<br/>STRING — simple features<br/>e.g. feature:abc123:kyc_tier = '2'<br/><br/>HASH — composite features<br/>e.g. HSET feature:abc123:facility<br/>&nbsp;&nbsp;&nbsp;limit=5000.00 outstanding=1234.56<br/><br/>ZSET — rolling-window aggregates<br/>e.g. ZADD feature:abc123:stakes_24h<br/>&nbsp;&nbsp;&nbsp;score=&lt;event_ts&gt; member=&lt;amount&gt;<br/>(score-range queries for window math)<br/><br/>TTL: rolling-window-aware<br/>(items beyond window auto-evict)"]:::cache
+
+    DF_K2["<b>compiled-rules:&lt;jurisdiction&gt;:&lt;version&gt;</b> &nbsp;⚙ ADR-014<br/>━━━━━━━━━━━━━━━━━━<br/>HASH — compiled rule bytecode/closures<br/>refreshed on :Rule version bump<br/>(FalkorDB outbox notification triggers refresh)<br/><br/>used by Tier 2 evaluator on hot path<br/>so authorization decisioning never<br/>traverses FalkorDB live<br/><br/>also: <b>rule-explanation:&lt;rule_id&gt;</b><br/>cached pre-rendered explainability narrative<br/>(reduces audit-time graph traversal)"]:::cache
+  end
+
+end
+
+%% =================== ROW 2: Postgres (the largest store) ===================
+
+subgraph BOX_PG["🐘&nbsp;<b>Postgres (RDS / Aurora · AWS us-east-1)</b> &nbsp;·&nbsp; VM OLTP &nbsp;·&nbsp; books-of-record for credit decisioning"]
+  direction LR
+
+  subgraph PG_IDENT["schema: identity"]
+    PG_PERSON["<b>person</b><br/>━━━━━━━━━━━━━━━━━━<br/>person_id &nbsp;UUID PK<br/>kyc_tier &nbsp;enum(0|1|2|3)<br/>kyc_status &nbsp;enum<br/>jurisdiction &nbsp;varchar(8)<br/>encrypted_pii &nbsp;bytea&nbsp;(KMS data-key)<br/>national_id_hash &nbsp;varchar(64)<br/>created_at &nbsp;timestamptz<br/>updated_at &nbsp;timestamptz"]:::oltp
+  end
+
+  subgraph PG_CREDIT["schema: credit"]
+    direction TB
+    PG_FAC["<b>facility</b><br/>━━━━━━━━━━━━━━━━━━<br/>facility_id &nbsp;UUID PK<br/>person_id &nbsp;UUID FK<br/>status &nbsp;enum<br/>currency &nbsp;char(3)<br/>origination_limit &nbsp;decimal(18,4)<br/>current_limit &nbsp;decimal(18,4)<br/>outstanding_balance &nbsp;decimal(18,4)<br/>utilisation_pct &nbsp;decimal(5,2)<br/>affordability_score &nbsp;int(0-100)"]:::oltp
+
+    PG_LIM["<b>limit_event</b> &nbsp;⚠ <i>append-only</i><br/>━━━━━━━━━━━━━━━━━━<br/>event_id &nbsp;UUID PK<br/>facility_id &nbsp;UUID FK<br/>previous_limit &nbsp;decimal(18,4)<br/>new_limit &nbsp;decimal(18,4)<br/>delta &nbsp;decimal(18,4) (signed)<br/>change_type &nbsp;enum<br/>trigger_source &nbsp;enum(rules_engine|<br/>&nbsp;&nbsp;manual_underwriter|llm_agent|<br/>&nbsp;&nbsp;risk_triage_agent|regulator_order)<br/>actor_id &nbsp;UUID<br/>agent_run_id &nbsp;text NULL<br/>reason_code &nbsp;varchar(64)<br/>reason_narrative &nbsp;text<br/>effective_at, created_at &nbsp;timestamptz"]:::append
+
+    PG_DRAW["<b>drawdown</b><br/>━━━━━━━━━━━━━━━━━━<br/>drawdown_id &nbsp;UUID PK<br/>facility_id &nbsp;UUID FK<br/>amount &nbsp;decimal(18,4)<br/>operator_id &nbsp;UUID FK<br/>i2c_txn_id &nbsp;UUID&nbsp;(materialised)<br/>drawn_at &nbsp;timestamptz<br/>repaid_at &nbsp;timestamptz NULL"]:::oltp
+
+    PG_RULE_REF["<b>rule_ref</b> &nbsp;<i>(analytics pointer; thin)</i><br/>━━━━━━━━━━━━━━━━━━<br/>rule_id &nbsp;text PK&nbsp;(= FK to FalkorDB :Rule.id)<br/>fired_count &nbsp;int<br/>last_fired_at &nbsp;timestamptz<br/><br/><b>per ADR-014:</b> actual rule definitions<br/>live in FalkorDB :Rule nodes;<br/>this table is just the analytics ref."]:::oltp
+  end
+
+  subgraph PG_PLAT["schema: platform"]
+    PG_OPER["<b>operator</b><br/>━━━━━━━━━━━━━━━━━━<br/>operator_id &nbsp;UUID PK<br/>name &nbsp;varchar<br/>operator_type &nbsp;enum(sportsbook|<br/>&nbsp;&nbsp;casino|exchange|lottery|fantasy|poker)<br/>jurisdiction_code &nbsp;varchar(8)<br/>i2c_merchant_id &nbsp;varchar<br/>status &nbsp;enum"]:::oltp
+
+    PG_BIND["<b>binding</b><br/>━━━━━━━━━━━━━━━━━━<br/>binding_id &nbsp;UUID PK<br/>person_id &nbsp;UUID FK<br/>operator_id &nbsp;UUID FK<br/>operator_side_customer_id &nbsp;text<br/>status &nbsp;enum<br/>created_at, revoked_at &nbsp;timestamptz"]:::oltp
+  end
+
+  subgraph PG_OBOX["schema: *_outbox (per domain)"]
+    PG_OUT["<b>credit_outbox · platform_outbox · …</b><br/>━━━━━━━━━━━━━━━━━━<br/>event_id &nbsp;UUID PK<br/>aggregate_id &nbsp;UUID<br/>event_type &nbsp;varchar(64)<br/>payload &nbsp;jsonb<br/>created_at &nbsp;timestamptz<br/>dispatched_at &nbsp;timestamptz NULL<br/><br/>(Postgres LISTEN/NOTIFY wakes<br/>the in-process publisher)"]:::oltp
+  end
+
+  subgraph PG_AGENT_S["schema: agent &amp; langgraph &nbsp;<i>(Phase 2)</i>"]
+    direction TB
+    PG_LG["<b>langgraph.checkpoint</b><br/>━━━━━━━━━━━━━━━━━━<br/>thread_id &nbsp;text PK<br/>checkpoint_data &nbsp;jsonb<br/>metadata &nbsp;jsonb<br/>parent_id &nbsp;text<br/>created_at &nbsp;timestamptz<br/><br/>(LangGraph's own schema —<br/>auto-managed by PostgresSaver)"]:::oltp
+
+    PG_RUN["<b>agent.run</b><br/>━━━━━━━━━━━━━━━━━━<br/>agent_run_id &nbsp;text PK<br/>(= LangGraph thread_id)<br/>agent_name &nbsp;varchar<br/>agent_version &nbsp;text&nbsp;(semver)<br/>person_id &nbsp;UUID<br/>started_at, completed_at &nbsp;ts<br/>outcome &nbsp;enum<br/>final_limit_event_id &nbsp;UUID FK"]:::oltp
+  end
+end
+
+%% =================== ROW 3: FalkorDB + Secrets + S3 + Voyage ===================
+
+subgraph ROW3[" "]
+  direction LR
+
+  subgraph BOX_FALKOR["🟣&nbsp;<b>FalkorDB</b> &nbsp;·&nbsp; labeled property graph &nbsp;·&nbsp; ontology + RULES + agent reasoning + project knowledge &nbsp;⚙ ADR-014"]
+    direction TB
+    F_C["<b>:Concept</b> &nbsp;×11 (ontology)<br/>━━━━━━━━━━━━━━━━━━<br/>id &nbsp;string<br/>name, definition, description &nbsp;text<br/>fields &nbsp;list&lt;string&gt;<br/>mappings &nbsp;jsonb&nbsp;(substrate_id → table.col)<br/>embedding &nbsp;vecf32(768) — Jina, workspace recall<br/>voyage_embedding &nbsp;vecf32(1024) — production<br/>voyage_model &nbsp;string<br/><br/>+ typed edges: HOLDS, CHANGED_BY,<br/>DRAWN_VIA, READS, MUTATES, OCCURRED_AT,<br/>CONSUMES, AUTHORISED_AT, FOR, …"]:::graphdb
+
+    F_RULE["<b>:Rule</b> &nbsp;(rules engine; v1 = 5 rules) &nbsp;⚙ ADR-014<br/>━━━━━━━━━━━━━━━━━━<br/>id &nbsp;string&nbsp;(also FK from Postgres rule_ref)<br/>name &nbsp;varchar<br/>version &nbsp;int<br/>status &nbsp;enum(active|deprecated|retired)<br/>priority &nbsp;int<br/>condition_dsl &nbsp;text&nbsp;(small expr language)<br/>action_dsl &nbsp;text<br/>description &nbsp;text<br/>embedding &nbsp;vecf32(1024) — GraphRAG-retrievable<br/><br/>edges:<br/>:Rule -[:READS]→ :Concept&nbsp;(features used)<br/>:Rule -[:MUTATES]→ :Concept&nbsp;(targets)<br/>:Rule -[:CARRIES]→ :ReasonCode&nbsp;(adverse-action factor)<br/>:Rule -[:GOVERNED_BY]→ :Jurisdiction<br/>:LimitEvent -[:TRIGGERED_BY]→ :Rule<br/><br/>YAML source: ontology/rules/&lt;name&gt;.yaml"]:::graphdb
+
+    F_RC["<b>:ReasonCode</b> &nbsp;(adverse-action taxonomy) &nbsp;⚙ ADR-014<br/>━━━━━━━━━━━━━━━━━━<br/>id &nbsp;string<br/>code &nbsp;string&nbsp;(AFFORD_BREACH, VELOCITY_SPIKE, …)<br/>regulator_facing_narrative &nbsp;text<br/>embedding &nbsp;vecf32(1024)<br/><br/>cited from credit.limit_event.reason_code<br/>via :Rule -[:CARRIES]→ :ReasonCode<br/>(satisfies ECOA §1002.9 specific-reason req.)"]:::graphdb
+
+    F_J["<b>:Jurisdiction</b> &nbsp;(v1: NJDGE only)<br/>━━━━━━━━━━━━━━━━━━<br/>id &nbsp;string<br/>code &nbsp;string&nbsp;(NJDGE, NGCB, MGCB, …)<br/>name, country, state &nbsp;text<br/>embedding &nbsp;vecf32(1024)<br/><br/>:Rule -[:GOVERNED_BY]→ :Jurisdiction<br/>(per-jurisdiction policy bundles)"]:::graphdb
+
+    F_O["<b>:Decision · :Module · :Integration ·<br/>:Agent · :OpenQuestion · :File ·<br/>:Stakeholder · :BusinessLine · :Deliverable</b><br/>━━━━━━━━━━━━━━━━━━<br/>(project knowledge graph — <br/> separate from ontology, same workspace)<br/><br/>each carries embedding vecf32(768)<br/>for cross-workspace recall"]:::graphdb
+  end
+
+  subgraph BOX_SEC["🔐&nbsp;<b>AWS KMS + Secrets Manager</b>"]
+    direction TB
+    SEC_KMS["<b>KMS — per-person data keys</b><br/>━━━━━━━━━━━━━━━━━━<br/>key_id &nbsp;string<br/>person_id &nbsp;UUID<br/>state &nbsp;enum(active|destroyed)<br/>created_at &nbsp;timestamptz<br/><br/>destroy = crypto-shred<br/>(GDPR/CCPA right-to-delete)"]:::sec
+
+    SEC_SM["<b>Secrets Manager</b><br/>━━━━━━━━━━━━━━━━━━<br/>i2c.api_credentials &nbsp;json<br/>i2c.webhook_signing_secret &nbsp;binary<br/>voyage.api_key &nbsp;string<br/>operator.&lt;id&gt;.hmac &nbsp;binary&nbsp;×N<br/>cross_river.api_credentials &nbsp;json"]:::sec
+  end
+
+  subgraph BOX_S3["🪣&nbsp;<b>S3 (Parquet)</b> &nbsp;·&nbsp; <i>Phase 2</i>"]
+    direction TB
+    S3_F["<b>features/</b><br/>partition: feature_date / person_bucket<br/>━━━━━━━━━━━━━━━━━━<br/>person_id &nbsp;binary(16)<br/>feature_name &nbsp;string<br/>value &nbsp;decimal(18,4) | string<br/>computed_at &nbsp;timestamp_micros<br/><br/>(offline backtesting, agent training)"]:::cold
+
+    S3_A["<b>audit/limit_events/</b><br/>partition: year=YYYY / month=MM<br/>━━━━━━━━━━━━━━━━━━<br/>full credit.limit_event projection<br/>regulator-archive format<br/>WORM-locked (S3 Object Lock)<br/>(7+ year retention per US gaming regs)"]:::cold
+  end
+
+  subgraph BOX_V["🟠&nbsp;<b>VoyageAI</b> &nbsp;·&nbsp; cloud embedding API (not a DB)"]
+    direction TB
+    V1["<b>voyage-3-large</b><br/>━━━━━━━━━━━━━━━━━━<br/>input: text (max 32K tokens)<br/>output: vecf32(1024)<br/>used at: ontology seed time<br/>+ recall query time"]:::cloud
+
+    V2["<b>voyage-code-3</b><br/>━━━━━━━━━━━━━━━━━━<br/>input: SQL/schema metadata<br/>output: vecf32(1024)<br/>used at: discovery flow<br/>(Phase 2 substrate onboarding)<br/><br/>⚠ subject to ADR-012 empirical test"]:::cloud
+  end
+end
+
+%% =================== ROW 4: Customer substrate (future) ===================
+
+subgraph BOX_CUST["☁️&nbsp;<b>Customer substrate</b> &nbsp;·&nbsp; <i>per-customer plug-in (future / Phase 2+)</i>"]
+  CUST["<b>Customer-owned database</b><br/>━━━━━━━━━━━━━━━━━━<br/>Postgres &nbsp;|&nbsp; Snowflake &nbsp;|&nbsp; BigQuery &nbsp;|&nbsp;<br/>Databricks &nbsp;|&nbsp; Iceberg-via-Trino<br/><br/>VM never migrates the data.<br/>SubstrateAdapter projects rows<br/>through :Concept.mappings[substrate_id]<br/>→ ontology instances<br/><br/>Datatypes: substrate-specific.<br/>Ontology adapter handles type coercion."]:::customer
+end
+
+%% =================== STYLES ===================
+classDef vendor     fill:#fb923c,stroke:#9a3412,color:#fff,stroke-width:2px
+classDef oltp       fill:#3b82f6,stroke:#1e40af,color:#fff,stroke-width:2px
+classDef append     fill:#dc2626,stroke:#7f1d1d,color:#fff,stroke-width:3px
+classDef cache      fill:#06b6d4,stroke:#0e7490,color:#fff,stroke-width:2px
+classDef graphdb    fill:#a855f7,stroke:#6b21a8,color:#fff,stroke-width:2px
+classDef sec        fill:#475569,stroke:#0f172a,color:#fff,stroke-width:2px
+classDef cold       fill:#64748b,stroke:#1e293b,color:#fff,stroke-width:2px,stroke-dasharray:5
+classDef cloud      fill:#f59e0b,stroke:#b45309,color:#fff,stroke-width:2px
+classDef customer   fill:#94a3b8,stroke:#334155,color:#000,stroke-width:2px,stroke-dasharray:5
+
+classDef lAppend    fill:#dc2626,color:#fff
+classDef lOltp      fill:#3b82f6,color:#fff
+classDef lGraph     fill:#a855f7,color:#fff
+classDef lCache     fill:#06b6d4,color:#fff
+classDef lVendor    fill:#fb923c,color:#fff
+classDef lSec       fill:#475569,color:#fff
+classDef lCold      fill:#64748b,color:#fff
+classDef lCloud     fill:#f59e0b,color:#fff
