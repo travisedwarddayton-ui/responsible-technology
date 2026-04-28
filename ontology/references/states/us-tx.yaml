@@ -1,0 +1,113 @@
+# =====================================================================
+# Texas — Citation reference catalog
+# Jurisdiction: US-TX
+# Purpose: Authoritative citation anchors for every rule in
+#          ontology/rules/states/us-tx.yaml.
+# =====================================================================
+
+reference_sets:
+
+  tx_constitution_article_iii_section_47_lottery_gift_enterprises_prohibition_with_carve_outs:
+    instrument: "Texas Constitution Article III § 47 — Lotteries and Gift Enterprises Prohibition with Bingo + Raffle + Financial Institution Promotions + State Lottery Carve-Outs"
+    short_name: "Tex. Const. Art. III § 47"
+    raw_text: "ontology/regulations/us-tx/raw/tx_constitutional_and_statutory_consolidated.md"
+    adoption: "1876 original Texas Constitution Art. III § 47 (continuous since Reconstruction); 1980 charitable bingo amendment (subsection (b)); 1989 charitable raffles amendment (subsection (d)); 1991 state-operated lottery amendment (subsection (e)); 2015 professional sports team charitable foundation raffles amendment (subsection (d-1)); 2017 financial institution savings promotion raffles amendment (subsection (d-2))"
+    sections_cited:
+      - id: "TX-Const-Art-III-Sec-47"
+        topic: "Constitutional state-monopoly lottery + 5-element constitutional carve-out framework: (a) general lotteries/gift enterprises prohibition + (b) charitable bingo with UNIQUE local-option county/justice-precinct/incorporated-city/town referendum requirement + (d) charitable raffles by qualified religious/volunteer-fire/volunteer-EMS/nonprofit organizations + (d-1) UNIQUE professional sports team charitable foundation raffles + (d-2) UNIQUE financial institution savings promotion raffles + (e) state-operated lottery via Texas Lottery Commission; UNIQUE in dataset for combined 5-element constitutional-carve-out architecture"
+      - id: "TX-Const-Art-III-Sec-5"
+        topic: "Texas Legislature regular session timing — UNIQUE odd-year-only legislative session schedule creating 4+ year minimum sports-wagering legalization timeline"
+
+  tx_penal_code_chapter_47_gambling:
+    instrument: "Texas Penal Code Title 10 Chapter 47 — Gambling"
+    short_name: "Tex. Penal Code §§ 47.01 to 47.10"
+    raw_text: "ontology/regulations/us-tx/raw/tx_constitutional_and_statutory_consolidated.md"
+    sections_cited:
+      - id: "TX-Penal-47.01"
+        topic: "Definitions: 'Bet' (with UNIQUE bona fide skill/speed/strength/endurance contest carve-out + UNIQUE $25 carnival-merchandise carve-out); 'Bookmaking' (UNIQUE disjunctive 3-prong threshold definition: >5 bets/24h OR >$1K/24h OR 3+ persons scheme); 'Gambling place' (real estate/building/room/tent/vehicle/boat); 'Gambling device' (with UNIQUE amusement-redemption $5/10x-charge carve-out); 'Gambling paraphernalia'; 'Lottery'; 'Private place' (UNIQUE explicit-public-place-exclusion taxonomy: streets/highways/restaurants/taverns/nightclubs/schools/hospitals/common-areas of apartment houses/hotels/motels/office buildings/transportation facilities/shops); 'Thing of value'"
+      - id: "TX-Penal-47.02"
+        topic: "Gambling — Class C misdemeanor (lowest TX criminal offense level); 3-prong: (1) bet on partial/final game-or-contest result OR participant performance + (2) bet on political nomination/appointment/election or candidate-success degree + (3) play-and-bet at game with cards/dice/balls/gambling device; UNIQUE 3-element conjunctive private-place affirmative defense + 5-prong reasonable-belief carve-out (Bingo/Raffle/Lottery/Racing/Parks-Wildlife)"
+      - id: "TX-Penal-47.03"
+        topic: "Gambling Promotion — Class A misdemeanor (up to $4K fine + 1 year jail); 5-prong operator-side: (1) gambling-place earnings participation + (2) bookmaking + (3) custodian-of-bet-stake-for-gain + (4) selling-chances on game/contest/political-event/candidate + (5) lottery setup/ticket transfer for gain"
+      - id: "TX-Penal-47.04"
+        topic: "Keeping a Gambling Place — Class A misdemeanor; 3-element conjunctive private-place affirmative defense available"
+      - id: "TX-Penal-47.05"
+        topic: "Communicating Gambling Information — Class A misdemeanor; UNIQUE 90-mile-radius gambling-information-communication exception for lawful pari-mutuel wagering"
+      - id: "TX-Penal-47.06"
+        topic: "Possession of Gambling Device, Equipment, or Paraphernalia — Class A misdemeanor; covers ownership/manufacture/commercial transfer/possession; UNIQUE 3-element private-place affirmative defense"
+      - id: "TX-Penal-47.08"
+        topic: "Testimonial Immunity — UNIQUE statutory testimonial-immunity-with-aggravated-perjury-carve-out framework in dataset"
+      - id: "TX-Penal-47.09"
+        topic: "Other Defenses — Bingo Enabling Act + Charitable Raffle Enabling Act + Texas Racing Act + State Lottery Act incorporation"
+      - id: "TX-Penal-47.10"
+        topic: "Forfeiture — gambling paraphernalia/devices/equipment/proceeds subject to seizure under Code Crim Proc Ch 18"
+      - id: "TX-AG-KP-0057-2016"
+        topic: "Texas Attorney General Ken Paxton 2016 nonbinding opinion KP-0057 — classified paid Daily Fantasy Sports as illegal gambling under § 47.02; UNIQUE in dataset for AG-opinion-driven DFS prohibition while DFS operators continue operating in legally-uncertain status"
+
+  tx_government_code_chapter_466_state_lottery_act:
+    instrument: "Texas Government Code Chapter 466 — State Lottery Act"
+    short_name: "Tex. Gov't Code Ch. 466"
+    raw_text: "ontology/regulations/us-tx/raw/tx_constitutional_and_statutory_consolidated.md"
+    adoption: "Enacted by 73rd Texas Legislature, Acts of 1993; implements Tex. Const. Art. III § 47(e) state-operated lottery carve-out (1991 voter-ratified amendment); Texas Lottery began ticket sales November 14, 1991"
+    sections_cited:
+      - id: "TX-Gov-Ch-466"
+        topic: "Texas Lottery Commission state-monopoly lottery operation; 'Lottery' defined as state-operated chance-procedure; State Lottery Account in general revenue fund (Foundation School Fund dedication); NO iLottery / online lottery sales authorized; tax-exempt ticket-sale + prize-payment + ad-valorem-on-tickets framework"
+      - id: "TX-2025-Lottery-Courier-Enforcement"
+        topic: "2025 Texas Lottery Commission rule-making proceedings against lottery couriers (Jackpot.com et al.) — Lottery Commission position: lottery-courier services are NOT authorized under Ch. 466; UNIQUE active state-vs-lottery-courier enforcement framework in dataset"
+
+  tx_government_code_chapter_467_texas_lottery_commission:
+    instrument: "Texas Government Code Chapter 467 — Texas Lottery Commission"
+    short_name: "Tex. Gov't Code Ch. 467"
+    sections_cited:
+      - id: "TX-Gov-Ch-467"
+        topic: "Texas Lottery Commission enabling statute; 5-member commission appointed by Governor with Senate consent; rule-making + supervisory authority over Ch. 466 (State Lottery) + Ch. 2001 (Bingo) + Ch. 2002 (Charitable Raffles); Headquarters in Austin"
+
+  tx_occupations_code_chapter_2001_bingo_enabling_act:
+    instrument: "Texas Occupations Code Chapter 2001 — Bingo Enabling Act"
+    short_name: "Tex. Occ. Code Ch. 2001"
+    adoption: "1981 original Bingo Enabling Act; recodified 1999 (effective September 1, 1999); implements Tex. Const. Art. III § 47(b) charitable bingo carve-out"
+    sections_cited:
+      - id: "TX-Occ-Ch-2001-Bingo-Enabling-Act"
+        topic: "Texas Department of Licensing and Regulation (TDLR) bingo licensing authority (formerly Texas Lottery Commission Charitable Bingo Operations Division); tiered annual revenue-based licenses + prize value caps + use-of-proceeds restrictions; nonprofit charitable/religious/fraternal/veterans/volunteer-fire/medical-research-support eligibility per § 47(b); UNIQUE local-option county/justice-precinct/incorporated-city/town referendum authorization requirement; one-location-only constraint; member-only conduct/promotion/administration"
+
+  tx_occupations_code_chapter_2002_charitable_raffle_enabling_act:
+    instrument: "Texas Occupations Code Chapter 2002 — Charitable Raffle Enabling Act"
+    short_name: "Tex. Occ. Code Ch. 2002"
+    adoption: "Implements Tex. Const. Art. III § 47(d) charitable raffle carve-out (1989 voter-ratified amendment)"
+    sections_cited:
+      - id: "TX-Occ-Ch-2002-Charitable-Raffle-Enabling-Act"
+        topic: "Texas Charitable Raffle Enabling Act; UNIQUE 2-raffle-per-year limit per organization (UNIQUE in U.S. dataset); UNIQUE cash-prize prohibition with real-estate + cash-purchase exceptions; member-only conduct requirement; charitable-purpose proceeds dedication; Texas AG enforcement authority"
+
+  tx_occupations_code_title_13_subtitle_a_1_texas_racing_act:
+    instrument: "Texas Racing Act — Texas Occupations Code Title 13 Subtitle A-1 (recodified 2019 from Tex. Rev. Civ. Stat. Art. 179e)"
+    short_name: "Tex. Occ. Code Title 13 Subtitle A-1"
+    sections_cited:
+      - id: "TX-Occ-Title-13-Subtitle-A-1-Texas-Racing-Act"
+        topic: "Texas Racing Commission (9-member commission appointed by Governor) regulates horse + greyhound racing + pari-mutuel wagering; Class 1/2/3/4 racetrack license framework; restricted to live horse/greyhound racing + simulcast at licensed Texas racetracks; NO advance-deposit-wagering authorization; NO historical-horse-racing terminals; NO fixed-odds wagering; greyhound racing effectively defunct (last greyhound track closed 2020)"
+
+  federal_pub_l_100_89_1987_ysleta_del_sur_pueblo_alabama_coushatta_restoration_act:
+    instrument: "Federal Ysleta del Sur Pueblo and Alabama and Coushatta Indian Tribes of Texas Restoration Act of 1987 — Pub. L. 100-89, 101 Stat. 666"
+    short_name: "Federal Pub. L. 100-89 (1987 TX Restoration Act)"
+    adoption: "Enacted August 18, 1987; restored federal trust status to Tigua (1968 termination extinguished) + Alabama-Coushatta (1954 termination extinguished)"
+    sections_cited:
+      - id: "Federal-Pub-L-100-89-1987"
+        topic: "UNIQUE federal-statutory-restoration-with-state-law-gambling-restriction-incorporation framework — Pub. L. 100-89 § 107 (Tigua) + § 207 (Alabama-Coushatta): 'All gaming activities which are prohibited by the laws of the State of Texas are hereby prohibited on the reservation and on lands of the tribe. Any violation of the prohibition provided in this subsection shall be subject to the same civil and criminal penalties that are provided by the laws of the State of Texas.' UNIQUE in dataset for federal-statutory-restoration with state-law-gambling-restriction-incorporation framework"
+      - id: "SCOTUS-Ysleta-del-Sur-Pueblo-v-Texas-2022"
+        topic: "Ysleta del Sur Pueblo v. Texas, 596 U.S. 685 (2022) — 5-4 SCOTUS opinion authored by Justice Gorsuch (joined by Justices Breyer, Sotomayor, Kagan, and Barrett); dissent by Chief Justice Roberts (joined by Justices Thomas, Alito, and Kavanaugh). Holding: Restoration Act bans only gaming activities ALSO BANNED by Texas; activities permitted but regulated by Texas (e.g., bingo) remain subject to IGRA tribal regulation, not Texas state regulation. UNIQUE U.S. Supreme Court precedent in dataset for state-law-incorporated-restoration-act + IGRA-still-applies bifurcated framework"
+
+  federal_25_usc_2710_igra_class_ii_for_kickapoo_tigua_alabama_coushatta:
+    instrument: "Federal Indian Gaming Regulatory Act (IGRA) — 25 U.S.C. § 2710(b) Class II Tribal Gaming for TX Tribes"
+    short_name: "Federal 25 USC § 2710 IGRA"
+    sections_cited:
+      - id: "Federal-25-USC-2710-IGRA"
+        topic: "Federal IGRA framework for TX tribes: (1) Kickapoo Traditional Tribe of Texas (Lucky Eagle Casino, Eagle Pass; 1983 standalone federal recognition; NO Restoration Act; Class II only; Texas REFUSES Class III compact for 30+ years); (2) Ysleta del Sur Pueblo (Speaking Rock Entertainment Center, El Paso; 1987 Restoration Act; Class II e-bingo); (3) Alabama-Coushatta Tribe of Texas (Naskila Casino, Livingston; 1987 Restoration Act; Class II e-bingo with ~365 e-bingo machines per IGRA § 2710(b) + 2021 District Court ruling + Ysleta del Sur Pueblo v. Texas 2022)"
+
+  tx_2019_2026_legislative_failures_and_pending_bills:
+    instrument: "Texas Sports Wagering / Casino Legislation 2019-2026 (Failed and Pending)"
+    short_name: "TX 2019-2026 Legislative Tracking"
+    note: "EVERY sports-wagering bill 2019-2025 has FAILED. Constitutional amendment requires 2/3 supermajority both chambers + statewide voter ratification at next general election. Combined with: (1) Lt. Gov. Dan Patrick's repeated public opposition + (2) odd-year-only-legislative-session timing constraint creating 4+ year minimum legalization timeline + (3) 30+ year history of failed sports betting bills, TX has LOW sports-wagering legalization probability."
+    sections_cited:
+      - id: "TX-Pending-2025-HJR134-SB1568-HB2342"
+        topic: "2025 INTRODUCED-DEAD: HJR 134 by Rep. Sam Harless (filed Feb 12, 2025) constitutional amendment authorizing legislature to legalize/regulate sports betting + eligible operators limited to TX professional sports teams in existence before Jan 1, 2025 + sports organizations that previously hosted professional golf tournaments + Class 1 racetracks in operation before Jan 1, 2025 — failed House State Affairs Committee in March 2025; SB 1568 Senate companion by Sen. Carol Alvarado introduced; HB 2342 implementing statute introduced"
+      - id: "TX-Failed-2019-2023-Sports-Wagering-Bills"
+        topic: "Failed bills: 2023 HJR 102 + HB 1942 + 2021 HB 2843 + HJR 97 + 2019 multiple constitutional amendments + implementing statutes — every sports-wagering / casino-expansion bill 2019-2023 has FAILED"

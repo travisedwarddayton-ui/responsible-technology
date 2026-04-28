@@ -1,0 +1,766 @@
+# =====================================================================
+# North Dakota — Rules engine YAML
+# Jurisdiction: US-ND  (NO statewide commercial sports wagering law;
+#                       Class III tribal-compact authority only)
+# Primary sources:
+#   - 2022 Amended Tribal-State Class III Gaming Compact
+#     (representative: Spirit Lake Nation, federally approved by
+#     Secretary of Interior December 19, 2022; published in
+#     Federal Register 2022-27471; supersedes 2013 Compact;
+#     10-year term with automatic 10-year extensions)
+#   - North Dakota Century Code Chapter 53-06.2 (Charitable
+#     Gaming) and ND Const. Art. XI § 25
+#   - Federal Indian Gaming Regulatory Act (IGRA, 25 U.S.C.
+#     § 2701 et seq.)
+#   - Federal NIGC regulations (25 C.F.R. § 542 — MICS)
+# Authority: Tribal Gaming Commissions of the federally-recognized
+#   ND gaming tribes regulate ON Indian Lands.  ND Office of the
+#   Attorney General (via designated state official) acts as the
+#   State regulatory contact.
+# Live operations: First ND tribal sportsbook live December 2021
+#   at Dakota Magic Casino & Hotel (Sisseton-Wahpeton Oyate /
+#   Dakota Nation Sportsbook).  As of April 2026 5 ND tribal
+#   casinos may offer sports wagering: Spirit Lake, MHA Nation
+#   (Three Affiliated Tribes), Standing Rock Sioux, Turtle
+#   Mountain Band of Chippewa, Sisseton-Wahpeton Oyate.
+# Raw text reproduced under: ontology/regulations/us-nd/raw/
+# Notes:
+#   - ND TRIBAL-COMPACT-ONLY model — NO statewide commercial
+#     sports wagering law.  ND voters REJECTED HCR 3022 in
+#     November 2024 ballot (statewide online sports betting
+#     constitutional amendment defeated).
+#   - ND UNIQUE STATUTORY MIN AGE 19 (Compact Section 5.5(i)) —
+#     LOWEST in dataset (lower than NH/KY/MT/WY 18).  Military-
+#     ID exception.
+#   - ND UNIQUE 18-year-old age floor for restricted gaming areas/
+#     alcohol-served areas (Section 5.5(ii)) — UNIQUE 2-tier
+#     age framework.
+#   - ND UNIQUE no-machine-or-table-limit + no-facility-count-
+#     limit on tribal lands (Section 3.6) — UNIQUE absence of
+#     operational caps in dataset.
+#   - ND EXPLICIT OPERATOR-CREDIT PROHIBITION (Section 5.4
+#     second sentence): "The Tribe itself may not extend credit
+#     to customers in relation to the conduct of Class III
+#     gaming."  Joins PA/DE/TN/VA/MA/ME/NC/VT/AR/MT/SD = 12th
+#     state in explicit-credit-prohibition cluster.
+#   - ND EXPLICIT THIRD-PARTY CREDIT-CARD PERMITTED (Section
+#     5.4 first sentence): "The Tribe may accept credit and
+#     debit cards issued by third parties for any purpose,
+#     including account wagering and cashless gaming."  Joins
+#     AZ/MD/WY = 4th state explicitly permitting credit-card
+#     funding (broadest framing — for ANY purpose including
+#     account wagering).  IMPORTANT SPLIT: operator credit
+#     prohibited AND third-party credit-card-funding explicitly
+#     permitted.
+#   - ND ON-PREMISES MOBILE within tribal-lands GEOGRAPHICAL
+#     SCOPE (Sections 3.2 + 33) — joins MS/MT/SD = 4th state in
+#     dataset.  ND model BROADER than MT/MS (casino-only): ND
+#     mobile = "within reservation" (entire reservation
+#     boundaries).
+#   - ND $25,000/year FIXED-DOLLAR mandatory tribe-funded
+#     gambling addiction contribution (Section 29.1) — UNIQUE
+#     fixed-dollar minimum vs % Adjusted Net Win (NM 0.25%
+#     ANW).
+#   - ND UNIQUE 7-CALENDAR-DAY machine install/upgrade/
+#     conversion + removal reporting SLA (Section 20.4) — most
+#     granular in dataset.
+#   - ND UNIQUE numbered-security-tape requirement on logic
+#     control components (Section 20.5(D)(ii)).
+#   - ND UNIQUE 99% chi-square + 99% runs test + correlation
+#     analysis randomness requirement (Section 20.6(A)).
+#   - ND UNIQUE annual State agency inspection of every
+#     electronic game AND internet gaming platform (Section
+#     24.1).
+#   - ND UNIQUE 10-day patron complaint sharing SLA from State
+#     to Tribe (Section 24.7).
+#   - ND UNIQUE $10,000/year State expense reimbursement cap
+#     (Section 25.1) — much lower than NM tier-based $75K-
+#     $182.5K (Compact Section 4.E.6).
+#   - ND UNIQUE 2-tier compliance response: 5-business-day
+#     Tribal Commission resolution (Section 6.1) + 5-business-
+#     day Tribe response to State non-compliance notice
+#     (Section 6.5) + 10-business-day independent lab
+#     inspection (Section 6.5(B)).
+#   - ND UNIQUE 2-year periodic background review for gaming-
+#     management employees (Section 9.4).
+#   - ND UNIQUE 30-day initial background investigation
+#     deadline + FBI/BCI cooperation (Section 9.3).
+#   - ND UNIQUE 90-day software upgrade compliance window
+#     (Section 6.4(B)).
+#   - ND UNIQUE 10-year disqualifying offense lookback for
+#     gaming employment (Section 10.1(B)) — joins federal MICS
+#     standard.
+#   - ND UNIQUE ND Bureau of Criminal Investigations (BCI)
+#     designated alongside FBI for background investigations
+#     (Section 9.3).
+#   - ND UNIQUE 30-day MIS data retention floor on gaming
+#     machines (Section 20.5(A)(i)) — much lower than 5-year
+#     BSA in SD/NM, 3-year general in most states.
+#   - ND BET-LIMIT AT TRIBE'S DISCRETION subject to internal
+#     risk management (Section 3.4) — UNIQUE absence of state-
+#     mandated max wager.
+#   - ND MOST-FAVORED-TRIBE clause (Section 3.5) — automatic
+#     adoption of more favorable terms granted to other ND
+#     tribes.
+#   - ND DISPUTE-RESOLUTION 30-day meet-and-confer + 90-day
+#     mediation + 180-day option to litigate in U.S. District
+#     Court for D. North Dakota (Section 28.1).
+#   - ND IRS W-2G also provided to ND State Tax Commissioner
+#     (Section 16) — UNIQUE explicit state-tax-W2G mirror.
+#   - ND 120-DAY annual independent audit deadline (Section
+#     13.3) — joins NM 120-day cluster.
+#   - ND 3-YEAR record retention (Section 14.1) — joins MS/AR
+#     3-year cluster (vs SD/NM 5-year).
+#   - ND COMPACT explicitly references potential mobile/online
+#     gaming as new technologies requiring good-faith
+#     negotiation (Section XXIII) — leaves door open for
+#     statewide expansion subject to compact amendment.
+#   - ND GEOGRAPHICAL SCOPE limited to "current exterior
+#     boundaries of the [Tribe's] Reservation" + adjacent
+#     waters + excursion boats (Section XXXIII) — UNIQUE
+#     reservation-bounded mobile permitted.
+#   - ND NO BSA/AML compact reference (relies on federal IGRA
+#     MICS).
+#   - ND NO statewide problem-gambling signage requirement
+#     (only $25K/yr funding).
+#   - ND NO standalone state self-exclusion program (relies on
+#     Tribal Commission discretion).
+#   - ND NO advertising chapter.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-ND]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-ND-001
+    name: nd_minimum_age_19
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      2022 ND Amended Tribal-State Class III Gaming Compact
+      Section 5.5(i) provides "No persons under 19 years of
+      age, except for military personnel with military
+      identification, may make any wager or participate in any
+      Class III game."  UNIQUE LOWEST statutory minimum age in
+      dataset (lower than NH/KY/MT/WY 18).  Sports wagering is
+      Class III under IGRA.  Underage patrons must be blocked.
+    cites: ["ND-Compact-2022-Sec-5.5(i)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 5.5(i) — UNIQUE LOWEST 19-year-old min age in dataset"
+    condition_dsl: |
+      person.age < 19
+    reads: [person.age]
+    mutates: []
+
+  - id: R-ND-002
+    name: nd_no_under_18_in_restricted_gaming_areas
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      2022 ND Amended Compact Section 5.5(ii) provides "No
+      person under the age of 18 will be allowed access to
+      restricted gaming areas or areas where alcohol is sold
+      and gaming is provided within this compact."  UNIQUE
+      2-tier age framework: 18 for facility presence, 19 for
+      wagering.
+    cites: ["ND-Compact-2022-Sec-5.5(ii)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 5.5(ii)"
+    condition_dsl: |
+      person.age < 18
+    reads: [person.age]
+    mutates: []
+
+  - id: R-ND-003
+    name: nd_no_operator_credit_extension
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      2022 ND Amended Compact Section 5.4 second sentence
+      provides "The Tribe itself may not extend credit to
+      customers in relation to the conduct of Class III
+      gaming."  Joins PA/DE/TN/VA/MA/ME/NC/VT/AR/MT/SD = 12th
+      state in explicit-credit-prohibition cluster.
+    cites: ["ND-Compact-2022-Sec-5.4"]
+    threshold_provenance: "ND 2022 Amended Compact Section 5.4 — explicit operator credit prohibition"
+    condition_dsl: |
+      drawdown.funding_source == 'operator_credit'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-ND-004
+    name: nd_mobile_gaming_only_within_reservation_geographic_scope
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      2022 ND Amended Compact Section 3.2 provides mobile
+      gaming permitted "PROVIDED THE BETTOR IS PHYSICALLY
+      LOCATED WITHIN THE GEOGRAPHICAL SCOPE OF THE COMPACT, as
+      set forth in Article XXXIII."  Section XXXIII limits
+      Geographical Scope to "lands within the current exterior
+      boundaries of the [Tribe's] Reservation" + adjacent
+      waters + excursion boats.  Joins MS/MT/SD = 4th state in
+      dataset with on-premises-only mobile.  ND model BROADER
+      than MT/MS (casino-only): ND mobile = entire reservation
+      boundaries.
+    cites: ["ND-Compact-2022-Sec-3.2", "ND-Compact-2022-Sec-XXXIII"]
+    threshold_provenance: "ND 2022 Amended Compact Sections 3.2 + XXXIII"
+    condition_dsl: |
+      feature.location_within_reservation_geographic_scope == false
+    reads: [feature.location_within_reservation_geographic_scope]
+    mutates: []
+
+  - id: R-ND-005
+    name: nd_third_party_credit_card_funding_permitted
+    tier: 1
+    effect: alert
+    priority: 80
+    description: >
+      2022 ND Amended Compact Section 5.4 first sentence
+      provides "The Tribe may accept credit and debit cards
+      issued by third parties for any purpose, including
+      account wagering and cashless gaming."  Joins AZ/MD/WY =
+      4th state explicitly permitting credit-card funding —
+      BROADEST framing in dataset (for ANY purpose including
+      account wagering).  ND has UNIQUE split: operator credit
+      prohibited AND third-party credit-card funding
+      explicitly permitted.  Operators must implement third-
+      party credit-card acceptance per Section 5.4.
+    cites: ["ND-Compact-2022-Sec-5.4"]
+    threshold_provenance: "ND 2022 Amended Compact Section 5.4 — third-party credit-card funding explicit permission"
+    condition_dsl: |
+      feature.third_party_credit_card_acceptance_compliant == false
+    reads: [feature.third_party_credit_card_acceptance_compliant]
+    mutates: []
+
+  - id: R-ND-006
+    name: nd_no_under_18_employment
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      2022 ND Amended Compact Section 10.1(A) prohibits the
+      Tribe from hiring, employing, or entering into a
+      contract relating to Class III gaming with any person
+      who "Is UNDER THE AGE OF 18."  Sports wagering employees
+      must be 18+.
+    cites: ["ND-Compact-2022-Sec-10.1(A)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 10.1(A)"
+    condition_dsl: |
+      person.age < 18
+    reads: [person.age]
+    mutates: []
+
+  - id: R-ND-007
+    name: nd_no_disqualifying_offense_employment_10yr_lookback
+    tier: 1
+    effect: revoke
+    priority: 88
+    description: >
+      2022 ND Amended Compact Section 10.1(B) prohibits Tribe
+      from hiring any person who has, within the immediately
+      preceding 10 YEARS, been convicted of (or entered plea,
+      or released from parole/probation/incarceration) "any
+      felony, any gambling related offense, or any fraud or
+      misrepresentation offense" — unless pardoned or
+      determined to have been sufficiently rehabilitated.
+    cites: ["ND-Compact-2022-Sec-10.1(B)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 10.1(B) — 10-year disqualifying offense lookback"
+    condition_dsl: |
+      person.role == 'gaming_employee_with_disqualifying_offense_within_10yr'
+    reads: [person.role]
+    mutates: []
+
+  - id: R-ND-008
+    name: nd_no_organized_crime_or_unlawful_gambling_employment
+    tier: 1
+    effect: revoke
+    priority: 88
+    description: >
+      2022 ND Amended Compact Section 10.1(C) prohibits hiring
+      any person determined to have poor moral character or to
+      have participated in organized crime or unlawful
+      gambling, or whose prior activities/criminal record/
+      reputation/habits/associations pose a threat to the
+      public interest or to the effective regulation and
+      control of gaming.
+    cites: ["ND-Compact-2022-Sec-10.1(C)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 10.1(C)"
+    condition_dsl: |
+      person.role == 'organized_crime_or_unlawful_gambling_associate'
+    reads: [person.role]
+    mutates: []
+
+  - id: R-ND-009
+    name: nd_no_unposted_odds_or_prize_structure_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 85
+    description: >
+      2022 ND Amended Compact Section 5.3 provides "The Tribe
+      shall PUBLISH the odds and prize structure of each Class
+      III game, and shall PROMINENTLY DISPLAY such throughout
+      every gaming facility maintained by the Tribe."
+      Operators may not accept wagers on games whose odds and
+      prize structure are not posted.
+    cites: ["ND-Compact-2022-Sec-5.3"]
+    threshold_provenance: "ND 2022 Amended Compact Section 5.3"
+    condition_dsl: |
+      drawdown.proposition_posted == false
+    reads: [drawdown.proposition_posted]
+    mutates: []
+
+  - id: R-ND-010
+    name: nd_no_uncertified_electronic_game_operation
+    tier: 1
+    effect: block_drawdown
+    priority: 88
+    description: >
+      2022 ND Amended Compact Section 20.3(A) provides "A
+      Tribe MAY NOT OPERATE AN ELECTRONIC GAME, including a
+      bill acceptor, UNLESS THE GAME (OR PROTOTYPE) AND BILL
+      ACCEPTOR HAVE BEEN TESTED AND APPROVED OR CERTIFIED BY
+      AN INDEPENDENT GAMING TEST LABORATORY that they comply
+      with the most recently updated accepted gaming test
+      industry standards."  Sports wagering systems and kiosks
+      qualify as electronic games per Section 20.1.
+    cites: ["ND-Compact-2022-Sec-20.3(A)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 20.3(A)"
+    condition_dsl: |
+      feature.electronic_game_independent_lab_certified == false
+    reads: [feature.electronic_game_independent_lab_certified]
+    mutates: []
+
+  - id: R-ND-011
+    name: nd_no_unilateral_post_install_modification_of_electronic_game
+    tier: 1
+    effect: block_drawdown
+    priority: 88
+    description: >
+      2022 ND Amended Compact Section 20.3(D) provides "The
+      Tribe MAY NOT MODIFY THE ASSEMBLY OR OPERATIONAL
+      FUNCTIONS OF AN ELECTRONIC GAME OR RELATED EQUIPMENT,
+      including logic control components, after testing an
+      installation, UNLESS A GAMING TEST LABORATORY CERTIFIES
+      to the State and Tribe that the modification conforms
+      to the requirements and standards of this Compact."
+    cites: ["ND-Compact-2022-Sec-20.3(D)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 20.3(D)"
+    condition_dsl: |
+      feature.post_install_modification_lab_uncertified == true
+    reads: [feature.post_install_modification_lab_uncertified]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational rules
+  # -------------------------------------------------------------------
+
+  - id: R-ND-030
+    name: nd_25K_per_year_gambling_addiction_contribution
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      2022 ND Amended Compact Section 29.1 provides "The Tribe
+      commits to continuing contributions of $25,000 PER YEAR
+      to most effectively support gambling addiction
+      treatment, education and prevention programs."  UNIQUE
+      fixed-dollar minimum (vs NM 0.25% Adjusted Net Win,
+      MA/NJ % models).
+    cites: ["ND-Compact-2022-Sec-29.1"]
+    threshold_provenance: "ND 2022 Amended Compact Section 29.1 — $25K/yr fixed-dollar minimum"
+    condition_dsl: |
+      feature.gambling_addiction_annual_contribution_dollars < 25000
+    reads: [feature.gambling_addiction_annual_contribution_dollars]
+    mutates: []
+
+  - id: R-ND-031
+    name: nd_7day_machine_install_upgrade_conversion_reporting
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2022 ND Amended Compact Section 20.4(A) requires that
+      WITHIN 7 CALENDAR DAYS of installation, upgrade or
+      conversion, the Tribe shall report to the State for each
+      game: type, serial number, manufacturer, source/transport,
+      certification, unique tribal ID, logic control component
+      IDs, gaming facility/site, date of installation.  UNIQUE
+      most granular hardware-event reporting in dataset.
+    cites: ["ND-Compact-2022-Sec-20.4(A)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 20.4(A) — 7-calendar-day install/upgrade reporting"
+    condition_dsl: |
+      feature.machine_install_event_unreported_days > 7
+    reads: [feature.machine_install_event_unreported_days]
+    mutates: []
+
+  - id: R-ND-032
+    name: nd_7day_machine_removal_reporting
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2022 ND Amended Compact Section 20.4(B) requires that
+      upon removal of an electronic game from a gaming site,
+      the Tribe shall provide the State, in writing and WITHIN
+      7 CALENDAR DAYS of removal, the relevant information
+      including identification, removal date, destination,
+      transferee details, and transport carrier.
+    cites: ["ND-Compact-2022-Sec-20.4(B)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 20.4(B)"
+    condition_dsl: |
+      feature.machine_removal_event_unreported_days > 7
+    reads: [feature.machine_removal_event_unreported_days]
+    mutates: []
+
+  - id: R-ND-033
+    name: nd_120_day_annual_independent_audit
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2022 ND Amended Compact Section 13.3 requires that
+      independent audits be conducted at least annually and
+      copies furnished to the State by the Tribe WITHIN 120
+      DAYS of the end of the Tribe's fiscal year.  Joins NM
+      120-day cluster.
+    cites: ["ND-Compact-2022-Sec-13.3"]
+    threshold_provenance: "ND 2022 Amended Compact Section 13.3 — 120-day annual independent audit"
+    condition_dsl: |
+      feature.annual_audit_overdue_days > 120
+    reads: [feature.annual_audit_overdue_days]
+    mutates: []
+
+  - id: R-ND-034
+    name: nd_3_year_record_retention
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      2022 ND Amended Compact Section 14.1 provides "The Tribe
+      shall maintain records related to its gaming operations
+      FOR AT LEAST 3 YEARS."  Joins MS/AR 3-year cluster (vs
+      SD/NM 5-year).
+    cites: ["ND-Compact-2022-Sec-14.1"]
+    threshold_provenance: "ND 2022 Amended Compact Section 14.1 — 3-year retention"
+    condition_dsl: |
+      feature.book_record_retention_age_days < 1095
+    reads: [feature.book_record_retention_age_days]
+    mutates: []
+
+  - id: R-ND-035
+    name: nd_2_year_periodic_employee_background_review
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2022 ND Amended Compact Section 9.4 requires periodic
+      review by the Tribal Commission for each person whose
+      responsibilities include the operation or management of
+      Class III gaming activities AT LEAST EVERY TWO YEARS,
+      commencing with the date of employment.  Employees found
+      to have committed disqualifying violations shall be
+      dismissed.
+    cites: ["ND-Compact-2022-Sec-9.4"]
+    threshold_provenance: "ND 2022 Amended Compact Section 9.4 — 2-year periodic background review"
+    condition_dsl: |
+      feature.employee_background_review_overdue_days > 730
+    reads: [feature.employee_background_review_overdue_days]
+    mutates: []
+
+  - id: R-ND-036
+    name: nd_30_day_initial_background_investigation_with_fbi_bci
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2022 ND Amended Compact Section 9.3 requires the Tribal
+      Commission to investigate any applicant whose
+      responsibilities include the operation or management of
+      Class III gaming activities WITHIN 30 DAYS of the
+      receipt of the application.  Shall utilize the FEDERAL
+      BUREAU OF INVESTIGATION (FBI) OR THE NORTH DAKOTA
+      BUREAU OF CRIMINAL INVESTIGATIONS (BCI) to assist.
+      UNIQUE explicit BCI cooperation in dataset.
+    cites: ["ND-Compact-2022-Sec-9.3"]
+    threshold_provenance: "ND 2022 Amended Compact Section 9.3 — 30-day initial background + FBI/BCI cooperation"
+    condition_dsl: |
+      feature.initial_background_investigation_overdue_days > 30
+    reads: [feature.initial_background_investigation_overdue_days]
+    mutates: []
+
+  - id: R-ND-037
+    name: nd_5_business_day_tribal_violation_resolution
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      2022 ND Amended Compact Section 6.1 requires that "If
+      the Tribal Commission concludes that a violation has
+      occurred, the violation will be addressed by the Tribal
+      Commission WITHIN FIVE (5) BUSINESS DAYS after receipt
+      of such notice.  The Tribal Commission shall notify the
+      State promptly as to such resolution."
+    cites: ["ND-Compact-2022-Sec-6.1"]
+    threshold_provenance: "ND 2022 Amended Compact Section 6.1 — 5-BD tribal violation resolution"
+    condition_dsl: |
+      feature.tribal_violation_resolution_overdue_business_days > 5
+    reads: [feature.tribal_violation_resolution_overdue_business_days]
+    mutates: []
+
+  - id: R-ND-038
+    name: nd_5_business_day_state_noncompliance_response
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      2022 ND Amended Compact Section 6.5 requires that within
+      5 BUSINESS DAYS of receipt of written notice of non-
+      compliance, the Tribe shall either accept the finding +
+      remove non-compliant Class III game(s) + take corrective
+      action; OR contest the finding + arrange for inspection
+      by an independent gaming test laboratory within 10
+      business days.
+    cites: ["ND-Compact-2022-Sec-6.5"]
+    threshold_provenance: "ND 2022 Amended Compact Section 6.5 — 5-BD non-compliance response"
+    condition_dsl: |
+      feature.state_noncompliance_response_overdue_business_days > 5
+    reads: [feature.state_noncompliance_response_overdue_business_days]
+    mutates: []
+
+  - id: R-ND-039
+    name: nd_90_day_software_upgrade_compliance
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      2022 ND Amended Compact Section 6.4(B) declares non-
+      complying any Class III game that remains in operation
+      WITHOUT A REQUIRED SOFTWARE UPGRADE OR REPLACEMENT FOR A
+      PERIOD OF MORE THAN 90 DAYS or the number of days
+      recommended by the manufacturer (whichever is greater),
+      after the manufacturer has notified the Tribe of a
+      software problem.
+    cites: ["ND-Compact-2022-Sec-6.4(B)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 6.4(B) — 90-day software upgrade compliance"
+    condition_dsl: |
+      feature.software_upgrade_overdue_days > 90
+    reads: [feature.software_upgrade_overdue_days]
+    mutates: []
+
+  - id: R-ND-040
+    name: nd_30_day_mis_data_retention_floor
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      2022 ND Amended Compact Section 20.5(A)(i) requires the
+      central on-line computer management information system
+      (MIS) to retain essential information on machine play
+      FOR AT LEAST 30 DAYS.  The State may inspect such
+      records at an onsite inspection.
+    cites: ["ND-Compact-2022-Sec-20.5(A)(i)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 20.5(A)(i)"
+    condition_dsl: |
+      feature.mis_data_retention_age_days < 30
+    reads: [feature.mis_data_retention_age_days]
+    mutates: []
+
+  - id: R-ND-041
+    name: nd_central_mis_required
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2022 ND Amended Compact Section 20.5(A)(i) requires
+      "The electronic game must be INTERCONNECTED TO A CENTRAL
+      ON-LINE COMPUTER MANAGEMENT INFORMATION SYSTEM, approved
+      by the gaming test laboratory, that records and
+      maintains essential information on machine play."
+    cites: ["ND-Compact-2022-Sec-20.5(A)(i)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 20.5(A)(i)"
+    condition_dsl: |
+      feature.central_mis_compliant == false
+    reads: [feature.central_mis_compliant]
+    mutates: []
+
+  - id: R-ND-042
+    name: nd_dual_key_microprocessor_compartment_security
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2022 ND Amended Compact Section 20.5(D) requires that
+      logic boards and other logic control components be
+      located in a SEPARATE MICROPROCESSOR COMPARTMENT, sealed
+      and locked WITH A KEY OR COMBINATION DIFFERENT THAN THE
+      KEY OR COMBINATION USED FOR THE MAIN CABINET DOOR AND
+      CASH COMPARTMENT.  Microprocessor compartment may be
+      opened only in the presence of a tribal official or
+      security officer.
+    cites: ["ND-Compact-2022-Sec-20.5(D)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 20.5(D)"
+    condition_dsl: |
+      feature.dual_key_microprocessor_compartment_compliant == false
+    reads: [feature.dual_key_microprocessor_compartment_compliant]
+    mutates: []
+
+  - id: R-ND-043
+    name: nd_numbered_security_tape_on_logic_components
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      2022 ND Amended Compact Section 20.5(D)(ii) requires the
+      Tribe to "AFFIX A STRIP OF NUMBERED SECURITY TAPE TO
+      EACH LOGIC CONTROL COMPONENT or to the lock of the
+      microprocessor compartment within the electronic game.
+      The security tape must be numbered, physically secured,
+      and available to only authorized personnel of the
+      Tribe."  UNIQUE numbered-security-tape requirement in
+      dataset.
+    cites: ["ND-Compact-2022-Sec-20.5(D)(ii)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 20.5(D)(ii)"
+    condition_dsl: |
+      feature.numbered_security_tape_compliant == false
+    reads: [feature.numbered_security_tape_compliant]
+    mutates: []
+
+  - id: R-ND-044
+    name: nd_99pct_chi_square_runs_correlation_randomness
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      2022 ND Amended Compact Section 20.6(A) requires each
+      electronic game to have a TRUE RANDOM NUMBER GENERATOR
+      meeting all of: (i) Chi-Square Analysis 99 PERCENT
+      confidence limit; (ii) Runs Test 99 PERCENT confidence
+      level; (iii) Correlation Analysis (independence
+      requirement).  UNIQUE explicit statistical-testing
+      framework in dataset.
+    cites: ["ND-Compact-2022-Sec-20.6(A)"]
+    threshold_provenance: "ND 2022 Amended Compact Section 20.6(A) — 99% chi-square + runs + correlation RNG testing"
+    condition_dsl: |
+      feature.rng_99pct_statistical_tests_passed == false
+    reads: [feature.rng_99pct_statistical_tests_passed]
+    mutates: []
+
+  - id: R-ND-045
+    name: nd_annual_state_inspection_of_every_egd_and_internet_platform
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2022 ND Amended Compact Section 24.1 requires "Agents of
+      the State of North Dakota shall conduct an INSPECTION of
+      any tribally licensed electronic games of chance, AND
+      INTERNET GAMING PLATFORM, AT LEAST ONCE PER CALENDAR
+      YEAR."  UNIQUE annual state inspection of every game in
+      dataset.
+    cites: ["ND-Compact-2022-Sec-24.1"]
+    threshold_provenance: "ND 2022 Amended Compact Section 24.1"
+    condition_dsl: |
+      feature.annual_state_egd_inspection_overdue_days > 365
+    reads: [feature.annual_state_egd_inspection_overdue_days]
+    mutates: []
+
+  - id: R-ND-046
+    name: nd_10_day_patron_complaint_sharing_sla
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      2022 ND Amended Compact Section 24.7 provides "The State
+      shall share any complaints from patrons it receives
+      concerning the Tribe's gaming operations WITHIN 10 DAYS
+      of receiving such complaints."  Operators must surface
+      patron-complaint visibility within this SLA.
+    cites: ["ND-Compact-2022-Sec-24.7"]
+    threshold_provenance: "ND 2022 Amended Compact Section 24.7"
+    condition_dsl: |
+      feature.patron_complaint_state_to_tribe_sharing_overdue_days > 10
+    reads: [feature.patron_complaint_state_to_tribe_sharing_overdue_days]
+    mutates: []
+
+  - id: R-ND-047
+    name: nd_w2g_state_tax_commissioner_mirror
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      2022 ND Amended Compact Section XVI provides "Whenever
+      required by federal law to issue Internal Revenue
+      Service form W2G, the Tribe shall ALSO PROVIDE A COPY OF
+      THE SAME TO THE STATE TAX COMMISSIONER."  UNIQUE
+      explicit state-tax W-2G mirror in dataset.
+    cites: ["ND-Compact-2022-Sec-XVI"]
+    threshold_provenance: "ND 2022 Amended Compact Section XVI"
+    condition_dsl: |
+      feature.w2g_state_tax_commissioner_copy_unsent == true
+    reads: [feature.w2g_state_tax_commissioner_copy_unsent]
+    mutates: []
+
+  - id: R-ND-048
+    name: nd_quarterly_regulatory_report_to_state_ag
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      2022 ND Amended Compact Section 24.6 provides "On a
+      QUARTERLY BASIS, the Tribal regulatory agency shall send
+      copies to the State Attorney General's Office of any
+      requested gaming regulatory reports deemed necessary by
+      the State to gaming operations."
+    cites: ["ND-Compact-2022-Sec-24.6"]
+    threshold_provenance: "ND 2022 Amended Compact Section 24.6 — quarterly regulatory reports"
+    condition_dsl: |
+      feature.quarterly_regulatory_report_to_state_ag_overdue == true
+    reads: [feature.quarterly_regulatory_report_to_state_ag_overdue]
+    mutates: []
+
+  - id: R-ND-049
+    name: nd_published_odds_and_prize_structure_required
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      2022 ND Amended Compact Section 5.3 requires "The Tribe
+      shall PUBLISH the odds and prize structure of each
+      Class III game, and shall PROMINENTLY DISPLAY such
+      throughout every gaming facility maintained by the
+      Tribe."  Operators must maintain compliant signage.
+    cites: ["ND-Compact-2022-Sec-5.3"]
+    threshold_provenance: "ND 2022 Amended Compact Section 5.3"
+    condition_dsl: |
+      feature.odds_and_prize_structure_signage_compliant == false
+    reads: [feature.odds_and_prize_structure_signage_compliant]
+    mutates: []
+
+  - id: R-ND-050
+    name: nd_gaming_employee_procedural_manual_required
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      2022 ND Amended Compact Section 11.1 requires "The Tribe
+      shall PUBLISH AND MAINTAIN A PROCEDURAL MANUAL for all
+      personnel, which includes disciplinary standards for
+      breach of the procedures."
+    cites: ["ND-Compact-2022-Sec-11.1"]
+    threshold_provenance: "ND 2022 Amended Compact Section 11.1"
+    condition_dsl: |
+      feature.gaming_employee_procedural_manual_compliant == false
+    reads: [feature.gaming_employee_procedural_manual_compliant]
+    mutates: []

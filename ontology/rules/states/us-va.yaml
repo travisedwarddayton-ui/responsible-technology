@@ -1,0 +1,519 @@
+# =====================================================================
+# Virginia — Rules engine YAML
+# Jurisdiction: US-VA  (Virginia Lottery Board, mobile-only sports betting)
+# Primary sources:
+#   - Va. Code §§ 58.1-4030 to 58.1-4047 (Sports Betting Act);
+#     § 58.1-4007 (lottery powers); § 58.1-4015.1 (voluntary exclusion)
+#   - 11VAC5-80 — Sports Betting Consumer Protection Program
+#     (effective Oct 12, 2020)
+# Authority: Virginia Lottery Board (the "Department" = Virginia
+#   Lottery Department).  Regulator landing page:
+#   https://www.valottery.com/aboutus/sportsbettingregulation
+# Raw text reproduced under: ontology/regulations/us-va/raw/
+# Notes:
+#   - VA authorises ONLY mobile/online sports wagering; no casino
+#     online iGaming under this chapter.
+#   - VA has TWO independent prohibitions on operator-extended
+#     credit: §11VAC5-80-90(8) "Access to credit is prohibited"
+#     (platform-feature requirement) AND §11VAC5-80-130 "A permit
+#     holder shall not extend credit to a sports bettor" (standalone
+#     section).  Both are Tier 1 against the Virtual Marker product
+#     when scoped to US-VA.
+#   - VA also prohibits/restricts "fund transfers and automatic
+#     deposits" at §11VAC5-80-90(9) — auto-deposit and patron-to-
+#     patron transfer use cases must be blocked.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-VA]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-VA-001
+    name: va_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      "A permit holder shall implement age-verification procedures to
+      verify that no sports bet is placed by or on behalf of an
+      individual younger than 21 years of age" (11VAC5-80-50(A)).
+      Permit holders must promptly return funds wagered by minors and
+      terminate accounts (50(B)); winnings obtained through age
+      misrepresentation may be withheld subject to Department approval.
+    cites: ["11VAC5-80-50(A)", "11VAC5-80-50(B)"]
+    threshold_provenance: 11VAC5-80-50(A) — minimum age 21
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-VA-002
+    name: va_geofence_state_only
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "A permit holder shall ensure that only people physically located
+      in Virginia are able to place bets through the permit holder's
+      platform" (11VAC5-80-40).  Reinforced by 11VAC5-80-110(D) (no
+      proxy-server use to misrepresent location) and (E) (geolocation
+      technologies must prevent simultaneous logins from
+      geographically inconsistent locations).
+    cites: ["11VAC5-80-40", "11VAC5-80-110(D)", "11VAC5-80-110(E)"]
+    threshold_provenance: 11VAC5-80-40
+    condition_dsl: |
+      feature.geo_state != 'US-VA'
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-VA-003
+    name: va_proxy_server_use_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "A permit holder shall not allow a sports bettor to use a proxy
+      server for the purpose of misrepresenting the sports bettor's
+      location in order to engage in sports betting"
+      (11VAC5-80-110(D)).  Detected proxy/VPN/Tor sessions must be
+      blocked from wagering.
+    cites: ["11VAC5-80-110(D)"]
+    threshold_provenance: 11VAC5-80-110(D)
+    condition_dsl: |
+      feature.proxy_or_vpn_detected == true
+    reads: [feature.proxy_or_vpn_detected]
+    mutates: [feature.session_active]
+
+  - id: R-VA-004
+    name: va_lottery_exclusion_list_block
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      "The department shall maintain and distribute the Virginia
+      Lottery Exclusion List and a list of self-excluded individuals
+      to permit holders for the purpose of monitoring for and
+      excluding such individuals from platforms operated by the
+      permit holder" (11VAC5-80-70(A)(2)).  Both lists are blocking.
+    cites: ["11VAC5-80-70(A)(2)", "VA-Code-58.1-4041"]
+    threshold_provenance: 11VAC5-80-70(A)(2)
+    condition_dsl: |
+      person.va_exclusion_list_match == true
+    reads: [person.va_exclusion_list_match]
+    mutates: [person.is_active]
+
+  - id: R-VA-005
+    name: va_self_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Self-excluded bettors (under § 58.1-4015.1 voluntary-exclusion
+      programme OR under operator-direct procedures from
+      11VAC5-80-120(A)) cannot place wagers.  Department-distributed
+      list is monitored continuously per 11VAC5-80-70(A)(2).
+    cites: ["VA-Code-58.1-4015.1", "11VAC5-80-70(A)(2)", "11VAC5-80-120(A)"]
+    threshold_provenance: VA-Code-58.1-4015.1; 11VAC5-80-120(A)
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-VA-006
+    name: va_no_promo_or_marketing_to_excluded
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      "Permit holders cannot market sports betting through mail, phone,
+      email, social media, or targeted advertisements to prohibited
+      individuals as outlined in 11VAC5-70-10" (11VAC5-80-120(C)).
+      Self-excluded and Lottery-Exclusion-List individuals must be
+      removed from outbound marketing and may not redeem promotional
+      offers.
+    cites: ["11VAC5-80-120(C)"]
+    threshold_provenance: 11VAC5-80-120(C)
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.promo_eligible]
+
+  - id: R-VA-007
+    name: va_prohibited_participant_block
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Per § 58.1-4041, prohibited participants (athletes/coaches/
+      officials/those with non-public information affecting outcome)
+      cannot wager.  On discovering a § 58.1-4041 violation the
+      permit holder shall "immediately bar the violating individual"
+      across all its platforms (11VAC5-80-70(B)(1)) and terminate
+      promotional agreements (11VAC5-80-70(B)(2),(3)).
+    cites: ["VA-Code-58.1-4041", "11VAC5-80-70(B)(1)", "11VAC5-80-70(B)(2)", "11VAC5-80-70(B)(3)"]
+    threshold_provenance: 11VAC5-80-70(B)(1)
+    condition_dsl: |
+      person.is_prohibited_participant == true
+    reads: [person.is_prohibited_participant]
+    mutates: [person.is_active]
+
+  - id: R-VA-008
+    name: va_single_account_per_platform
+    tier: 1
+    effect: freeze
+    priority: 95
+    description: >
+      "A permit holder shall not allow a sports bettor to establish
+      more than one user name or more than one user account per
+      sports betting platform" (11VAC5-80-110(A)).  Operator must
+      "implement procedures to terminate all accounts of any sports
+      bettor who establishes or seeks to establish more than one
+      user name or more than one account whether directly or by use
+      of another individual as proxy" (11VAC5-80-110(C)) — though
+      may retain ONE account if good-faith finding that conduct was
+      not fraudulent.
+    cites: ["11VAC5-80-110(A)", "11VAC5-80-110(C)"]
+    threshold_provenance: 11VAC5-80-110(A)
+    condition_dsl: |
+      feature.duplicate_account_count >= 1
+    reads: [feature.duplicate_account_count]
+    mutates: [feature.session_active]
+
+  - id: R-VA-009
+    name: va_no_credit_extension_by_operator
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      "A permit holder shall not extend credit to a sports bettor"
+      (11VAC5-80-130).  Reinforced as a platform-feature requirement
+      at 11VAC5-80-90(8): "Access to credit is prohibited".  This is
+      structurally adverse to the Virtual Marker product when scoped
+      to US-VA — operator-extended credit cannot be used to fund a
+      Virginia sports betting account.  Joins PA, DE, TN as states
+      with explicit operator-credit prohibition.
+    cites: ["11VAC5-80-130", "11VAC5-80-90(8)"]
+    threshold_provenance: 11VAC5-80-130 (standalone section); 11VAC5-80-90(8) (platform-feature requirement)
+    condition_dsl: |
+      deposit.method == 'operator_credit'
+    reads: [deposit.method]
+    mutates: [deposit.is_allowed]
+
+  - id: R-VA-010
+    name: va_patron_to_patron_transfer_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      "Fund transfers and automatic deposits are prohibited or
+      restricted" (11VAC5-80-90(9)).  Patron-to-patron transfers and
+      auto-deposits without explicit per-event authorisation must be
+      blocked.
+    cites: ["11VAC5-80-90(9)"]
+    threshold_provenance: 11VAC5-80-90(9)
+    condition_dsl: |
+      deposit.source == 'patron_transfer'
+    reads: [deposit.source]
+    mutates: [deposit.is_allowed]
+
+  - id: R-VA-011
+    name: va_auto_deposit_restricted
+    tier: 1
+    effect: require_review
+    priority: 90
+    description: >
+      Companion to R-VA-010: §11VAC5-80-90(9) prohibits OR restricts
+      automatic-deposit features.  Auto-deposit attempts (recurring,
+      auto-top-up, auto-reload) must be intercepted for explicit
+      Player consent / per-event review.
+    cites: ["11VAC5-80-90(9)"]
+    threshold_provenance: 11VAC5-80-90(9)
+    condition_dsl: |
+      deposit.source == 'auto_deposit'
+    reads: [deposit.source]
+    mutates: [deposit.is_allowed]
+
+  - id: R-VA-012
+    name: va_segregated_player_funds_required
+    tier: 1
+    effect: alert
+    priority: 90
+    description: >
+      Player account funds must be held in trust in a segregated
+      account or in a special-purpose segregated account managed by
+      an independent corporate entity meeting bankruptcy-isolation,
+      no-debt, no-other-obligations, and no-dissolution requirements
+      (11VAC5-80-100(C)(1)-(4)).  Reserves must cover settled +
+      outstanding unsettled bets (11VAC5-80-100(D)).  Comingling of
+      player funds with operator operating funds is a Tier 1
+      violation.
+    cites: ["11VAC5-80-100(C)", "11VAC5-80-100(D)"]
+    threshold_provenance: 11VAC5-80-100(C)
+    condition_dsl: |
+      feature.player_funds_commingled == true
+    reads: [feature.player_funds_commingled]
+    mutates: [feature.requires_compliance_review]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-VA-020
+    name: va_self_imposed_limits_no_loosen
+    tier: 2
+    effect: block_drawdown
+    priority: 80
+    description: >
+      Self-imposed limit framework: deposit limits, betting activity
+      caps, smaller-wager-only participation, and self-exclusion of
+      minimum 72 hours (11VAC5-80-120(A)).  "Bettors may tighten
+      limits anytime but cannot loosen them until expiration"
+      (11VAC5-80-120(B)).  Loosening attempts before period expiry
+      MUST be blocked.
+    cites: ["11VAC5-80-120(A)", "11VAC5-80-120(B)"]
+    threshold_provenance: 11VAC5-80-120(B) — loosen-before-expiration prohibited
+    condition_dsl: |
+      limit_change.direction == 'decrease_severity'
+    reads: [limit_change.direction]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-VA-021
+    name: va_minimum_self_exclusion_72h
+    tier: 2
+    effect: block_drawdown
+    priority: 80
+    description: >
+      Permit holders must respect self-exclusion requests "lasting
+      minimum 72 hours" (11VAC5-80-120(A)).  This is a mandatory
+      floor — operator may offer longer durations (1yr/3yr/5yr per
+      Va. Code § 58.1-4015.1) but may not allow shorter than 72 hours.
+    cites: ["11VAC5-80-120(A)"]
+    threshold_provenance: 11VAC5-80-120(A) — 72-hour minimum self-exclusion
+    condition_dsl: |
+      limit_change.requested_self_exclusion_hours < 72
+    reads: [limit_change.requested_self_exclusion_hours]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-VA-022
+    name: va_at_risk_player_intervention
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      "Platforms must employ systems identifying at-risk players to
+      enable appropriate staff intervention" (11VAC5-80-120(H));
+      employee training required (11VAC5-80-120(E)); interaction
+      databases maintained with protocols (11VAC5-80-120(I)).
+      Identified at-risk players must be flagged for compliance
+      review and staff intervention.
+    cites: ["11VAC5-80-120(E)", "11VAC5-80-120(H)", "11VAC5-80-120(I)"]
+    threshold_provenance: 11VAC5-80-120(H)
+    condition_dsl: |
+      feature.at_risk_score >= 0.7
+    reads: [feature.at_risk_score]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VA-023
+    name: va_promo_implementation_max_90_days
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      "New account promotional offers cannot delay implementation
+      beyond 90 days, regardless of the number or amount of wagers"
+      (11VAC5-80-140(B)).  Promo terms requiring more than 90 days
+      of play to unlock are non-compliant in VA.
+    cites: ["11VAC5-80-140(B)"]
+    threshold_provenance: 11VAC5-80-140(B) — 90-day max implementation
+    condition_dsl: |
+      feature.promo_implementation_days > 90
+    reads: [feature.promo_implementation_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VA-024
+    name: va_promo_full_term_disclosure
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Promo offers must "fully and accurately disclose the material
+      terms of all promotional offers before consumers provide
+      value"; if medium constraints prevent full disclosure, terms
+      must be accessible via hyperlink in "reasonably prominent
+      size" (11VAC5-80-140(A)).
+    cites: ["11VAC5-80-140(A)"]
+    threshold_provenance: 11VAC5-80-140(A)
+    condition_dsl: |
+      feature.promo_terms_disclosure_complete == false
+    reads: [feature.promo_terms_disclosure_complete]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VA-025
+    name: va_advertising_avg_winnings_disclosure
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      "An advertisement is misleading if it makes representations
+      about average winnings without representing with equal
+      prominence the average net winnings of all sports bettors"
+      (11VAC5-80-150(G)).  Ads referencing winning amounts must
+      disclose net-winnings comparator.
+    cites: ["11VAC5-80-150(G)"]
+    threshold_provenance: 11VAC5-80-150(G)
+    condition_dsl: |
+      feature.advertising_avg_winnings_without_net_disclosure == true
+    reads: [feature.advertising_avg_winnings_without_net_disclosure]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VA-026
+    name: va_advertising_no_minor_imagery
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Sports betting ads cannot show minors (except pro athletes who
+      may be minors), students, schools, colleges, or educational
+      settings; cannot claim/suggest endorsement by minors,
+      collegiate athletes, or educational institutions
+      (11VAC5-80-150(B),(C); 11VAC5-80-160).
+    cites: ["11VAC5-80-150(B)", "11VAC5-80-150(C)", "11VAC5-80-160"]
+    threshold_provenance: 11VAC5-80-150(B),(C)
+    condition_dsl: |
+      feature.advertising_targets_minors_or_schools == true
+    reads: [feature.advertising_targets_minors_or_schools]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VA-027
+    name: va_advertising_at_risk_targeting_blocked
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      "Permit holders cannot intentionally use characteristics of
+      at-risk or problem bettors to target similar individuals
+      through advertising" (11VAC5-80-150(D)).  Look-alike-modeling
+      against at-risk cohorts must be blocked.
+    cites: ["11VAC5-80-150(D)"]
+    threshold_provenance: 11VAC5-80-150(D)
+    condition_dsl: |
+      feature.advertising_targets_at_risk_cohort == true
+    reads: [feature.advertising_targets_at_risk_cohort]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VA-028
+    name: va_npg_helpline_disclosure_required
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      Website/mobile app must include "a prominent message that
+      provides the toll-free number for the National Problem
+      Gambling Helpline" and a clear declaration of the operator's
+      commitment to responsible gaming and problem-gambling
+      prevention (11VAC5-80-80(B)(1),(2)).  Operator's RG page must
+      be reachable via prominent link from the platform.
+    cites: ["11VAC5-80-80(A)", "11VAC5-80-80(B)(1)", "11VAC5-80-80(B)(2)"]
+    threshold_provenance: 11VAC5-80-80(B)(1) — NPG Helpline number required
+    condition_dsl: |
+      feature.npg_helpline_message_visible == false
+    reads: [feature.npg_helpline_message_visible]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VA-029
+    name: va_withdrawal_5_to_10_day_sla
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Withdrawal procedures must "honor requests within five or ten
+      days unless investigating fraud" (11VAC5-80-100(E)).  Default
+      operator policy must publish whether 5-day or 10-day SLA
+      applies; pending withdrawals beyond 10 business days (without
+      fraud investigation) trigger compliance escalation.
+    cites: ["11VAC5-80-100(E)"]
+    threshold_provenance: 11VAC5-80-100(E) — 5-or-10-day withdrawal SLA
+    condition_dsl: |
+      drawdown.withdrawal_business_days_pending > 10
+    reads: [drawdown.withdrawal_business_days_pending]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-VA-030
+    name: va_closed_account_winnings_7day
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      "Winnings awarded to closed accounts must be distributed within
+      seven days" unless the closure involved fraud investigation
+      (11VAC5-80-100(F)).  Pending payouts to closed accounts beyond
+      7 days require supervisor sign-off.
+    cites: ["11VAC5-80-100(F)"]
+    threshold_provenance: 11VAC5-80-100(F) — 7-day closed-account payout SLA
+    condition_dsl: |
+      drawdown.closed_account_payout_days_pending > 7
+    reads: [drawdown.closed_account_payout_days_pending]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-VA-031
+    name: va_dormancy_5_year_abandonment
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      "Unclaimed accounts after five (5) years are presumed abandoned
+      and remitted to the State Treasurer per Virginia Code Chapter
+      25" (11VAC5-80-100(G)).  Dormancy threshold is 5 years
+      (longer than CO/IN/IA's 3-year, much longer than DE's 365d).
+    cites: ["11VAC5-80-100(G)"]
+    threshold_provenance: 11VAC5-80-100(G) — 5-year dormancy / abandonment
+    condition_dsl: |
+      feature.account_dormant_days >= 1825
+    reads: [feature.account_dormant_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VA-032
+    name: va_geo_inconsistent_simultaneous_login_blocked
+    tier: 2
+    effect: freeze
+    priority: 75
+    description: >
+      "Such measures shall include use of geolocation technologies
+      to prevent simultaneous logins to a single account from
+      geographically inconsistent locations" (11VAC5-80-110(E)).
+      Account-takeover / shared-credential pattern detection at the
+      session layer.
+    cites: ["11VAC5-80-110(E)"]
+    threshold_provenance: 11VAC5-80-110(E)
+    condition_dsl: |
+      feature.geographically_inconsistent_simultaneous_login == true
+    reads: [feature.geographically_inconsistent_simultaneous_login]
+    mutates: [feature.session_active]
+
+  - id: R-VA-033
+    name: va_pii_third_party_disclosure_blocked
+    tier: 2
+    effect: revoke
+    priority: 80
+    description: >
+      "Personal identifying information about sports bettors cannot
+      be shared with third parties except the department, law
+      enforcement with legal process, or credit agencies — unless
+      the bettor consents.  Gaming habits are included unless
+      anonymized" (11VAC5-80-100(B)).  Third-party PII sharing
+      without consent must be blocked.
+    cites: ["11VAC5-80-100(B)"]
+    threshold_provenance: 11VAC5-80-100(B)
+    condition_dsl: |
+      feature.pii_third_party_share_without_consent == true
+    reads: [feature.pii_third_party_share_without_consent]
+    mutates: [feature.requires_compliance_review]

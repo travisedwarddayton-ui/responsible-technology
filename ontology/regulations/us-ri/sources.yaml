@@ -1,0 +1,71 @@
+jurisdiction: US-RI
+state_name: Rhode Island
+regulator:
+  acronym: RI-Lottery
+  full_name: Rhode Island Lottery (Division within RI Department of Revenue)
+  website: https://www.rilot.com/
+  parent_act: RI Gen. Laws § 42-61.2 — Video Lottery Games, Table Games and Sports Wagering
+
+primary_authorities:
+  - id: rigl_42_61_2_3_4
+    title: RI Gen. Laws § 42-61.2-3.4 — iGaming regulation
+    type: state_statute
+    publisher: Rhode Island General Assembly
+    canonical_url: https://webserver.rilegislature.gov/Statutes/TITLE42/42-61.2/42-61.2-3.4.htm
+    fetched_status: timeout_2026-04-28
+    note: |
+      Three primary-source fetch attempts failed in this iteration:
+        - rilegislature.gov direct statute URL: timeout
+        - law.justia.com mirror: HTTP 403
+        - findlaw.com mirror: HTTP 403
+      Statutory language captured below was extracted from official
+      WebSearch result snippets that quoted the statute verbatim, plus
+      the AGA Gaming Regulatory Fact Sheet (which is not itself a
+      primary source but quotes the statute).
+
+  - id: ri_lottery_rules_pdf
+    title: Rhode Island Lottery Rules and Regulations (effective 2024-03-01)
+    type: agency_internal_rules
+    publisher: Rhode Island Lottery
+    canonical_url: https://www.rilot.com/content/dam/interactive/ilottery/pdfs/about-us/RILotteryRules.pdf
+    fetched_status: pdf_text_not_extractable_2026-04-28
+    note: |
+      The PDF was downloaded successfully but the text-extraction
+      pipeline returned binary/encoded data rather than readable text.
+      A re-fetch with a PDF-aware tool, or manual download + parse, is
+      needed to extract the operational sections (deposit limits,
+      self-exclusion procedure, geolocation specifics, account
+      suspension triggers).
+
+confirmed_statutory_provisions:
+  # These are the only RI provisions captured with primary-source
+  # confidence in this iteration. Rules below cite ONLY these.
+  - source: rigl_42_61_2_3_4
+    text: |
+      "iGaming" means casino gaming, inclusive of online slot games and
+      online table games as defined herein, and made available to
+      players who have reached twenty-one (21) years of age through the
+      use of the internet through computers, mobile applications on
+      mobile devices, or other interactive devices approved by the
+      Division, which wagers are accepted by a server-based gaming
+      system located at the premises of a hosting facility.
+  - source: rigl_42_61_2_3_4
+    text: |
+      A patron under the age of twenty-one (21) is prohibited from
+      having or using an online gaming account for iGaming.
+  - source: rigl_42_61_2_3_4
+    text: |
+      The Division director shall promulgate rules and regulations
+      relating to state-operated iGaming and set policy for such
+      gaming, including standards for investigation of patron
+      complaints, internal controls for system integrity and security,
+      operational controls for server-based gaming systems and online
+      gaming accounts, and age restrictions for iGaming patrons which
+      prohibit players under twenty-one (21) years of age.
+
+deferred_to_next_iteration:
+  - Re-fetch RI Lottery Rules PDF with PDF-aware tooling
+  - Identify the RI Lottery iGaming-specific internal control standards (likely an unpublished MICS document)
+  - Confirm whether RI participates in MSIGA (multi-state internet gaming agreement)
+  - Confirm RI self-exclusion procedure (statewide list vs. operator-level)
+  - Confirm geolocation specifics (likely RI-only or compact-authorized like DE)

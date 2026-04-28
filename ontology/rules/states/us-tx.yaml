@@ -1,0 +1,338 @@
+# =====================================================================
+# Texas — Virtual Marker rules engine bundle
+# Jurisdiction: US-TX
+# Legal status: prohibitive (constitutional + statutory) with state-lottery
+#               + charitable bingo (local-option) + charitable raffles
+#               + professional sports team foundation raffles + financial
+#               institution savings promotion raffles + horse/greyhound
+#               pari-mutuel carve-outs
+# Generated: 2026-04-28
+# Source-grounded: Tex. Const. Art. III § 47 + Tex. Penal Code Ch. 47
+#                  (Gambling §§ 47.01-47.10) + Tex. Gov't Code Ch. 466
+#                  (State Lottery Act) + Tex. Gov't Code Ch. 467 (Texas
+#                  Lottery Commission) + Tex. Occ. Code Ch. 2001 (Bingo
+#                  Enabling Act) + Tex. Occ. Code Ch. 2002 (Charitable
+#                  Raffle Enabling Act) + Tex. Occ. Code Title 13 Subtitle
+#                  A-1 (Texas Racing Act) + Federal Pub. L. 100-89 (1987
+#                  Ysleta del Sur Pueblo and Alabama and Coushatta Indian
+#                  Tribes of Texas Restoration Act) + Ysleta del Sur
+#                  Pueblo v. Texas, 596 U.S. 685 (2022) — UNIQUE 5-4 SCOTUS
+#                  Restoration-Act-incorporation framework
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: "2026-12-31"
+  jurisdiction_scope: ["US-TX"]
+
+rules:
+
+  # =========================================================
+  # TIER 1 — HARD PROHIBITION RULES (constitutional + statutory)
+  # =========================================================
+
+  - id: R-TX-001
+    name: TX absolute prohibition — block all commercial gambling drawdowns absent constitutional carve-out
+    tier: 1
+    effect: block_drawdown
+    priority: 1100
+    condition_dsl: "jurisdiction.is_tx_resident == true"
+    threshold_provenance: "Tex. Const. Art. III § 47(a): 'The Legislature shall pass laws prohibiting lotteries and gift enterprises in this State other than those authorized by Subsections (b), (d), (d-1), and (e)'; Tex. Penal Code §§ 47.02 (Gambling) + 47.03 (Gambling Promotion) + 47.04 (Keeping a Gambling Place) + 47.05 (Communicating Gambling Information) + 47.06 (Possession of Gambling Device) — comprehensive criminal prohibition. 2018 Murphy v. NCAA repeal of PASPA does not authorize TX sports wagering — every 2019-2025 sports-wagering bill has FAILED."
+    description: "Constitutional + statutory prohibition; bookmaking + lotteries + gift enterprises forbidden; commercial drawdowns blocked unless within state-lottery / charitable bingo / charitable raffle / professional-sports-team-foundation raffle / financial-institution-savings-promotion raffle / pari-mutuel horse-or-greyhound-racing carve-out OR Class II IGRA tribal gaming."
+    cites: ["TX-Const-Art-III-Sec-47", "TX-Penal-47.02", "TX-Penal-47.03", "TX-Penal-47.04", "TX-Penal-47.05", "TX-Penal-47.06"]
+    reads: ["jurisdiction.is_tx_resident"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-002
+    name: TX § 47.02 gambling — block bet on game/contest result or political event drawdowns (Class C misdemeanor)
+    tier: 1
+    effect: block_drawdown
+    priority: 1095
+    condition_dsl: "feature.is_tx_section_47_02_player_bet == true"
+    threshold_provenance: "Tex. Penal Code § 47.02(a): '(1) makes a bet on the partial or final result of a game or contest or on the performance of a participant in a game or contest; (2) makes a bet on the result of any political nomination, appointment, or election or on the degree of success of any nominee, appointee, or candidate; or (3) plays and bets for money or other thing of value at any game played with cards, dice, balls, or any other gambling device.' Class C misdemeanor (lowest TX criminal offense level)."
+    description: "Block player-side drawdowns supporting (1) bet on partial/final game or contest result OR participant performance; (2) bet on political nomination/appointment/election or candidate success degree; (3) play-and-bet at game with cards/dice/balls/gambling device in TX absent statutory defense."
+    cites: ["TX-Penal-47.02"]
+    reads: ["feature.is_tx_section_47_02_player_bet"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-003
+    name: TX § 47.03 gambling promotion — block operate-or-participate-in-gambling-place-earnings drawdowns (Class A misdemeanor)
+    tier: 1
+    effect: block_drawdown
+    priority: 1094
+    condition_dsl: "feature.is_tx_section_47_03_promotion == true"
+    threshold_provenance: "Tex. Penal Code § 47.03(a): '(1) operates or participates in the earnings of a gambling place; (2) engages in bookmaking; (3) for gain, becomes a custodian of anything of value bet or offered to be bet; (4) sells chances on the partial or final result of or on the margin of victory in any game or contest or on the performance of any participant ... or on the result of any political nomination, appointment, or election; or (5) for gain, sets up or promotes any lottery or sells or offers to sell or knowingly possesses for transfer any card, stub, ticket, check, or other device designed to serve as evidence of participation in any lottery.' Class A misdemeanor (up to $4K fine + 1 year jail)."
+    description: "Block operator-side drawdowns supporting (1) gambling-place earnings participation, (2) bookmaking, (3) custodian-of-bet-stake-for-gain, (4) selling chances on game/contest/political event, (5) lottery setup/ticket transfer in TX absent statutory defense."
+    cites: ["TX-Penal-47.03"]
+    reads: ["feature.is_tx_section_47_03_promotion"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-004
+    name: TX § 47.01(2) bookmaking — block bookmaking pattern drawdowns (>5 bets/24h OR >$1,000/24h OR 3+ persons scheme)
+    tier: 1
+    effect: block_drawdown
+    priority: 1093
+    condition_dsl: "feature.is_tx_bookmaking_threshold_pattern == true"
+    threshold_provenance: "Tex. Penal Code § 47.01(2): 'Bookmaking means: (A) to receive and record or to forward more than five bets or offers to bet in a period of 24 hours; (B) to receive and record or to forward bets or offers to bet totaling more than $1,000 in a period of 24 hours; or (C) a scheme by three or more persons to receive, record, or forward a bet or an offer to bet.' UNIQUE disjunctive 3-prong bookmaking-threshold definition in dataset (5-bet/24h OR $1K/24h OR 3-person scheme)."
+    description: "Block bookmaking-pattern drawdowns crossing any of three thresholds: (A) >5 bets/offers in 24h, (B) >$1,000 in 24h, (C) 3+ persons coordinated scheme; UNIQUE disjunctive 3-prong threshold framework in dataset."
+    cites: ["TX-Penal-47.01", "TX-Penal-47.03"]
+    reads: ["feature.is_tx_bookmaking_threshold_pattern"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-005
+    name: TX § 47.04 keeping a gambling place — block premises-as-gambling-place drawdowns (Class A misdemeanor)
+    tier: 1
+    effect: block_drawdown
+    priority: 1092
+    condition_dsl: "feature.is_tx_keeping_gambling_place == true"
+    threshold_provenance: "Tex. Penal Code § 47.04(a): 'A person commits an offense if he knowingly uses or permits another to use as a gambling place any real estate, building, room, tent, vehicle, boat, or other property whatsoever owned by him or under his control, or rents or lets any such property with a view or expectation that it be so used.' Affirmative defense per (b): private place + no economic benefit other than personal winnings + equal-chance for all participants. Class A misdemeanor."
+    description: "Block drawdowns supporting use / permission / rental of property as gambling place per § 47.01(3) (real estate/building/room/tent/vehicle/boat/other property) absent 3-element private-place affirmative defense."
+    cites: ["TX-Penal-47.04", "TX-Penal-47.01"]
+    reads: ["feature.is_tx_keeping_gambling_place"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-006
+    name: TX § 47.05 communicating gambling information — block bet-information transmission drawdowns
+    tier: 1
+    effect: block_drawdown
+    priority: 1091
+    condition_dsl: "feature.is_tx_gambling_information_transmission == true"
+    threshold_provenance: "Tex. Penal Code § 47.05(a): 'A person commits an offense if, with the intent to further gambling, he knowingly communicates information as to bets, betting odds, or changes in betting odds or he knowingly provides, installs, or maintains equipment for the transmission or receipt of such information.' UNIQUE 90-mile-radius lawful-pari-mutuel-wagering exception per (b). Class A misdemeanor."
+    description: "Block drawdowns supporting communication of bet/betting-odds/odds-change information OR transmission/receipt-equipment provision/installation/maintenance with intent to further gambling in TX absent UNIQUE 90-mile-radius pari-mutuel-wagering exception."
+    cites: ["TX-Penal-47.05"]
+    reads: ["feature.is_tx_gambling_information_transmission"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-007
+    name: TX § 47.06 gambling device possession — block device/equipment/paraphernalia drawdowns (Class A misdemeanor)
+    tier: 1
+    effect: block_drawdown
+    priority: 1090
+    condition_dsl: "feature.is_tx_gambling_device_possession == true"
+    threshold_provenance: "Tex. Penal Code § 47.06: '(a) ... knowingly owns, manufactures, transfers commercially, or possesses any gambling device that he knows is designed for gambling purposes ... (b) ... any altered gambling equipment ... (c) ... any gambling paraphernalia.' Affirmative defense per (f): private place + no economic benefit + equal-chance. Class A misdemeanor."
+    description: "Block drawdowns supporting ownership / manufacture / commercial transfer / possession of gambling device per § 47.01(4) (electronic/electromechanical/mechanical contrivances including bingo/keno/blackjack/lottery/roulette/video poker facsimiles) OR altered gambling equipment OR gambling paraphernalia in TX absent 3-element private-place affirmative defense."
+    cites: ["TX-Penal-47.06", "TX-Penal-47.01"]
+    reads: ["feature.is_tx_gambling_device_possession"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-008
+    name: TX sports wagering — block all sports-wagering drawdowns (no statutory authorization 2019-2026)
+    tier: 1
+    effect: block_drawdown
+    priority: 1089
+    condition_dsl: "feature.is_tx_sports_wagering_drawdown == true"
+    threshold_provenance: "Every TX sports-wagering bill 2019-2025 has FAILED: 2025 HJR 134 + SB 1568 + HB 2342 INTRODUCED-DEAD; 2023 HJR 102 + HB 1942 FAILED; 2021 HB 2843 + HJR 97 FAILED; 2019 multiple bills FAILED. Constitutional amendment requirement (per Art. III § 47 narrow lottery+bingo+raffle+racing carve-outs) raises legalization bar above mere statutory amendment + odd-year-only legislative session creates 4+ year minimum timeline. Combined with Tex. Penal Code § 47.02(a)(1) bet-on-game-result + § 47.03(a)(2) bookmaking + § 47.05 communicating-gambling-information prohibition framework, TX sports wagering remains UNLAWFUL."
+    description: "Block all sports-wagering drawdowns in TX; LOW legalization probability (constitutional-amendment 2/3-supermajority + Lt. Gov. Patrick opposition + odd-year-only-session timing constraint + 30+ year history of failures); existing § 47.02 + § 47.03 + § 47.05 prohibition + criminal-penalty framework remains in force."
+    cites: ["TX-Penal-47.02", "TX-Penal-47.03", "TX-Penal-47.05", "TX-Const-Art-III-Sec-47", "TX-Pending-2025-HJR134-SB1568-HB2342", "TX-Failed-2019-2023-Sports-Wagering-Bills"]
+    reads: ["feature.is_tx_sports_wagering_drawdown"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-009
+    name: TX casino gambling — block all commercial casino drawdowns (no constitutional authorization)
+    tier: 1
+    effect: block_drawdown
+    priority: 1088
+    condition_dsl: "feature.is_tx_commercial_casino_drawdown == true"
+    threshold_provenance: "Tex. Const. Art. III § 47 narrow lottery + bingo + raffle + financial-institution-savings-promotion-raffle + horse-and-greyhound-racing carve-outs DO NOT authorize commercial casino gambling; Tex. Penal Code §§ 47.02 + 47.03 + 47.04 + 47.06 prohibit commercial casino-style operations + gambling-place keeping + gambling-device possession; no commercial casino constitutional amendment has been ratified by Texas voters."
+    description: "Block all commercial casino drawdowns in TX; no constitutional carve-out exists (state lottery + bingo + raffle + pari-mutuel only); commercial casino unavailable; would require constitutional amendment via 2/3-supermajority in both chambers + voter ratification at general election."
+    cites: ["TX-Const-Art-III-Sec-47", "TX-Penal-47.02", "TX-Penal-47.03", "TX-Penal-47.04", "TX-Penal-47.06"]
+    reads: ["feature.is_tx_commercial_casino_drawdown"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-010
+    name: TX iLottery — block online state-lottery drawdowns (no Ch 466 iLottery authorization; lottery-courier enforcement)
+    tier: 1
+    effect: block_drawdown
+    priority: 1087
+    condition_dsl: "feature.is_tx_ilottery_or_lottery_courier == true"
+    threshold_provenance: "Tex. Gov't Code Ch. 466 (State Lottery Act) authorizes Texas Lottery Commission to operate state-monopoly lottery via authorized sales agents; NO iLottery / online lottery sales authorized. 2025 Texas Lottery Commission rule-making proceedings against lottery couriers like Jackpot.com — Lottery Commission position: lottery-courier services are NOT authorized under Ch. 466. Kickapoo Tribe's 2025 condemnation of 'Illegal' Texas Lottery Couriers further supports operator-side enforcement framework."
+    description: "Block iLottery / online state-lottery drawdowns + lottery-courier service drawdowns in TX; only authorized sales agents may sell tickets per Ch. 466; no online-channel authorization."
+    cites: ["TX-Gov-Ch-466", "TX-2025-Lottery-Courier-Enforcement"]
+    reads: ["feature.is_tx_ilottery_or_lottery_courier"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-011
+    name: TX bingo — flag charitable bingo without nonprofit status / TDLR license / local-option authorization
+    tier: 1
+    effect: block_drawdown
+    priority: 1086
+    condition_dsl: "feature.is_tx_unauthorized_bingo == true"
+    threshold_provenance: "Tex. Const. Art. III § 47(b): authorizes bingo only by church/synagogue/religious society/volunteer fire department/nonprofit veterans organization/fraternal organization/nonprofit medical research support organization + REQUIRES local-option majority-vote authorization at county/justice-precinct/incorporated-city/town level + (1) all proceeds spent in Texas for charitable purposes + (2) games limited to one location on owned/leased property + (3) games conducted/promoted/administered by member-only. Tex. Occ. Code Ch. 2001 (Bingo Enabling Act): TDLR licensing + tiered annual revenue framework."
+    description: "Block bingo drawdowns absent (1) qualifying nonprofit organization type per § 47(b) + (2) Texas Department of Licensing and Regulation (TDLR) license per Ch. 2001 + (3) local-option county/justice-precinct/incorporated-city referendum authorization + (4) member-only conduct/promotion/administration + (5) one-location-only constraint."
+    cites: ["TX-Const-Art-III-Sec-47", "TX-Occ-Ch-2001-Bingo-Enabling-Act"]
+    reads: ["feature.is_tx_unauthorized_bingo"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-012
+    name: TX raffle — flag charitable raffle without qualifying-organization status / Ch 2002 authorization
+    tier: 1
+    effect: block_drawdown
+    priority: 1085
+    condition_dsl: "feature.is_tx_unauthorized_raffle == true"
+    threshold_provenance: "Tex. Const. Art. III § 47(d): authorizes charitable raffle only by qualified religious society + qualified volunteer fire department + qualified volunteer emergency medical service + qualified nonprofit organization + REQUIRES (1) all proceeds spent for charitable purposes + (2) raffle conducted exclusively by members. Tex. Occ. Code Ch. 2002 (Charitable Raffle Enabling Act): UNIQUE 2-raffle-per-year limit per organization + cash-prize prohibition with real-estate/cash-purchase exceptions + Texas AG enforcement."
+    description: "Block raffle drawdowns absent qualifying organization type per § 47(d) + Ch. 2002 compliance: (1) 2-raffle-per-year cap, (2) cash-prize prohibition, (3) member-only conduct, (4) charitable-purpose proceeds dedication; UNIQUE 2-raffle-per-year cap in U.S. dataset."
+    cites: ["TX-Const-Art-III-Sec-47", "TX-Occ-Ch-2002-Charitable-Raffle-Enabling-Act"]
+    reads: ["feature.is_tx_unauthorized_raffle"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-013
+    name: TX pari-mutuel — block off-track pari-mutuel + simulcast-from-non-Texas-tracks drawdowns (Texas Racing Act framework)
+    tier: 1
+    effect: block_drawdown
+    priority: 1084
+    condition_dsl: "feature.is_tx_unauthorized_parimutuel == true"
+    threshold_provenance: "Tex. Occ. Code Title 13 Subtitle A-1 (Texas Racing Act, recodified 2019 from Tex. Rev. Civ. Stat. Art. 179e): Texas Racing Commission authority over horse + greyhound racing + pari-mutuel wagering; Class 1/2/3/4 racetrack license framework; restricted to live horse/greyhound racing + simulcast wagering at licensed Texas racetracks; no historical-horse-racing terminals + no fixed-odds wagering + no advance-deposit-wagering authorization. Tex. Penal Code § 47.05(b) UNIQUE 90-mile-radius gambling-information-communication exception applies."
+    description: "Block pari-mutuel drawdowns outside Texas Racing Act authorized channels (Class 1/2/3/4 racetracks + simulcast within-state); no advance-deposit-wagering authorization; no historical-horse-racing terminals; no fixed-odds wagering; no off-track pari-mutuel."
+    cites: ["TX-Occ-Title-13-Subtitle-A-1-Texas-Racing-Act", "TX-Penal-47.05"]
+    reads: ["feature.is_tx_unauthorized_parimutuel"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-014
+    name: TX Restoration Act tribes — flag Tigua / Alabama-Coushatta gambling activity prohibited by Texas state law
+    tier: 1
+    effect: alert
+    priority: 1080
+    condition_dsl: "feature.is_tx_restoration_tribe_state_law_prohibited_gambling == true"
+    threshold_provenance: "Federal Pub. L. 100-89 § 107 (Tigua) + § 207 (Alabama-Coushatta): 'All gaming activities which are prohibited by the laws of the State of Texas are hereby prohibited on the reservation and on lands of the tribe. Any violation of the prohibition provided in this subsection shall be subject to the same civil and criminal penalties that are provided by the laws of the State of Texas.' Ysleta del Sur Pueblo v. Texas, 596 U.S. 685 (2022): 5-4 SCOTUS ruling — Restoration Act bans only gaming activities ALSO BANNED BY TEXAS; activities permitted but regulated by Texas (e.g., bingo) remain subject to IGRA tribal regulation, not Texas state regulation."
+    description: "Alert on Tigua / Alabama-Coushatta tribal gambling activity that is prohibited by Texas state law (e.g., commercial casino + sports wagering + commercial pari-mutuel); UNIQUE federal-statutory-restoration-with-state-law-gambling-restriction-incorporation framework; post-Ysleta del Sur Pueblo v. Texas 2022 bifurcated framework distinguishes Texas-prohibited (federally prohibited on tribal land) from Texas-regulated (IGRA tribal-regulated)."
+    cites: ["Federal-Pub-L-100-89-1987", "SCOTUS-Ysleta-del-Sur-Pueblo-v-Texas-2022"]
+    reads: ["feature.is_tx_restoration_tribe_state_law_prohibited_gambling"]
+    mutates: ["alert.severity"]
+
+  - id: R-TX-015
+    name: TX Class III tribal gaming — block all Class III tribal gaming drawdowns (Texas refuses compact negotiations)
+    tier: 1
+    effect: block_drawdown
+    priority: 1079
+    condition_dsl: "feature.is_tx_tribal_class_iii_gambling == true"
+    threshold_provenance: "Texas has REFUSED to negotiate IGRA Class III tribal-state compact with Kickapoo Traditional Tribe of Texas (Lucky Eagle Casino, Eagle Pass) for 30+ years; Tigua and Alabama-Coushatta (Restoration Act tribes) cannot offer Class III gaming under Pub. L. 100-89 § 107/§ 207 state-law-incorporation framework + Ysleta del Sur Pueblo v. Texas (2022) confirms Class III remains state-prohibited. Lucky Eagle + Speaking Rock + Naskila operate Class II ONLY (poker + bingo + e-bingo per IGRA § 2710(b))."
+    description: "Block all Class III tribal gaming drawdowns in TX; no tribal-state Class III compact exists; Kickapoo + Tigua + Alabama-Coushatta limited to Class II (poker + bingo + e-bingo); UNIQUE Texas-Class-III-refusal posture in dataset."
+    cites: ["Federal-25-USC-2710-IGRA", "Federal-Pub-L-100-89-1987", "SCOTUS-Ysleta-del-Sur-Pueblo-v-Texas-2022"]
+    reads: ["feature.is_tx_tribal_class_iii_gambling"]
+    mutates: ["drawdown.status"]
+
+  - id: R-TX-016
+    name: TX § 47.01(1)(B) bona fide skill contest — flag DFS / skill-game offering (2016 AG KP-0057 prohibition)
+    tier: 1
+    effect: alert
+    priority: 1077
+    condition_dsl: "feature.is_tx_dfs_or_skill_game_offering == true"
+    threshold_provenance: "Tex. Penal Code § 47.01(1)(B) UNIQUE 'bona fide contest for the determination of skill, speed, strength, or endurance' carve-out from 'bet' definition; provides argument basis for paid DFS legality. 2016 AG Ken Paxton opinion KP-0057 REJECTED skill-contest framing; classified paid DFS as illegal gambling under § 47.02. UNIQUE in dataset for AG-opinion-driven DFS prohibition framework while DFS operators (FanDuel, DraftKings) continue operating in legally-uncertain status."
+    description: "Alert on Daily Fantasy Sports / skill-game offering targeting TX residents; legally-uncertain status — § 47.01(1)(B) skill-contest carve-out arguably applies but 2016 AG KP-0057 opinion rejects DFS framing; ongoing prosecutorial-discretion risk."
+    cites: ["TX-Penal-47.01", "TX-Penal-47.02", "TX-AG-KP-0057-2016"]
+    reads: ["feature.is_tx_dfs_or_skill_game_offering"]
+    mutates: ["alert.severity"]
+
+  # =========================================================
+  # TIER 2 — ENFORCEMENT / DETECTION ALERTS
+  # =========================================================
+
+  - id: R-TX-017
+    name: TX § 47.02(a)(2) — alert on political-event wagering pattern
+    tier: 2
+    effect: alert
+    priority: 750
+    condition_dsl: "feature.is_tx_political_event_wager == true"
+    threshold_provenance: "Tex. Penal Code § 47.02(a)(2) explicit: 'makes a bet on the result of any political nomination, appointment, or election or on the degree of success of any nominee, appointee, or candidate'. UNIQUE statutory political-wagering prohibition in modern penal code (joins SC § 16-19-130(3) explicit political-wagering prohibition cluster)."
+    description: "Alert on political-nomination / political-appointment / political-election / candidate-success-degree wagering pattern in TX; explicit penal-code political-wagering prohibition; relevant for prediction-markets product evaluation (Kalshi, Polymarket equivalents)."
+    cites: ["TX-Penal-47.02"]
+    reads: ["feature.is_tx_political_event_wager"]
+    mutates: ["alert.severity"]
+
+  - id: R-TX-018
+    name: TX § 47.01(1)(C) — alert on $25+ carnival contest merchandise prize threshold breach
+    tier: 2
+    effect: alert
+    priority: 720
+    condition_dsl: "feature.is_tx_carnival_25_dollar_threshold_breach == true"
+    threshold_provenance: "Tex. Penal Code § 47.01(1)(C): '...an offer of merchandise, with a value not greater than $25, made by the proprietor of a bona fide carnival contest conducted at a carnival sponsored by a nonprofit religious, fraternal, school, law enforcement, youth, agricultural, or civic group, including any nonprofit agricultural fair, if the contest is conducted in compliance with all applicable regulations of the political subdivision where the carnival is located.' UNIQUE explicit carnival-contest-merchandise-$25-cap carve-out in dataset."
+    description: "Alert on carnival contest with merchandise prize value greater than $25 in TX; UNIQUE $25 carnival-merchandise threshold for nonprofit-religious/fraternal/school/law-enforcement/youth/agricultural/civic-group sponsorship; breach removes 'bet' carve-out + triggers § 47.02 prosecution exposure."
+    cites: ["TX-Penal-47.01"]
+    reads: ["feature.is_tx_carnival_25_dollar_threshold_breach"]
+    mutates: ["alert.severity"]
+
+  - id: R-TX-019
+    name: TX § 47.01(4)(B) — alert on amusement-redemption $5/10x-charge threshold breach
+    tier: 2
+    effect: alert
+    priority: 710
+    condition_dsl: "feature.is_tx_amusement_redemption_threshold_breach == true"
+    threshold_provenance: "Tex. Penal Code § 47.01(4)(B): '...does not include any electronic, electromechanical, or mechanical contrivance designed, made, and adapted solely for bona fide amusement purposes if the contrivance rewards the player exclusively with noncash merchandise prizes, toys, or novelties, or a representation of value redeemable for those items, that have a wholesale value available from a single play of the game or device of not more than 10 times the amount charged to play the game or device once or $5, whichever is less.' UNIQUE 'lesser of $5 or 10x play charge' compound threshold in dataset."
+    description: "Alert on amusement device with prize value exceeding lesser of $5 or 10x play charge in TX; UNIQUE compound 'lesser-of' threshold framework; breach removes amusement-device exception from 'gambling device' definition + triggers § 47.06 prosecution exposure."
+    cites: ["TX-Penal-47.01"]
+    reads: ["feature.is_tx_amusement_redemption_threshold_breach"]
+    mutates: ["alert.severity"]
+
+  - id: R-TX-020
+    name: TX § 47.05(b) — alert on gambling-information transmission within 90-mile racetrack radius
+    tier: 2
+    effect: alert
+    priority: 700
+    condition_dsl: "feature.is_tx_within_90_mile_racetrack_radius == true"
+    threshold_provenance: "Tex. Penal Code § 47.05(b): 'It is a defense to prosecution under this section that the information communicated is intended for use in placing a lawful wager under Subtitle A-1, Title 13, Occupations Code, and is not transmitted from any location within a 90-mile radius of the location of a horse race or greyhound race in this state on the date on which the race is conducted.' UNIQUE 90-mile-radius geofence framework in dataset."
+    description: "Alert on gambling-information transmission for pari-mutuel-purpose within 90-mile radius of active TX horse/greyhound racetrack on race date; UNIQUE 90-mile-radius geofence framework; breach removes lawful-pari-mutuel-wagering defense + triggers § 47.05 prosecution exposure."
+    cites: ["TX-Penal-47.05"]
+    reads: ["feature.is_tx_within_90_mile_racetrack_radius"]
+    mutates: ["alert.severity"]
+
+  - id: R-TX-021
+    name: TX Lucky Eagle / Speaking Rock / Naskila — alert on cross-jurisdictional Class II tribal gaming patron activity
+    tier: 2
+    effect: alert
+    priority: 680
+    condition_dsl: "feature.is_tx_resident_at_class_ii_tribal_facility == true"
+    threshold_provenance: "Three TX federally-recognized tribes operate Class II IGRA gaming: (1) Kickapoo Lucky Eagle Casino (Eagle Pass; poker + bingo) under IGRA § 2710(b) standalone-recognition framework; (2) Ysleta del Sur Pueblo Speaking Rock Entertainment Center (El Paso; e-bingo) under IGRA § 2710(b) + Pub. L. 100-89 § 107 + Ysleta del Sur Pueblo v. Texas (2022); (3) Alabama-Coushatta Naskila Casino (Livingston; ~365 e-bingo machines) under IGRA § 2710(b) + Pub. L. 100-89 § 207 + 2021 District Court ruling + Ysleta del Sur Pueblo v. Texas (2022). NO Class III compact framework available in TX."
+    description: "Alert on TX-resident Class II IGRA tribal gaming activity at Lucky Eagle / Speaking Rock / Naskila; cross-jurisdictional product distribution under IGRA § 2710(b) Class II framework + tribal regulation, not Texas state regulation; UNIQUE 3-tribe Class-II-only posture in dataset."
+    cites: ["Federal-25-USC-2710-IGRA", "Federal-Pub-L-100-89-1987", "SCOTUS-Ysleta-del-Sur-Pueblo-v-Texas-2022"]
+    reads: ["feature.is_tx_resident_at_class_ii_tribal_facility"]
+    mutates: ["alert.severity"]
+
+  - id: R-TX-022
+    name: TX § 47.08 testimonial immunity — alert on potential gambling-witness compelled-testimony exposure
+    tier: 2
+    effect: alert
+    priority: 660
+    condition_dsl: "feature.is_tx_section_47_08_witness_pattern == true"
+    threshold_provenance: "Tex. Penal Code § 47.08: 'A party to an offense under this chapter may be required to furnish evidence or testify about the offense. A party to an offense under this chapter may not be prosecuted for any offense about which he is required to furnish evidence or testify, and the evidence and testimony may not be used against the party in any adjudicatory proceeding except a prosecution for aggravated perjury.' UNIQUE statutory testimonial-immunity-with-aggravated-perjury-carve-out framework in dataset."
+    description: "Alert on TX gambling-witness compelled-testimony pattern; UNIQUE statutory testimonial-immunity framework with aggravated-perjury carve-out; relevant for legal-process / regulatory-investigation response."
+    cites: ["TX-Penal-47.08"]
+    reads: ["feature.is_tx_section_47_08_witness_pattern"]
+    mutates: ["alert.severity"]
+
+  - id: R-TX-023
+    name: TX § 47.10 forfeiture — alert on gambling-asset seizure exposure under Code Crim Proc Ch 18
+    tier: 2
+    effect: alert
+    priority: 640
+    condition_dsl: "feature.is_tx_section_47_10_forfeiture_exposure == true"
+    threshold_provenance: "Tex. Penal Code § 47.10: 'All gambling paraphernalia, gambling devices, gambling equipment, and gambling proceeds used in the commission of an offense under this chapter are subject to seizure and forfeiture under Chapter 18, Code of Criminal Procedure, except as provided by this section.' Cross-references Tex. Code Crim. Proc. Ch. 18 (search warrants + seizure procedures)."
+    description: "Alert on gambling-paraphernalia / gambling-device / gambling-equipment / gambling-proceeds forfeiture exposure in TX; civil exposure beyond criminal-statute enforcement; cross-references Code Crim. Proc. Ch. 18."
+    cites: ["TX-Penal-47.10"]
+    reads: ["feature.is_tx_section_47_10_forfeiture_exposure"]
+    mutates: ["alert.severity"]
+
+  - id: R-TX-024
+    name: TX § 47.02(b) private-place defense — alert on private-place social-game pattern (verify 3-element defense)
+    tier: 2
+    effect: alert
+    priority: 620
+    condition_dsl: "feature.is_tx_private_place_social_game == true"
+    threshold_provenance: "Tex. Penal Code § 47.02(b) 3-element conjunctive affirmative defense: '(1) the actor engaged in gambling in a private place; (2) no person received any economic benefit other than personal winnings; and (3) except for the advantage of skill or luck, the risks of losing and the chances of winning were the same for all participants.' § 47.01(7) defines 'private place' as 'a place to which the public does not have access, and excludes, among other places, streets, highways, restaurants, taverns, nightclubs, schools, hospitals, and the common areas of apartment houses, hotels, motels, office buildings, transportation facilities, and shops.' UNIQUE 3-element conjunctive social-game defense + UNIQUE explicit-public-place-exclusion taxonomy in dataset."
+    description: "Alert on private-place social-game pattern in TX; verify 3-element conjunctive defense: (1) private place per § 47.01(7) + (2) no economic benefit other than personal winnings + (3) equal-risk-and-chance for all participants; UNIQUE explicit-public-place-exclusion taxonomy in dataset (streets/highways/restaurants/taverns/nightclubs/schools/hospitals/common areas of apartment houses/hotels/motels/office buildings/transportation facilities/shops)."
+    cites: ["TX-Penal-47.02", "TX-Penal-47.01"]
+    reads: ["feature.is_tx_private_place_social_game"]
+    mutates: ["alert.severity"]
+
+  - id: R-TX-025
+    name: TX odd-year legislative timing — alert on 2027 sports-betting bill probability
+    tier: 2
+    effect: alert
+    priority: 600
+    condition_dsl: "feature.is_tx_2027_legislative_session_active == true"
+    threshold_provenance: "Texas Legislature convenes ONLY in odd-numbered years (regular session per Tex. Const. Art. III § 5). 2025 HJR 134 + SB 1568 + HB 2342 INTRODUCED-DEAD; next regular session January-June 2027. Constitutional amendment requires 2/3 supermajority both chambers + statewide voter ratification at next general election. UNIQUE odd-year-only-legislative-session timing constraint creates 4+ year minimum legalization timeline (2027 session + Nov 2027 ratification election + 2028 implementation earliest)."
+    description: "Alert on TX 2027 legislative session sports-betting bill activity; UNIQUE odd-year-only-legislative-session timing constraint; track HJR refilings + 2/3-supermajority + voter-ratification + Lt. Gov. opposition signals."
+    cites: ["TX-Const-Art-III-Sec-5", "TX-Pending-2025-HJR134-SB1568-HB2342"]
+    reads: ["feature.is_tx_2027_legislative_session_active"]
+    mutates: ["alert.severity"]

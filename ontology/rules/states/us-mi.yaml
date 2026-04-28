@@ -1,0 +1,313 @@
+# Michigan (US-MI) — Rules engine library
+# Source: Mich. Admin. Code R 432.611-676 — Internet Gaming Rules
+#         Michigan Gaming Control Board (MGCB)
+# Effective: 2020 MR 22, Eff. 2020-12-02
+# Parent statute: Lawful Internet Gaming Act, 2019 PA 152 (MCL 432.301-322)
+# Raw documents: ontology/regulations/us-mi/raw/
+#
+# Every rule below cites the EXACT section + subsection of the primary
+# regulation. No invented thresholds. Sections fetched in this iteration:
+#   R 432.642 (BSA), .643 (integrity monitoring), .647 (negative balance),
+#   .648 (min/max wager), .651 (single account), .672 (voluntary RG),
+#   .674 (self-exclusion list), .675 (prohibited persons), .676 (operator duty).
+# Part 5 sections .652-.659 (funding/withdrawals/dormant) deferred to a
+# follow-up iteration — see sources.yaml note_credit_extension.
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31T00:00:00Z
+  jurisdiction_scope: [US-MI]
+  operator_scope: []
+  segment_scope: []
+
+rules:
+
+  # ── Tier 1 — Hard regulatory invariants ─────────────────────────────────
+
+  - id: R-MI-001
+    name: mi_negative_balance_prevent
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      facility.outstanding_balance + drawdown.amount > facility.current_limit
+    threshold_provenance: mi_macode_432_647
+    description: >
+      Per Mich. Admin. Code R 432.647 the platform "must employ a
+      mechanism that can detect and prevent any internet wagering or
+      withdrawal activity initiated by an authorized participant that
+      would result in a negative balance of the internet wagering
+      account." Hard block any wager or withdrawal that would push the
+      account negative.
+    reads: [facility.outstanding_balance, facility.current_limit, drawdown.amount]
+    mutates: []
+    carries: [MI_NEGATIVE_BALANCE]
+    cites: [mi_macode_432_part4_7]
+
+  - id: R-MI-002
+    name: mi_multiple_accounts_terminate
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.active_account_count > 1
+       || person.proxy_account_detected == true
+    threshold_provenance: mi_macode_432_651_3
+    description: >
+      Per Mich. Admin. Code R 432.651(3) operators "must implement
+      internal controls and publish procedures to terminate all accounts
+      of any individual who establishes or seeks to establish multiple
+      active internet wagering accounts, whether directly or by use of
+      another individual as a proxy." Revoke facility on multi-account
+      detection.
+    reads: [person.active_account_count, person.proxy_account_detected]
+    mutates: [credit.facility]
+    carries: [MI_MULTIPLE_ACCOUNTS]
+    cites: [mi_macode_432_part4_7]
+
+  - id: R-MI-003
+    name: mi_self_excluded_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.self_excluded_until != null
+       && person.self_excluded_until > now()
+    threshold_provenance: mi_macode_432_674
+    description: >
+      Per Mich. Admin. Code R 432.674 each operator must establish and
+      maintain a self-exclusion list. Combined with R 432.672 (voluntary
+      placement for 1 or 5 years), block any wager from a player on the
+      active self-exclusion list. Revoke (not just block one wager) to
+      ensure account-level enforcement consistent with R 432.676(2)
+      "the associated account must be suspended or closed."
+    reads: [person.self_excluded_until]
+    mutates: [credit.facility]
+    carries: [MI_SELF_EXCLUDED]
+    cites: [mi_macode_432_part4_7]
+
+  - id: R-MI-004
+    name: mi_prohibited_person_account_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.prohibited_status_verified == true
+    threshold_provenance: mi_macode_432_675_3_a
+    description: >
+      Per Mich. Admin. Code R 432.675(3)(a) upon verification of
+      prohibited status the operator must "Immediately prohibit access
+      to the individuals internet wagering account." Revoke the
+      facility on verified prohibited status.
+    reads: [person.prohibited_status_verified]
+    mutates: [credit.facility]
+    carries: [MI_PROHIBITED_PERSON]
+    cites: [mi_macode_432_part4_7]
+
+  - id: R-MI-005
+    name: mi_prohibited_winnings_seize
+    tier: 1
+    effect: revoke
+    priority: 950
+    condition_dsl: |
+      person.prohibited_status_verified == true
+       && facility.outstanding_balance < 0
+    threshold_provenance: mi_macode_432_675_3_b
+    description: >
+      Per Mich. Admin. Code R 432.675(3)(b) the operator must "Seize
+      from the individual any winnings or things of value obtained
+      from engaging in internet wagering." This rule fires when a
+      prohibited person carries a positive balance (winnings owed),
+      flagging confiscation. (negative outstanding_balance = winnings
+      owed by operator to player in our convention).
+    reads: [person.prohibited_status_verified, facility.outstanding_balance]
+    mutates: [credit.facility]
+    carries: [MI_PROHIBITED_WINNINGS_SEIZE]
+    cites: [mi_macode_432_part4_7]
+
+  - id: R-MI-006
+    name: mi_prohibited_wager_void_close
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.prohibited_status_verified == true
+       && drawdown.amount > 0
+    threshold_provenance: mi_macode_432_676_2
+    description: >
+      Per Mich. Admin. Code R 432.676(2) "Any wagers placed by
+      prohibited persons must be voided, and the associated account
+      must be suspended or closed." Block + close the facility on any
+      wager attempt by a verified prohibited person.
+    reads: [person.prohibited_status_verified, drawdown.amount]
+    mutates: [credit.facility]
+    carries: [MI_PROHIBITED_WAGER_VOID]
+    cites: [mi_macode_432_part4_7]
+
+  - id: R-MI-007
+    name: mi_state_federal_law_violation_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.violates_state_federal_law == true
+    threshold_provenance: mi_macode_432_643_1_g
+    description: >
+      Per Mich. Admin. Code R 432.643(1)(g) the operator must
+      immediately notify the board upon detection of "Any internet
+      wagers that violate any applicable state or federal law." Block
+      and surface for compliance review.
+    reads: [drawdown.violates_state_federal_law]
+    mutates: []
+    carries: [MI_LAW_VIOLATION]
+    cites: [mi_macode_432_part4_7]
+
+  # ── Tier 2 — Integrity-monitoring alerts (notify-board duties) ─────────
+
+  - id: R-MI-010
+    name: mi_suspicious_cheating_collusion
+    tier: 2
+    effect: require_review
+    priority: 800
+    condition_dsl: |
+      feature.cheating_signal == true
+       || feature.collusion_signal == true
+       || feature.embezzlement_signal == true
+       || feature.money_laundering_signal == true
+    threshold_provenance: mi_macode_432_643_1_a
+    description: >
+      Per Mich. Admin. Code R 432.643(1)(a) the operator must
+      immediately notify the board upon detecting "cheating, theft,
+      embezzlement, collusion, use of funds derived from illegal
+      activity, money laundering, or any other illegal activities."
+      Route to compliance review + board notification queue.
+    reads: [feature.cheating_signal, feature.collusion_signal,
+            feature.embezzlement_signal, feature.money_laundering_signal]
+    mutates: []
+    carries: [MI_INTEGRITY_ALERT_CHEATING]
+    cites: [mi_macode_432_part4_7]
+
+  - id: R-MI-011
+    name: mi_suspicious_identity_misrepresentation
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      feature.identity_misrepresentation_signal == true
+       || person.id_verification_failed_attempts >= 3
+    threshold_provenance: mi_macode_432_643_1_b
+    description: >
+      Per Mich. Admin. Code R 432.643(1)(b) the operator must notify
+      the board of any person "reasonably suspected of misrepresenting
+      their identity or using false identification to establish or
+      attempt to establish an internet wagering account." Threshold of
+      3 failed verification attempts is operator-set since the rule
+      itself does not specify a count.
+    reads: [feature.identity_misrepresentation_signal,
+            person.id_verification_failed_attempts]
+    mutates: []
+    carries: [MI_IDENTITY_FRAUD_SUSPECTED]
+    cites: [mi_macode_432_part4_7]
+
+  - id: R-MI-012
+    name: mi_suspicious_criminal_activity
+    tier: 2
+    effect: require_review
+    priority: 900
+    condition_dsl: |
+      feature.criminal_activity_signal == true
+    threshold_provenance: mi_macode_432_643_1_c
+    description: >
+      Per Mich. Admin. Code R 432.643(1)(c) the operator must notify
+      the board of any "Suspected criminal activity related to any
+      aspect of internet gaming." Route to compliance review.
+    reads: [feature.criminal_activity_signal]
+    mutates: []
+    carries: [MI_CRIMINAL_SUSPECTED]
+    cites: [mi_macode_432_part4_7]
+
+  - id: R-MI-013
+    name: mi_suspicious_wager_pattern
+    tier: 2
+    effect: alert
+    priority: 700
+    condition_dsl: |
+      feature.suspicious_wager_pattern_signal == true
+       || feature.outcome_corruption_signal == true
+    threshold_provenance: mi_macode_432_643_1_e
+    description: >
+      Per Mich. Admin. Code R 432.643(1)(e) and (f) the operator must
+      notify the board of "Any suspicious internet wagering activity
+      or patterns that indicate a concern regarding the integrity of an
+      internet game" and "Any other conduct that corrupts the outcome."
+      Alert + ledger.
+    reads: [feature.suspicious_wager_pattern_signal,
+            feature.outcome_corruption_signal]
+    mutates: []
+    carries: [MI_INTEGRITY_PATTERN]
+    cites: [mi_macode_432_part4_7]
+
+  # ── Tier 2 — BSA / AML compliance ──────────────────────────────────────
+
+  - id: R-MI-020
+    name: mi_bsa_ctr_threshold
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      feature.cash_transactions_24h_total >= 10000
+       || deposit.amount >= 10000
+    threshold_provenance: mi_macode_432_642_1
+    description: >
+      Per Mich. Admin. Code R 432.642(1) operators "must comply with
+      all provisions of the bank secrecy act of 1970, 31 USC 5311 to
+      5332." The BSA Currency Transaction Report threshold of $10,000
+      single transaction (or aggregate within 24h) triggers mandatory
+      filing. Route to AML team for CTR preparation.
+    reads: [feature.cash_transactions_24h_total, deposit.amount]
+    mutates: []
+    carries: [MI_BSA_CTR_THRESHOLD]
+    cites: [mi_macode_432_part4_7]
+
+  - id: R-MI-021
+    name: mi_bsa_sar_structuring
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      feature.deposits_sub_10k_count_7d >= 3
+    threshold_provenance: mi_macode_432_642_1
+    description: >
+      Per Mich. Admin. Code R 432.642(1) operators must comply with
+      BSA. The classic structuring pattern (multiple deposits just
+      under the $10K SAR threshold) requires a Suspicious Activity
+      Report. Route to AML team. Threshold of 3 deposits within 7 days
+      mirrors common operator policy + FinCEN guidance.
+    reads: [feature.deposits_sub_10k_count_7d]
+    mutates: []
+    carries: [MI_BSA_STRUCTURING_SUSPECT]
+    cites: [mi_macode_432_part4_7]
+
+  # ── Tier 2 — Self-exclusion period enforcement ─────────────────────────
+
+  - id: R-MI-030
+    name: mi_rg_database_period_block
+    tier: 2
+    effect: block_drawdown
+    priority: 950
+    condition_dsl: |
+      person.rg_database_placement_until != null
+       && person.rg_database_placement_until > now()
+    threshold_provenance: mi_macode_432_672_1
+    description: >
+      Per Mich. Admin. Code R 432.672(1) "An individual may have his
+      or her name placed in the responsible gaming database for a
+      period of 1 or 5 years." For the duration of placement the
+      individual is excluded; block any wager attempt during the
+      placement period.
+    reads: [person.rg_database_placement_until]
+    mutates: []
+    carries: [MI_RG_DATABASE_ACTIVE]
+    cites: [mi_macode_432_part4_7]

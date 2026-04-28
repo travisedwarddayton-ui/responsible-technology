@@ -1,0 +1,122 @@
+references:
+
+  - id: ma_mgc_205_cmr_248
+    source: ma_mgc_205_cmr_248
+    title: 205 CMR 248.00 — Sports Wagering Account Management
+    publisher: Massachusetts Gaming Commission (MGC)
+    jurisdiction: US-MA
+    parent_statute: M.G.L. c. 23N (Sports Wagering Act, July 2022)
+    url: https://www.law.cornell.edu/regulations/massachusetts/department-205-CMR/title-205-CMR-248.00
+    summary: >
+      Massachusetts's sports-wagering account-management regulation
+      (19 sections).  Major provisions:
+      §248.04 (age 21 + electronic KYC + identity-compromise
+      reverify); §248.05 (single account/username per Operator);
+      §248.08 (no negative balance); §248.10 (deposit methods,
+      including the explicit "no deposits may be made by credit
+      card, either directly OR INDIRECTLY...and no Wagering on
+      credit is allowed"); §248.11 (failed-EFT 5-in-10-min temp
+      block / 10-in-20-min full suspend); §248.12 (withdrawal SLA
+      of LATER-of 5 BD or 10 BD post-tax-form); §248.13 ($500
+      supervisor pre-auth); §248.16 (RG limits with immediate
+      tighten + period-expiry-PLUS-reaffirmation loosen);
+      §248.17 (account suspension with 72-hour minimum self-suspend);
+      §248.19 (3-year dormancy → abandoned funds to Treasurer).
+    sections_cited:
+      - 205-CMR-248.04(1)   — minimum age 21 + Prohibited Person prevention at account creation
+      - 205-CMR-248.04(2)   — electronic KYC (name + DOB + SSN/last4)
+      - 205-CMR-248.04(6)   — re-verify identification immediately upon compromise suspicion
+      - 205-CMR-248.05(1)   — single account/username per Operator
+      - 205-CMR-248.05(2)   — terminate multi-account holders incl. proxies
+      - 205-CMR-248.08      — no wagers/withdrawals causing negative balance
+      - 205-CMR-248.10(2)   — enumerated funding methods (a–i)
+      - 205-CMR-248.10(3)   — UNIQUE no-credit-card-direct-OR-INDIRECT + no-Wagering-on-credit
+      - 205-CMR-248.11(1)(a)— 5 EFT fails / 10 min → temp block
+      - 205-CMR-248.11(1)(b)— 5 additional EFT fails / 10 min → full suspend
+      - 205-CMR-248.12(3)   — detect/prevent withdrawal causing negative balance
+      - 205-CMR-248.12(4)   — no overdraft except via external payment-processing issues
+      - 205-CMR-248.12(5)   — UNIQUE bifurcated SLA: LATER of 5 BD or 10 BD post-tax-form
+      - 205-CMR-248.12(5)(a)— operator may decline withdrawal in good-faith fraud investigation
+      - 205-CMR-248.13      — $500 supervisor pre-auth threshold
+      - 205-CMR-248.16(1)(a)— daily/weekly/monthly DEPOSIT limits
+      - 205-CMR-248.16(1)(b)— daily/weekly/monthly WAGER limits
+      - 205-CMR-248.16(2)   — UNIQUE loosen requires period-expiry AND patron-reaffirmation
+      - 205-CMR-248.17(1)(a)— UNIQUE 72-hour minimum self-suspension
+      - 205-CMR-248.17(2)   — operator obligations during suspension
+      - 205-CMR-248.17(4)   — monthly suspended-account list to Commission
+      - 205-CMR-248.19(1)   — 3-year dormancy threshold
+      - 205-CMR-248.19(3)(a)— dormant-account access requires additional identity verification
+
+  - id: ma_mgc_205_cmr_238
+    source: ma_mgc_205_cmr_238
+    title: 205 CMR 238.00 — Additional Uniform Standards of Accounting and Internal Controls for Sports Wagering
+    publisher: Massachusetts Gaming Commission
+    jurisdiction: US-MA
+    parent_statute: M.G.L. c. 23N
+    url: https://www.law.cornell.edu/regulations/massachusetts/205-CMR-238-33
+    summary: >
+      MA's MICs for sports wagering, with two key engine-relevant
+      sections: §238.19 (Responsible Gaming and Problem Gaming Plan
+      with mandatory independent third-party audit every 3 years
+      paid by operator) and §238.33 (Prohibited Persons — full
+      9-class enumeration including geo-violators (e), proxies (f),
+      restricted-patron-violators (g); detected prohibited wagers
+      MUST be cancelled AND resulting funds CONFISCATED).
+    sections_cited:
+      - 205-CMR-238.19(1)   — RG/Problem-Gaming Plan in internal controls
+      - 205-CMR-238.19(2)   — UNIQUE 3-year independent audit, operator-paid
+      - 205-CMR-238.33(1)(a)— Prohibited Person — gaming-establishment exclusion (152.00)
+      - 205-CMR-238.33(1)(b)— Prohibited Person — minor (250.00)
+      - 205-CMR-238.33(1)(c)— Prohibited Person — self-excluded (233.00)
+      - 205-CMR-238.33(1)(d)— Prohibited Person — temp-prohibited / play-managed (254.00)
+      - 205-CMR-238.33(1)(e)— Prohibited Person — wagering outside MA (geofence violation)
+      - 205-CMR-238.33(1)(f)— Prohibited Person — agent/proxy wagering
+      - 205-CMR-238.33(1)(g)— Prohibited Person — restricted-patron violator (238.32)
+      - 205-CMR-238.33(2)   — must verify suspected status with reasonable measures
+      - 205-CMR-238.33(3)   — UNIQUE: cancel wager AND CONFISCATE funds when prohibited verified
+
+  - id: ma_mgc_205_cmr_233
+    source: ma_mgc_205_cmr_233
+    title: 205 CMR 233.00 — Sports Wagering Voluntary Self-Exclusion
+    publisher: Massachusetts Gaming Commission
+    jurisdiction: US-MA
+    parent_statute: M.G.L. c. 23N
+    url: https://www.law.cornell.edu/regulations/massachusetts/205-CMR-233-04
+    summary: >
+      MA's sports-wagering voluntary-SE list, cross-referenced to
+      the Casino self-exclusion list under 205 CMR 133.04.  Removal
+      requires reinstatement session with designated agent covering
+      risks/budget/problem-gambling resources; designated agent
+      attests via electronic verification to Commission, Operators,
+      and petitioner.
+    sections_cited:
+      - 205-CMR-233.04(1)   — durations selected per cross-referenced 205 CMR 133.04(1)
+      - 205-CMR-233.04(2)   — UNIQUE designated-agent reinstatement session required for removal
+
+  - id: ma_mgc_205_cmr_256
+    source: ma_mgc_205_cmr_256
+    title: 205 CMR 256.00 — Sports Wagering Advertising
+    publisher: Massachusetts Gaming Commission
+    jurisdiction: US-MA
+    parent_statute: M.G.L. c. 23N
+    url: https://www.law.cornell.edu/regulations/massachusetts/205-CMR-256-04
+    summary: >
+      MA advertising rules: §256.04 prohibits unfair/deceptive ads,
+      "risk-free" claims, loss-chasing encouragement, and use of
+      compensated sports figures as fake experts; §256.05 requires
+      21+ disclosure on all ads, prohibits targeting under-21s,
+      restricts media with 25%+ under-21 audience, bans schools/
+      college-campus advertising and depiction of students.
+    sections_cited:
+      - 205-CMR-256.04      — false/misleading ad prohibitions (no risk-free, no loss-chase, no fake experts)
+      - 205-CMR-256.05(1)   — 21+ disclosure required on all ads
+      - 205-CMR-256.05(3)   — no images/symbols/celeb endorsements appealing to under-21
+      - 205-CMR-256.05(4)(a)— UNIQUE 25%+ under-21 audience requires age controls
+      - 205-CMR-256.05(4)(d)— K-12 schools and their sports venues prohibited
+      - 205-CMR-256.05(4)(e)— college campuses restricted (off-campus exception)
+      - 205-CMR-256.05(7)   — no depiction of students/schools/colleges
+    cross_references:
+      - 205 CMR 133  — Casino self-exclusion list (referenced by 233.04)
+      - 205 CMR 152  — gaming-establishment exclusion (referenced by 238.33(1)(a))
+      - 205 CMR 250  — sports-wagering minor protection
+      - 205 CMR 254  — temporary prohibition and play management

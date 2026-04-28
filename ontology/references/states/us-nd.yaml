@@ -1,0 +1,151 @@
+references:
+
+  - id: nd_2022_amended_compact
+    source: nd_2022_amended_compact
+    title: 2022 Amended North Dakota Tribal-State Class III Gaming Compact
+    publisher: State of North Dakota + federally-recognized ND gaming tribes; Secretary of Interior approved December 19, 2022 (Federal Register 2022-27471)
+    jurisdiction: US-ND
+    parent_statute: North Dakota Century Code Chapter 53-06.2 (Charitable Gaming) + ND Const. Art. XI § 25 + Federal IGRA (25 U.S.C. § 2701 et seq.)
+    url: https://www.bia.gov/sites/default/files/dup/assets/as-ia/oig/pdf/508_compliant_2022.12.19_spirit_lake_tribe_tribal_state_gaming_compact.pdf
+    summary: >
+      The 2022 Amended Tribal-State Class III Gaming Compact
+      (effective December 19, 2022; supersedes 2013 Compact;
+      10-year term with automatic 10-year extensions) is the
+      operative regulatory framework for sports wagering in
+      North Dakota.  Substantively identical compact terms are
+      entered into between the State of North Dakota and the
+      federally-recognized ND gaming tribes (Spirit Lake
+      Nation, MHA Nation/Three Affiliated Tribes, Standing
+      Rock Sioux, Turtle Mountain Band of Chippewa, Sisseton-
+      Wahpeton Oyate).  The 2022 Amendment ADDED: electronic
+      poker games, sports book event wagering (Section 3.1G),
+      any class III gaming authorized by State law, and mobile
+      gaming within tribal lands (Section 3.2).  ND is a
+      TRIBAL-COMPACT-ONLY state — no statewide commercial
+      sports wagering law (HCR 3022 statewide online sports
+      betting constitutional amendment REJECTED by ND voters
+      November 2024).  Compact establishes: UNIQUE LOWEST 19-
+      year-old min age for wagering with military-ID exception
+      (Section 5.5(i) — LOWEST in dataset), 18-year-old age
+      floor for restricted gaming areas (Section 5.5(ii)),
+      explicit operator-credit prohibition (Section 5.4 second
+      sentence — joins 12-state cluster), explicit third-party
+      credit-card funding PERMITTED for any purpose including
+      account wagering (Section 5.4 first sentence — joins AZ/
+      MD/WY 4-state cluster, BROADEST framing), mobile gaming
+      restricted to "physically located within Geographical
+      Scope of the Compact" (Sections 3.2 + XXXIII — joins MS/
+      MT/SD on-premises-only cluster as 4th state), no-machine-
+      or-table-limit (Section 3.6 — UNIQUE), bet-limit at
+      Tribe's discretion subject to internal risk management
+      (Section 3.4), most-favored-tribe clause (Section 3.5),
+      published odds + prize structure (Section 5.3),
+      compliance investigation 5-business-day Tribal Commission
+      resolution (Section 6.1) + 5-BD non-compliance response
+      (Section 6.5) + 10-BD independent lab inspection
+      (Section 6.5(B)), 90-day software upgrade compliance
+      (Section 6.4(B)), 30-day initial background investigation
+      with FBI/BCI cooperation (Section 9.3), 2-year periodic
+      employee background review (Section 9.4), 10-year
+      disqualifying offense lookback for gaming employment
+      (Section 10.1(B)), 120-day annual independent CPA audit
+      (Section 13.3 — joins NM 120-day cluster), 3-year record
+      retention (Section 14.1 — joins MS/AR 3-year cluster),
+      W-2G State Tax Commissioner mirror (Section XVI —
+      UNIQUE), uncertified electronic game operation
+      prohibited (Section 20.3(A)), no unilateral post-install
+      modification of electronic game (Section 20.3(D)), 7-
+      calendar-day machine install/upgrade/conversion + removal
+      reporting (Section 20.4 — UNIQUE most granular), central
+      MIS with 30-day data retention floor (Section 20.5(A)),
+      dual-key microprocessor compartment security (Section
+      20.5(D)), numbered security tape on logic control
+      components (Section 20.5(D)(ii) — UNIQUE), 99% chi-
+      square + runs + correlation RNG randomness testing
+      (Section 20.6(A) — UNIQUE), MICS adoption (Section
+      XXIII), annual State inspection of every electronic game
+      AND internet gaming platform (Section 24.1 — UNIQUE),
+      quarterly tribal regulatory reports to State Attorney
+      General (Section 24.6), 10-day patron complaint sharing
+      from State to Tribe (Section 24.7), $10K/year State
+      reimbursement cap (Section 25.1), $25K/year fixed-dollar
+      gambling addiction contribution (Section 29.1 — UNIQUE
+      fixed-dollar minimum), 30-day meet-and-confer + 90-day
+      mediation + 180-day federal court litigation dispute
+      resolution (Section XXVIII), reservation-bounded
+      Geographical Scope (Section XXXIII).
+    sections_cited:
+      - ND-Compact-2022-Sec-3.1               — Authorized Class III games (G = sports book event wagering)
+      - ND-Compact-2022-Sec-3.1(G)            — Sports Book Events Wagering
+      - ND-Compact-2022-Sec-3.2               — Mobile gaming within Geographical Scope
+      - ND-Compact-2022-Sec-3.4               — Bet limits at Tribe's discretion
+      - ND-Compact-2022-Sec-3.5               — Most-favored-tribe clause
+      - ND-Compact-2022-Sec-3.6               — UNIQUE no machine/table/facility limit
+      - ND-Compact-2022-Sec-5.3               — Published odds and prize structure
+      - ND-Compact-2022-Sec-5.4               — Operator credit prohibited; third-party credit-card permitted
+      - ND-Compact-2022-Sec-5.5(i)            — UNIQUE LOWEST 19-year-old min age (military exception)
+      - ND-Compact-2022-Sec-5.5(ii)           — 18-year-old restricted-gaming-area floor
+      - ND-Compact-2022-Sec-6.1               — 5-BD Tribal Commission violation resolution
+      - ND-Compact-2022-Sec-6.4               — Non-complying Class III games definitions
+      - ND-Compact-2022-Sec-6.4(B)            — 90-day software upgrade compliance window
+      - ND-Compact-2022-Sec-6.5               — 5-BD non-compliance response + 10-BD independent lab
+      - ND-Compact-2022-Sec-9.3               — 30-day initial background + FBI/BCI cooperation
+      - ND-Compact-2022-Sec-9.4               — 2-year periodic employee background review
+      - ND-Compact-2022-Sec-10.1(A)           — Under-18 employment prohibited
+      - ND-Compact-2022-Sec-10.1(B)           — 10-year disqualifying offense lookback
+      - ND-Compact-2022-Sec-10.1(C)           — Organized crime / unlawful gambling exclusion
+      - ND-Compact-2022-Sec-11.1              — Procedural manual + disciplinary standards
+      - ND-Compact-2022-Sec-13.3              — 120-day annual independent CPA audit
+      - ND-Compact-2022-Sec-14.1              — 3-year record retention
+      - ND-Compact-2022-Sec-XVI               — UNIQUE W-2G State Tax Commissioner mirror
+      - ND-Compact-2022-Sec-20.3(A)           — Uncertified electronic game operation prohibited
+      - ND-Compact-2022-Sec-20.3(D)           — No unilateral post-install game modification
+      - ND-Compact-2022-Sec-20.4(A)           — UNIQUE 7-CD machine install/upgrade/conversion reporting
+      - ND-Compact-2022-Sec-20.4(B)           — UNIQUE 7-CD machine removal reporting
+      - ND-Compact-2022-Sec-20.5(A)(i)        — Central MIS + 30-day data retention floor
+      - ND-Compact-2022-Sec-20.5(D)           — Dual-key microprocessor compartment
+      - ND-Compact-2022-Sec-20.5(D)(ii)       — UNIQUE numbered security tape requirement
+      - ND-Compact-2022-Sec-20.6(A)           — UNIQUE 99% chi-square + runs + correlation RNG testing
+      - ND-Compact-2022-Sec-XXIII             — MICS adoption + new technologies negotiation
+      - ND-Compact-2022-Sec-24.1              — UNIQUE annual State inspection of every EGD + internet platform
+      - ND-Compact-2022-Sec-24.6              — Quarterly tribal regulatory reports to State AG
+      - ND-Compact-2022-Sec-24.7              — 10-day patron complaint sharing
+      - ND-Compact-2022-Sec-25.1              — $10K/year State reimbursement cap
+      - ND-Compact-2022-Sec-XXVIII            — Dispute resolution: 30-day meet + 90-day mediation + federal court
+      - ND-Compact-2022-Sec-29.1              — UNIQUE $25K/year fixed-dollar gambling addiction contribution
+      - ND-Compact-2022-Sec-XXXII             — 10-year term + automatic 10-year extensions
+      - ND-Compact-2022-Sec-XXXIII            — Reservation-bounded Geographical Scope
+
+  - id: ndcc_53_06_2
+    source: ndcc_53_06_2
+    title: North Dakota Century Code Chapter 53-06.2 (Charitable Gaming) + ND Const. Art. XI § 25
+    publisher: North Dakota Century Code
+    jurisdiction: US-ND
+    parent_statute: NDCC § 53-06.2 + ND Const. Art. XI § 25
+    url: https://www.ndlegis.gov/cencode/t53c06-2.pdf
+    summary: >
+      ND Const. Art. XI § 25 vests the State Legislature with
+      authority over gambling.  NDCC Chapter 53-06.2 governs
+      charitable gaming (operated through licensed nonprofit
+      organizations).  Tribal gaming compacts are negotiated
+      under separate authority pursuant to IGRA.  ND has NO
+      statewide commercial sports wagering statute as of April
+      2026.  HCR 3022 (2024 ballot — statewide online sports
+      betting constitutional amendment) was REJECTED by voters.
+
+  - id: federal_igra
+    source: federal_igra
+    title: Federal Indian Gaming Regulatory Act (IGRA, 25 U.S.C. § 2701 et seq.)
+    publisher: United States Congress (Public Law 100-497, October 17, 1988)
+    jurisdiction: US-FED
+    parent_statute: 25 U.S.C. § 2701-2721
+    url: https://www.law.cornell.edu/uscode/text/25/chapter-29
+    summary: >
+      Federal statute establishing the comprehensive
+      regulatory framework for tribal gaming.  § 2703(8)
+      defines Class III gaming; § 2710 governs Tribal-State
+      Compacts for Class III gaming; § 2719 governs gaming on
+      lands acquired after October 17, 1988.  NIGC Minimum
+      Internal Control Standards (MICS) at 25 C.F.R. § 542 are
+      explicitly incorporated into the 2022 ND Amended Compact
+      via Section XXIII.

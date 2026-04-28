@@ -1,0 +1,801 @@
+# =====================================================================
+# Wyoming — Rules engine YAML
+# Jurisdiction: US-WY  (Wyoming Gaming Commission)
+# Primary sources:
+#   - Wyo. Stat. Ann. Title 9, Chapter 24, Article 1 (Online Sports
+#     Wagering — House Enrolled Act 50, HB 133 of 2021, signed
+#     April 5, 2021)
+#   - Wyoming Gaming Commission Online Sports Wagering Final Rules
+#     (effective ~September 2021; promulgated under Wyo. Stat. Ann.
+#     § 9-24-102(b))
+#     - Chapter 1 General Provisions / Definitions
+#     - Chapter 2 Permits/Permittees
+#     - Chapter 3 Taxes and Payments
+#     - Chapter 4 Patron Wagers (authorized/prohibited events,
+#       prohibited persons, layoff, tournaments, bonus/promo, BSA)
+#     - Chapter 5 Technical Standards (system, geolocation, in-state
+#       servers, integrity/security assessment, ISMS)
+#     - Chapter 6 Sports Wagering Accounts (registration, age 18,
+#       MFA, withdrawals, RG limits, suspension, dormancy, AML, PII)
+#     - Chapter 7 Audit and Internal Controls
+#     - Chapter 8 Responsible Gaming and Advertising
+#     - Chapter 9 Disciplinary Actions and Hearings
+# Authority: Wyoming Gaming Commission.  Regulator landing:
+#   gaming.wyo.gov
+# Live operations: September 2021
+# Raw text reproduced under: ontology/regulations/us-wy/raw/
+# Notes:
+#   - WY's STATUTORY MINIMUM AGE is 18 (per Wyo. Stat. § 9-24-105
+#     and Ch 6 §1(a)) — joins NH (HB728 raises to 21 effective
+#     2026-01-01) and KY (HB 904 House-passed March 2026 would raise
+#     to 21) as the 3rd state with a sub-21 statutory threshold.
+#   - WY excludes Indian Lands from authorized geographic boundaries
+#     (Ch 5 §3) — joins NC explicit Indian-Lands carve-out.
+#   - WY mandates IN-STATE PRIMARY SERVERS for "acceptance of patron
+#     wagers" (Ch 5 §4) — joins KS/KY/NC/VT = 5th in-state-primary-
+#     server state.
+#   - WY EXPLICITLY PERMITS CREDIT CARD FUNDING (Ch 6 §7(b)(vii))
+#     — joins AZ/MD = 3rd permitted state in dataset (vs TN/MA/VT
+#     explicit-prohibition states).
+#   - WY has UNIQUE 10-business-day patron-update SLA during
+#     withdrawal fraud-investigation hold (Ch 6 §9(e)(ii)) — between
+#     OH/NC/VT 14-day cadence and others.
+#   - WY has UNIQUE explicit "no payout-cap" rule (Ch 4 §3(c)(xii)):
+#     "Maximum payouts; however, such limits must only be established
+#     through limiting the amount of an online sports wager and
+#     cannot be applied to reduce the amount paid to a patron as a
+#     result of a winning online sports wager."
+#   - WY has UNIQUE explicit "no-cap-on-bonus-winnings" rule (Ch 4
+#     §8(d)): "Once a patron has met the terms of a bonus or
+#     promotional offer, a sports wagering operator or sports
+#     wagering vendor must not limit winnings earned while
+#     participating in the offer."
+#   - WY has UNIQUE explicit Information Security Management System
+#     (ISMS) requirement (Ch 5 §7) — most other states use generic
+#     "industry standards" framing.
+#   - WY has UNIQUE explicit decedent estate provision (Ch 6 §16)
+#     — funds released to legal representative on probate court
+#     authorization.
+#   - WY has UNIQUE 14-calendar-day patron-statement-dispute window
+#     (Ch 6 §11) — statement deemed correct if no written notice
+#     disputing within 14 calendar days.
+#   - WY has UNIQUE explicit monthly suspended-account list to
+#     Commission (Ch 6 §13(e)).
+#   - WY has UNIQUE 5-business-day final-fund-issuance SLA on
+#     dormancy account closure (Ch 6 §15).
+#   - WY joins MA's "loosen-requires-period-expiry-PLUS-reaffirm"
+#     pattern (Ch 6 §12(a)) — explicit player-reaffirmation
+#     required on increases.
+#   - WY operator must CANCEL wager AND CONFISCATE funds for
+#     prohibited persons / restricted patrons (Ch 4 §4(f)) — joins
+#     NC/VT confiscation framework.
+#   - WY operator may NOT unilaterally cancel an accepted wager
+#     without prior WRITTEN approval of the Commission (Ch 4 §4(g))
+#     — joins OH no-self-void pattern.
+#   - WY joins KY/OH/NC/VT 90-day initial + annual integrity/security
+#     assessment cadence; 30-day report SLA.
+#   - WY joins TN/VT 3-failed-login-30-min lock + MFA unlock pattern.
+#   - WY joins NC/VT 72-hour SE/IE list internal-refresh cadence.
+#   - WY joins VT 45-day SE losses + winnings remit-to-Commission SLA.
+#   - WY joins VT 2-tier EFT failure block-then-suspend escalation
+#     pattern.
+#   - WY's geolocation cadence is NOT explicitly specified in the
+#     rules — Commission may issue Directives.  Rule binds on
+#     "reasonably detect" + "monitor and block" without explicit
+#     20-min/5-min static or 70-mph mobile cadence.
+#   - WY has NO explicit credit-extension prohibition rule (silent on
+#     operator credit — joining the majority-silent pattern, not the
+#     PA/DE/TN/VA/MA/ME/NC/VT explicit-prohibition cluster).
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-WY]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-WY-001
+    name: wy_minimum_age_18
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      WY Gaming Commission OSW Rules Chapter 6 §1(a): "An account
+      shall only be established in the name of an individual
+      eighteen (18) years of age or older and is non-transferable."
+      Chapter 6 §2(a): "Only an individual who is eighteen (18)
+      years of age or older and not a prohibited person may create
+      a sports wagering account, deposit funds, or participate in
+      online sports wagering."  WY joins NH and KY as 3rd state
+      with sub-21 statutory threshold.
+    cites: ["WY-OSW-Ch-6-§1(a)", "WY-OSW-Ch-6-§2(a)", "Wyo-Stat-9-24-105"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §1(a) — minimum age 18 (joins NH, KY)
+    condition_dsl: |
+      person.age < 18
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-WY-002
+    name: wy_geofence_state_only
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      WY OSW Rules Chapter 5 §3(a): "All online sports wagering
+      transactions must be initiated and received or otherwise made
+      by a patron located in the authorized geographic boundaries
+      within Wyoming."  Operator must use geolocation system to
+      "reasonably detect" patron physical location and "monitor and
+      block unauthorized attempts" when patron is outside
+      authorized boundaries.
+    cites: ["WY-OSW-Ch-5-§3(a)", "WY-OSW-Ch-5-§3(b)"]
+    threshold_provenance: WY-OSW-Rules Ch 5 §3 — WY-only physical presence required
+    condition_dsl: |
+      feature.geo_state != 'US-WY'
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-WY-003
+    name: wy_geofence_indian_lands_excluded
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      WY OSW Rules Chapter 5 §3(a): "The authorized geographic
+      boundaries shall exclude Indian Lands located in Wyoming."
+      Wagers from Indian Lands within WY physical boundaries must
+      be blocked even though latitude/longitude is in WY.  Joins
+      NC explicit Indian-Lands carve-out.
+    cites: ["WY-OSW-Ch-5-§3(a)"]
+    threshold_provenance: WY-OSW-Rules Ch 5 §3(a) — Indian Lands carve-out from authorized geofence
+    condition_dsl: |
+      feature.geo_on_indian_lands == true
+    reads: [feature.geo_on_indian_lands]
+    mutates: [feature.session_active]
+
+  - id: R-WY-004
+    name: wy_self_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      WY OSW Rules Chapter 8 §2: SE patrons accept responsibility
+      to refrain from sports wagering and other Commission-
+      regulated gambling.  Chapter 8 §4(f)(ii): operator must
+      "Identify and suspend any sports wagering accounts of an
+      individual on the Self-Exclusion List or Involuntary
+      Exclusion List."
+    cites: ["WY-OSW-Ch-8-§2", "WY-OSW-Ch-8-§4(f)(ii)"]
+    threshold_provenance: WY-OSW-Rules Ch 8 §4(f)(ii) — SE/IE account suspension mandate
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-WY-005
+    name: wy_se_winnings_deny_remit_to_commission
+    tier: 1
+    effect: freeze
+    priority: 100
+    description: >
+      WY OSW Rules Chapter 8 §4(f)(v): "Deny an individual
+      identified to be on the Self-Exclusion List or Involuntary
+      Exclusion List from any winnings derived from wagering while
+      on the Self-Exclusion List or Involuntary Exclusion List.
+      The monetary value of the withheld winnings shall be paid to
+      the Commission within forty-five (45) days."  Joins VT 45-day
+      SE-winnings remit pattern.
+    cites: ["WY-OSW-Ch-8-§4(f)(v)"]
+    threshold_provenance: WY-OSW-Rules Ch 8 §4(f)(v) — 45-day SE winnings remit-to-Commission SLA
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-006
+    name: wy_no_promo_to_self_excluded
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      WY OSW Rules Chapter 8 §4(f)(vii): "Ensure that individuals
+      on the Self-Exclusion List or Involuntary Exclusion List do
+      not receive, either from the sports wagering operator, sports
+      wagering vendor or any agent thereof, targeted mailings,
+      telemarketing promotions, player club materials, or other
+      targeted promotional materials relating to sports wagering."
+    cites: ["WY-OSW-Ch-8-§4(f)(vii)"]
+    threshold_provenance: WY-OSW-Rules Ch 8 §4(f)(vii) — no targeted promo to SE/IE
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.promo_eligible]
+
+  - id: R-WY-007
+    name: wy_involuntary_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      WY OSW Rules Chapter 8 §3: Commission-maintained Involuntary
+      Exclusion List for cheaters, safety threats, threats to
+      themselves, disruption history, on another jurisdiction's
+      exclusion list, court-ordered, gambling felons, unfair-
+      practice risk.  Operator must suspend IE accounts (§4(f)(ii)).
+      Contestable via administrative hearing.
+    cites: ["WY-OSW-Ch-8-§3", "WY-OSW-Ch-8-§4(f)(ii)"]
+    threshold_provenance: WY-OSW-Rules Ch 8 §3 — Involuntary Exclusion List
+    condition_dsl: |
+      person.on_state_exclusion_list == true
+    reads: [person.on_state_exclusion_list]
+    mutates: [feature.session_active]
+
+  - id: R-WY-008
+    name: wy_prohibited_person_wager_funds_confiscation
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      WY OSW Rules Chapter 4 §4(f): "A sports wagering operator or
+      sports wagering vendor must cancel an online sports wager
+      made by a prohibited person or by a restricted patron in
+      violation of their restrictions and confiscate the funds.
+      A sports wagering operator or online sports wagering vendor
+      must cancel a wager under this subsection when the sports
+      wagering operator or sports wagering vendor becomes aware
+      that the individual who made the online sports wager is a
+      prohibited person or a restricted patron in violation of
+      their restrictions."  Joins NC/VT wager + funds confiscation
+      framework.
+    cites: ["WY-OSW-Ch-4-§4(f)"]
+    threshold_provenance: WY-OSW-Rules Ch 4 §4(f) — wager cancel + funds confiscation for prohibited/restricted-patron-in-violation
+    condition_dsl: |
+      person.is_prohibited_or_restricted_in_violation == true
+    reads: [person.is_prohibited_or_restricted_in_violation]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-009
+    name: wy_wager_void_requires_commission_approval
+    tier: 1
+    effect: require_review
+    priority: 100
+    description: >
+      WY OSW Rules Chapter 4 §4(g): "Except as otherwise provided
+      in this chapter, a sports wagering operator or sports
+      wagering vendor may not unilaterally cancel an accepted
+      online sports wager without prior written approval of the
+      Commission."  Joins OH no-self-void pattern.
+    cites: ["WY-OSW-Ch-4-§4(g)"]
+    threshold_provenance: WY-OSW-Rules Ch 4 §4(g) — operator wager void requires Commission written approval
+    condition_dsl: |
+      drawdown.operator_initiated_void == true
+    reads: [drawdown.operator_initiated_void]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-WY-010
+    name: wy_no_account_overdraft
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      WY OSW Rules Chapter 4 §4(b): "Wagers shall not be accepted
+      in an amount in excess of an account balance."  Chapter 6
+      §9(b),(c): "A sports wagering system must employ a mechanism
+      that can detect and prevent any withdrawal activity initiated
+      by a patron that would result in a negative balance...A sports
+      wagering operator or sports wagering vendor shall not allow a
+      sports wagering account to be overdrawn unless caused by
+      payment processing issues outside the control of the sports
+      wagering operator."  Wagers/withdrawals exceeding balance
+      must be blocked.
+    cites: ["WY-OSW-Ch-4-§4(b)", "WY-OSW-Ch-6-§9(b)", "WY-OSW-Ch-6-§9(c)"]
+    threshold_provenance: WY-OSW-Rules Ch 4 §4(b) + Ch 6 §9(b)(c) — no wager/withdrawal in excess of balance; no overdraft
+    condition_dsl: |
+      drawdown.would_overdraft_account == true
+    reads: [drawdown.would_overdraft_account]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-WY-011
+    name: wy_credit_card_funding_explicitly_permitted
+    tier: 1
+    effect: alert
+    priority: 50
+    description: >
+      WY OSW Rules Chapter 6 §7(b)(vii): credit cards explicitly
+      ENUMERATED among approved deposit methods ("Credit cards and
+      debit cards").  WY joins AZ/MD as 3rd state EXPLICITLY
+      permitting credit-card funding (vs TN/MA/VT explicit-
+      prohibition).  Engine flags credit-card deposits in WY for
+      enhanced KYC/AML monitoring (regulator-permitted but elevated
+      compliance attention).
+    cites: ["WY-OSW-Ch-6-§7(b)(vii)"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §7(b)(vii) — credit cards explicitly enumerated as approved deposit method
+    condition_dsl: |
+      drawdown.funding_source == 'credit_card'
+    reads: [drawdown.funding_source]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-012
+    name: wy_no_payout_cap_on_winning_wager
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      WY OSW Rules Chapter 4 §3(c)(xii): "Maximum payouts; however,
+      such limits must only be established through limiting the
+      amount of an online sports wager and cannot be applied to
+      reduce the amount paid to a patron as a result of a winning
+      online sports wager."  UNIQUE explicit no-payout-cap rule —
+      maximum payout enforced via wager-amount cap only.
+    cites: ["WY-OSW-Ch-4-§3(c)(xii)"]
+    threshold_provenance: WY-OSW-Rules Ch 4 §3(c)(xii) — UNIQUE no-payout-cap on winning wager
+    condition_dsl: |
+      feature.payout_capped_below_full_winning == true
+    reads: [feature.payout_capped_below_full_winning]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-013
+    name: wy_no_winnings_cap_on_completed_bonus
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      WY OSW Rules Chapter 4 §8(d): "Once a patron has met the
+      terms of a bonus or promotional offer, a sports wagering
+      operator or sports wagering vendor must not limit winnings
+      earned while participating in the offer."  UNIQUE explicit
+      no-cap-on-bonus-winnings after terms met (joins NC patron-
+      own-funds withdrawal pattern).
+    cites: ["WY-OSW-Ch-4-§8(d)"]
+    threshold_provenance: WY-OSW-Rules Ch 4 §8(d) — UNIQUE no-cap on winnings after bonus terms met
+    condition_dsl: |
+      feature.bonus_winnings_capped_after_terms_met == true
+    reads: [feature.bonus_winnings_capped_after_terms_met]
+    mutates: [feature.requires_compliance_review]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-WY-030
+    name: wy_supervisor_pre_auth_500
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      WY OSW Rules Chapter 6 §10: "All adjustments to sports
+      wagering accounts for amounts of five hundred dollars
+      ($500.00) or less must be periodically reviewed by
+      supervisory personnel as set forth in the sports wagering
+      operator's or sports wagering vendor's internal controls.
+      All other adjustments must be authorized by supervisory
+      personnel before being entered."  Joins WV/PA/CT/IL/CO/TN/
+      MA/MD/KY/OH/NC/VT.
+    cites: ["WY-OSW-Ch-6-§10"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §10 — $500 supervisor pre-auth threshold
+    condition_dsl: |
+      drawdown.adjustment_amount > 500
+    reads: [drawdown.adjustment_amount]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-WY-031
+    name: wy_withdrawal_5_business_day_sla
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      WY OSW Rules Chapter 6 §9(d): "A sports wagering operator or
+      sports wagering vendor must honor the patron's request to
+      withdraw funds within five (5) business days after the
+      request, unless the conditions set forth in subsection (e)
+      are met."  Joins CO/TN/LA/KY/OH 5-business-day SLA cluster.
+    cites: ["WY-OSW-Ch-6-§9(d)"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §9(d) — 5-business-day withdrawal SLA
+    condition_dsl: |
+      drawdown.withdrawal_business_days_pending > 5
+    reads: [drawdown.withdrawal_business_days_pending]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-WY-032
+    name: wy_withdrawal_fraud_hold_10bd_patron_update
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      WY OSW Rules Chapter 6 §9(e)(ii): if Operator declines
+      withdrawal on good-faith fraud belief, must "Conduct its
+      investigation in a reasonable and expedient fashion,
+      providing the patron additional written notice of the status
+      of the investigation every tenth (10th) business day starting
+      from the day the original notice was provided to the patron."
+      UNIQUE 10-BD patron-update SLA (between OH/NC/VT 14-day
+      cadence).
+    cites: ["WY-OSW-Ch-6-§9(e)(ii)"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §9(e)(ii) — UNIQUE 10-business-day patron-update SLA during withdrawal fraud hold
+    condition_dsl: |
+      feature.withdrawal_fraud_hold_business_days_since_last_patron_update > 10
+    reads: [feature.withdrawal_fraud_hold_business_days_since_last_patron_update]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-033
+    name: wy_eft_5_in_10min_temp_block_then_suspend
+    tier: 2
+    effect: freeze
+    priority: 85
+    description: >
+      WY OSW Rules Chapter 6 §8: "(a) Temporarily block the
+      patron's sports wagering account for investigation of fraud
+      after 5 consecutive failed EFT attempts within a 10-minute
+      period.  If there is no evidence of fraud, the block may be
+      vacated; and (b) Suspend the patron's sports wagering account
+      after five (5) ADDITIONAL consecutive failed EFT attempts
+      within a 10-minute period."  Joins VT 2-tier EFT block-then-
+      suspend escalation pattern.
+    cites: ["WY-OSW-Ch-6-§8(a)", "WY-OSW-Ch-6-§8(b)"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §8 — 2-tier EFT block (5/10-min temp + 5-additional/10-min full suspend)
+    condition_dsl: |
+      feature.eft_failed_attempts_10min_total >= 10
+    reads: [feature.eft_failed_attempts_10min_total]
+    mutates: [feature.session_active]
+
+  - id: R-WY-034
+    name: wy_self_imposed_limit_no_loosen_until_expiration_plus_reaffirm
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      WY OSW Rules Chapter 6 §12(a): "Any decrease to these limits
+      shall be effective immediately or at the point in time (e.g.,
+      next login, next day) that was clearly indicated to the
+      player.  Any increase to these limits shall become effective
+      only after the time period of the previous limit (e.g., day,
+      week, month, etc.) has expired AND THE PLAYER REAFFIRMS the
+      requested increase."  Joins MA loosen-requires-period-expiry-
+      PLUS-reaffirm pattern.
+    cites: ["WY-OSW-Ch-6-§12(a)"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §12(a) — no loosen until expiration + reaffirm required
+    condition_dsl: |
+      limit_change.direction == 'decrease_severity'
+    reads: [limit_change.direction]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-WY-035
+    name: wy_self_block_72h_minimum
+    tier: 2
+    effect: block_drawdown
+    priority: 80
+    description: >
+      WY OSW Rules Chapter 6 §13(b)(i): suspended-mode shall be
+      activated "When requested by the patron for a specified
+      period of time, which must not be less than seventy-two (72)
+      hours."  Joins VA/MA/ME/KY/OH/NC/VT 72-hour minimum.
+    cites: ["WY-OSW-Ch-6-§13(b)(i)"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §13(b)(i) — 72-hour minimum self-block
+    condition_dsl: |
+      limit_change.requested_self_exclusion_hours < 72
+    reads: [limit_change.requested_self_exclusion_hours]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-WY-036
+    name: wy_account_lock_3_failed_logins_30min_mfa_unlock
+    tier: 2
+    effect: freeze
+    priority: 75
+    description: >
+      WY OSW Rules Chapter 6 §5(e): "The system shall support a
+      mechanism that allows for an account to be locked in the
+      event that suspicious activity is detected, such as three
+      consecutive failed access attempts in a 30-minute period.
+      A multi-factor authentication process shall be employed for
+      the account to be unlocked."  Joins TN/VT pattern.
+    cites: ["WY-OSW-Ch-6-§5(e)"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §5(e) — 3 failed logins in 30-min = lock + MFA to unlock
+    condition_dsl: |
+      feature.failed_login_attempts_30min >= 3
+    reads: [feature.failed_login_attempts_30min]
+    mutates: [feature.session_active]
+
+  - id: R-WY-037
+    name: wy_se_ie_list_72hr_internal_refresh
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      WY OSW Rules Chapter 8 §4(e): "If the sports wagering
+      operator or sports wagering vendor utilizes an internal
+      management system to track individuals on the Self-Exclusion
+      List and Involuntary Exclusion List, they shall update that
+      system at least every seventy-two (72) hours with names of
+      individuals being added or removed from the Self-Exclusion
+      List and Involuntary Exclusion List."  Joins NC/VT 72-hour
+      cadence.
+    cites: ["WY-OSW-Ch-8-§4(e)"]
+    threshold_provenance: WY-OSW-Rules Ch 8 §4(e) — 72-hour SE/IE list internal-refresh cadence
+    condition_dsl: |
+      feature.se_list_local_snapshot_hours_since_refresh > 72
+    reads: [feature.se_list_local_snapshot_hours_since_refresh]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-038
+    name: wy_se_loss_remit_to_commission_45d
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      WY OSW Rules Chapter 8 §4(f)(iv): "Determine the amount
+      wagered and lost by an individual identified to be on the
+      Self-Exclusion List or Involuntary Exclusion List.  The
+      monetary value of the losses shall be paid to the Commission
+      within forty-five (45) days."  Joins VT 45-day SE-loss remit
+      pattern.
+    cites: ["WY-OSW-Ch-8-§4(f)(iv)"]
+    threshold_provenance: WY-OSW-Rules Ch 8 §4(f)(iv) — 45-day SE-loss remit-to-Commission SLA
+    condition_dsl: |
+      feature.se_loss_remit_days_pending > 45
+    reads: [feature.se_loss_remit_days_pending]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-039
+    name: wy_dormancy_3yr_close_5bd_final_fund_issuance
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      WY OSW Rules Chapter 6 §15: "Any account with no activity
+      for at least three (3) years may be closed.  When an account
+      is closed the sports wagering operator or sports wagering
+      vendor shall issue any funds, less processing fees, within
+      five (5) business days to the patron."  Joins many 3-year
+      dormancy states; UNIQUE 5-BD final-fund-issuance SLA.
+    cites: ["WY-OSW-Ch-6-§15"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §15 — 3-year dormancy + UNIQUE 5-BD final-fund-issuance SLA
+    condition_dsl: |
+      feature.account_dormant_days >= 1095
+    reads: [feature.account_dormant_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-040
+    name: wy_in_state_primary_servers_required
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      WY OSW Rules Chapter 5 §4: "Unless otherwise approved by the
+      Commission in writing, a sports wagering operator and its
+      sports wagering vendor must place its primary server or
+      other equipment responsible for the acceptance of patron
+      wagers in secure locations in this state."  Joins KS/KY/NC/
+      VT = 5th in-state-primary-server state.  Cloud/internet
+      hosting permitted only for duplicate or non-transactional
+      data with written approval.
+    cites: ["WY-OSW-Ch-5-§4"]
+    threshold_provenance: WY-OSW-Rules Ch 5 §4 — WY in-state primary server mandate
+    condition_dsl: |
+      feature.servers_outside_wyoming == true
+    reads: [feature.servers_outside_wyoming]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-041
+    name: wy_integrity_security_assessment_90d_initial_then_annual
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      WY OSW Rules Chapter 5 §5(a): "Each sports wagering operator
+      or sports wagering vendor shall, within ninety (90) days
+      after commencing operations in Wyoming, and annually
+      thereafter, have an integrity and security assessment of the
+      sports wagering system conducted by an independent
+      professional."  Coverage includes vulnerability/penetration
+      test, firewall rules review, GLI-33 Appendix B technical
+      security control assessment, cloud services, info security/
+      payment/location services.  Full report to Commission within
+      30 days.  Within-1-year prior-assessment reuse permitted
+      (ISO/IEC 27001/27017/27018, NIST CSF, PCI-DSS).  Joins KY/
+      OH/NC/VT 90-day pattern.
+    cites: ["WY-OSW-Ch-5-§5"]
+    threshold_provenance: WY-OSW-Rules Ch 5 §5 — 90-day initial + annual integrity/security assessment
+    condition_dsl: |
+      feature.integrity_security_assessment_days_since_last >= 365
+    reads: [feature.integrity_security_assessment_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-042
+    name: wy_isms_required
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      WY OSW Rules Chapter 5 §7: "Each sports wagering operator or
+      sports wagering vendor shall implement, maintain, regularly
+      review and revise, and comply with a comprehensive ISMS
+      [Information Security Management System].  The purpose of
+      which shall be to take reasonable steps to protect the
+      confidentiality, integrity, and availability of personal
+      identifying information (PII) of individuals who place a
+      wager...and shall contain administrative, technical, and
+      physical safeguards appropriate to the size, complexity,
+      nature, and scope of the operations and the sensitivity of
+      the personal information."  UNIQUE explicit ISMS framework
+      requirement in dataset.
+    cites: ["WY-OSW-Ch-5-§7"]
+    threshold_provenance: WY-OSW-Rules Ch 5 §7 — UNIQUE explicit ISMS framework requirement
+    condition_dsl: |
+      feature.isms_program_implemented == false
+    reads: [feature.isms_program_implemented]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-043
+    name: wy_annual_full_recertification_required
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      WY OSW Rules Chapter 5 §2(d): "At least once annually, each
+      product operating under the certified change control
+      processes must be fully certified to the specifications set
+      forth in these rules or other technical specifications as
+      prescribed by the Commission and accompanied by formal
+      certification documentation from the independent gaming
+      laboratory."  Hardship waiver at sole discretion of
+      Commission.  Joins KY annual full re-certification pattern.
+    cites: ["WY-OSW-Ch-5-§2(d)"]
+    threshold_provenance: WY-OSW-Rules Ch 5 §2(d) — annual full ITL re-certification
+    condition_dsl: |
+      feature.product_recertification_days_since_last >= 365
+    reads: [feature.product_recertification_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-044
+    name: wy_mfa_required_credential_changes
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      WY OSW Rules Chapter 6 §1(f): "A sports wagering operator or
+      sports wagering vendor shall allow the patron to update
+      authentication credentials, registration information and the
+      account used for financial transactions.  A multi-factor
+      authentication process shall be employed for these purposes."
+      Plus Chapter 6 §5(c): MFA mandatory for credential reset.
+      Joins NC/VT pattern.
+    cites: ["WY-OSW-Ch-6-§1(f)", "WY-OSW-Ch-6-§5(c)"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §1(f) + §5(c) — MFA required for credential changes + reset
+    condition_dsl: |
+      feature.credential_change_without_mfa == true
+    reads: [feature.credential_change_without_mfa]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-045
+    name: wy_monthly_suspended_account_list_to_commission
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      WY OSW Rules Chapter 6 §13(e): "Each sports wagering operator
+      or sports wagering vendor shall, on a monthly basis, provide
+      the Commission with a list of suspended accounts, including
+      the reasons why the account is in suspended mode."  UNIQUE
+      explicit monthly suspended-account reporting cadence in
+      dataset.
+    cites: ["WY-OSW-Ch-6-§13(e)"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §13(e) — UNIQUE monthly suspended-account list to Commission
+    condition_dsl: |
+      feature.suspended_account_report_days_overdue > 0
+    reads: [feature.suspended_account_report_days_overdue]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-046
+    name: wy_patron_statement_14d_dispute_window
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      WY OSW Rules Chapter 6 §11: "Upon request of the patron, the
+      sports wagering operator or sports wagering vendor shall
+      provide a statement detailing account activity for the past
+      year.  Unless the sports wagering operator or sports wagering
+      vendor receives written notice disputing the statement within
+      fourteen (14) calendar days of the date the statement is
+      forwarded, it shall be deemed to be correct."  UNIQUE
+      explicit 14-day patron-statement-dispute window.
+    cites: ["WY-OSW-Ch-6-§11"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §11 — UNIQUE 14-day patron-statement-dispute window
+    condition_dsl: |
+      feature.patron_statement_dispute_window_days < 14
+    reads: [feature.patron_statement_dispute_window_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-047
+    name: wy_layoff_wager_reporting_required
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      WY OSW Rules Chapter 4 §6: "The sports wagering operator or
+      sports wagering vendor is permitted to place and accept
+      layoff wagers.  When placing a layoff wager the sports
+      wagering operator or sports wagering vendor must disclose
+      its identity to the sports wagering operator or sports
+      wagering vendor accepting the layoff wager.  A sports
+      wagering operator or sports wagering vendor may decline to
+      accept a layoff wager in its sole discretion.  Layoff wagers
+      must be reported to the Commission."  Joins VT layoff
+      reporting pattern.
+    cites: ["WY-OSW-Ch-4-§6"]
+    threshold_provenance: WY-OSW-Rules Ch 4 §6 — layoff wager reporting to Commission mandatory
+    condition_dsl: |
+      feature.layoff_wager_unreported == true
+    reads: [feature.layoff_wager_unreported]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-048
+    name: wy_advertising_underage_disclosure_and_self_exclusion_info
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      WY OSW Rules Chapter 8 §5: "The Commission shall prohibit
+      sports wagering advertising that it determines to be
+      deceptive to the public.  The Commission shall also require
+      that every form of advertising contain a statement that
+      minors are not allowed to open or have access to sports
+      wagering accounts as well as information about available
+      programs to prevent, treat, or monitor compulsive or problem
+      gambling, and procedures for self-exclusion."  Note: WY's
+      advertising rule is much briefer than NC/VT (no per-channel,
+      no school carve-out, no audience-percentage threshold) —
+      relies primarily on Commission discretion + minimum content
+      requirements.
+    cites: ["WY-OSW-Ch-8-§5"]
+    threshold_provenance: WY-OSW-Rules Ch 8 §5 — required underage warning + RG/SE info on all ads
+    condition_dsl: |
+      feature.advertising_missing_underage_or_se_disclosure == true
+    reads: [feature.advertising_missing_underage_or_se_disclosure]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-049
+    name: wy_deceased_patron_funds_to_legal_representative
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      WY OSW Rules Chapter 6 §16: "If a patron is deceased, the
+      sports wagering operator or sports wagering vendor shall
+      release the funds in the account to the decedent's legal
+      representative upon receipt of a copy of a probate court
+      authorization or other documents as required by applicable
+      Wyoming or other state laws."  UNIQUE explicit decedent
+      estate provision in dataset.
+    cites: ["WY-OSW-Ch-6-§16"]
+    threshold_provenance: WY-OSW-Rules Ch 6 §16 — UNIQUE explicit decedent-estate fund-release rule
+    condition_dsl: |
+      feature.deceased_patron_funds_release_pending_days > 0
+    reads: [feature.deceased_patron_funds_release_pending_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-WY-050
+    name: wy_bsa_compliance_required
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      WY OSW Rules Chapter 4 §10: "A sports wagering operator or
+      sports wagering vendor must comply with all provisions of
+      The Bank Secrecy Act of 1970, 31 USC §§ 5311 to 5332,
+      applicable to the sports wagering operator's or sports
+      wagering vendor's online sports wagering operation."  Plus
+      Chapter 6 §17 AML monitoring required.
+    cites: ["WY-OSW-Ch-4-§10", "WY-OSW-Ch-6-§17", "31-USC-5311"]
+    threshold_provenance: WY-OSW-Rules Ch 4 §10 + Ch 6 §17 — BSA + AML compliance required
+    condition_dsl: |
+      feature.bsa_aml_compliance_program_implemented == false
+    reads: [feature.bsa_aml_compliance_program_implemented]
+    mutates: [feature.requires_compliance_review]

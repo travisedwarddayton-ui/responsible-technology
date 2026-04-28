@@ -120,7 +120,12 @@ def run(*, graph, workspace: str) -> dict[str, int]:
     """, {**W, "ts": ts})
 
     # ── Rules + edges ──
-    rule_files = sorted((ROOT / "ontology/rules").glob("_v1_*.yaml"))
+    # Load production source-grounded rules (50 states + federal cross-cutting layer).
+    # The legacy v1 baseline files (_v1_*.yaml) are deprecated and excluded.
+    rule_files = (
+        sorted((ROOT / "ontology/rules/states").glob("us-*.yaml"))
+        + sorted((ROOT / "ontology/rules/federal").glob("us-*.yaml"))
+    )
     for rf in rule_files:
         for r in _load_bundle(rf, "rules"):
             text = f"Rule {r['name']} — {r['description'].strip()} condition: {r['condition_dsl'].strip()}"

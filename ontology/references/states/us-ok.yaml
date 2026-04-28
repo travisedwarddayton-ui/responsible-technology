@@ -1,0 +1,280 @@
+# =====================================================================
+# Oklahoma — Citation reference catalog
+# Jurisdiction: US-OK
+# Purpose: Authoritative citation anchors for every rule in
+#          ontology/rules/states/us-ok.yaml.  Each entry pins the
+#          full provenance (instrument + section + URL when
+#          published).  Compact text is reproduced verbatim under
+#          ontology/regulations/us-ok/raw/.
+# =====================================================================
+
+reference_sets:
+
+  # -------------------------------------------------------------------
+  # Cherokee Nation 2005 State-Tribal Gaming Compact (representative
+  # embodiment of the Oklahoma Model Tribal Gaming Compact)
+  # -------------------------------------------------------------------
+  ok_cherokee_compact_2005:
+    instrument: "State-Tribal Gaming Compact between the Cherokee Nation and the State of Oklahoma"
+    short_name: "Cherokee 2005 Compact"
+    federal_approval: "Approved by Principal Deputy Assistant Secretary - Indian Affairs, U.S. Department of the Interior, 2005 (representative of model compact offered to all OK gaming tribes by Title 3A § 281; deemed approved by State pursuant to State Question 712 of November 2, 2004)"
+    statutory_basis: "Oklahoma Statutes Title 3A § 281 (State-Tribal Gaming Act)"
+    raw_text: "ontology/regulations/us-ok/raw/ok_cherokee_compact_2005_consolidated.md"
+    pdf_cache: "/tmp/ok_cherokee_compact_2005.pdf"
+    pdftotext_extract: "/tmp/ok_cherokee_compact_2005.txt"
+    sections_cited:
+      - id: "OK-Compact-Cherokee-2005-Sec-3"
+        topic: "Definitions (Adjusted gross revenues; Annual oversight assessment; Covered game; Covered game employee; Enterprise; Facility; Independent testing laboratory; Nonhouse-banked card games; Patron; Principal; SCA; TCA; Tribal law enforcement agency)"
+      - id: "OK-Compact-Cherokee-2005-Sec-4.B"
+        topic: "Independent testing laboratory + TCA dual certification mandate for electronic bonanza-style bingo / instant bingo / amusement games"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.B"
+        topic: "Internal Control Standards meet-or-exceed NIGC MICS (25 C.F.R. Part 542)"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.C"
+        topic: "3-year general record retention floor + GAAP books"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.C.1"
+        topic: "1-year surveillance-record retention with no-incident-destruction carve-out"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.D"
+        topic: "Net revenues used for IGRA-permitted purposes only"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.E.1"
+        topic: "TCA-maintained bar list of persons posing threat to gaming integrity"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.E.2"
+        topic: "TCA establishes bar list"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.E.3"
+        topic: "Best-efforts exclusion + no-liability for failure-of-bar-enforcement"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.E.4"
+        topic: "Patron-initiated compulsive-gambling self-exclusion list + employee training + counseling agency signage"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.F.1"
+        topic: "Annual independent CPA audit per 25 C.F.R. § 571.12"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.F.3"
+        topic: "5-month post-calendar-year audit completion SLA"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.F.7"
+        topic: "30-day post-audit-completion SCA submission SLA"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.G"
+        topic: "Rules for play visibly displayed + complete rules available in pamphlet form"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.H"
+        topic: "Supervisory line-of-authority chart provided to TCA + SCA"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.I"
+        topic: "Sale of alcoholic beverages per state/federal/tribal law"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.J"
+        topic: "Age restrictions cross-referenced to Title 3A § 208.4(B) (pari-mutuel patron eligibility — generally 18+)"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.K.1"
+        topic: "1-year-beyond-tort-claim-window record retention"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.K.2"
+        topic: "180-day-beyond-prize-claim-window record retention"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.K.3"
+        topic: "3-year minimum retention for all enterprise books and records"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.L"
+        topic: "Indian-Lands-only operation per IGRA"
+      - id: "OK-Compact-Cherokee-2005-Sec-5.M"
+        topic: "Quarterly TCA-to-SCA covered-games inventory reporting"
+      - id: "OK-Compact-Cherokee-2005-Sec-6.A.1"
+        topic: "$250K per person / $2M per occurrence personal-injury + $1M per occurrence property-damage liability insurance OR Governmental Tort Claims Act limits"
+      - id: "OK-Compact-Cherokee-2005-Sec-6.A.4"
+        topic: "1-year tort-claim filing window with 90-day grace + 10% award reduction"
+      - id: "OK-Compact-Cherokee-2005-Sec-6.A.5"
+        topic: "48-hour intra-agency tort-claim notice forwarding SLA"
+      - id: "OK-Compact-Cherokee-2005-Sec-6.A.7"
+        topic: "30-day-written-notice claimant interview/deposition SLA"
+      - id: "OK-Compact-Cherokee-2005-Sec-6.A.8"
+        topic: "90-day tort-claim enterprise-response-or-deemed-denied SLA"
+      - id: "OK-Compact-Cherokee-2005-Sec-6.A.9(c)"
+        topic: "180-day post-denial tort judicial-proceeding window"
+      - id: "OK-Compact-Cherokee-2005-Sec-6.B.3"
+        topic: "10-day prize-claim filing window (UNIQUE shortest in dataset)"
+      - id: "OK-Compact-Cherokee-2005-Sec-6.B.4"
+        topic: "48-hour intra-agency prize-claim notice forwarding SLA"
+      - id: "OK-Compact-Cherokee-2005-Sec-6.B.8"
+        topic: "72-hour unresolved-prize-claim TCA-to-SCA notification SLA"
+      - id: "OK-Compact-Cherokee-2005-Sec-6.B.10"
+        topic: "30-day prize-claim enterprise-response-or-deemed-denied SLA"
+      - id: "OK-Compact-Cherokee-2005-Sec-6.B.11(c)"
+        topic: "180-day post-denial prize judicial-proceeding window"
+      - id: "OK-Compact-Cherokee-2005-Sec-6.D"
+        topic: "10-day no-or-inadequate-insurance escrow-posting SLA"
+      - id: "OK-Compact-Cherokee-2005-Sec-7.A.2"
+        topic: "Indian Civil Rights Act (25 U.S.C. §§ 1302-1303) patron rights protection"
+      - id: "OK-Compact-Cherokee-2005-Sec-7.A.5"
+        topic: "Emergency access plans filed with SCA"
+      - id: "OK-Compact-Cherokee-2005-Sec-7.B"
+        topic: "TCA compliance officer independence + 15-day SCA-report-forwarding SLA + immediate violation reporting"
+      - id: "OK-Compact-Cherokee-2005-Sec-7.C"
+        topic: "Annual TCA-SCA review meeting"
+      - id: "OK-Compact-Cherokee-2005-Sec-8.A"
+        topic: "SCA monitoring authority + no-notice public-area inspection"
+      - id: "OK-Compact-Cherokee-2005-Sec-8.A.3"
+        topic: "1-hour SCA-to-TCA nonpublic-area inspection notice + TCA-agent-accompaniment requirement"
+      - id: "OK-Compact-Cherokee-2005-Sec-8.B"
+        topic: "Document review + proprietary-information copy prohibition + public-records-release prohibition"
+      - id: "OK-Compact-Cherokee-2005-Sec-8.D"
+        topic: "State-cannot-regulate-TCA framework + independent-firm joint-employment carve-out"
+      - id: "OK-Compact-Cherokee-2005-Sec-9"
+        topic: "No alteration of tribal/federal/state civil or criminal jurisdiction"
+      - id: "OK-Compact-Cherokee-2005-Sec-10.A.1"
+        topic: "No unlicensed covered game employee + 25 C.F.R. Parts 556 + 558 incorporation"
+      - id: "OK-Compact-Cherokee-2005-Sec-10.A.2"
+        topic: "2-year covered-game-employee license term + renewal review"
+      - id: "OK-Compact-Cherokee-2005-Sec-10.A.5"
+        topic: "90-day temporary-license expiration"
+      - id: "OK-Compact-Cherokee-2005-Sec-10.A.6(a)"
+        topic: "Lifetime ban for any felony OR gaming-related offense conviction"
+      - id: "OK-Compact-Cherokee-2005-Sec-10.A.6(b)"
+        topic: "Disqualification for knowingly+willfully false employment-application material"
+      - id: "OK-Compact-Cherokee-2005-Sec-10.A.6(c)"
+        topic: "Disqualification for threat to public interest / effective regulation / unsuitable practices"
+      - id: "OK-Compact-Cherokee-2005-Sec-10.A.9"
+        topic: "4-digit-unique-number ID card in plain view (UNIQUE)"
+      - id: "OK-Compact-Cherokee-2005-Sec-10.B.1"
+        topic: "$25K vendor/supplier licensing threshold + any-amount covered-games-equipment supplier trigger; attorneys/CPAs exempt for in-scope professional services"
+      - id: "OK-Compact-Cherokee-2005-Sec-10.B.5"
+        topic: "2-year vendor/supplier license renewal review"
+      - id: "OK-Compact-Cherokee-2005-Sec-10.B.7"
+        topic: "25 C.F.R. Part 533 management contract approval incorporation + SCA notification"
+      - id: "OK-Compact-Cherokee-2005-Sec-10.C.1"
+        topic: "$50K financing-provider licensing threshold + 2-year renewal review"
+      - id: "OK-Compact-Cherokee-2005-Sec-10.C.4"
+        topic: "Financing-licensing exemptions: regulated banks/lending institutions/government agencies/institutional investors/$100M+ underwriters"
+      - id: "OK-Compact-Cherokee-2005-Sec-11.A.1"
+        topic: "20th-of-month state exclusivity fee payment SLA"
+      - id: "OK-Compact-Cherokee-2005-Sec-11.A.2(a)"
+        topic: "4% first $10M AGR state exclusivity fee tier"
+      - id: "OK-Compact-Cherokee-2005-Sec-11.A.2(b)"
+        topic: "5% next $10M AGR state exclusivity fee tier"
+      - id: "OK-Compact-Cherokee-2005-Sec-11.A.2(c)"
+        topic: "6% subsequent AGR state exclusivity fee tier"
+      - id: "OK-Compact-Cherokee-2005-Sec-11.A.2(d)"
+        topic: "10% monthly net win on non-house-banked card games"
+      - id: "OK-Compact-Cherokee-2005-Sec-11.B"
+        topic: "$35,000 annual oversight assessment paid in advance fiscal-year basis"
+      - id: "OK-Compact-Cherokee-2005-Sec-11.C"
+        topic: "$50,000 one-time start-up assessment"
+      - id: "OK-Compact-Cherokee-2005-Sec-11.E"
+        topic: "50% liquidated-damages state-exclusivity-breach remedy + 45-mile-radius eligible-tribe test"
+      - id: "OK-Compact-Cherokee-2005-Sec-12.1"
+        topic: "30-day meet-and-confer dispute-resolution window"
+      - id: "OK-Compact-Cherokee-2005-Sec-12.2"
+        topic: "AAA arbitration with single arbitrator; equal expense split; enforcement-only remedies; sanctions for improper purpose"
+      - id: "OK-Compact-Cherokee-2005-Sec-12.3"
+        topic: "Federal district court de novo review of arbitration awards with appeal rights"
+      - id: "OK-Compact-Cherokee-2005-Sec-13.D"
+        topic: "Compact-incorporated-and-surviving 2004 State-Tribal Gaming Act standards (Sections 11-18) + optional OHRC § 9(B) standards"
+      - id: "OK-Compact-Cherokee-2005-Sec-15.B"
+        topic: "Auto-renewing 15-year compact term + 180-day pre-expiration renegotiation window for §11.A and §11.E"
+      - id: "OK-Compact-Cherokee-2005-Sec-15.D"
+        topic: "30-day state-termination notice for tobacco compact / Title 68 § 346 default + cure window"
+
+  # -------------------------------------------------------------------
+  # Choctaw 2018 Non-House-Banked Table Games Supplement
+  # -------------------------------------------------------------------
+  ok_choctaw_supplement_2018:
+    instrument: "Tribal Gaming Compact Supplement between the Choctaw Nation of Oklahoma and the State of Oklahoma — Non-House-Banked Table Games"
+    short_name: "Choctaw 2018 Supplement"
+    federal_approval: "Approved by Tara Sweeney, Assistant Secretary - Indian Affairs, U.S. Department of the Interior, August 6, 2018; effective upon Federal Register publication"
+    statutory_basis: "Oklahoma Statutes Title 3A § 280.1 (additional covered-game offer for non-house-banked table games)"
+    raw_text: "ontology/regulations/us-ok/raw/ok_cherokee_compact_2005_consolidated.md (consolidated with Cherokee 2005)"
+    pdf_cache: "/tmp/ok_choctaw_supplement_2018.pdf"
+    pdftotext_extract: "/tmp/ok_choctaw_supplement_2018.txt"
+    sections_cited:
+      - id: "OK-Compact-Choctaw-2018-Supplement-Part-1"
+        topic: "Title — Choctaw Nation Non-House-Banked Table Games Supplement"
+      - id: "OK-Compact-Choctaw-2018-Supplement-Sec-2.A"
+        topic: "Tribal acceptance of State's §280.1 additional-covered-game offer"
+      - id: "OK-Compact-Choctaw-2018-Supplement-Sec-2.B"
+        topic: "10% monthly net win payment on common pool/pot for non-house-banked table games + treatment as §11.A.2 exclusivity-and-fee payment"
+      - id: "OK-Compact-Choctaw-2018-Supplement-Sec-2.C"
+        topic: "Non-house-banked table games subject to and lawfully conducted under Cherokee Compact terms"
+
+  # -------------------------------------------------------------------
+  # Oklahoma State-Tribal Gaming Act
+  # -------------------------------------------------------------------
+  ok_state_tribal_gaming_act:
+    instrument: "Oklahoma State-Tribal Gaming Act, Title 3A §§ 261-282 et seq."
+    short_name: "OK State-Tribal Gaming Act"
+    enactment: "Enacted by State Question 712, approved by the People of Oklahoma November 2, 2004"
+    sections_cited:
+      - id: "OK-Stat-Title-3A-Sec-261"
+        topic: "Citation and authority"
+      - id: "OK-Stat-Title-3A-Sec-269"
+        topic: "Section 9(B) — OHRC standards rulemaking authority for organizational licensees"
+      - id: "OK-Stat-Title-3A-Sec-271"
+        topic: "Section 11 — electronic bonanza-style bingo standards"
+      - id: "OK-Stat-Title-3A-Sec-272"
+        topic: "Section 12 — electronic instant bingo standards"
+      - id: "OK-Stat-Title-3A-Sec-273"
+        topic: "Section 13 — electronic amusement game standards"
+      - id: "OK-Stat-Title-3A-Sec-280.1"
+        topic: "Additional covered game offer (non-house-banked table games)"
+      - id: "OK-Stat-Title-3A-Sec-281"
+        topic: "Model Tribal Gaming Compact text statutorily fixed as State offer"
+
+  # -------------------------------------------------------------------
+  # Oklahoma cross-cutting statutes
+  # -------------------------------------------------------------------
+  ok_pari_mutuel_age_statute:
+    instrument: "Oklahoma Statutes Title 3A § 208.4(B)"
+    short_name: "Title 3A § 208.4(B)"
+    sections_cited:
+      - id: "OK-Stat-Title-3A-Sec-208.4(B)"
+        topic: "Pari-mutuel patron eligibility — cross-referenced age framework (generally 18+) for tribal gaming via Cherokee 2005 Compact §5.J"
+
+  ok_tobacco_compact_compliance_statute:
+    instrument: "Oklahoma Statutes Title 68 § 346 et seq."
+    short_name: "Title 68 § 346"
+    sections_cited:
+      - id: "OK-Stat-Title-68-Sec-346"
+        topic: "Tribal tobacco compact compliance — Cherokee 2005 Compact §15.D termination trigger"
+
+  # -------------------------------------------------------------------
+  # Federal IGRA + NIGC framework (cross-cutting; reused across all
+  # tribal-compact jurisdictions)
+  # -------------------------------------------------------------------
+  federal_igra:
+    instrument: "Indian Gaming Regulatory Act (IGRA), Pub. L. 100-497, Oct. 17, 1988, 102 Stat. 2467"
+    short_name: "Federal IGRA"
+    sections_cited:
+      - id: "Federal-IGRA-25-USC-2701"
+        topic: "Findings and declarations"
+      - id: "Federal-IGRA-25-USC-2703(4)"
+        topic: "'Indian lands' definition"
+      - id: "Federal-IGRA-25-USC-2703(7)"
+        topic: "'Class II gaming' definition (electronic bingo dispute relevance to Cherokee Compact §4)"
+      - id: "Federal-IGRA-25-USC-2703(8)"
+        topic: "'Class III gaming' definition"
+      - id: "Federal-IGRA-25-USC-2710(d)"
+        topic: "Class III tribal-state compact authority"
+      - id: "Federal-IGRA-25-USC-2710(d)(8)(A)"
+        topic: "Secretary of the Interior approval authority"
+      - id: "Federal-IGRA-25-USC-2710(d)(8)(B)"
+        topic: "Secretary of the Interior compact-review-standards"
+      - id: "Federal-18-USC-1166"
+        topic: "Gambling in Indian country (IGRA criminal-law incorporation)"
+      - id: "Federal-18-USC-1167"
+        topic: "Theft from gaming establishments on Indian lands"
+      - id: "Federal-18-USC-1168"
+        topic: "Theft by officers or employees of gaming establishments"
+
+  federal_nigc_mics:
+    instrument: "NIGC Minimum Internal Control Standards, 25 C.F.R. Part 542"
+    short_name: "NIGC MICS"
+    sections_cited:
+      - id: "Federal-25-CFR-Part-542"
+        topic: "Minimum Internal Control Standards (MICS) — meet-or-exceed mandate per Cherokee 2005 Compact §5.B"
+      - id: "Federal-25-CFR-Part-533"
+        topic: "Approval of management contracts — Cherokee 2005 Compact §10.B.7 incorporation"
+      - id: "Federal-25-CFR-Part-556"
+        topic: "Background investigations for primary management officials and key employees — Cherokee 2005 Compact §10.A.1 incorporation"
+      - id: "Federal-25-CFR-Part-558"
+        topic: "Gaming licenses for key employees and primary management officials — Cherokee 2005 Compact §10.A.1 incorporation"
+      - id: "Federal-25-CFR-Sec-571.12"
+        topic: "Audit standards — Cherokee 2005 Compact §5.F.1 incorporation"
+
+  # -------------------------------------------------------------------
+  # Federal Indian Civil Rights Act
+  # -------------------------------------------------------------------
+  federal_indian_civil_rights_act:
+    instrument: "Indian Civil Rights Act of 1968, Title II of the Civil Rights Act of 1968"
+    short_name: "ICRA"
+    sections_cited:
+      - id: "Federal-25-USC-Sec-1302"
+        topic: "Constitutional rights — incorporated by Cherokee 2005 Compact §7.A.2 patron-rights protection mandate"
+      - id: "Federal-25-USC-Sec-1303"
+        topic: "Habeas corpus — incorporated by Cherokee 2005 Compact §7.A.2"

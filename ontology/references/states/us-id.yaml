@@ -1,0 +1,115 @@
+# =====================================================================
+# Idaho — Citation reference catalog
+# Jurisdiction: US-ID
+# Purpose: Authoritative citation anchors for every rule in
+#          ontology/rules/states/us-id.yaml.
+# =====================================================================
+
+reference_sets:
+
+  id_constitution:
+    instrument: "Idaho Constitution Article III § 20 — Gambling Prohibited"
+    short_name: "Idaho Const. Art. III § 20"
+    adoption: "Original 1889 Idaho Constitution; substantially rewritten by voter-ratified amendment November 3, 1992; never repealed"
+    raw_text: "ontology/regulations/us-id/raw/id_constitutional_and_statutory_consolidated.md"
+    sections_cited:
+      - id: "ID-Const-Art-III-Sec-20"
+        topic: "Constitutional gambling prohibition with three carve-outs (state lottery + pari-mutuel + charitable bingo/raffle); UNIQUE explicit casino-gambling enumeration in (2) listing blackjack/craps/roulette/poker/baccarat/keno/slot machines + 'electronic or electromechanical imitation or simulation' blocking clause; legislative-penalty mandate in (3); two non-gambling exclusions in (4) (merchant promotional contests + games awarding only additional play)"
+      - id: "ID-Const-Art-III-Sec-20(1)"
+        topic: "Three constitutional carve-outs: (a) state lottery (Title 67 Ch 74); (b) pari-mutuel betting (Title 54 Ch 25); (c) bingo and raffle by qualified charitable organizations (Title 67 Ch 77)"
+      - id: "ID-Const-Art-III-Sec-20(1)(a)"
+        topic: "State lottery carve-out — exclusively for Idaho State Lottery Commission-authorized products per Title 67 Ch 74"
+      - id: "ID-Const-Art-III-Sec-20(1)(b)"
+        topic: "Pari-mutuel carve-out — limited to live horse racing per Title 54 Ch 25; HHR/instant racing constitutionally prohibited per 2015 SB 1011 + 2018 Prop 1 voter rejection"
+      - id: "ID-Const-Art-III-Sec-20(1)(c)"
+        topic: "Bingo + raffle carve-out — qualified charitable organizations only per Title 67 Ch 77"
+      - id: "ID-Const-Art-III-Sec-20(2)"
+        topic: "UNIQUE explicit constitutional casino gambling enumeration (blackjack/craps/roulette/poker/baccarat/keno/slot machines) with electronic-imitation blocking clause"
+      - id: "ID-Const-Art-III-Sec-20(3)"
+        topic: "Legislative penalty mandate"
+      - id: "ID-Const-Art-III-Sec-20(4)"
+        topic: "Two non-gambling exclusions — merchant promotional contests + games that award only additional play"
+
+  id_code_title_18_chapter_38_gaming:
+    instrument: "Idaho Code Title 18 Chapter 38 — Gaming (1st Extra Session of 1992)"
+    short_name: "Idaho Code §§ 18-3801 to 18-3810"
+    raw_text: "ontology/regulations/us-id/raw/id_constitutional_and_statutory_consolidated.md"
+    sections_cited:
+      - id: "ID-Code-18-3801"
+        topic: "Gambling Defined — RARE explicit pre-PASPA 'sporting event' enumeration as gambling-triggering ('the happening or outcome of an event, including a sporting event'); 5 statutory carve-outs (bona fide skill contests + business transactions + games awarding only additional play + merchant promotional contests + other expressly-authorized acts); casino gambling enumeration matches Const. Art. III § 20(2)"
+      - id: "ID-Code-18-3802"
+        topic: "Gambling Prohibited — misdemeanor; participation OR knowing premises permission triggers liability"
+      - id: "ID-Code-18-3810"
+        topic: "Slot Machines — Possession Unlawful — Exception — misdemeanor; UNIQUE pre-1950 mechanical antique display-only exception in dataset"
+
+  id_code_title_67_chapter_74_state_lottery:
+    instrument: "Idaho Code Title 67 Chapter 74 — Idaho State Lottery (constitutional carve-out)"
+    short_name: "Idaho Code §§ 67-7401 et seq."
+    sections_cited:
+      - id: "ID-Code-67-7401"
+        topic: "Idaho State Lottery purpose — generate revenue for state with director and Idaho State Lottery Commission; state-lottery exclusivity per Const. Art. III § 20(1)(a)"
+      - id: "ID-Code-Title-67-Ch-74"
+        topic: "Idaho State Lottery enabling statute — traditional draw + scratch ONLY; no iLottery/online lottery sales authorized; constitutional carve-out interpreted narrowly"
+
+  id_code_title_67_chapter_77_charitable_gaming:
+    instrument: "Idaho Code Title 67 Chapter 77 — Charitable Gaming (bingo + raffles)"
+    short_name: "Idaho Code §§ 67-7701 et seq."
+    sections_cited:
+      - id: "ID-Code-Title-67-Ch-77"
+        topic: "Charitable bingo + raffle framework — qualified charitable/non-profit organizations in continuous existence 1+ years in operating county; bingo $10K annual revenue license threshold + raffle $5K prize value license threshold; administered by Idaho Lottery Commission Charitable Gaming Division"
+      - id: "ID-Code-67-7707"
+        topic: "Charitable Gaming License framework"
+
+  id_code_title_54_chapter_25_pari_mutuel:
+    instrument: "Idaho Code Title 54 Chapter 25 — Pari-Mutuel Horse Racing (constitutional carve-out)"
+    short_name: "Idaho Code Title 54 Ch 25"
+    sections_cited:
+      - id: "ID-Code-Title-54-Ch-25"
+        topic: "Pari-mutuel wagering on LIVE horse racing only; administered by Idaho State Racing Commission; HHR/instant racing constitutionally prohibited"
+
+  id_2015_sb1011_instant_racing_repeal:
+    instrument: "Idaho 2015 SB 1011 — Instant Racing Repeal"
+    short_name: "Idaho 2015 SB 1011"
+    adoption: "Enacted 2015; veto by Governor Butch Otter invalidated by Coeur d'Alene Tribe litigation; ban took effect September 2015"
+    sections_cited:
+      - id: "ID-2015-SB1011"
+        topic: "Repeal of 2013 historical horse racing (HHR) terminal authorization; declaration that HHR terminals are constitutionally prohibited as electronic casino imitation under Art. III § 20(2)"
+
+  id_2018_proposition_1_hhr_initiative_rejected:
+    instrument: "Idaho 2018 Proposition 1 — Authorize Betting on Historical Horse Races Initiative"
+    short_name: "Idaho 2018 Prop 1"
+    adoption: "REJECTED by Idaho voters November 6, 2018"
+    sections_cited:
+      - id: "ID-2018-Prop-1-Rejected"
+        topic: "Voter-rejected initiative to re-legalize historical horse racing terminals; UNIQUE explicit voter-rejection precedent for additional gambling expansion in dataset"
+
+  id_2016_ag_wasden_dfs_prohibition_opinion:
+    instrument: "Idaho Attorney General Lawrence Wasden 2016 DFS Prohibition Opinion"
+    short_name: "ID AG Wasden 2016 DFS Opinion"
+    sections_cited:
+      - id: "ID-AG-Wasden-2016-DFS-Opinion"
+        topic: "Paid daily fantasy sports contests classified as gambling under Idaho Code § 18-3801; FanDuel + DraftKings ceased ID operations under settlement agreement; UNIQUE explicit AG-opinion-derived DFS prohibition framework in dataset"
+
+  id_tribal_class_iii_gaming_compacts:
+    instrument: "Idaho Tribal-State Class III Gaming Compacts (5 federally-recognized tribes)"
+    short_name: "ID Tribal Class III Compacts"
+    sections_cited:
+      - id: "ID-CdA-Compact-1992"
+        topic: "Idaho-Coeur d'Alene Tribal-State Class III Gaming Compact (December 1992; NIGC + Secretary of Interior approval 1993)"
+      - id: "ID-Nez-Perce-Compact"
+        topic: "Idaho-Nez Perce Tribe Class III Gaming Compact"
+      - id: "ID-Shoshone-Bannock-Compact"
+        topic: "Idaho-Shoshone-Bannock Tribes Class III Gaming Compact (Fort Hall Reservation)"
+      - id: "ID-Kootenai-Compact"
+        topic: "Idaho-Kootenai Tribe Class III Gaming Compact"
+      - id: "ID-Shoshone-Paiute-Compact"
+        topic: "Idaho-Shoshone-Paiute Tribes Class III Gaming Compact (Duck Valley Reservation, shared with Nevada)"
+      - id: "ID-CdA-1994-842-F-Supp-1268"
+        topic: "Coeur d'Alene Tribe v. State, 842 F. Supp. 1268 (D. Idaho 1994) — UNIQUE federal-court-confirmed tribal Class III sports-wagering preclusion in dataset; 'Idaho allowed all class III gaming except sports betting'"
+
+  federal_igra_class_iii_state_authorization_precondition:
+    instrument: "Federal Indian Gaming Regulatory Act (IGRA) — 25 U.S.C. § 2710(d)(1)(B)"
+    short_name: "Federal IGRA — 25 U.S.C. § 2710(d)(1)(B)"
+    sections_cited:
+      - id: "Federal-25-USC-2710(d)(1)(B)"
+        topic: "Class III tribal gaming requires state authorization 'for any purpose by any person, organization, or entity.' Idaho's narrow constitutional carve-outs (state lottery + pari-mutuel + charitable bingo/raffle) PERMIT certain Class III activities — but Idaho's constitutional + statutory sports-wagering prohibition precludes tribal Class III sports-wagering compact authorization for any of the 5 federally-recognized Idaho tribes."

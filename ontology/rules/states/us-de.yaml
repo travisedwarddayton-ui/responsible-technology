@@ -1,0 +1,308 @@
+# Delaware (US-DE) — Rules engine library
+# Source: 10 Del. Admin. Code § 206 — Internet Lottery Rules and Regulations
+# Authority: Delaware Lottery (Office of the State Lottery, Dept of Finance)
+# Parent statute: 29 Del. C. Ch. 48 — Delaware Gaming Competitiveness Act 2012
+# Raw documents: ontology/regulations/us-de/raw/
+#
+# Sections fetched: §3 (MICS — AML excerpt), §13 (Customers: Registration,
+# Funds and Protection — full section across registration, single-account,
+# identity, state exclusion, self-exclusion, geolocation, customer
+# accounts, inactive accounts).
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31T00:00:00Z
+  jurisdiction_scope: [US-DE]
+  operator_scope: []
+  segment_scope: []
+
+rules:
+
+  # ── Tier 1 — Hard regulatory invariants ─────────────────────────────────
+
+  - id: R-DE-001
+    name: de_unregistered_player_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.player_registration_status != 'registered_real_money'
+    threshold_provenance: de_dac_206_13_1
+    description: >
+      Per 10 Del. Admin. Code § 206-13.1 "No player may play an Internet
+      lottery game without first registering to become an authorized
+      player." Combined with §13.6 (real-money deposits only from
+      registered real-money players), block any wager from an
+      unregistered or free-only-registered account.
+    reads: [person.player_registration_status]
+    mutates: []
+    carries: [DE_NOT_REGISTERED]
+    cites: [de_dac_206]
+
+  - id: R-DE-002
+    name: de_identity_unverified_real_money_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.identity_verified == false
+       || person.kyc_status in ['rejected', 'expired', 'pending']
+    threshold_provenance: de_dac_206_13_5
+    description: >
+      Per 10 Del. Admin. Code § 206-13.5 "Identity and age verification
+      must be performed for players registering to play for real-money
+      wagering" and §13.9 the system must verify identity and age.
+    reads: [person.identity_verified, person.kyc_status]
+    mutates: []
+    carries: [DE_KYC_UNVERIFIED]
+    cites: [de_dac_206]
+
+  - id: R-DE-003
+    name: de_age_under_21_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.age < 21
+    threshold_provenance: de_dac_206_13_5
+    description: >
+      Per 10 Del. Admin. Code § 206-13.5 (age verification for
+      real-money wagering) combined with the Delaware Code Title 29
+      gaming-age statutory floor of 21. Block real-money wagers from
+      players under 21.
+    reads: [person.age]
+    mutates: []
+    carries: [DE_UNDER_21]
+    cites: [de_dac_206]
+
+  - id: R-DE-004
+    name: de_geolocation_outside_state_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.geolocation_state != 'DE'
+       && drawdown.compact_jurisdiction_authorized != true
+    threshold_provenance: de_dac_206_13_22_2
+    description: >
+      Per 10 Del. Admin. Code § 206-13.22.2 access is allowed only for
+      players "physically located in either the State of Delaware or a
+      jurisdiction pursuant to a compact." Block any wager from
+      outside DE unless authorized by a multi-state compact (DE
+      participates in MSIGA — Multi-State Internet Gaming Agreement).
+    reads: [drawdown.geolocation_state, drawdown.compact_jurisdiction_authorized]
+    mutates: []
+    carries: [DE_OUTSIDE_STATE]
+    cites: [de_dac_206]
+
+  - id: R-DE-005
+    name: de_geolocation_indeterminate_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.geolocation_state == null
+       || drawdown.geolocation_confidence < 0.5
+    threshold_provenance: de_dac_206_13_22_1
+    description: >
+      Per 10 Del. Admin. Code § 206-13.22.1 "Access blocks if location
+      cannot be determined." Fail-closed geolocation: any
+      indeterminate or low-confidence location must block the wager.
+    reads: [drawdown.geolocation_state, drawdown.geolocation_confidence]
+    mutates: []
+    carries: [DE_GEO_INDETERMINATE]
+    cites: [de_dac_206]
+
+  - id: R-DE-006
+    name: de_state_exclusion_list_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.state_excluded == true
+    threshold_provenance: de_dac_206_13_10
+    description: >
+      Per 10 Del. Admin. Code § 206-13.10 systems "must verify
+      applicants are not on Delaware's official exclusion list before
+      account completion." Revoke any facility associated with a
+      person on the state exclusion list.
+    reads: [person.state_excluded]
+    mutates: [credit.facility]
+    carries: [DE_STATE_EXCLUDED]
+    cites: [de_dac_206]
+
+  - id: R-DE-007
+    name: de_self_excluded_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.self_excluded_until != null
+       && person.self_excluded_until > now()
+    threshold_provenance: de_dac_206_13_19
+    description: >
+      Per 10 Del. Admin. Code § 206-13.19 agents "must establish
+      procedures to prevent self-excluded persons from registering and
+      to block promotional materials." Combined with §13.14 (1yr / 5yr
+      / lifetime durations). Revoke facility on any active SE entry.
+    reads: [person.self_excluded_until]
+    mutates: [credit.facility]
+    carries: [DE_SELF_EXCLUDED]
+    cites: [de_dac_206]
+
+  - id: R-DE-008
+    name: de_single_account_per_agent
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.active_account_count_per_agent > 1
+    threshold_provenance: de_dac_206_13_8
+    description: >
+      Per 10 Del. Admin. Code § 206-13.8 "Players may maintain one
+      active account per agent if the system prevents simultaneous
+      multi-site access." Revoke on multi-account-per-agent detection.
+    reads: [person.active_account_count_per_agent]
+    mutates: [credit.facility]
+    carries: [DE_MULTIPLE_ACCOUNTS_PER_AGENT]
+    cites: [de_dac_206]
+
+  - id: R-DE-009
+    name: de_inter_agent_or_inter_player_transfer_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.transfer_to_other_patron == true
+       || drawdown.transfer_to_other_agent == true
+    threshold_provenance: de_dac_206_13_8
+    description: >
+      Per 10 Del. Admin. Code § 206-13.8 "Funds cannot transfer
+      between different agents' accounts or to other players." Block
+      any inter-agent or inter-player fund transfer.
+    reads: [drawdown.transfer_to_other_patron, drawdown.transfer_to_other_agent]
+    mutates: []
+    carries: [DE_INTER_TRANSFER_BLOCKED]
+    cites: [de_dac_206]
+
+  # ── Tier 1 — The credit-extension hard block (DE-specific, MATERIAL) ───
+
+  - id: R-DE-010
+    name: de_credit_extension_prohibited
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      facility.product_type == 'extended_credit'
+       || deposit.source in ['agent_credit', 'operator_credit', 'affiliate_credit']
+    threshold_provenance: de_dac_206_13_23_2
+    description: >
+      MATERIAL BUSINESS RULE — second state with explicit credit
+      prohibition (after PA §812a.7(b)). Per 10 Del. Admin. Code
+      § 206-13.23.2 "Credit cannot be extended to customers by a Video
+      Lottery Agent." Virtual Marker as a credit facility cannot
+      operate inside a DE Internet Lottery account in its standard
+      form. Same business response options as PA: (a) restructure as
+      non-credit deferred-debit, (b) restrict to non-iGaming use cases
+      in DE, or (c) operate as a B2B advisory tool only.
+    reads: [facility.product_type, deposit.source]
+    mutates: [credit.facility]
+    carries: [DE_CREDIT_PROHIBITED]
+    cites: [de_dac_206]
+
+  - id: R-DE-011
+    name: de_negative_balance_block
+    tier: 1
+    effect: block_drawdown
+    priority: 950
+    condition_dsl: |
+      facility.outstanding_balance + drawdown.amount > facility.current_limit
+    threshold_provenance: de_dac_206_13_23
+    description: >
+      Per 10 Del. Admin. Code § 206-13.23 account balances must update
+      after each game cycle and "negative balances are prohibited."
+      Block any wager that would push the account negative.
+    reads: [facility.outstanding_balance, facility.current_limit, drawdown.amount]
+    mutates: []
+    carries: [DE_NEGATIVE_BALANCE]
+    cites: [de_dac_206]
+
+  - id: R-DE-012
+    name: de_se_list_propagation_within_48h
+    tier: 2
+    effect: alert
+    priority: 800
+    condition_dsl: |
+      feature.hours_since_lottery_se_list_update > 48
+    threshold_provenance: de_dac_206_13_16
+    description: >
+      Per 10 Del. Admin. Code § 206-13.16 "Agents must update their
+      copies [of the SE list] within 48 hours." Alert if the local SE
+      list copy is more than 48 hours stale relative to the Lottery's
+      authoritative list — operator is out of compliance.
+    reads: [feature.hours_since_lottery_se_list_update]
+    mutates: []
+    carries: [DE_SE_LIST_STALE]
+    cites: [de_dac_206]
+
+  # ── Tier 2 — BSA / federal SAR (cited by §3.1.7) ───────────────────────
+
+  - id: R-DE-020
+    name: de_federal_sar_threshold
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      deposit.amount >= 10000
+       || feature.cash_transactions_24h_total >= 10000
+    threshold_provenance: de_dac_206_3_1_7
+    description: >
+      Per 10 Del. Admin. Code § 206-3.1.7 the MICS must address
+      "Currency transaction and suspicious activity reporting in
+      accordance with the Bank Secrecy Act 1970 (31 CFR 103)." BSA
+      CTR/SAR threshold is $10,000.
+    reads: [deposit.amount, feature.cash_transactions_24h_total]
+    mutates: []
+    carries: [DE_FED_SAR_THRESHOLD]
+    cites: [de_dac_206]
+
+  - id: R-DE-021
+    name: de_structuring_pattern
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      feature.deposits_sub_10k_count_7d >= 3
+    threshold_provenance: de_dac_206_3_1_7
+    description: >
+      Per 10 Del. Admin. Code § 206-3.1.7 BSA-grounded SAR detection.
+      Three or more deposits just under the $10K threshold within 7
+      days is the classic structuring pattern.
+    reads: [feature.deposits_sub_10k_count_7d]
+    mutates: []
+    carries: [DE_STRUCTURING_SUSPECT]
+    cites: [de_dac_206]
+
+  # ── Tier 2 — Inactive-account / dormancy (Title 29 §4826(c)(4)) ───────
+
+  - id: R-DE-030
+    name: de_inactive_account_dormancy
+    tier: 2
+    effect: freeze
+    priority: 500
+    condition_dsl: |
+      feature.days_since_last_patron_activity > 365
+    threshold_provenance: de_dac_206_13_27
+    description: >
+      Per 10 Del. Admin. Code § 206-13.26-27 inactive accounts must
+      follow Delaware Code Title 12 Chapter 11 abandonment procedures
+      with annual November reporting to the State Escheator. Threshold
+      of 365 days is operator policy aligned with annual reporting
+      cycle; the regulation itself defers exact dormancy threshold to
+      29 Del. C. § 4826(c)(4) (operator-defined inactivity period).
+    reads: [feature.days_since_last_patron_activity]
+    mutates: [credit.facility]
+    carries: [DE_DORMANT_365D]
+    cites: [de_dac_206]

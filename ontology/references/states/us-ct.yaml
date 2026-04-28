@@ -1,0 +1,50 @@
+references:
+
+  - id: ct_creg_12_865
+    source: ct_creg_12_865
+    title: >
+      Conn. Agencies Regs. §§ 12-865-1 to 12-865-34 — Online Casino
+      Gaming, Retail and Online Sports Wagering, Fantasy Contests,
+      Keno and Online Sale of Lottery Tickets
+    publisher: Connecticut Department of Consumer Protection — Gaming Division
+    jurisdiction: US-CT
+    parent_statute: Public Act 21-23 (CGS § 12-852 to 12-864)
+    effective: 2022-02-01
+    url: https://www.law.cornell.edu/regulations/connecticut/Regs-Conn-State-Agencies-SS-12-865-1
+    summary: >
+      CT's regulatory framework for online casino, online sports
+      wagering, fantasy contests, keno, online lottery. 34 sections
+      covering definitions, commissioner powers, general requirements,
+      licensing, account management, identity verification, NIST
+      digital identity, internet game approval, geolocation, voluntary
+      self-exclusion (with 4-hour daily-sync SLA), problem gambling,
+      policies and procedures, advertising, consumer disclosure,
+      data privacy, cybersecurity.
+    sections_cited:
+      - 3(c)(1)  — cheating/collusion/ML notification (24h)
+      - 3(c)(2)  — identity-misrepresentation notification (24h)
+      - 3(c)(7)  — state/federal law violation notification
+      - 3(d)     — federal SAR/W2-G compliance
+      - 3(e)     — proxy/agent wagering prohibition
+      - 3(f)-(g) — prohibited-patron suspension + new-account block
+      - 3(q)     — VPN/proxy/spoofing/improper-location suspension
+      - 11(a)    — single account per platform
+      - 11(c)(3) — multi-source identity verification
+      - 11(c)(5) — verify legal age + not on SE list
+      - 11(h)    — no patron-to-patron transfers
+      - 11(i)    — adjustments over $500 require supervisory pre-auth
+      - 11(t)    — self-imposed limit framework (deposit/wager/time)
+      - 11(t)(2) — operator limits override self limits
+      - 11(t)(3) — limit decreases require 24h notice
+      - 11(u)    — 30-min session-time popup
+      - 11(w)(4)(A)-(C) — auto-suspend triggers (illegal/negative/T&C)
+      - 11(x)(1)-(2) — suspended-account restrictions
+      - 23(e)    — SE durations (1yr / 5yr / lifetime)
+      - 23(h)    — 4-hour daily SE-list sync SLA
+      - 23(l)    — winnings forfeit on SE list match
+      - 23(m)    — pending wager cancellation on self-exclusion
+      - 27(d)(4) — anti-structuring procedure requirement
+      - 27(d)(15) — anti-bot/algorithm procedure requirement
+      - 27(d)(16) — patron credit policy requirement
+      - 30(b)(3) — T&C: Connecticut-only physical location + bot ban
+      - 30(d)(13) — federal-offense notice for out-of-state use

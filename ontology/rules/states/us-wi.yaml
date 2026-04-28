@@ -1,0 +1,875 @@
+# =====================================================================
+# Wisconsin — Rules engine YAML
+# Jurisdiction: US-WI  (NO statewide commercial sports wagering law;
+#                       Class III tribal-state-compact authority only)
+# Primary sources:
+#   - Oneida Nation Third Amendment to 1991 Tribal-State Gaming
+#     Compact (federally approved by Secretary of Interior
+#     August 20, 2021; published in Federal Register 2021-17858) —
+#     first WI event-wagering compact amendment
+#   - Ho-Chunk Nation Fourth Amendment to 1992 Tribal-State Gaming
+#     Compact (federally deemed approved January 8, 2025; 25-year
+#     term) — most recent + most comprehensive WI Class III
+#     compact restating event-wagering framework
+#   - St. Croix Chippewa Indians of Wisconsin Third Amendment
+#     (federally approved April 25, 2022) — second WI tribe to
+#     adopt event-wagering compact framework
+#   - Wis. Const. Art. IV § 24 (state gambling authority)
+#   - Wis. Stat. Chapter 569 (Indian Gaming, §§ 569.01-569.05)
+#   - Federal Indian Gaming Regulatory Act (IGRA, 25 U.S.C. § 2701
+#     et seq.)
+#   - Federal NIGC regulations (25 C.F.R. § 542 — MICS), explicitly
+#     incorporated via Ho-Chunk Section XXXIX(A) "meet or exceed"
+# Authority: Wisconsin Department of Administration (DOA) - Division
+#   of Gaming negotiates compacts with the 11 federally-recognized
+#   WI gaming tribes; each Tribe's Gaming Commission regulates ON
+#   Indian Lands.
+# Live operations: Oneida Casino (Green Bay) was first WI sportsbook
+#   live November 2021.  As of April 2026, multiple WI tribes have
+#   amended compacts authorizing event wagering: Oneida (2021), St.
+#   Croix Chippewa (2022), Ho-Chunk (2025), with additional WI
+#   tribes (Forest County Potawatomi, Lac du Flambeau, Stockbridge-
+#   Munsee, Menominee, Lac Courte Oreilles, Bad River, Red Cliff,
+#   Sokaogon/Mole Lake) operating Class III gaming.
+# Raw text reproduced under: ontology/regulations/us-wi/raw/
+# Notes:
+#   - WI TRIBAL-COMPACT-ONLY model — NO statewide commercial sports
+#     wagering law (joins NM/ND).  WI Const. Art. IV § 24 is
+#     restrictive; tribal-state Class III compact is the ONLY
+#     pathway.
+#   - WI EVENT WAGERING DEFINITION (Ho-Chunk Section IV(A.15)):
+#     "accepting wagers on the outcomes of, and occurrences within,
+#     sports and non-sports games, competitions, and matches, but
+#     shall not include pari-mutuel wagering on horse, harness, and
+#     dog-racing events."  UNIQUE explicit pari-mutuel exclusion.
+#   - WI EXPLICIT OPERATOR-CREDIT PROHIBITION (Ho-Chunk Section
+#     V(D)): "no person shall be extended credit or receive an
+#     advance of funds for gaming by any Nation gaming facility,
+#     nor shall the Nation permit any other person to offer such
+#     credit or advance for a fee."  Joins PA/DE/TN/VA/MA/ME/NC/VT/
+#     AR/MT/SD/ND = 13th state in explicit-credit-prohibition
+#     cluster.
+#   - WI EXPLICIT BANK CARD / CREDIT CARD ACCEPTANCE PERMITTED for
+#     transactions "in the same manner as would normally be
+#     permitted at any retail business within the state" (Ho-Chunk
+#     Section V(D)).  Joins AZ/MD/WY/ND = 5th state explicitly
+#     permitting credit-card funding.
+#   - WI WAGERING ACCOUNT DEFINITION (Ho-Chunk Section III(M))
+#     UNIQUE: explicitly distinguishes loyalty/reward credits
+#     (NOT a Wagering Account even if redeemable for cash) from
+#     wagering credits.  Wagering Accounts permitted only if NOT
+#     extending credit / advancing funds.
+#   - WI EVENT WAGERS via remote device must be from MICS-permitted
+#     LOCATIONS (Oneida XVIII(A) / Ho-Chunk XIX(B)) AND on MICS-
+#     permitted EVENTS (Oneida XVIII(B) / Ho-Chunk XIX(C)).
+#     Default location scope = Tribal lands per Section III(G);
+#     subject to MFN ratchet.
+#   - WI INTEGRITY PROVIDER MANDATE (Ho-Chunk Section XIX(D))
+#     UNIQUE: Nation MUST engage Department-approved third-party
+#     integrity provider whose scope covers "potential fraud,
+#     improper manipulation, misuse of insider information, and
+#     other improper conduct regarding events."
+#   - WI PUBLIC MICS MANDATE (Ho-Chunk Section XIX(A)) UNIQUE:
+#     "All minimum internal controls governing event wagering
+#     shall be considered non-confidential documents that are
+#     available to the public."  Rules of play must be publicly
+#     posted + available to players on request.  Contrast with
+#     ND/NM where MICS confidentiality default applies.
+#   - WI INTOXICANT + CONTROLLED-SUBSTANCE PLAY PROHIBITION (Ho-
+#     Chunk Section V(C)) UNIQUE: covers visibly under-influence
+#     of "intoxicant, controlled substance, controlled substance
+#     analog, or any combination thereof" — broader than LA's
+#     intoxicated-only.
+#   - WI MOST-FAVORED-TRIBE RATCHET (Ho-Chunk Section XIX(E) /
+#     Oneida Section XVIII(C-G)) — 5 enumerated triggers (state
+#     legalizes new permitted events, broader-location remote
+#     wagering, another-tribe compact with broader events, another-
+#     tribe compact with more favorable terms, different procedure
+#     for adding events).  More granular than ND § 3.5 most-
+#     favored-tribe.
+#   - WI 10-BUSINESS-DAY State→Nation notice + copy of any other-
+#     tribe compact/MICS addressing event-wagering terms (Ho-Chunk
+#     Section XIX(F) / Oneida Section XVIII(H)).
+#   - WI 14-CALENDAR-DAY MONTHLY tribal revenue reporting (Ho-
+#     Chunk Section XXXVIII(B) / Oneida Section XXXVI(B)) covers
+#     daily table-game revenue + daily event-wagering revenue
+#     (wagers received - voids - payouts; total write less
+#     payouts).
+#   - WI DATA COLLECTION SYSTEM (DCS) reporting also 14 calendar
+#     days post month-end (Ho-Chunk Section XXXVIII(A)).
+#   - WI MICS AMENDMENT BIFURCATION (Ho-Chunk Section XXXIX(C)):
+#     non-event-wagering MICS amendments use 30-day objection
+#     window + 30-day meet + 20-day arbitration trigger; event-
+#     wagering MICS amendments require MUTUAL AGREEMENT only
+#     (30-day good-faith negotiation).
+#   - WI UNIQUE: State has NO obligation to negotiate proposed
+#     event-wagering MICS amendments governing events occurring
+#     in Wisconsin OR involving Wisconsin teams that do NOT occur
+#     on tribal lands (Ho-Chunk Section XXXIX(C.2)) — UNIQUE WI-
+#     event/WI-team carve-out.
+#   - WI ARBITRATION (Ho-Chunk Section XXXIX(C.3)): in Madison WI;
+#     3-arbitrator panel selected 1-1-1; arbitrators must be CPAs
+#     with casino auditing or substantial casino-internal-controls
+#     experience; AAA rules; 30-day decision SLA.
+#   - WI 25-YEAR COMPACT TERM (Ho-Chunk Section XXVII Fourth
+#     Amendment) — UNIQUE LONGEST term in dataset (vs ND 10+10).
+#   - WI DISASTER RELIEF (Ho-Chunk Section XXXV(E)) UNIQUE:
+#     14-consecutive-day closure of 50%+ Class III EGDs triggers
+#     Annual Payment reduction by % decrease in Net Win.
+#     Pandemic-aware: voluntary reduction in response to public
+#     health emergency deemed a disaster.  60-day post-fiscal-
+#     year-end Annual Payment SLA.
+#   - WI $100K GAMING-RELATED CONTRACTOR CERTIFICATE THRESHOLD
+#     (Ho-Chunk Section VII(B/C)) UNIQUE: raised 10x from prior
+#     $10K threshold.
+#   - WI ANNUAL AUDIT per Tribal Fiscal Year (July 1 - June 30)
+#     using AICPA "Gaming Audit and Accounting Guide" (Ho-Chunk
+#     Section XII).
+#   - WI BACKGROUND RESTRICTIONS ADD "THEFT" to fraud category
+#     (Ho-Chunk Section IX(A.1.c)).
+#   - WI WISCONSIN SPS BUILDING/SAFETY CODES adopted: SPS 314 (Fire
+#     Prevention), 316 (Electrical), 328 (Smoke/CO Detectors), 366
+#     (Existing Buildings), 377 (Theatres/Assembly Halls), 381-387
+#     (Plumbing) (Ho-Chunk Section XIV(A)).
+#   - WI HO-CHUNK GAMING LOCATIONS: 1 Gaming Facility per Jackson/
+#     Sauk/Wood/Rock counties + 5 Ancillary Facilities (Ho-Chunk
+#     Section XXVIII).
+#   - WI NIGC MICS "MEET OR EXCEED" MANDATE (Ho-Chunk Section
+#     XXXIX(A)) — joins NM/ND in explicit federal MICS
+#     incorporation.
+#   - WI NO statewide minimum-age statute for event wagering
+#     (delegated to Tribal MICS); WI generally requires 21 for
+#     casino/gaming activity per tribal practice (Ho-Chunk Casino
+#     21+, Oneida Casino 21+); compact text silent on age.
+#   - WI NO statewide self-exclusion program.
+#   - WI NO advertising chapter in compact.
+#   - WI NO geofence specifics in compact (delegated to Tribal
+#     MICS + § XIX(B) "permitted locations" reference).
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-WI]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-WI-001
+    name: wi_event_wagers_remote_device_must_be_from_mics_permitted_location
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Ho-Chunk Section XIX(B) (also Oneida Third Amendment Section
+      XVIII(A)) provides "Event wagers placed using remote
+      wagering devices shall be placed only from locations
+      permitted by the Nation's minimum internal control standards
+      governing event wagering."  Default location scope is Tribal
+      lands per Section III(G), subject to most-favored-tribe
+      ratchet expansion.
+    cites: ["WI-Compact-HoChunk-2025-Sec-XIX(B)", "WI-Compact-Oneida-2021-Sec-XVIII(A)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XIX(B) + Oneida 2021 Compact Section XVIII(A) — remote-device locations restricted to Tribe MICS"
+    condition_dsl: |
+      feature.location_compliant_with_tribal_mics_permitted_locations == false
+    reads: [feature.location_compliant_with_tribal_mics_permitted_locations]
+    mutates: []
+
+  - id: R-WI-002
+    name: wi_event_wagers_must_be_on_mics_permitted_events
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Ho-Chunk Section XIX(C) (also Oneida Section XVIII(B))
+      provides "Event wagers shall be placed only on permitted
+      events as set forth in the Nation's minimum internal control
+      standards governing event wagering."
+    cites: ["WI-Compact-HoChunk-2025-Sec-XIX(C)", "WI-Compact-Oneida-2021-Sec-XVIII(B)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XIX(C) + Oneida 2021 Compact Section XVIII(B)"
+    condition_dsl: |
+      feature.event_in_tribal_mics_permitted_events_list == false
+    reads: [feature.event_in_tribal_mics_permitted_events_list]
+    mutates: []
+
+  - id: R-WI-003
+    name: wi_remote_device_bettor_must_be_within_wisconsin_tribal_lands
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Oneida Third Amendment Section XVIII(D) establishes the
+      default geographic scope for remote-device event wagering as
+      Tribal lands per Section III(G): until and unless Wisconsin
+      legalizes broader-location remote wagering (or another WI
+      Indian Tribe's compact adds it via the most-favored-tribe
+      ratchet), event wagers via remote wagering device may only
+      be placed by a customer "located within Tribal lands" of
+      the Nation.  Bettors physically outside WI Tribal lands
+      cannot place a remote-device event wager.
+    cites: ["WI-Compact-Oneida-2021-Sec-XVIII(D)", "WI-Compact-HoChunk-2025-Sec-XIX(E)(2)"]
+    threshold_provenance: "WI Oneida 2021 Compact Section XVIII(D) + Ho-Chunk 2025 Section XIX(E)(2) — Tribal-lands default geographic scope until State expansion"
+    condition_dsl: |
+      feature.bettor_within_wisconsin_tribal_lands == false
+    reads: [feature.bettor_within_wisconsin_tribal_lands]
+    mutates: []
+
+  - id: R-WI-004
+    name: wi_no_operator_credit_extension
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Ho-Chunk Fourth Amendment Section V(D) provides "no person
+      shall be extended credit or receive an advance of funds for
+      gaming by any Nation gaming facility, nor shall the Nation
+      permit any other person to offer such credit or advance for
+      a fee."  Joins PA/DE/TN/VA/MA/ME/NC/VT/AR/MT/SD/ND = 13th
+      state in explicit-credit-prohibition cluster.
+    cites: ["WI-Compact-HoChunk-2025-Sec-V(D)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section V(D) — explicit operator + 3rd-party-fee credit prohibition"
+    condition_dsl: |
+      drawdown.funding_source == 'operator_credit'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-WI-005
+    name: wi_no_third_party_credit_advance_for_fee
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Ho-Chunk Fourth Amendment Section V(D) extends the credit
+      prohibition: "nor shall the Nation permit any other person
+      to offer such credit or advance for a fee."  Distinct from
+      the bank-card / credit-card transaction carve-out (which is
+      explicitly permitted at retail-business-equivalent terms).
+    cites: ["WI-Compact-HoChunk-2025-Sec-V(D)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section V(D) — third-party-credit-for-fee prohibition"
+    condition_dsl: |
+      drawdown.funding_source == 'third_party_credit_for_fee'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-WI-006
+    name: wi_bank_card_or_credit_card_acceptance_permitted_at_retail_terms
+    tier: 1
+    effect: alert
+    priority: 80
+    description: >
+      Ho-Chunk Fourth Amendment Section V(D) carves out: "This
+      subsection shall not restrict the right of the Nation to
+      install third-party automated teller machines or accept
+      bank card or credit card transactions in the same manner as
+      would normally be permitted at any retail business within
+      the state."  Joins AZ/MD/WY/ND = 5th state explicitly
+      permitting credit-card funding (subject to retail-equivalent
+      conditions).  Operators must implement card-acceptance per
+      retail-equivalent terms.
+    cites: ["WI-Compact-HoChunk-2025-Sec-V(D)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section V(D) — bank/credit card transactions permitted at retail-business-equivalent terms"
+    condition_dsl: |
+      feature.bank_card_acceptance_at_retail_equivalent_terms == false
+    reads: [feature.bank_card_acceptance_at_retail_equivalent_terms]
+    mutates: []
+
+  - id: R-WI-007
+    name: wi_wagering_account_must_not_extend_credit_or_advance_funds
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Ho-Chunk Fourth Amendment Section V(D) provides "This
+      subsection shall not prohibit the use of Wagering Accounts
+      pursuant to the terms of this Compact or the Nation's
+      minimum internal control standards, where such Wagering
+      Accounts do not extend credit or advance funds to the
+      account holder."  A Wagering Account that extends credit
+      breaches the credit-prohibition by definition.
+    cites: ["WI-Compact-HoChunk-2025-Sec-V(D)", "WI-Compact-HoChunk-2025-Sec-III(M)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section V(D) + III(M) Wagering Account definition"
+    condition_dsl: |
+      feature.wagering_account_extends_credit_or_advances_funds == true
+    reads: [feature.wagering_account_extends_credit_or_advances_funds]
+    mutates: []
+
+  - id: R-WI-008
+    name: wi_no_play_by_visibly_intoxicated_or_under_controlled_substance
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Ho-Chunk Fourth Amendment Section V(C) provides "No person
+      who is visibly under the influence of an intoxicant, a
+      controlled substance, a controlled substance analog, or any
+      combination thereof, shall be permitted to play any game
+      authorized by this Compact."  UNIQUE controlled-substance-
+      broader-than-alcohol provision (LA covers alcohol-only).
+    cites: ["WI-Compact-HoChunk-2025-Sec-V(C)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section V(C) — UNIQUE controlled-substance + analog broader-than-alcohol play prohibition"
+    condition_dsl: |
+      person.is_visibly_intoxicated_or_under_controlled_substance == true
+    reads: [person.is_visibly_intoxicated_or_under_controlled_substance]
+    mutates: []
+
+  - id: R-WI-009
+    name: wi_no_pari_mutuel_horse_harness_dog_event_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Ho-Chunk Fourth Amendment Section IV(A.15) defines "Event
+      Wagering" as "accepting wagers on the outcomes of, and
+      occurrences within, sports and non-sports games,
+      competitions, and matches, but shall not include pari-
+      mutuel wagering on horse, harness, and dog-racing events."
+      UNIQUE explicit pari-mutuel exclusion in event-wagering
+      definition.  Joins SD horse/dog ban but with broader
+      harness-racing addition.
+    cites: ["WI-Compact-HoChunk-2025-Sec-IV(A.15)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section IV(A.15) — pari-mutuel horse/harness/dog excluded from Event Wagering"
+    condition_dsl: |
+      drawdown.event_category == 'pari_mutuel_horse_harness_dog'
+    reads: [drawdown.event_category]
+    mutates: []
+
+  - id: R-WI-010
+    name: wi_integrity_provider_must_be_dept_approved
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Ho-Chunk Fourth Amendment Section XIX(D) provides "The
+      Nation shall engage the services of an integrity provider
+      approved by the Department, which approval shall not be
+      unreasonably withheld."  Integrity provider scope:
+      "potential fraud, improper manipulation, misuse of insider
+      information, and other improper conduct regarding events."
+      UNIQUE explicit Department-approved integrity-provider
+      mandate (vs NC's 72hr discovery SLA, MS's 12hr bidirectional
+      alert SLA).
+    cites: ["WI-Compact-HoChunk-2025-Sec-XIX(D)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XIX(D) — UNIQUE explicit Dept-approved integrity-provider mandate"
+    condition_dsl: |
+      feature.integrity_provider_dept_approved == false
+    reads: [feature.integrity_provider_dept_approved]
+    mutates: []
+
+  - id: R-WI-011
+    name: wi_event_wagering_mics_must_be_publicly_available
+    tier: 1
+    effect: require_review
+    priority: 88
+    description: >
+      Ho-Chunk Fourth Amendment Section XIX(A) provides "All
+      minimum internal controls governing event wagering shall be
+      considered non-confidential documents that are available to
+      the public."  Rules of play for event wagering "shall be
+      publicly posted and a copy shall be made readily available
+      to players upon request."  UNIQUE public-MICS mandate among
+      tribal-compact states (vs NM/ND default MICS confidentiality).
+    cites: ["WI-Compact-HoChunk-2025-Sec-XIX(A)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XIX(A) — UNIQUE public-MICS mandate + publicly-posted rules of play"
+    condition_dsl: |
+      feature.event_wagering_mics_publicly_available == false
+    reads: [feature.event_wagering_mics_publicly_available]
+    mutates: []
+
+  - id: R-WI-012
+    name: wi_no_under_18_employment_in_class_iii_gaming
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      WI tribal-state compacts (per WI Const. Art. IV § 24 +
+      Ho-Chunk Section IX criminal/background restrictions
+      framework) and federal IGRA + NIGC MICS (25 C.F.R. § 542)
+      collectively prohibit hiring of persons under 18 for Class
+      III gaming functions.  Sports wagering is Class III under
+      IGRA.
+    cites: ["WI-Compact-HoChunk-2025-Sec-IX", "Federal-IGRA-25-USC-2710", "NIGC-MICS-25-CFR-542"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section IX criminal/background restrictions + Federal IGRA + NIGC MICS"
+    condition_dsl: |
+      person.age < 18
+    reads: [person.age]
+    mutates: []
+
+  - id: R-WI-013
+    name: wi_disqualifying_offense_includes_theft_alongside_fraud
+    tier: 1
+    effect: revoke
+    priority: 88
+    description: >
+      Ho-Chunk Fourth Amendment Section IX(A.1.c) amends the
+      criminal/background restrictions to add "theft" alongside
+      "fraud" as a disqualifying offense category for hiring in
+      Class III gaming functions.  Persons with theft conviction
+      cannot be hired for sports-wagering operations.
+    cites: ["WI-Compact-HoChunk-2025-Sec-IX(A.1.c)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section IX(A.1.c) — theft added to fraud disqualifying-offense category"
+    condition_dsl: |
+      person.has_disqualifying_theft_or_fraud_conviction == true
+    reads: [person.has_disqualifying_theft_or_fraud_conviction]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Enforcement / SLA / framework rules
+  # -------------------------------------------------------------------
+
+  - id: R-WI-030
+    name: wi_most_favored_tribe_ratchet_for_event_wagering_terms
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Ho-Chunk Fourth Amendment Section XIX(E) (also Oneida Third
+      Amendment Section XVIII(C-G)) establishes a 5-trigger most-
+      favored-tribe ratchet: (1) State legalizes new permitted
+      events; (2) State legalizes broader-location remote
+      wagering; (3) State signs another tribe's compact with
+      broader permitted events; (4) State signs another tribe's
+      compact with more favorable remote-wagering terms (incl.
+      permitted locations); (5) State agrees to a different
+      procedure for adding permitted events.  Upon any trigger,
+      the Nation's MICS are deemed to include the more-favorable
+      terms upon written notice to the State.  More granular than
+      ND § 3.5 most-favored-tribe.  Operators must monitor other
+      WI tribes' compact terms and update internal compliance
+      configuration accordingly.
+    cites: ["WI-Compact-HoChunk-2025-Sec-XIX(E)", "WI-Compact-Oneida-2021-Sec-XVIII(C)", "WI-Compact-Oneida-2021-Sec-XVIII(D)", "WI-Compact-Oneida-2021-Sec-XVIII(E)", "WI-Compact-Oneida-2021-Sec-XVIII(F)", "WI-Compact-Oneida-2021-Sec-XVIII(G)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XIX(E) + Oneida 2021 Compact Section XVIII(C-G) — 5-trigger MFN ratchet"
+    condition_dsl: |
+      feature.other_wi_tribe_more_favorable_terms_unmonitored == true
+    reads: [feature.other_wi_tribe_more_favorable_terms_unmonitored]
+    mutates: []
+
+  - id: R-WI-031
+    name: wi_state_to_nation_10_business_day_other_tribe_terms_notice
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ho-Chunk Fourth Amendment Section XIX(F) (also Oneida Third
+      Amendment Section XVIII(H)) provides "Promptly, but no
+      later than ten (10) business days after entering a Tribal-
+      State compact or compact amendment with another Wisconsin
+      Indian Tribe ... which address permitted events for event
+      wagering and/or permitted locations for remote wagering
+      and/or procedures for adding permitted events, the State
+      shall provide written notice to the Nation together with a
+      copy."  10-BD State→Tribe notice cadence on other-tribe
+      compact updates.
+    cites: ["WI-Compact-HoChunk-2025-Sec-XIX(F)", "WI-Compact-Oneida-2021-Sec-XVIII(H)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Section XIX(F) + Oneida 2021 Section XVIII(H) — 10-BD State→Tribe other-tribe-terms notice"
+    condition_dsl: |
+      feature.state_to_nation_other_tribe_terms_notice_overdue_business_days > 10
+    reads: [feature.state_to_nation_other_tribe_terms_notice_overdue_business_days]
+    mutates: []
+
+  - id: R-WI-032
+    name: wi_monthly_tribal_revenue_reporting_within_14_calendar_days
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ho-Chunk Fourth Amendment Section XXXVIII(B) (also Oneida
+      Third Amendment Section XXXVI(B)) provides "The Nation
+      shall submit the following to the Department on a monthly
+      basis, in an electronic format ... not later than fourteen
+      (14) days after the conclusion of each calendar month: 1.
+      Daily revenue information for table games ...; and 2. Daily
+      revenue information for event wagering: the total amount of
+      all wagers received less voided or canceled wagers and
+      amounts paid out for winning wagers and the total amount of
+      the write on events or games ... less gaming payouts."
+    cites: ["WI-Compact-HoChunk-2025-Sec-XXXVIII(B)", "WI-Compact-Oneida-2021-Sec-XXXVI(B)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Section XXXVIII(B) + Oneida 2021 Section XXXVI(B) — 14-CD monthly tribal revenue reporting"
+    condition_dsl: |
+      feature.monthly_tribal_revenue_report_overdue_days > 14
+    reads: [feature.monthly_tribal_revenue_report_overdue_days]
+    mutates: []
+
+  - id: R-WI-033
+    name: wi_data_collection_system_dcs_reporting_within_14_calendar_days
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ho-Chunk Fourth Amendment Section XXXVIII(A) provides "On
+      or before fourteen (14) days after the conclusion of each
+      calendar month, the Nation shall report information for all
+      forms of Class III gaming to the Data Collection System
+      ('DCS') maintained by the State, utilizing the hardware,
+      software and reporting formats mutually agreed to by the
+      State and the Nation."  Distinct from §XXXVIII(B) revenue
+      report; DCS is the State's electronic monitoring system.
+    cites: ["WI-Compact-HoChunk-2025-Sec-XXXVIII(A)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XXXVIII(A) — 14-CD DCS reporting"
+    condition_dsl: |
+      feature.dcs_monthly_report_overdue_days > 14
+    reads: [feature.dcs_monthly_report_overdue_days]
+    mutates: []
+
+  - id: R-WI-034
+    name: wi_non_event_wagering_mics_amendment_30_day_objection_window
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      Ho-Chunk Fourth Amendment Section XXXIX(C.1) provides "For
+      amendments to MICS not directly related to event wagering
+      or remote wagering, the Party proposing the amendment shall
+      submit a copy to the receiving Party.  Within thirty (30)
+      days of receipt of such amendment, the receiving Party
+      shall submit any objection it may have ... All objections
+      must be based on the amendment not adequately ensuring: a.
+      the fairness of the playing of the game; b. that revenue
+      generated ... is adequately counted ... in accordance with
+      Generally Accepted Accounting Principles for casinos; c. a
+      system of internal controls consistent with industry
+      standards and practices; and d. that the MICS are not
+      clearly contrary to the law."  30-day objection window.
+    cites: ["WI-Compact-HoChunk-2025-Sec-XXXIX(C.1)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XXXIX(C.1) — 30-day non-event-wagering MICS amendment objection window"
+    condition_dsl: |
+      feature.non_event_mics_amendment_objection_overdue_days > 30
+    reads: [feature.non_event_mics_amendment_objection_overdue_days]
+    mutates: []
+
+  - id: R-WI-035
+    name: wi_event_wagering_mics_amendment_requires_mutual_agreement_30_day_negotiation
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      Ho-Chunk Fourth Amendment Section XXXIX(C.2) provides
+      "Amendments to MICS directly related to event wagering or
+      remote wagering shall be made only by mutual agreement of
+      the Parties.  The Party proposing the amendment shall
+      submit a copy to the receiving Party.  The Parties shall
+      enter into good faith negotiations regarding such proposed
+      amendments within thirty (30) days of the receiving Party's
+      receipt of the proposed amendments."  Event-wagering MICS
+      amendments cannot be unilateral; require mutual agreement
+      with 30-day good-faith negotiation trigger.
+    cites: ["WI-Compact-HoChunk-2025-Sec-XXXIX(C.2)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XXXIX(C.2) — event-wagering MICS amendment mutual-agreement + 30-day good-faith negotiation"
+    condition_dsl: |
+      feature.event_wagering_mics_amendment_negotiation_overdue_days > 30
+    reads: [feature.event_wagering_mics_amendment_negotiation_overdue_days]
+    mutates: []
+
+  - id: R-WI-036
+    name: wi_state_no_obligation_to_negotiate_wisconsin_event_or_team_outside_tribal_lands
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      Ho-Chunk Fourth Amendment Section XXXIX(C.2) UNIQUE carve-
+      out: "the State shall have no obligation to negotiate
+      regarding proposed amendments to MICS governing events
+      occurring in Wisconsin or involving Wisconsin teams that do
+      not occur on land owned by the Tribe or held in trust for
+      the Nation by the federal government."  UNIQUE WI-event /
+      WI-team off-tribal-lands non-negotiation carve-out — no
+      analog in NM/ND tribal-compact framework.  Operators
+      proposing event-wagering MICS amendments covering
+      Wisconsin-based events or Wisconsin teams off-tribal-lands
+      cannot expect mandatory State negotiation.
+    cites: ["WI-Compact-HoChunk-2025-Sec-XXXIX(C.2)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XXXIX(C.2) — UNIQUE WI-event/WI-team off-tribal-lands non-negotiation carve-out"
+    condition_dsl: |
+      feature.proposed_amendment_covers_wi_event_or_wi_team_off_tribal_lands == true
+    reads: [feature.proposed_amendment_covers_wi_event_or_wi_team_off_tribal_lands]
+    mutates: []
+
+  - id: R-WI-037
+    name: wi_arbitration_in_madison_30_day_decision_sla
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      Ho-Chunk Fourth Amendment Section XXXIX(C.3) provides
+      arbitration "shall be conducted in Madison, Wisconsin at a
+      location approved by the arbitrator.  The arbitration shall
+      be conducted by a single arbitrator.  Each Party shall
+      select one arbitrator, and the two arbitrators shall select
+      a third neutral arbitrator who shall conduct the
+      arbitration.  The arbitrators ... shall be certified public
+      accountants with casino auditing experience or substantial
+      experience in preparing casino internal controls.  The
+      arbitrator shall conduct the arbitration in accordance with
+      the arbitration rules of the American Arbitration
+      Association ... The arbitrator shall render a written
+      decision within thirty (30) days from the conclusion of the
+      arbitration hearing."
+    cites: ["WI-Compact-HoChunk-2025-Sec-XXXIX(C.3)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XXXIX(C.3) — Madison-WI venue + 3-CPA panel + AAA rules + 30-day decision SLA"
+    condition_dsl: |
+      feature.arbitration_decision_overdue_days > 30
+    reads: [feature.arbitration_decision_overdue_days]
+    mutates: []
+
+  - id: R-WI-038
+    name: wi_annual_audit_per_tribal_fiscal_year_aicpa_gaming_audit_guide
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ho-Chunk Fourth Amendment Section XII (audits) provides
+      that the annual audit shall be conducted per Tribal Fiscal
+      Year (defined Section III(J) as July 1 - June 30 or
+      mutually agreed period) using the AICPA "Gaming Audit and
+      Accounting Guide" (replacing older "Accounting and Audit
+      Guide -- Casinos").
+    cites: ["WI-Compact-HoChunk-2025-Sec-XII", "WI-Compact-HoChunk-2025-Sec-III(J)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XII + III(J) — Tribal Fiscal Year audit + AICPA Gaming Audit and Accounting Guide"
+    condition_dsl: |
+      feature.annual_audit_using_aicpa_gaming_guide_compliant == false
+    reads: [feature.annual_audit_using_aicpa_gaming_guide_compliant]
+    mutates: []
+
+  - id: R-WI-039
+    name: wi_gaming_related_contractor_certificate_threshold_100k
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ho-Chunk Fourth Amendment Section VII(B) and (C) raise the
+      gaming-related-contractor State certificate threshold from
+      $10,000 to $100,000 (10x raise).  UNIQUE elevated threshold
+      among WI tribal compacts.  Below $100,000 contracts do not
+      trigger State certification requirement.
+    cites: ["WI-Compact-HoChunk-2025-Sec-VII(B)", "WI-Compact-HoChunk-2025-Sec-VII(C)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section VII(B/C) — UNIQUE $100K gaming-related-contractor certificate threshold (10x raise)"
+    condition_dsl: |
+      feature.gaming_related_contractor_above_100k_uncertified == true
+    reads: [feature.gaming_related_contractor_above_100k_uncertified]
+    mutates: []
+
+  - id: R-WI-040
+    name: wi_event_wagering_goods_or_services_contracts_require_certificate
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ho-Chunk Fourth Amendment Section VII(A.7) provides
+      "Contracts for event wagering goods or services, including
+      but not limited to event wagering systems, event wagering
+      risk management services, betting line services, integrity
+      providers, and hardware and software used for purposes of
+      placing event wagers" require State gaming-related-
+      contractor certificate (subject to $100K threshold).
+    cites: ["WI-Compact-HoChunk-2025-Sec-VII(A.7)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section VII(A.7) — event-wagering goods/services contractor certificate"
+    condition_dsl: |
+      feature.event_wagering_goods_services_contractor_uncertified == true
+    reads: [feature.event_wagering_goods_services_contractor_uncertified]
+    mutates: []
+
+  - id: R-WI-041
+    name: wi_geolocation_or_geofencing_services_contracts_require_certificate
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ho-Chunk Fourth Amendment Section VII(A.8) provides
+      "Contracts for geolocation, geo-tracking, or geofencing
+      services for purposes of tracking the location of customers
+      using remote wagering devices" require State gaming-
+      related-contractor certificate (subject to $100K threshold).
+    cites: ["WI-Compact-HoChunk-2025-Sec-VII(A.8)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section VII(A.8) — geolocation/geo-tracking/geofencing contractor certificate"
+    condition_dsl: |
+      feature.geolocation_or_geofencing_contractor_uncertified == true
+    reads: [feature.geolocation_or_geofencing_contractor_uncertified]
+    mutates: []
+
+  - id: R-WI-042
+    name: wi_nigc_mics_meet_or_exceed_mandate
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Ho-Chunk Fourth Amendment Section XXXIX(A) provides "The
+      Nation shall at all times maintain minimum internal control
+      standards ('MICS') that, at a minimum, cover all subjects
+      addressed in the MICS established by the National Indian
+      Gaming Commission ('NIGC') and meet or exceed the
+      requirements set forth in the NIGC MICS."  Joins NM/ND in
+      explicit federal MICS incorporation (25 C.F.R. § 542).
+    cites: ["WI-Compact-HoChunk-2025-Sec-XXXIX(A)", "NIGC-MICS-25-CFR-542"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XXXIX(A) — NIGC MICS meet-or-exceed mandate"
+    condition_dsl: |
+      feature.tribal_mics_meets_or_exceeds_nigc_mics == false
+    reads: [feature.tribal_mics_meets_or_exceeds_nigc_mics]
+    mutates: []
+
+  - id: R-WI-043
+    name: wi_rules_of_play_must_meet_or_exceed_industry_standards
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Ho-Chunk Fourth Amendment Section XXXIX(B) provides "As a
+      component of its MICS, the Nation shall at all times
+      maintain rules of play governing all Class III games
+      offered at its facilities.  The rules of play shall ensure
+      the fairness of play of each game and shall meet or exceed
+      industry standards and practices."
+    cites: ["WI-Compact-HoChunk-2025-Sec-XXXIX(B)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XXXIX(B) — rules-of-play meet-or-exceed industry standards"
+    condition_dsl: |
+      feature.tribal_rules_of_play_meets_or_exceeds_industry_standards == false
+    reads: [feature.tribal_rules_of_play_meets_or_exceeds_industry_standards]
+    mutates: []
+
+  - id: R-WI-044
+    name: wi_25_year_compact_term
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      Ho-Chunk Fourth Amendment Section XXVII (renumbered) Subsection
+      A provides "The Compact shall have a term of 25 years from
+      the date of notification of approval of the Fourth
+      Amendment to the Compact as published in the Federal
+      Register pursuant to 25 U.S.C. 2710(d)(8)(D)."  UNIQUE
+      LONGEST compact term in dataset (vs ND 10+10).  Operators
+      should configure long-horizon compliance roadmaps to align
+      with 25-year extension cadence.
+    cites: ["WI-Compact-HoChunk-2025-Sec-XXVII(A)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XXVII(A) — UNIQUE 25-year compact term (longest in dataset)"
+    condition_dsl: |
+      feature.compact_term_horizon_alignment_compliant == false
+    reads: [feature.compact_term_horizon_alignment_compliant]
+    mutates: []
+
+  - id: R-WI-045
+    name: wi_disaster_relief_14_day_50_pct_egd_closure_triggers_payment_reduction
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      Ho-Chunk Fourth Amendment Section XXXV(E) UNIQUE: if
+      disaster renders impossible operation of "fifty (50)
+      percent or more of the Class III electronic games of chance
+      operated by the Nation under this Compact for a period of
+      fourteen (14) consecutive days or more (the 'Closure
+      Period'), the May 1 payment date for each State Fiscal Year
+      during which all or a portion of the Closure Period occurs
+      shall be extended and the Nation's Annual Payment shall be
+      reduced ..."  Pandemic-aware: "the Nation's decision to
+      reduce operations at its gaming facilities in response to a
+      public health emergency shall be deemed a disaster."
+    cites: ["WI-Compact-HoChunk-2025-Sec-XXXV(E)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XXXV(E) — UNIQUE disaster-aware 14-CD/50%-EGD closure trigger + pandemic-deemed-disaster"
+    condition_dsl: |
+      feature.disaster_egd_closure_period_consecutive_days >= 14
+    reads: [feature.disaster_egd_closure_period_consecutive_days]
+    mutates: []
+
+  - id: R-WI-046
+    name: wi_disaster_annual_payment_due_60_days_post_tribal_fiscal_year_end
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      Ho-Chunk Fourth Amendment Section XXXV(E.3) provides "The
+      Nation's Annual Payment shall be due on or before 60 days
+      from the end of the Tribal Fiscal Year in which the Closure
+      Period occurred."  60-day post-fiscal-year-end Annual
+      Payment SLA on disaster years.
+    cites: ["WI-Compact-HoChunk-2025-Sec-XXXV(E)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XXXV(E.3) — 60-day post-Tribal-Fiscal-Year-end Annual Payment SLA on disaster"
+    condition_dsl: |
+      feature.disaster_annual_payment_overdue_days > 60
+    reads: [feature.disaster_annual_payment_overdue_days]
+    mutates: []
+
+  - id: R-WI-047
+    name: wi_event_wagering_integrity_provider_scope_must_cover_4_categories
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ho-Chunk Fourth Amendment Section XIX(D) defines integrity
+      provider scope as "a third-party service that provides
+      information regarding potential fraud, improper
+      manipulation, misuse of insider information, and other
+      improper conduct regarding events."  Operator's contracted
+      integrity provider must cover all four categories: fraud +
+      improper manipulation + insider misuse + other improper
+      conduct.
+    cites: ["WI-Compact-HoChunk-2025-Sec-XIX(D)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XIX(D) — integrity-provider scope covers fraud + manipulation + insider misuse + other improper conduct"
+    condition_dsl: |
+      feature.integrity_provider_scope_covers_all_4_categories == false
+    reads: [feature.integrity_provider_scope_covers_all_4_categories]
+    mutates: []
+
+  - id: R-WI-048
+    name: wi_wagering_account_excludes_loyalty_or_reward_credits_ledger
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ho-Chunk Fourth Amendment Section III(M) defines a
+      "Wagering Account" as an electronic ledger for placing
+      wagers and recording deposits/withdrawals; UNIQUE: "A
+      'Wagering Account' does not include an electronic ledger
+      that prohibits deposits to an account by the customer and
+      is used solely for purposes of tracking reward or loyalty
+      points, credits, or similar benefits issued by the gaming
+      operation to a customer, even if such benefits are
+      redeemable for cash."  Operators must keep loyalty/reward
+      ledgers structurally distinct from wagering ledgers.
+    cites: ["WI-Compact-HoChunk-2025-Sec-III(M)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section III(M) — UNIQUE Wagering Account vs loyalty/reward credits ledger distinction"
+    condition_dsl: |
+      feature.loyalty_reward_ledger_structurally_distinct_from_wagering_account == false
+    reads: [feature.loyalty_reward_ledger_structurally_distinct_from_wagering_account]
+    mutates: []
+
+  - id: R-WI-049
+    name: wi_wisconsin_sps_building_safety_codes_adoption
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      Ho-Chunk Fourth Amendment Section XIV(A) adopts Wisconsin
+      Department of Safety and Professional Services regulations
+      for gaming facilities: "chs. SPS 314 (Fire Prevention),
+      316 (Electrical), 328 (Smoke Detectors and Carbon Monoxide
+      Detectors), 366 (Existing Buildings), 377 (Theatres and
+      Assembly Halls), and 381-387 (Plumbing)."  Replaces older
+      ILHR codes.
+    cites: ["WI-Compact-HoChunk-2025-Sec-XIV(A)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XIV(A) — Wisconsin SPS 314/316/328/366/377/381-387 building/safety code adoption"
+    condition_dsl: |
+      feature.facility_compliant_with_wi_sps_codes == false
+    reads: [feature.facility_compliant_with_wi_sps_codes]
+    mutates: []
+
+  - id: R-WI-050
+    name: wi_event_wagering_rules_of_play_must_be_publicly_posted
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ho-Chunk Fourth Amendment Section XIX(A) provides "Rules of
+      play for event wagering shall be publicly posted and a copy
+      shall be made readily available to players upon request."
+      Operators must publicly post event-wagering rules of play
+      and make copies available on patron request.
+    cites: ["WI-Compact-HoChunk-2025-Sec-XIX(A)"]
+    threshold_provenance: "WI Ho-Chunk 2025 Compact Section XIX(A) — public-posting of event-wagering rules of play + on-request copy"
+    condition_dsl: |
+      feature.event_wagering_rules_of_play_publicly_posted == false
+    reads: [feature.event_wagering_rules_of_play_publicly_posted]
+    mutates: []

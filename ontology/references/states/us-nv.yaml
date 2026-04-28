@@ -1,0 +1,75 @@
+references:
+
+  - id: nv_ngc_reg_5a
+    source: nv_ngc_reg_5a
+    title: >
+      Nev. Gaming Comm'n Regulation 5A — Operation of Interactive Gaming
+    publisher: Nevada Gaming Commission
+    jurisdiction: US-NV
+    parent_statute: NRS Chapter 463 (Licensing and Control of Gaming)
+    revision: Rev. 05/24
+    url: https://www.gaming.nv.gov/siteassets/content/home/features/Regulation5A.pdf
+    summary: >
+      Nevada's regulation governing all interactive (online) gaming —
+      currently online poker, with future-proofed framework for online
+      casino if/when authorised. Covers IG Operator licensing,
+      authorized-player registration (5A.110), MICS, geolocation,
+      AML, prohibited persons, suspension, account terms.
+    sections_cited:
+      - 5A.110(1) — establish identity of the individual
+      - 5A.110(2) — minimum age 21
+      - 5A.110(3) — physical residential address
+      - 5A.110(4) — SSN for US residents
+      - 5A.110(5) — operator-level self-exclusion check
+      - 5A.110(6) — Nevada excluded-persons list check
+    sections_deferred:
+      - 5A.080 — Definitions (full text)
+      - 5A.090 — Restrictions
+      - 5A.120 — Waiver authority
+      - 5A.150-190 — Approved interactive gaming systems / MICS
+    extraction_note: |
+      Canonical PDF is binary-encoded and did not directly text-extract
+      via WebFetch. Verbatim language used in rule descriptions was
+      obtained from primary-source-quoting search results indexing the
+      official PDF.
+
+  - id: nv_ngc_reg_22
+    source: nv_ngc_reg_22
+    title: >
+      Nev. Gaming Comm'n Regulation 22 — Race Books and Sports Pools
+    publisher: Nevada Gaming Commission
+    jurisdiction: US-NV
+    parent_statute: NRS Chapter 463
+    revision: Rev. 11/24
+    url: https://www.gaming.nv.gov/siteassets/content/home/features/Regulation22.pdf
+    summary: >
+      Nevada's regulation governing race books + sports pools, including
+      mobile sports wagering. 22.140 contains the geolocation +
+      physical-presence enforcement rules (Nevada-only for mobile
+      sports, Nevada or compact-state for online poker).
+    sections_cited:
+      - 22.140 — wagering communications + geolocation + barred-location account disable
+    extraction_note: |
+      Canonical PDF binary-encoded; verbatim language obtained from
+      primary-source-quoting search-result snippets.
+
+  - id: nv_ngc_reg_5_225
+    source: nv_ngc_reg_5_225
+    title: >
+      Nev. Gaming Comm'n Regulation 5.225 — Wagering Accounts
+    publisher: Nevada Gaming Commission
+    jurisdiction: US-NV
+    parent_statute: NRS Chapter 463
+    revision: from Reg 5 (Rev. 12/24)
+    url: https://www.gaming.nv.gov/siteassets/content/home/features/regulation5operation.pdf
+    summary: >
+      Nevada's regulation governing all wagering accounts (the
+      foundational definition referenced by Reg 5A.080 for "interactive
+      gaming account"). Sets identity-verification requirements
+      including valid government-issued picture ID, SSN-last-4 for US
+      residents, and "reasonable belief" standard for true identity.
+    sections_cited:
+      - 5.225(5) — identity verification + government-ID requirements
+    extraction_note: |
+      Canonical PDF binary-encoded; verbatim language obtained from
+      primary-source-quoting search-result snippets.

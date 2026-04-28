@@ -1,0 +1,422 @@
+# Pennsylvania (US-PA) — Rules engine library
+# Source: 58 Pa. Code Chapter 812a (Interactive Gaming Player Accounts)
+#         Pennsylvania Gaming Control Board (PGCB)
+# Effective through: 54 Pa.B. 8622 (2024-12-28)
+# Raw documents: ontology/regulations/us-pa/raw/
+#
+# Every rule below cites the EXACT section + subsection of the primary
+# regulation. No invented thresholds. Where the regulation gives a
+# numeric value (e.g. 15 minutes, $500, 21 years, 24 hours), the rule
+# encodes that value verbatim. Where the regulation requires a capability
+# rather than a runtime decision (e.g. "must offer deposit limits"), the
+# rule is omitted from this engine library and tracked separately as a
+# product-compliance requirement.
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31T00:00:00Z
+  jurisdiction_scope: [US-PA]
+  operator_scope: []
+  segment_scope: []
+
+rules:
+
+  # ── Tier 1 — Hard regulatory invariants (registration + identity) ──────
+
+  - id: R-PA-001
+    name: pa_age_under_21_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.age < 21
+    threshold_provenance: pa_pgcb_812a_2_f
+    description: >
+      Block any drawdown or wager when the player is under 21. The legal
+      age for interactive gaming in Pennsylvania is 21 (not 18 or 19),
+      per 58 Pa. Code § 812a.2(f) which requires the operator to verify
+      "the player is of the legal age of 21 years of age".
+    reads: [person.age]
+    mutates: []
+    carries: [PA_UNDER_21]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-002
+    name: pa_identity_unverified_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.identity_verified == false
+       || person.kyc_status in ['rejected', 'expired', 'pending']
+    threshold_provenance: pa_pgcb_812a_2_e
+    description: >
+      Block any wager or drawdown when the player's identity has not been
+      verified via government-issued credential or approved multi-source
+      authentication. Per 58 Pa. Code § 812a.2(e) the operator MUST
+      verify identity and record the document number before play.
+    reads: [person.identity_verified, person.kyc_status]
+    mutates: []
+    carries: [PA_KYC_UNVERIFIED]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-003
+    name: pa_required_registration_field_missing_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.legal_name == null
+       || person.date_of_birth == null
+       || person.address == null
+       || person.email == null
+       || person.phone == null
+    threshold_provenance: pa_pgcb_812a_2_b
+    description: >
+      Block account activity when any of the mandatory registration
+      fields are missing. Per 58 Pa. Code § 812a.2(b) the player must
+      provide legal name, DOB, address, email, phone, and (voluntarily)
+      SSN/passport before establishing an account.
+    reads: [person.legal_name, person.date_of_birth, person.address,
+            person.email, person.phone]
+    mutates: []
+    carries: [PA_REGISTRATION_INCOMPLETE]
+    cites: [pa_pgcb_812a]
+
+  # ── Tier 1 — The credit-product hard block (PA-specific, MATERIAL) ─────
+
+  - id: R-PA-010
+    name: pa_credit_extension_prohibited
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      facility.product_type == 'extended_credit'
+       || deposit.source in ['affiliate_credit', 'agent_credit', 'operator_credit']
+    threshold_provenance: pa_pgcb_812a_7_b
+    description: >
+      MATERIAL BUSINESS RULE. Per 58 Pa. Code § 812a.7(b) "An interactive
+      gaming certificate holder or interactive gaming operator shall
+      neither extend credit to a player nor allow the deposit of funds
+      into an interactive gaming account that are derived from the
+      extension of credit by affiliates or agents". The Virtual Marker
+      credit-facility product cannot operate inside a PA interactive
+      gaming account in its standard form. This rule REVOKES any facility
+      flagged as credit-funded if it touches a PA interactive gaming
+      transaction. Business response options: (a) restructure VM as
+      non-credit deferred-debit, (b) restrict to non-iGaming use cases in
+      PA, or (c) operate as a B2B advisory tool only.
+    reads: [facility.product_type, deposit.source]
+    mutates: [credit.facility]
+    carries: [PA_CREDIT_PROHIBITED]
+    cites: [pa_pgcb_812a]
+
+  # ── Tier 1 — Wager-time prohibitions ───────────────────────────────────
+
+  - id: R-PA-011
+    name: pa_negative_balance_block
+    tier: 1
+    effect: block_drawdown
+    priority: 950
+    condition_dsl: |
+      facility.outstanding_balance + drawdown.amount > facility.current_limit
+    threshold_provenance: pa_pgcb_812a_7_c
+    description: >
+      Per 58 Pa. Code § 812a.7(c) "A player's interactive gaming account
+      may not have a negative account balance as a result of the
+      placement of any wager". Block any wager that would push the
+      account into negative balance.
+    reads: [facility.outstanding_balance, facility.current_limit, drawdown.amount]
+    mutates: []
+    carries: [PA_NEGATIVE_BALANCE]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-012
+    name: pa_temp_suspended_account_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      facility.status == 'temporarily_suspended'
+       || (person.temp_suspended_until != null
+           && person.temp_suspended_until > now())
+    threshold_provenance: pa_pgcb_812a_7_e_3
+    description: >
+      Per 58 Pa. Code § 812a.7(e)(3) operators "shall not accept or
+      facilitate a wager ... made by a person who has elected to
+      temporarily suspend his or her interactive gaming account and the
+      period of temporary suspension has not expired". Hard block on any
+      wager from a player whose account is in temporary suspension.
+    reads: [facility.status, person.temp_suspended_until]
+    mutates: []
+    carries: [PA_TEMP_SUSPENDED]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-013
+    name: pa_self_excluded_wager_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.self_excluded_until != null
+       && person.self_excluded_until > now()
+    threshold_provenance: pa_pgcb_812a_7_e_4
+    description: >
+      Per 58 Pa. Code § 812a.7(e)(4) operators "shall not accept or
+      facilitate a wager ... made by a person on the interactive gaming
+      self-exclusion list or the Board's involuntary exclusion list".
+      Revoke facility (not just block one wager) on any active SE list
+      hit — facility access must be cut entirely.
+    reads: [person.self_excluded_until]
+    mutates: [credit.facility]
+    carries: [PA_SELF_EXCLUDED]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-014
+    name: pa_unapproved_game_block
+    tier: 1
+    effect: block_drawdown
+    priority: 950
+    condition_dsl: |
+      drawdown.game_id != null
+       && drawdown.game_approved_in_pa == false
+    threshold_provenance: pa_pgcb_812a_7_e_1
+    description: >
+      Per 58 Pa. Code § 812a.7(e)(1) operators must not accept wagers
+      "on any interactive game not approved by the Board for play in
+      this Commonwealth". Block any wager flagged as targeting an
+      unapproved game in PA.
+    reads: [drawdown.game_id, drawdown.game_approved_in_pa]
+    mutates: []
+    carries: [PA_GAME_NOT_APPROVED]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-015
+    name: pa_licensed_individual_wager_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.licensed_individual_role in
+        ['certificate_holder_employee', 'operator_employee',
+         'affiliated_entity_employee']
+    threshold_provenance: pa_pgcb_812a_7_e_6
+    description: >
+      Per 58 Pa. Code § 812a.7(e)(6) operators must not accept wagers
+      "from any licensed individual who is not permitted to participate
+      in interactive gaming by virtue of his position with an interactive
+      gaming certificate holder, interactive gaming operator or other
+      affiliated entity".
+    reads: [person.licensed_individual_role]
+    mutates: []
+    carries: [PA_LICENSED_INDIVIDUAL_PROHIBITED]
+    cites: [pa_pgcb_812a]
+
+  # ── Tier 2 — Self-imposed limit enforcement ────────────────────────────
+
+  - id: R-PA-020
+    name: pa_deposit_over_player_daily_limit
+    tier: 2
+    effect: block_drawdown
+    priority: 800
+    condition_dsl: |
+      feature.deposits_today_total + deposit.amount
+        > person.deposit_limit_daily
+    threshold_provenance: pa_pgcb_812a_9_g_2
+    description: >
+      Per 58 Pa. Code § 812a.9(g)(2) the operator MUST offer a daily
+      deposit limit and enforce it as the maximum the player may
+      deposit during the day. Block deposits that would exceed the
+      player's self-set daily limit.
+    reads: [feature.deposits_today_total, deposit.amount,
+            person.deposit_limit_daily]
+    mutates: []
+    carries: [PA_PLAYER_DEPOSIT_LIMIT_EXCEEDED]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-021
+    name: pa_deposit_over_player_weekly_limit
+    tier: 2
+    effect: block_drawdown
+    priority: 800
+    condition_dsl: |
+      feature.deposits_week_total + deposit.amount
+        > person.deposit_limit_weekly
+    threshold_provenance: pa_pgcb_812a_9_g_2
+    description: >
+      Per 58 Pa. Code § 812a.9(g)(2) the operator must enforce the
+      player's weekly deposit limit. Block deposits that would exceed it.
+    reads: [feature.deposits_week_total, deposit.amount,
+            person.deposit_limit_weekly]
+    mutates: []
+    carries: [PA_PLAYER_DEPOSIT_LIMIT_EXCEEDED]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-022
+    name: pa_deposit_over_player_monthly_limit
+    tier: 2
+    effect: block_drawdown
+    priority: 800
+    condition_dsl: |
+      feature.deposits_month_total + deposit.amount
+        > person.deposit_limit_monthly
+    threshold_provenance: pa_pgcb_812a_9_g_2
+    description: >
+      Per 58 Pa. Code § 812a.9(g)(2) the operator must enforce the
+      player's monthly deposit limit. Block deposits that would exceed it.
+    reads: [feature.deposits_month_total, deposit.amount,
+            person.deposit_limit_monthly]
+    mutates: []
+    carries: [PA_PLAYER_DEPOSIT_LIMIT_EXCEEDED]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-023
+    name: pa_spend_over_player_daily_limit
+    tier: 2
+    effect: block_drawdown
+    priority: 800
+    condition_dsl: |
+      feature.spend_today_total + drawdown.amount
+        > person.spend_limit_daily
+    threshold_provenance: pa_pgcb_812a_9_g_3
+    description: >
+      Per 58 Pa. Code § 812a.9(g)(3) the operator must enforce the
+      player's daily spend limit ("the maximum amount of player deposits
+      that may be put at risk during a designated period of time").
+    reads: [feature.spend_today_total, drawdown.amount,
+            person.spend_limit_daily]
+    mutates: []
+    carries: [PA_PLAYER_SPEND_LIMIT_EXCEEDED]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-024
+    name: pa_single_wager_over_player_limit
+    tier: 2
+    effect: block_drawdown
+    priority: 800
+    condition_dsl: |
+      drawdown.amount > person.single_wager_limit
+       && drawdown.game_type != 'peer_to_peer_poker'
+    threshold_provenance: pa_pgcb_812a_9_g_4
+    description: >
+      Per 58 Pa. Code § 812a.9(g)(4) the operator must enforce the
+      player's single wager limit. Excludes peer-to-peer poker per
+      § 812a.9(g)(4)(i).
+    reads: [drawdown.amount, person.single_wager_limit, drawdown.game_type]
+    mutates: []
+    carries: [PA_PLAYER_WAGER_LIMIT_EXCEEDED]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-025
+    name: pa_wager_limit_increase_24h_cooldown
+    tier: 2
+    effect: require_review
+    priority: 700
+    condition_dsl: |
+      limit_change.field == 'single_wager_limit'
+       && limit_change.direction == 'increase'
+       && limit_change.requested_at > now() - duration('24h')
+    threshold_provenance: pa_pgcb_812a_9_g_4_ii
+    description: >
+      Per 58 Pa. Code § 812a.9(g)(4)(ii) "a requested increase in the
+      player's single wager limit shall not take effect for 24 hours
+      after the request is made." Hold any wager-limit increase request
+      for the mandatory 24h cooldown.
+    reads: [limit_change.field, limit_change.direction,
+            limit_change.requested_at]
+    mutates: []
+    carries: [PA_WAGER_LIMIT_INCREASE_COOLDOWN]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-026
+    name: pa_limit_increase_before_period_expiry
+    tier: 2
+    effect: require_review
+    priority: 700
+    condition_dsl: |
+      limit_change.direction == 'increase'
+       && limit_change.previous_period_expires_at > now()
+    threshold_provenance: pa_pgcb_812a_9_g_1
+    description: >
+      Per 58 Pa. Code § 812a.9(g)(1) "Any increase to these limits must
+      become effective only after the time-period of the previous limit
+      has expired and the player reaffirms the requested increase."
+      Hold any premature limit-increase request.
+    reads: [limit_change.direction, limit_change.previous_period_expires_at]
+    mutates: []
+    carries: [PA_LIMIT_INCREASE_PREMATURE]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-027
+    name: pa_limit_increase_no_reaffirm
+    tier: 2
+    effect: require_review
+    priority: 700
+    condition_dsl: |
+      limit_change.direction == 'increase'
+       && limit_change.player_reaffirmed == false
+    threshold_provenance: pa_pgcb_812a_9_g_1
+    description: >
+      Per 58 Pa. Code § 812a.9(g)(1) limit increases require explicit
+      player reaffirmation. Hold any increase that lacks reaffirmation.
+    reads: [limit_change.direction, limit_change.player_reaffirmed]
+    mutates: []
+    carries: [PA_LIMIT_INCREASE_UNREAFFIRMED]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-028
+    name: pa_session_inactivity_15min_terminate
+    tier: 2
+    effect: alert
+    priority: 500
+    condition_dsl: |
+      feature.session_idle_seconds > 900
+    threshold_provenance: pa_pgcb_812a_9_c_1
+    description: >
+      Per 58 Pa. Code § 812a.9(c)(1) "If the interactive gaming system
+      fails to receive a response from the interactive gaming device
+      within 15 minutes ... [it] must implement a user inactivity
+      timeout and terminate the player session." Alert (and the runtime
+      should terminate the session).
+    reads: [feature.session_idle_seconds]
+    mutates: []
+    carries: [PA_SESSION_TIMEOUT_15MIN]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-029
+    name: pa_indefinite_suspension_close_account
+    tier: 2
+    effect: revoke
+    priority: 900
+    condition_dsl: |
+      facility.status == 'indefinitely_suspended'
+    threshold_provenance: pa_pgcb_812a_9_i_2_iii
+    description: >
+      Per 58 Pa. Code § 812a.9(i)(2)(iii) on indefinite temporary
+      suspension "(A) The player is paid in full for his account
+      balance ... (B) All player accounts must be closed or
+      deactivated." Revoke the credit facility on indefinite suspension.
+    reads: [facility.status]
+    mutates: [credit.facility]
+    carries: [PA_INDEFINITE_SUSPENSION]
+    cites: [pa_pgcb_812a]
+
+  - id: R-PA-030
+    name: pa_adjustment_over_500_supervisory_review
+    tier: 2
+    effect: require_review
+    priority: 600
+    condition_dsl: |
+      limit_change.field == 'account_adjustment'
+       && limit_change.amount > 500
+    threshold_provenance: pa_pgcb_812a_7_f
+    description: >
+      Per 58 Pa. Code § 812a.7(f) all account adjustments above $500
+      "shall be authorized by supervisory personnel prior to being
+      entered." Route any over-$500 adjustment for supervisory review.
+    reads: [limit_change.field, limit_change.amount]
+    mutates: []
+    carries: [PA_ADJUSTMENT_OVER_500]
+    cites: [pa_pgcb_812a]

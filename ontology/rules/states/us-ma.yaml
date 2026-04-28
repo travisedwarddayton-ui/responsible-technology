@@ -1,0 +1,468 @@
+# =====================================================================
+# Massachusetts — Rules engine YAML
+# Jurisdiction: US-MA  (Massachusetts Gaming Commission, mobile + retail
+#   sports wagering)
+# Primary sources:
+#   - M.G.L. c. 23N (Sports Wagering Act, July 2022)
+#   - 205 CMR 233 (Sports Wagering Voluntary Self-Exclusion)
+#   - 205 CMR 238 (Internal Controls; §238.19 RG/Problem Gaming Plan;
+#     §238.33 Prohibited Persons)
+#   - 205 CMR 247 (Uniform Standards of Rules of Sports Wagering)
+#   - 205 CMR 248 (Sports Wagering Account Management)
+#   - 205 CMR 256 (Sports Wagering Advertising)
+# Authority: Massachusetts Gaming Commission (MGC).  Regulator landing
+#   page: https://massgaming.com/sportswagering/
+# Raw text reproduced under: ontology/regulations/us-ma/raw/
+# Notes:
+#   - MA authorises mobile, retail, and Category 1/2/3 operator
+#     wagering.  Category 3 = mobile-only operators (rules below
+#     apply to mobile/online which is the engine's primary scope).
+#   - MA prohibits credit-card funding AND wagering-on-credit (joins
+#     TN as second state with explicit credit-card-funding ban; joins
+#     PA, DE, TN, VA as fifth state with operator-credit ban).
+#   - MA Geofence violation is encoded structurally as a
+#     "Prohibited Person" status (238.33(1)(e)) — same for proxy
+#     wagering (238.33(1)(f)).  When prohibited status is verified,
+#     wagers MUST be cancelled and funds CONFISCATED (238.33(3)).
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-MA]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-MA-001
+    name: ma_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      "No Sports Wagering Operator shall allow any individual who is
+      either younger than 21 years old, or is a prohibited person, as
+      defined in 205 CMR 238.33(1), to create a Sports Wagering
+      Account" (205 CMR 248.04(1)).  Restricted patrons may NOT
+      establish accounts.  Reinforced by 238.33(1)(b) (minors per
+      205 CMR 250).
+    cites: ["205-CMR-248.04(1)", "205-CMR-238.33(1)(b)"]
+    threshold_provenance: 205 CMR 248.04(1) — minimum age 21
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-MA-002
+    name: ma_geofence_state_only
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Encoded structurally as a "Prohibited Person" status: 205 CMR
+      238.33(1)(e) defines a Prohibited Person as "individuals
+      wagering outside authorized Commonwealth geographic boundaries."
+      Wagers placed from outside MA must be detected and prevented
+      (238.33(2)) and cancelled with funds confiscated if prohibited
+      status verified (238.33(3)).
+    cites: ["205-CMR-238.33(1)(e)", "205-CMR-238.33(2)", "205-CMR-238.33(3)"]
+    threshold_provenance: 205 CMR 238.33(1)(e) — geo-violation = Prohibited Person
+    condition_dsl: |
+      feature.geo_state != 'US-MA'
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-MA-003
+    name: ma_proxy_wagering_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "Individuals placing wagers as agents or proxies for others"
+      are Prohibited Persons (238.33(1)(f)).  Proxy-wager attempts
+      must be blocked; verified proxy wagers cancelled and resulting
+      funds confiscated (238.33(3)).
+    cites: ["205-CMR-238.33(1)(f)", "205-CMR-238.33(3)"]
+    threshold_provenance: 205 CMR 238.33(1)(f)
+    condition_dsl: |
+      drawdown.is_proxy_wager == true
+    reads: [drawdown.is_proxy_wager]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-MA-004
+    name: ma_self_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Self-excluded individuals per 205 CMR 233.00 are Prohibited
+      Persons (238.33(1)(c)).  Self-exclusion durations and removal
+      processes follow 205 CMR 133.04 (the Casino self-exclusion
+      framework cross-referenced).  Removal requires a reinstatement
+      session with a designated agent covering risks/budget/problem-
+      gambling resources (233.04(2)).  Self-exclusion is NOT
+      automatically lifted — petition + designated-agent session
+      required.
+    cites: ["205-CMR-233.04", "205-CMR-238.33(1)(c)"]
+    threshold_provenance: 205 CMR 238.33(1)(c)
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-MA-005
+    name: ma_no_promo_to_excluded
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      Self-excluded persons are Prohibited Persons (238.33(1)(c)) and
+      may not place wagers; promotional credits / Promotional Gaming
+      Credits (a permitted deposit method per 248.10(2)(f)) may not
+      be issued to or redeemed by them.  Operators must include
+      commercially-reasonable methods to prevent prohibited persons
+      from receiving wagering benefits (238.33).
+    cites: ["205-CMR-238.33(1)(c)", "205-CMR-248.10(2)(f)"]
+    threshold_provenance: 205 CMR 238.33 (prohibited-person prevention)
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.promo_eligible]
+
+  - id: R-MA-006
+    name: ma_prohibited_participant_block
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Per 238.33(1) prohibited persons include those excluded from
+      gaming establishments (a), prohibited per 205 CMR 250 (b),
+      self-excluded (c), restricted/play-managed (d), wagering
+      outside MA (e), proxies (f), restricted-patron-violators (g),
+      law violators (h), and others (i).  All categories must be
+      blocked; verified prohibited status triggers wager cancellation
+      AND fund confiscation (238.33(3)).
+    cites: ["205-CMR-238.33(1)", "205-CMR-238.33(3)"]
+    threshold_provenance: 205 CMR 238.33(1)
+    condition_dsl: |
+      person.is_prohibited_participant == true
+    reads: [person.is_prohibited_participant]
+    mutates: [person.is_active]
+
+  - id: R-MA-007
+    name: ma_single_account_per_operator
+    tier: 1
+    effect: freeze
+    priority: 95
+    description: >
+      "No Sports Wagering Operator shall allow a patron to establish
+      more than one username or more than one Sports Wagering
+      Account with the Operator" (248.05(1)).  Internal controls
+      must terminate all duplicate accounts (incl. via proxy)
+      (248.05(2)).
+    cites: ["205-CMR-248.05(1)", "205-CMR-248.05(2)"]
+    threshold_provenance: 205 CMR 248.05(1)
+    condition_dsl: |
+      feature.duplicate_account_count >= 1
+    reads: [feature.duplicate_account_count]
+    mutates: [feature.session_active]
+
+  - id: R-MA-008
+    name: ma_credit_card_funding_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "No deposits may be made by credit card, either directly OR
+      INDIRECTLY, including without limitation through an account
+      funded by credit card, and no Wagering on credit is allowed"
+      (248.10(3)).  Joins TN as second state with explicit credit-
+      card-funding ban; "indirectly" language extends the ban to
+      deposit chains (e.g., a wallet funded by credit card).
+    cites: ["205-CMR-248.10(3)"]
+    threshold_provenance: 205 CMR 248.10(3) — direct AND indirect credit-card funding banned
+    condition_dsl: |
+      deposit.method == 'credit_card'
+    reads: [deposit.method]
+    mutates: [deposit.is_allowed]
+
+  - id: R-MA-009
+    name: ma_no_wagering_on_credit
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "No Wagering on credit is allowed" (248.10(3) closing clause).
+      Operator-extended credit (Virtual Marker) is not in the
+      enumerated funding methods of 248.10(2)(a)-(i) and is
+      explicitly forbidden by 248.10(3).  Joins PA, DE, TN, VA as
+      fifth state with operator-credit ban.
+    cites: ["205-CMR-248.10(3)"]
+    threshold_provenance: 205 CMR 248.10(3) — explicit "no Wagering on credit" clause
+    condition_dsl: |
+      deposit.method == 'operator_credit'
+    reads: [deposit.method]
+    mutates: [deposit.is_allowed]
+
+  - id: R-MA-010
+    name: ma_no_negative_balance
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      "Wagers and withdrawals will not be accepted which would cause
+      the available balance of a Sports Wagering Account to fall
+      below $0" (248.08).  Reinforced by 248.12(3),(4) which require
+      detection AND prevention of withdrawal-induced negative
+      balances (overdrafts only allowed when caused by
+      payment-processing issues outside operator control).
+    cites: ["205-CMR-248.08", "205-CMR-248.12(3)", "205-CMR-248.12(4)"]
+    threshold_provenance: 205 CMR 248.08
+    condition_dsl: |
+      feature.account_balance + drawdown.amount < 0
+    reads: [feature.account_balance, drawdown.amount]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-MA-011
+    name: ma_prohibited_wager_cancel_and_confiscate
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      "If verified as prohibited, operators must cancel wagers and
+      confiscate any resulting funds" (238.33(3)).  Confiscation is
+      a stronger remedy than the typical "refund-the-stake" pattern
+      in other states (e.g., CO 7.6(11) refunds the stake).
+    cites: ["205-CMR-238.33(3)"]
+    threshold_provenance: 205 CMR 238.33(3) — UNIQUE "confiscate funds" remedy
+    condition_dsl: |
+      drawdown.is_prohibited_wager == true
+    reads: [drawdown.is_prohibited_wager]
+    mutates: [drawdown.is_allowed]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-MA-020
+    name: ma_self_imposed_limits_increase_next_business_day_with_reaffirm
+    tier: 2
+    effect: block_drawdown
+    priority: 80
+    description: >
+      Self-imposed deposit/wager limits framework (248.16(1)(a),(b))
+      with daily/weekly/monthly cadence.  "More restrictive limit
+      changes take effect immediately" (248.16(2)).  Loosening:
+      "effective the next business day after the time period of the
+      previous limit has expired, AND the patron reaffirms the
+      requested increase" (248.16(2)).  Two distinct conditions for
+      a loosen: (a) full prior period elapsed, AND (b) explicit
+      patron reaffirmation.
+    cites: ["205-CMR-248.16(1)(a)", "205-CMR-248.16(1)(b)", "205-CMR-248.16(2)"]
+    threshold_provenance: "205 CMR 248.16(2) — UNIQUE: requires both period-expiry AND reaffirmation"
+    condition_dsl: |
+      limit_change.direction == 'decrease_severity'
+    reads: [limit_change.direction]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-MA-021
+    name: ma_minimum_self_suspension_72h
+    tier: 2
+    effect: block_drawdown
+    priority: 80
+    description: >
+      Account shall be suspended when "requested by the patron for a
+      specified period of time, which must not be less than 72
+      hours" (248.17(1)(a)).  72-hour minimum floor matches VA;
+      shorter requests must be rejected.
+    cites: ["205-CMR-248.17(1)(a)"]
+    threshold_provenance: 205 CMR 248.17(1)(a) — 72-hour minimum self-suspension
+    condition_dsl: |
+      limit_change.requested_self_exclusion_hours < 72
+    reads: [limit_change.requested_self_exclusion_hours]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-MA-022
+    name: ma_ach_5_in_10min_temp_block
+    tier: 2
+    effect: freeze
+    priority: 85
+    description: >
+      "Temporarily block the patron's Sports Wagering Account for
+      investigation of fraud after five consecutive failed EFT
+      attempts within a ten-minute period" (248.11(1)(a)).  Matches
+      CO/WV/PA pattern; block may be vacated if no fraud evidence.
+    cites: ["205-CMR-248.11(1)(a)"]
+    threshold_provenance: 205 CMR 248.11(1)(a) — 5-in-10-min temp block
+    condition_dsl: |
+      feature.ach_failed_attempts_10min >= 5
+    reads: [feature.ach_failed_attempts_10min]
+    mutates: [feature.session_active]
+
+  - id: R-MA-023
+    name: ma_ach_10_in_20min_full_suspend
+    tier: 2
+    effect: revoke
+    priority: 90
+    description: >
+      "Suspend the patron's Sports Wagering Account after five
+      additional consecutive failed EFT attempts within any
+      subsequent ten-minute period" (248.11(1)(b)) — i.e., 10 total
+      EFT failures across two 10-minute windows triggers a full
+      suspension (vs. the temp block of 5-in-10).
+    cites: ["205-CMR-248.11(1)(b)"]
+    threshold_provenance: 205 CMR 248.11(1)(b) — 10 fails in two 10-min windows = full suspend
+    condition_dsl: |
+      feature.ach_failed_attempts_10min >= 10
+    reads: [feature.ach_failed_attempts_10min]
+    mutates: [feature.session_active]
+
+  - id: R-MA-024
+    name: ma_supervisor_pre_auth_500
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      "The Sports Wagering Operator shall perform periodic reviews
+      of all adjustments to Sports Wagering Accounts for amounts of
+      five hundred dollars or less by supervisory personnel.  All
+      adjustments of more than five hundred dollars must be
+      authorized by supervisory personnel before being entered"
+      (248.13).  $500 supervisor pre-auth (matches PA, WV, CT, IL,
+      CO, TN).
+    cites: ["205-CMR-248.13"]
+    threshold_provenance: 205 CMR 248.13 ($500 supervisor pre-auth)
+    condition_dsl: |
+      drawdown.adjustment_amount > 500
+    reads: [drawdown.adjustment_amount]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-MA-025
+    name: ma_identity_compromise_reverify
+    tier: 2
+    effect: freeze
+    priority: 85
+    description: >
+      "Upon developing reasonable suspicion of identification
+      compromise, a Sports Wagering Operator must re-verify the
+      patron's identification immediately" (248.04(6)).
+    cites: ["205-CMR-248.04(6)"]
+    threshold_provenance: 205 CMR 248.04(6)
+    condition_dsl: |
+      feature.identity_compromise_suspected == true
+    reads: [feature.identity_compromise_suspected]
+    mutates: [feature.session_active]
+
+  - id: R-MA-026
+    name: ma_withdrawal_5bd_or_10bd_after_tax_sla
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      "Requests for withdrawals must be honored by the LATER of five
+      business days of the request OR ten business days of submission
+      of any tax reporting paperwork required by law" (248.12(5)).
+      Pending withdrawals beyond this window (without 248.12(5)(a)
+      fraud investigation) trigger compliance escalation.  UNIQUE
+      bifurcated SLA capturing both base-case and tax-form-pending
+      cases.
+    cites: ["205-CMR-248.12(5)", "205-CMR-248.12(5)(a)"]
+    threshold_provenance: 205 CMR 248.12(5) — later-of 5BD or 10BD-after-tax-form
+    condition_dsl: |
+      drawdown.withdrawal_business_days_pending > 10
+    reads: [drawdown.withdrawal_business_days_pending]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-MA-027
+    name: ma_dormancy_3yr_abandonment
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      "Operators must presume funds in accounts without activity for
+      three years have been abandoned" — "Activity" = "Sports
+      Wagers, customer-generated deposits, or customer-generated
+      withdrawals" (248.19(1)).  Reported and delivered to
+      Commonwealth Treasurer per M.G.L. c. 200A §§ 7, 8A and
+      960 CMR 4.03 (248.19(2)).  60-day prior-notice + due-diligence
+      window during which accounts deemed dormant (248.19(3)).
+    cites: ["205-CMR-248.19(1)", "205-CMR-248.19(2)", "205-CMR-248.19(3)"]
+    threshold_provenance: 205 CMR 248.19(1) — 3-year dormancy threshold
+    condition_dsl: |
+      feature.account_dormant_days >= 1095
+    reads: [feature.account_dormant_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-MA-028
+    name: ma_dormant_account_reverify_on_access
+    tier: 2
+    effect: freeze
+    priority: 70
+    description: >
+      "Allow dormant account access only after performing additional
+      identity verification" (248.19(3)(a)).  Dormant-account
+      reactivation must include re-verification challenge.
+    cites: ["205-CMR-248.19(3)(a)"]
+    threshold_provenance: 205 CMR 248.19(3)(a)
+    condition_dsl: |
+      feature.dormant_account_access_attempt == true
+    reads: [feature.dormant_account_access_attempt]
+    mutates: [feature.session_active]
+
+  - id: R-MA-029
+    name: ma_advertising_no_risk_free_or_loss_chase
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Advertisements cannot promote irresponsible participation,
+      suggest guaranteed success, describe wagering as risk-free,
+      encourage loss-chasing, or use compensated sports figures as
+      supposed experts (256.04 content prohibitions).
+    cites: ["205-CMR-256.04"]
+    threshold_provenance: 205 CMR 256.04 — risk-free / loss-chase / fake-expert ad bans
+    condition_dsl: |
+      feature.advertising_contains_prohibited_claim == true
+    reads: [feature.advertising_contains_prohibited_claim]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-MA-030
+    name: ma_advertising_25pct_under21_audience_blocked
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Cannot publish ads on media where 25%+ audience under 21
+      without adequate age controls (256.05(4)(a),(c),(f)).
+      Targeting audiences with 25%+ presumed-under-21 share is
+      prohibited.
+    cites: ["205-CMR-256.05(4)(a)", "205-CMR-256.05(4)(c)", "205-CMR-256.05(4)(f)"]
+    threshold_provenance: 205 CMR 256.05(4) — 25% under-21-audience threshold
+    condition_dsl: |
+      feature.advertising_under_21_audience_share >= 0.25
+    reads: [feature.advertising_under_21_audience_share]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-MA-031
+    name: ma_rg_plan_independent_audit_3yr
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      "At least once every three years, each Responsible Gaming and
+      Problem Gaming Plan shall be subject to an independent audit,
+      as assessed by industry standards and performed by a
+      third-party auditor approved by the Commission, which review
+      shall be paid for by the Sports Wagering Operator" (238.19(2)).
+      Triggers compliance review if last audit > 3 years ago.
+    cites: ["205-CMR-238.19(2)"]
+    threshold_provenance: 205 CMR 238.19(2) — 3-year independent-audit cadence
+    condition_dsl: |
+      feature.rg_plan_audit_days_since_last >= 1095
+    reads: [feature.rg_plan_audit_days_since_last]
+    mutates: [feature.requires_compliance_review]

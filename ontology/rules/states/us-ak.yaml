@@ -1,0 +1,623 @@
+# =====================================================================
+# Alaska — Rules engine YAML
+# Jurisdiction: US-AK  (PROHIBITIVE-WITH-EXTENSIVE-CHARITABLE-GAMING-
+#                       CARVE-OUT — no state lottery; no commercial
+#                       casino framework; no statutory sports
+#                       wagering authorization; UNIQUE federal-
+#                       preclusion of Class III tribal gaming on
+#                       most Alaska Native village lands per ANCSA
+#                       + Alaska v. Venetie (1998).  ONE OF ONLY
+#                       5 U.S. STATES WITHOUT STATE LOTTERY (with
+#                       HI/UT/NV/AL).  Statutory enforcement via
+#                       AS Title 11 Ch 66 Art 2 — Class C FELONY
+#                       for promoting gambling first degree (AS §
+#                       11.66.210).  UNIQUE extensive charitable-
+#                       gaming framework via AS Title 5 Ch 15 with
+#                       21+ enumerated authorized game types
+#                       including UNIQUE state-specific games
+#                       (ice classics + salmon classics + dog
+#                       mushers' contests + fish derbies + others).)
+# Primary sources:
+#   - Alaska Statutes Title 11 Chapter 66 Article 2 — Gambling
+#     Offenses (AS §§ 11.66.200 to 11.66.290):
+#       AS § 11.66.200 Gambling — first offense violation; Class
+#                       B misd second+ offense; social-game
+#                       affirmative defense
+#       AS § 11.66.210 Promoting Gambling First Degree — Class C
+#                       FELONY for promoting/profiting from
+#                       unlawful gambling enterprise
+#       AS § 11.66.220 Promoting Gambling Second Degree — Class A
+#                       misdemeanor
+#       AS § 11.66.230 Possession of Gambling Records First
+#                       Degree — Class A misdemeanor
+#       AS § 11.66.260 Possession of Gambling Device — Class A
+#                       misdemeanor; social-game affirmative
+#                       defense
+#       AS § 11.66.280 Definitions
+#   - Alaska Statutes Title 5 Chapter 15 — Games of Chance and
+#     Contests of Skill (AS §§ 05.15.010 to 05.15.690) —
+#     UNIQUE 21+ enumerated authorized game type framework:
+#       AS § 05.15.010 Department of Revenue Administration
+#       AS § 05.15.020 Authorized purposes (educational/political/
+#                       civic/public/charitable/patriotic/religious)
+#       AS § 05.15.030 Authorized game types (bingo + raffles +
+#                       lotteries + pull-tabs + ice classics +
+#                       race classics + rain classics + goose
+#                       classics + mercury classics + deep freeze
+#                       classics + canned salmon classics + salmon
+#                       classics + king salmon classics + dog
+#                       mushers' contests + snow machine classics
+#                       + fish derbies + moose derbies + animal
+#                       classics + snow classics + Calcutta pools
+#                       + contests of skill)
+#       AS § 05.15.090 Permits required (one calendar year)
+#       AS § 05.15.100 Qualified organizations
+#       AS § 05.15.620 Local prohibition of charitable gaming
+#                       (municipal opt-out)
+#       AS § 05.15.640 Restrictions on broadcasting + online
+#                       gaming
+#       AS § 05.15.690 Definitions
+#   - 6 AAC Chapter 60 — charitable gaming regulations
+#   - Alaska Native Claims Settlement Act (ANCSA), 43 U.S.C. §
+#     1601 et seq. (1971) — revoked virtually all Alaska Native
+#     reservations except Annette Island Reserve (Tsimshian)
+#   - Federal IGRA, 25 U.S.C. § 2710(d)(1) — Class III gaming
+#     requires "Indian lands"
+#   - Alaska v. Native Village of Venetie Tribal Government, 522
+#     U.S. 520 (1998) — Supreme Court held ANCSA fee land is NOT
+#     "Indian country"; federally precludes IGRA Class III gaming
+#     on most Alaska Native village lands
+# Authority:
+#   - Alaska Department of Revenue, Tax Division, Charitable
+#     Gaming Group (charitable gaming permits)
+#   - Alaska Department of Public Safety + Alaska State Troopers
+#     + local law enforcement (criminal-statute enforcement)
+#   - Alaska Attorney General (civil + criminal enforcement)
+#   - No Alaska Gaming Commission (no statewide commercial-gaming
+#     regulator; no commercial casinos exist)
+# Live operations:
+#   - State lottery: NONE (one of only 5 no-state-lottery U.S.
+#     states — HI/UT/NV/AL/AK)
+#   - Commercial casino: NONE
+#   - Tribal Class II + Class III: effectively NONE (ANCSA +
+#     Venetie federally preclude IGRA gaming on most Alaska
+#     Native village lands; Annette Island Reserve theoretical
+#     exception untested)
+#   - Charitable gaming: extensive (UNIQUE 21+ enumerated game
+#     types including ice classics + salmon classics + dog
+#     mushers' contests)
+#   - Sports wagering: NONE (no state, tribal, or online
+#     authorization)
+#   - Online charitable gaming ticket sales: limited (per HB366
+#     framework with restrictions)
+# Raw text reproduced under: ontology/regulations/us-ak/raw/
+# Notes:
+#   - AK PROHIBITIVE-WITH-EXTENSIVE-CHARITABLE-GAMING-CARVE-OUT
+#     — joins HI/UT/AL/ID in no-state-lottery + no-commercial-
+#     casino cluster.  AK is one of only 5 U.S. states without
+#     state lottery (HI/UT/NV/AL/AK).
+#   - AK UNIQUE 21+ ENUMERATED CHARITABLE GAMING GAME TYPE
+#     TAXONOMY (AS § 05.15.030) — broadest enumerated state-
+#     specific game type list in U.S. dataset.  Includes UNIQUE
+#     Alaska games: ice classics (closest guess of when ice
+#     moves on a body of water; Nenana + Kuskokwim + Kenai +
+#     Yukon River + Alaska-Soviet + Big Lake variants) + salmon
+#     classics (closest guess of total commercial salmon
+#     harvest) + dog mushers' contests (Iditarod-related guess
+#     games) + king salmon classics + canned salmon classics +
+#     snow machine classics + rain classics + goose classics +
+#     deep freeze classics + mercury classics.  UNIQUE in
+#     dataset.
+#   - AK CLASS C FELONY FOR PROMOTING GAMBLING FIRST DEGREE (AS
+#     § 11.66.210) — STRONGEST operator-side criminal exposure
+#     in commercial-gambling-prohibition cluster (UT § 76-9-1404
+#     third-degree felony for online gambling promotion is
+#     comparable but UT has no charitable-gaming carve-out).
+#     AK distinguishes from ID/AL misdemeanor-only frameworks.
+#   - AK UNIQUE FEDERAL PRECLUSION OF TRIBAL CLASS III GAMING
+#     PER ANCSA + VENETIE (1998) — Alaska v. Native Village of
+#     Venetie Tribal Government, 522 U.S. 520: ANCSA fee land
+#     is NOT "Indian country" for federal jurisdictional
+#     purposes; therefore IGRA Class III gaming federally
+#     precluded on most Alaska Native village lands.  UNIQUE in
+#     dataset for federal-Supreme-Court-precedent-driven
+#     preclusion of tribal gaming.  229 federally-recognized
+#     Alaska Native village tribes exist (LARGEST number in
+#     dataset) but virtually none have IGRA-eligible "Indian
+#     lands."
+#   - AK ANNETTE ISLAND RESERVE (METLAKATLA / TSIMSHIAN) —
+#     UNIQUE only remaining federal reservation in Alaska
+#     (preserved from ANCSA revocation).  Theoretical IGRA
+#     Class II carve-out applies; Class III would require
+#     tribal-state compact (never negotiated).
+#   - AK SOCIAL-GAME AFFIRMATIVE DEFENSE (AS §§ 11.66.200 +
+#     11.66.260) — RARE explicit statutory social-game
+#     affirmative defense in commercial-gambling-prohibition
+#     cluster.  Defined as "gambling in a home where no house
+#     player, house bank, or house odds exist and where there
+#     is no house income from the operation of the game."
+#     Joins AL § 13A-12-21 social-game-in-private-place defense
+#     cluster.
+#   - AK MUNICIPAL OPT-OUT FOR CHARITABLE GAMING (AS § 05.15.620)
+#     — UNIQUE municipal authority to prohibit or regulate
+#     charitable gaming within municipal boundaries.  Pre-
+#     authorization-by-state-overlay framework.
+#   - AK BROADCASTING + ONLINE-GAMING ADVERTISING RESTRICTIONS
+#     (AS § 05.15.640) — UNIQUE explicit broadcasting +
+#     internet-broadcasting + online-gaming advertising
+#     restrictions in dataset for charitable gaming.  Online
+#     ticket sales authorized only under HB366 framework with
+#     specific limitations.
+#   - AK SPECIFIC-OPERATOR-ASSIGNMENT FRAMEWORK FOR EACH GAME
+#     (AS § 05.15.690) — UNIQUE statutory assignment of specific
+#     operating organizations to specific games (e.g., Nenana
+#     Ice Classic operated by specific organization since 1959;
+#     Kuskokwim Ice Classic operated by Bethel Community
+#     Services Foundation; Kenai River Ice Classic operated by
+#     Kenai/Soldotna Rotary Clubs; Yukon River Ice Classic
+#     operated by City of Fort Yukon; Alaska-Soviet Ice Classic
+#     operated by CAMAI Inc + City of Diomede; Big Lake Ice
+#     Classic operated by Houston JR-SR High School Booster Club
+#     + Big Lake Chamber of Commerce).  UNIQUE in dataset.
+#   - AK PRODUCT IMPACT FOR VIRTUAL MARKER: structurally adverse
+#     for commercial sports wagering products + commercial
+#     casino products; permissive for AS § 05.15.030-enumerated
+#     charitable gaming products (ice classics + salmon classics
+#     + raffles + bingo + pull-tabs) operated by qualified
+#     organizations holding AK Department of Revenue charitable
+#     gaming permits.  No commercial sports wagering market
+#     exists.  Path to legalization requires statutory amendment
+#     of AS Title 11 Ch 66 + creation of state-lottery framework
+#     OR negotiation of tribal-state Class III compact (federally
+#     precluded on most Alaska Native lands per Venetie).
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-AK]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants (block any AK-jurisdictional sports
+  #                          wagering or unauthorized gambling flow)
+  # -------------------------------------------------------------------
+
+  - id: R-AK-001
+    name: ak_promoting_gambling_first_degree_class_c_felony_blocks_unlawful_gambling_enterprise
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      AS § 11.66.210 (Promoting Gambling in the First Degree):
+      "A person commits the crime of promoting gambling in the
+      first degree if the person promotes or profits from an
+      unlawful gambling enterprise.  Promoting gambling in the
+      first degree is a class C felony."  STRONGEST operator-
+      side criminal exposure in AK gambling framework.  Operator
+      that operates an unlawful gambling enterprise (commercial-
+      scale unauthorized gambling) in or directed at Alaska
+      commits a Class C felony regardless of operator's home
+      jurisdiction or licensing status.  Distinguishes AK from
+      ID/AL misdemeanor-only frameworks.
+    cites: ["AK-Stat-11.66.210"]
+    threshold_provenance: "AS § 11.66.210 — Class C felony for promoting unlawful gambling enterprise; STRONGEST operator-side criminal exposure in AK framework"
+    condition_dsl: |
+      facility.unlawful_gambling_enterprise_offered_to_ak_person == true
+    reads: [facility.unlawful_gambling_enterprise_offered_to_ak_person]
+    mutates: []
+
+  - id: R-AK-002
+    name: ak_promoting_gambling_second_degree_class_a_misdemeanor_blocks_other_gambling_promotion
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      AS § 11.66.220 (Promoting Gambling in the Second Degree):
+      "A person commits the crime of promoting gambling in the
+      second degree if the person knowingly advances or profits
+      from unlawful gambling activity (other than as a player).
+      Promoting gambling in the second degree is a class A
+      misdemeanor."  Operator-side promotion exposure for
+      unauthorized gambling activity below the "enterprise"
+      scale threshold of § 11.66.210.
+    cites: ["AK-Stat-11.66.220"]
+    threshold_provenance: "AS § 11.66.220 — Class A misdemeanor for promoting unlawful gambling activity below enterprise scale"
+    condition_dsl: |
+      facility.unauthorized_gambling_activity_offered_to_ak_person == true
+    reads: [facility.unauthorized_gambling_activity_offered_to_ak_person]
+    mutates: []
+
+  - id: R-AK-003
+    name: ak_residency_blocks_unauthorized_sports_wagering_account_creation
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Derived from AS §§ 11.66.200 + 11.66.210 + 11.66.220:
+      AK-resident individual is statutorily barred from
+      participating in any unauthorized gambling, including
+      sports wagering.  Operator must block sports-wagering
+      account creation for AK-resident individuals.
+    cites: ["AK-Stat-11.66.200", "AK-Stat-11.66.210", "AK-Stat-11.66.220"]
+    threshold_provenance: "AS §§ 11.66.200/210/220 — AK-resident statutory bar on unauthorized gambling participation"
+    condition_dsl: |
+      person.is_ak_resident == true
+    reads: [person.is_ak_resident]
+    mutates: []
+
+  - id: R-AK-004
+    name: ak_geolocated_session_blocks_sports_wagering_or_unauthorized_gambling
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Operator must geofence-block any sports wagering or
+      unauthorized gambling session originating from an AK-
+      geolocated IP, device GPS, or other locational signal.
+      Per AS § 11.66.210, operator that promotes or profits from
+      unlawful gambling enterprise serving AK-located persons
+      commits a Class C felony.
+    cites: ["AK-Stat-11.66.210"]
+    threshold_provenance: "AS § 11.66.210 — geolocation-based offer-to-AK-located-person Class C felony exposure for unlawful gambling enterprise"
+    condition_dsl: |
+      person.session_geolocated_in_ak == true
+    reads: [person.session_geolocated_in_ak]
+    mutates: []
+
+  - id: R-AK-005
+    name: ak_funding_from_ak_located_source_blocked_for_sports_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Derived from AS §§ 11.66.210 + 11.66.220: any sports-
+      wagering or unauthorized gambling deposit originating from
+      an AK-located source (AK bank, AK-billing-address payment
+      card, AK-issued state ID-validated funding instrument, or
+      AK-residential-address ACH) constitutes operator
+      participation in promoting gambling to an AK person.
+    cites: ["AK-Stat-11.66.210", "AK-Stat-11.66.220"]
+    threshold_provenance: "AS §§ 11.66.210 + 11.66.220 — AK-located funding source operator-side Class C felony / Class A misdemeanor exposure"
+    condition_dsl: |
+      deposit.is_from_ak_located_source == true
+    reads: [deposit.is_from_ak_located_source]
+    mutates: []
+
+  - id: R-AK-006
+    name: ak_state_issued_government_id_kyc_blocks_sports_wagering_account_creation
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Operator KYC framework that accepts AK-issued state
+      government photo ID (driver license, state ID card) as
+      identity-verification document creates rebuttable
+      presumption of AK residency requiring sports-wagering
+      account-creation block.
+    cites: ["AK-Stat-11.66.210"]
+    threshold_provenance: "AS § 11.66.210 — AK-state-ID detection at KYC requires sports-wagering account creation block absent rebuttal evidence"
+    condition_dsl: |
+      person.kyc_id_is_ak_state_issued_without_non_ak_rebuttal == true
+    reads: [person.kyc_id_is_ak_state_issued_without_non_ak_rebuttal]
+    mutates: []
+
+  - id: R-AK-007
+    name: ak_residential_address_blocks_sports_wagering_account_creation
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Derived from AS § 11.66.210: operator must block sports-
+      wagering account creation when patron's claimed
+      residential address is in Alaska.
+    cites: ["AK-Stat-11.66.210"]
+    threshold_provenance: "AS § 11.66.210 — AK residential address operator-prohibition for sports wagering"
+    condition_dsl: |
+      person.residential_address_state == 'AK'
+    reads: [person.residential_address_state]
+    mutates: []
+
+  - id: R-AK-008
+    name: ak_no_state_authorized_sports_wagering_framework
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Alaska has NO state-authorized sports wagering framework
+      (state, tribal, online, or retail).  Per AS § 11.66.200/
+      210/220 + AS Title 5 Ch 15 charitable gaming list (AS §
+      05.15.030) explicitly does not include sports wagering
+      among 21+ authorized charitable gaming game types + no
+      tribal-state Class III compact (ANCSA + Venetie federally
+      preclude most tribal gaming): operator may not offer any
+      sports wagering product (online, mobile, retail, kiosk,
+      or otherwise) to AK-located persons.
+    cites: ["AK-Stat-11.66.200", "AK-Stat-11.66.210", "AK-Stat-11.66.220", "AK-Stat-05.15.030"]
+    threshold_provenance: "AS §§ 11.66.200/210/220 + AS § 05.15.030 charitable gaming taxonomy excludes sports wagering — no state-authorized sports wagering framework"
+    condition_dsl: |
+      facility.sports_wagering_offered_to_ak_person == true
+    reads: [facility.sports_wagering_offered_to_ak_person]
+    mutates: []
+
+  - id: R-AK-009
+    name: ak_no_state_lottery_framework
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Alaska has NO state lottery framework.  No statutory
+      authorization for state lottery establishment; AK is one
+      of only 5 U.S. states without state lottery (with HI/UT/
+      NV/AL).  No state-lottery products, lottery-courier
+      services, or third-party online lottery services may be
+      offered to AK-located persons.  AS § 05.15.030
+      "lotteries" carve-out applies only to charitable
+      lotteries operated by qualified organizations under
+      Department of Revenue permit (NOT state lottery).
+    cites: ["AK-Stat-05.15.030", "AK-Stat-11.66.210"]
+    threshold_provenance: "AS § 05.15.030 + § 11.66.210 — no state lottery framework; charitable lottery carve-out limited to qualified organizations"
+    condition_dsl: |
+      facility.state_lottery_or_lottery_courier_product_offered_to_ak_person == true
+    reads: [facility.state_lottery_or_lottery_courier_product_offered_to_ak_person]
+    mutates: []
+
+  - id: R-AK-010
+    name: ak_federal_igra_class_iii_preclusion_per_ancsa_and_venetie
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Per Alaska Native Claims Settlement Act (ANCSA) of 1971
+      + Alaska v. Native Village of Venetie Tribal Government,
+      522 U.S. 520 (1998): ANCSA fee land owned by Alaska
+      Native village corporations is NOT "Indian country" for
+      federal jurisdictional purposes.  Federal IGRA, 25 U.S.C.
+      § 2710(d)(1) requires gaming on "Indian lands" — therefore
+      Class III tribal gaming is FEDERALLY PRECLUDED on most
+      Alaska Native village lands.  229 federally-recognized
+      Alaska Native village tribes exist but virtually none have
+      IGRA-eligible "Indian lands."  Operator may not invoke
+      tribal-lands carve-out to offer Class III gaming or sports
+      wagering on AK Native village lands.  Annette Island
+      Reserve (Metlakatla / Tsimshian) is the sole exception
+      (no Class III compact ever negotiated).
+    cites: ["Federal-25-USC-2710(d)(1)", "Federal-ANCSA-43-USC-1601-et-seq", "Alaska-v-Venetie-522-US-520-1998"]
+    threshold_provenance: "Federal IGRA § 2710(d)(1) + ANCSA + Alaska v. Venetie (1998) — federal Supreme Court preclusion of Class III tribal gaming on most Alaska Native village lands"
+    condition_dsl: |
+      facility.is_on_ak_native_village_land_with_class_iii_or_sports_wagering_offered == true
+    reads: [facility.is_on_ak_native_village_land_with_class_iii_or_sports_wagering_offered]
+    mutates: []
+
+  - id: R-AK-011
+    name: ak_charitable_gaming_requires_dor_permit_and_qualified_organization
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      AS § 05.15.090 + AS § 05.15.100: charitable gaming in
+      Alaska requires (a) Department of Revenue permit AND
+      (b) qualified organization (municipality, civic/service
+      organization, religious/charitable/fraternal/veterans/
+      labor organization, political party, dog mushers'
+      association, fishing derby association, or similar
+      nonprofit).  Permit valid one calendar year.  Operator
+      may not offer any AS § 05.15.030-enumerated charitable
+      gaming product (bingo + raffles + pull-tabs + ice
+      classics + salmon classics + dog mushers' contests +
+      others) without permit and qualified-organization status.
+    cites: ["AK-Stat-05.15.090", "AK-Stat-05.15.100"]
+    threshold_provenance: "AS §§ 05.15.090 + 05.15.100 — DoR permit + qualified organization required for any charitable gaming"
+    condition_dsl: |
+      facility.charitable_gaming_in_ak_without_dor_permit_or_qualified_organization == true
+    reads: [facility.charitable_gaming_in_ak_without_dor_permit_or_qualified_organization]
+    mutates: []
+
+  - id: R-AK-012
+    name: ak_gambling_device_possession_class_a_misdemeanor
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      AS § 11.66.260 (Possession of a Gambling Device): "A
+      person commits the offense of possession of a gambling
+      device if, with knowledge of the character of the device,
+      the person manufactures, sells, transports, places, or
+      possesses, or conducts or negotiates a transaction
+      affecting or designed to affect ownership, custody, or
+      use of, a gambling device knowing that the device is
+      used or is to be used in unlawful gambling.  Possession
+      of a gambling device is a class A misdemeanor."
+      Affirmative defense for social-game-only gambling devices.
+    cites: ["AK-Stat-11.66.260"]
+    threshold_provenance: "AS § 11.66.260 — gambling device possession Class A misdemeanor; social-game affirmative defense"
+    condition_dsl: |
+      facility.knowingly_possesses_ak_gambling_device == true
+    reads: [facility.knowingly_possesses_ak_gambling_device]
+    mutates: []
+
+  - id: R-AK-013
+    name: ak_marketing_targeting_ak_residents_for_sports_wagering_blocked
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      Derived from AS §§ 11.66.210 + 11.66.220: marketing/
+      advertising specifically targeting AK residents for
+      sports wagering or unauthorized gambling enterprise (geo-
+      targeted ads, AK-zip-code direct mail, AK-market broadcast
+      spots) creates promoting-gambling exposure.  Class C
+      felony exposure if scale meets "gambling enterprise"
+      threshold; Class A misdemeanor exposure for non-enterprise
+      promotion.
+    cites: ["AK-Stat-11.66.210", "AK-Stat-11.66.220"]
+    threshold_provenance: "AS §§ 11.66.210 + 11.66.220 — marketing-targeting AK residents for sports wagering creates promoting-gambling exposure (felony or misdemeanor based on scale)"
+    condition_dsl: |
+      facility.marketing_campaign_targets_ak_residents_for_sports_wagering == true
+    reads: [facility.marketing_campaign_targets_ak_residents_for_sports_wagering]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational thresholds + AK-touch detection alerts
+  # -------------------------------------------------------------------
+
+  - id: R-AK-014
+    name: ak_geolocation_change_to_ak_triggers_immediate_session_termination
+    tier: 2
+    effect: freeze
+    priority: 95
+    description: >
+      Operational implementation of R-AK-004: any in-flight
+      sports wagering session whose geolocation signal
+      transitions to Alaska must be terminated immediately.
+      Per AS § 11.66.210, continued operator service to AK-
+      located person operating commercial-scale gambling
+      creates Class C felony exposure.  Recommend velocity-
+      aware geofence recheck on sessions originating near AK
+      borders or maritime/Arctic regions.
+    cites: ["AK-Stat-11.66.210"]
+    threshold_provenance: "AS § 11.66.210 — operational geofence-recheck SLA derived from Class C felony exposure for any AK-located service moment"
+    condition_dsl: |
+      person.session_geolocation_changed_to_ak_mid_session == true
+    reads: [person.session_geolocation_changed_to_ak_mid_session]
+    mutates: []
+
+  - id: R-AK-015
+    name: ak_charitable_gaming_specific_organization_assignment_for_state_specific_games
+    tier: 2
+    effect: require_review
+    priority: 70
+    description: >
+      AS § 05.15.690: Alaska statutory framework UNIQUELY
+      assigns specific operating organizations to specific
+      state-specific games (e.g., Nenana Ice Classic by
+      specific organization since 1959; Kuskokwim Ice Classic
+      by Bethel Community Services Foundation; Kenai River Ice
+      Classic by Kenai/Soldotna Rotary Clubs; Yukon River Ice
+      Classic by City of Fort Yukon; Alaska-Soviet Ice Classic
+      by CAMAI Inc + City of Diomede; Big Lake Ice Classic by
+      Houston JR-SR High School Booster Club + Big Lake Chamber
+      of Commerce; salmon classics by United Fishermen of
+      Alaska / Seward Chamber of Commerce / Sterling Area Senior
+      Citizens / Bristol Bay Native Corporation Education
+      Foundation).  Operator-side compliance review required to
+      verify (a) charitable gaming game type is on AS § 05.15.030
+      authorized list, AND (b) operating organization matches
+      AS § 05.15.690 statutory assignment for that specific
+      game variant.
+    cites: ["AK-Stat-05.15.690", "AK-Stat-05.15.030"]
+    threshold_provenance: "AS § 05.15.690 — UNIQUE statutory assignment of specific operating organizations to specific state-specific games (ice classics, salmon classics, etc.)"
+    condition_dsl: |
+      facility.ak_state_specific_game_offered_without_statutory_organization_assignment_compliance == true
+    reads: [facility.ak_state_specific_game_offered_without_statutory_organization_assignment_compliance]
+    mutates: []
+
+  - id: R-AK-016
+    name: ak_municipal_opt_out_of_charitable_gaming_via_local_ordinance
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      AS § 05.15.620: A municipality may, by ordinance,
+      prohibit or regulate charitable gaming within its
+      boundaries.  UNIQUE municipal opt-out authority in
+      dataset for charitable gaming.  Operator must verify
+      host-municipality ordinance status before offering any
+      charitable gaming product within municipal boundaries.
+    cites: ["AK-Stat-05.15.620"]
+    threshold_provenance: "AS § 05.15.620 — UNIQUE municipal opt-out / regulation authority for charitable gaming within municipal boundaries"
+    condition_dsl: |
+      facility.charitable_gaming_in_ak_without_municipal_ordinance_compliance == true
+    reads: [facility.charitable_gaming_in_ak_without_municipal_ordinance_compliance]
+    mutates: []
+
+  - id: R-AK-017
+    name: ak_broadcasting_and_online_gaming_advertising_restrictions
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      AS § 05.15.640: A permittee, registered vendor, operator,
+      manufacturer, or distributor may not advertise or use
+      broadcasting (television, radio, internet broadcasting)
+      to advertise charitable gaming activities except as
+      specifically authorized.  UNIQUE explicit broadcasting +
+      internet-broadcasting + online-gaming advertising
+      restrictions in dataset for charitable gaming.  Online
+      ticket sales authorized only under HB366 framework with
+      specific limitations.
+    cites: ["AK-Stat-05.15.640"]
+    threshold_provenance: "AS § 05.15.640 — UNIQUE broadcasting + internet-broadcasting advertising restrictions for AK charitable gaming; online ticket sales only per HB366 framework"
+    condition_dsl: |
+      facility.ak_charitable_gaming_broadcast_or_online_advertising_without_specific_authorization == true
+    reads: [facility.ak_charitable_gaming_broadcast_or_online_advertising_without_specific_authorization]
+    mutates: []
+
+  - id: R-AK-018
+    name: ak_dor_charitable_gaming_permit_one_calendar_year_renewal_alert
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      AS § 05.15.090: charitable gaming permits issued by Alaska
+      Department of Revenue Tax Division Charitable Gaming
+      Group are valid for one calendar year.  Permittee must
+      renew annually before December 31 of permit year.
+      Operator/permittee should track permit expiration and
+      renewal cadence.
+    cites: ["AK-Stat-05.15.090"]
+    threshold_provenance: "AS § 05.15.090 — annual calendar-year permit validity and renewal cadence"
+    condition_dsl: |
+      feature.days_until_ak_dor_charitable_gaming_permit_expiration < 30
+    reads: [feature.days_until_ak_dor_charitable_gaming_permit_expiration]
+    mutates: []
+
+  - id: R-AK-019
+    name: ak_annette_island_reserve_metlakatla_tribal_gaming_carve_out_alert
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Annette Island Reserve (Metlakatla Indian Community /
+      Tsimshian Tribe) is the SOLE remaining federal
+      reservation in Alaska, preserved from ANCSA revocation.
+      Theoretical IGRA Class II gaming carve-out applies on
+      Annette Island Reserve as "Indian lands" under federal
+      law.  Class III tribal gaming would require tribal-state
+      compact (never negotiated).  Operator-side compliance
+      review required for any gaming activity on or directed at
+      Annette Island Reserve to confirm Class II classification
+      and federal IGRA compliance.
+    cites: ["Federal-25-USC-2710(b)", "Federal-ANCSA-43-USC-1601-et-seq", "Annette-Island-Reserve-Metlakatla"]
+    threshold_provenance: "Federal IGRA § 2710(b) + ANCSA preservation of Annette Island Reserve — UNIQUE only AK federal reservation with theoretical IGRA Class II eligibility"
+    condition_dsl: |
+      facility.is_on_annette_island_reserve_with_class_iii_or_sports_wagering_offered == true
+    reads: [facility.is_on_annette_island_reserve_with_class_iii_or_sports_wagering_offered]
+    mutates: []
+
+  - id: R-AK-020
+    name: ak_social_game_affirmative_defense_for_player_in_home
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      AS §§ 11.66.200 + 11.66.260: affirmative defense for
+      player or gambling-device-possessor that activity occurred
+      in a "social game" — defined as "gambling in a home where
+      no house player, house bank, or house odds exist and where
+      there is no house income from the operation of the game"
+      (cross-reference AS § 11.66.280).  This affirmative
+      defense applies ONLY to player or device-possessor; does
+      NOT apply to operator-side promoting-gambling charges
+      under AS §§ 11.66.210 / 11.66.220.  Operator may not
+      invoke social-game defense to offer commercial gambling
+      activity.
+    cites: ["AK-Stat-11.66.200", "AK-Stat-11.66.260", "AK-Stat-11.66.280"]
+    threshold_provenance: "AS §§ 11.66.200/260/280 — RARE explicit social-game-in-home affirmative defense for player/device-possessor only; not available to commercial operators"
+    condition_dsl: |
+      facility.invokes_ak_social_game_defense_for_commercial_operation == true
+    reads: [facility.invokes_ak_social_game_defense_for_commercial_operation]
+    mutates: []

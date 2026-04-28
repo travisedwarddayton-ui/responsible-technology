@@ -1,0 +1,710 @@
+# =====================================================================
+# Ohio — Rules engine YAML
+# Jurisdiction: US-OH  (Ohio Casino Control Commission, OCCC)
+# Primary sources:
+#   - Ohio Rev. Code Chapter 3775 (Sports Gaming Act, HB 29 enacted
+#     Dec 22, 2021; live Jan 1, 2023)
+#   - Ohio Rev. Code Chapter 3772 (Casino Control)
+#   - Ohio Admin. Code Title 3775 (OCCC Sports Gaming rules)
+#     - 3775-1   General Provisions (incl. 3775-1-09 Involuntary
+#       exclusion list)
+#     - 3775-9   Sports Gaming Equipment and Systems
+#     - 3775-10  Sports Gaming House Rules
+#     - 3775-11  General Wagering Provisions
+#     - 3775-12  Sports Gaming Voluntary Exclusion Program (cross-
+#       applies Chapter 3772-12)
+#     - 3775-14  Independent Integrity Monitor Certification
+#     - 3775-15  Independent Testing Laboratory Certification
+#     - 3775-16  General Sports Gaming Proprietor Duties (rules
+#       01-21 — operational core)
+#     - 3775-17/18/19 Type-A/B/C Proprietor-Specific Duties
+#   - Ohio Admin. Code Chapter 3772-12 (Ohio VEP — UNIFIED casino +
+#     VLT + sports gaming voluntary exclusion program)
+# Authority: Ohio Casino Control Commission (OCCC).  Regulator
+#   landing: https://casinocontrol.ohio.gov
+# Raw text reproduced under: ontology/regulations/us-oh/raw/
+# Notes:
+#   - OH VEP is a UNIFIED program (casino + VLT + sports — per 3772-
+#     12-01) — patron cannot opt out of one segment only.  Joins LA
+#     and KS as 3rd state with unified cross-vertical voluntary
+#     exclusion.
+#   - OH SE durations: 1 year / 5 year / lifetime (per 3772-12-02).
+#     Lifetime removal requires 5-yr min participation + education
+#     program + qualified-professional problem-gambling assessment +
+#     unaltered application — joins ME's lifetime + extended-wait
+#     pattern but with 5-yr (vs ME's 10-yr) wait.
+#   - OH SE list updated at least every 7 days (3772-12-04) — joins
+#     KY weekly cadence.  72-hour written breach report.
+#   - OH SE violation = "surrender any prize won, claimed, or
+#     attempted to be claimed" + forfeiture of converted funds and
+#     winnings (3772-12-03(B)) + criminal-trespass risk.
+#   - OH advertising ban targets ANY Ohio college/university campus
+#     (mass-media exception) — joins ME's no-Maine-college pattern.
+#   - OH winning-ticket validity = 1 year, then escheat to commission
+#     last business day of each month (3775-16-05) — UNIQUE monthly
+#     escheat cadence.
+#   - OH catalogue-based wager approval (3775-11-01): proprietors
+#     submit at least 3 BD in advance; if executive director silent
+#     for 3 days the request is automatically approved — UNIQUE
+#     silence-as-approval cadence.
+#   - OH change management (3775-16-02): high-impact changes need
+#     5-BD pre-notice; emergency changes 48-hour post-notice; ITL
+#     letter within 90 days.
+#   - OH external/IT audit (3775-16-20): annual financial audit by
+#     CPA (within 120 days of FYE); IT audit within 90 days of
+#     commencing initial operations + at least once per calendar
+#     year — joins KY 90-day initial pattern; lead-auditor 5-year
+#     rotation (UNIQUE — joins NV).
+#   - OH internal audit (3775-16-19): annual; corrective-action
+#     follow-up verification within 6 months.
+#   - OH does NOT explicitly mandate operator credit prohibition
+#     (silent — neither bans nor permits).  Silent on credit-card
+#     funding (joins majority-silent pattern).
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-OH]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-OH-001
+    name: oh_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Ohio Admin Code 3775-16-03(A): "Patrons must acknowledge that
+      the legal age for sports gaming is twenty-one years of age."
+      Sports gaming offered ONLY to verified 21+ individuals (ORC
+      3775).  Underage registration must be denied.
+    cites: ["Ohio-Admin-Code-3775-16-03", "ORC-3775"]
+    threshold_provenance: Ohio Admin Code 3775-16-03 — minimum age 21
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-OH-002
+    name: oh_voluntary_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Ohio Admin Code 3772-12-03(A): VEP participants must "refrain
+      from entering an excluded facility or engaging in or
+      attempting to engage in gaming offered by an excluded
+      entity."  Ohio VEP is UNIFIED across casino + VLT + sports
+      (3772-12-01) — patron cannot opt out of one segment only.
+      Operators must use commission-distributed list (3775-12-01)
+      to block all wagering attempts.
+    cites: ["Ohio-Admin-Code-3772-12-03(A)", "Ohio-Admin-Code-3772-12-01", "Ohio-Admin-Code-3775-12-01"]
+    threshold_provenance: Ohio Admin Code 3772-12-03(A) — UNIFIED VEP across casino + VLT + sports
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-OH-003
+    name: oh_se_winnings_surrender_forfeit
+    tier: 1
+    effect: freeze
+    priority: 100
+    description: >
+      Ohio Admin Code 3772-12-03(B): VEP participant violating
+      terms must "surrender any prize won, claimed, or attempted to
+      be claimed" PLUS "forfeiture of converted funds and
+      winnings."  3772-12-03(D): may face criminal trespass charge.
+      Winnings paid to a self-excluded person must be reversed/
+      surrendered.  Joins LA, KS as 3rd state with explicit SE
+      winnings forfeiture.
+    cites: ["Ohio-Admin-Code-3772-12-03(B)", "Ohio-Admin-Code-3772-12-03(D)"]
+    threshold_provenance: Ohio Admin Code 3772-12-03(B) — SE winnings + converted-funds forfeiture
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-004
+    name: oh_no_promo_to_self_excluded
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Ohio Admin Code 3775-16-09: promotion/bonus eligibility
+      requires verification recipient is "twenty-one years of age
+      or older AND not participating in the Ohio voluntary
+      exclusion program."  Ohio VEP participants cannot receive
+      promotional offers, bonuses, or marketing materials.
+    cites: ["Ohio-Admin-Code-3775-16-09"]
+    threshold_provenance: Ohio Admin Code 3775-16-09 — explicit Ohio-VEP exclusion from promo/bonus targeting
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.promo_eligible]
+
+  - id: R-OH-005
+    name: oh_involuntary_exclusion_list_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Ohio Admin Code 3775-1-09: individuals on the sports gaming
+      involuntary exclusion list (placed per ORC 3772.031, 3772.04,
+      or 3775.13) are "prohibited from entering a sports gaming
+      facility or the grounds of a sports gaming facility or from
+      participating in the play or operation of sports gaming."
+      Proprietors must employ "commercially reasonable methods to
+      exclude" these individuals.
+    cites: ["Ohio-Admin-Code-3775-1-09", "ORC-3772.031", "ORC-3772.04", "ORC-3775.13"]
+    threshold_provenance: Ohio Admin Code 3775-1-09 — sports gaming involuntary exclusion list
+    condition_dsl: |
+      person.on_state_exclusion_list == true
+    reads: [person.on_state_exclusion_list]
+    mutates: [feature.session_active]
+
+  - id: R-OH-006
+    name: oh_sports_gov_body_prohibited_persons_block
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Ohio Admin Code 3775-16-12 (compliance with ORC 3775.13(F)):
+      athletes, participants, coaches, referees, team owners, sports
+      governing body officials, plus their agents/employees and
+      agents/employees of athlete unions are prohibited from
+      sports gaming.  Proprietors must "employ commercially
+      reasonable methods to prevent any person involved in a
+      sporting event…from engaging in any sports gaming."
+      Commission distributes list with full legal name + DOB + SSN.
+    cites: ["Ohio-Admin-Code-3775-16-12", "ORC-3775.13(F)"]
+    threshold_provenance: Ohio Admin Code 3775-16-12 — sports governing body prohibited persons
+    condition_dsl: |
+      person.on_sports_governing_body_prohibited_list == true
+    reads: [person.on_sports_governing_body_prohibited_list]
+    mutates: [feature.session_active]
+
+  - id: R-OH-007
+    name: oh_no_proxy_wager
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Ohio Admin Code 3775-16-04: wagers "must not be knowingly
+      accepted from a person who is placing the wager for the
+      benefit of another or is placing the sports wager in
+      violation of state or federal law."  Detected proxy/agent
+      wagers must be blocked; tickets voided pursuant to executive-
+      director-approved procedures.
+    cites: ["Ohio-Admin-Code-3775-16-04"]
+    threshold_provenance: Ohio Admin Code 3775-16-04 — proxy/third-party wager prohibition
+    condition_dsl: |
+      drawdown.bettor_type == 'proxy'
+    reads: [drawdown.bettor_type]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-OH-008
+    name: oh_no_completed_event_wager
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Ohio Admin Code 3775-16-04: prohibits wagers "on events for
+      which the outcome has already been determined."  Late-bet
+      attempts (post-event-end) must be blocked.
+    cites: ["Ohio-Admin-Code-3775-16-04"]
+    threshold_provenance: Ohio Admin Code 3775-16-04 — prohibition on wagering on already-determined events
+    condition_dsl: |
+      drawdown.event_status == 'completed'
+    reads: [drawdown.event_status]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-OH-009
+    name: oh_wager_void_requires_executive_director_approval
+    tier: 1
+    effect: require_review
+    priority: 100
+    description: >
+      Ohio Admin Code 3775-16-04: proprietor "must not cancel any
+      wager without prior written approval of the executive
+      director or at the request of a patron in accordance with
+      the proprietor's required procedures."  Operator-initiated
+      voids without executive-director sign-off are prohibited.
+    cites: ["Ohio-Admin-Code-3775-16-04"]
+    threshold_provenance: Ohio Admin Code 3775-16-04 — operator wager void requires executive director written approval
+    condition_dsl: |
+      drawdown.operator_initiated_void == true
+    reads: [drawdown.operator_initiated_void]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-OH-020
+    name: oh_withdrawal_5_business_day_sla
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Ohio Admin Code 3775-16-03: patrons may withdraw funds
+      "within five business days of the request."  Joins CO/TN/LA/
+      KY pattern.  Pending withdrawals beyond 5 BD trigger
+      compliance escalation.
+    cites: ["Ohio-Admin-Code-3775-16-03"]
+    threshold_provenance: Ohio Admin Code 3775-16-03 — 5-business-day withdrawal SLA
+    condition_dsl: |
+      drawdown.withdrawal_business_days_pending > 5
+    reads: [drawdown.withdrawal_business_days_pending]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-OH-021
+    name: oh_self_imposed_limit_no_loosen_until_expiration
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Ohio Admin Code 3775-16-03: self-imposed limits cannot be
+      reduced "until expiration of the self-imposed period" and
+      must be implemented "immediately."  Tightening (more
+      restrictive) limits take effect immediately; loosening
+      blocked until period expires.  Joins VA pattern.
+    cites: ["Ohio-Admin-Code-3775-16-03"]
+    threshold_provenance: Ohio Admin Code 3775-16-03 — no loosen until expiration
+    condition_dsl: |
+      limit_change.direction == 'decrease_severity'
+    reads: [limit_change.direction]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-OH-022
+    name: oh_se_list_weekly_update_cadence
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Ohio Admin Code 3772-12-04: excluded entities/facilities must
+      "maintain a system for indicating whether an individual is in
+      the Ohio VEP" updated "at least once every seven days."
+      Operator's local SE-list snapshot stale beyond 7 days fails
+      compliance.  Joins KY weekly cadence.
+    cites: ["Ohio-Admin-Code-3772-12-04"]
+    threshold_provenance: Ohio Admin Code 3772-12-04 — weekly Ohio VEP system update cadence
+    condition_dsl: |
+      feature.se_list_local_snapshot_days_since_refresh > 7
+    reads: [feature.se_list_local_snapshot_days_since_refresh]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-023
+    name: oh_se_breach_72h_written_report
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      Ohio Admin Code 3772-12-04: within 72 hours of a violation,
+      facilities must submit written report including name, DOB,
+      circumstances of violation, gaming activity.  72-hour SE-
+      breach written-report SLA.
+    cites: ["Ohio-Admin-Code-3772-12-04"]
+    threshold_provenance: Ohio Admin Code 3772-12-04 — 72-hour SE-breach written report
+    condition_dsl: |
+      feature.se_breach_report_hours_pending > 72
+    reads: [feature.se_breach_report_hours_pending]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-024
+    name: oh_se_lifetime_removal_5yr_minimum_wait
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      Ohio Admin Code 3772-12-05: lifetime VEP removal requires
+      ALL FOUR: (1) remained in Ohio VEP at least 5 years; (2)
+      completed Ohio VEP problem-gambling-awareness education
+      program; (3) completed problem-gambling assessment by
+      qualified professional; (4) submitted unaltered removal
+      application.  Removal requests pre-5-yr or missing any
+      requirement must be denied.  Joins ME (10-yr wait) — OH at
+      5-yr wait.
+    cites: ["Ohio-Admin-Code-3772-12-05"]
+    threshold_provenance: Ohio Admin Code 3772-12-05 — lifetime VEP removal 5-yr min wait + education + assessment
+    condition_dsl: |
+      limit_change.lifetime_se_removal_days_in_program < 1825
+    reads: [limit_change.lifetime_se_removal_days_in_program]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-OH-025
+    name: oh_se_no_automatic_removal
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Ohio Admin Code 3772-12-05: "A participant in the Ohio VEP
+      is not automatically removed from the program at the end of
+      the applicable exclusion period" — active request and
+      application completion required.  Reinstatement attempts
+      without completed application must be denied.  Joins CO
+      pattern of no-automatic-SE-removal.
+    cites: ["Ohio-Admin-Code-3772-12-05"]
+    threshold_provenance: Ohio Admin Code 3772-12-05 — no automatic SE removal
+    condition_dsl: |
+      feature.se_period_expired_without_removal_application == true
+    reads: [feature.se_period_expired_without_removal_application]
+    mutates: [feature.session_active]
+
+  - id: R-OH-026
+    name: oh_winning_ticket_1yr_validity
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ohio Admin Code 3775-16-05: "all winning sports gaming
+      tickets expire one year from the last day on which the
+      relevant sporting event is held."  Multi-event wagers expire
+      1 year after final event.  Operator must escheat all expired
+      winnings to commission "by the last business day of each
+      month."  UNIQUE monthly escheat cadence in dataset.
+    cites: ["Ohio-Admin-Code-3775-16-05"]
+    threshold_provenance: Ohio Admin Code 3775-16-05 — UNIQUE monthly escheat cadence to commission
+    condition_dsl: |
+      feature.expired_winning_ticket_days_since_event > 365
+    reads: [feature.expired_winning_ticket_days_since_event]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-027
+    name: oh_reserve_funds_minimum
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Ohio Admin Code 3775-16-06: minimum reserve = sum of (a)
+      amounts accepted on undecided sporting events + (b) money
+      owed but unpaid on winning wagers + (c) funds held for
+      patron accounts.  Held separate from operational funds in
+      manner approved by executive director.  Permissible: cash,
+      cash equivalents, payment-processor reserves/receivables,
+      irrevocable letter of credit, bond, or combination.
+    cites: ["Ohio-Admin-Code-3775-16-06"]
+    threshold_provenance: Ohio Admin Code 3775-16-06 — operator reserve minimum formula
+    condition_dsl: |
+      feature.operator_reserve_deficiency_dollars > 0
+    reads: [feature.operator_reserve_deficiency_dollars]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-028
+    name: oh_cessation_90day_notice
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Ohio Admin Code 3775-16-06: proprietors must "notify the
+      commission no less than ninety days prior to ceasing
+      operations and provide a written plan to settle any
+      outstanding liabilities and refund player account funds."
+    cites: ["Ohio-Admin-Code-3775-16-06"]
+    threshold_provenance: Ohio Admin Code 3775-16-06 — 90-day cessation notice
+    condition_dsl: |
+      feature.cessation_notice_days_in_advance < 90
+    reads: [feature.cessation_notice_days_in_advance]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-029
+    name: oh_advertising_no_campus_targeting
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Ohio Admin Code 3775-16-08: advertising "shown to be targeting
+      the area of a college or university campus" in Ohio is a
+      violation.  "Generally available advertising, including
+      television, radio, and digital advertising" is permitted
+      (mass-media exception).  Joins ME pattern.
+    cites: ["Ohio-Admin-Code-3775-16-08"]
+    threshold_provenance: Ohio Admin Code 3775-16-08 — Ohio college/university campus targeting prohibition
+    condition_dsl: |
+      feature.advertising_targets_ohio_college_campus == true
+    reads: [feature.advertising_targets_ohio_college_campus]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-030
+    name: oh_advertising_no_under21_targeting
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Ohio Admin Code 3775-16-08: advertising must not target
+      individuals under 21, ineligible individuals, individuals
+      with gambling problems, or other vulnerable individuals.
+      Cannot depict any individual under 21 (except live footage
+      of athletes in sporting events) or show minors as
+      participating in/endorsing sports gaming.
+    cites: ["Ohio-Admin-Code-3775-16-08"]
+    threshold_provenance: Ohio Admin Code 3775-16-08 — under-21 / vulnerable individual targeting prohibition
+    condition_dsl: |
+      feature.advertising_targets_minors_or_vulnerable == true
+    reads: [feature.advertising_targets_minors_or_vulnerable]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-031
+    name: oh_advertising_helpline_required
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ohio Admin Code 3775-16-08: ads must "Clearly and
+      conspicuously include messages designed to prevent problem
+      gambling" + provide one of: NCPG 24-hour confidential
+      helpline, problem gambling helpline established under
+      section 3772.062, or another helpline approved by the
+      executive director.
+    cites: ["Ohio-Admin-Code-3775-16-08", "ORC-3772.062"]
+    threshold_provenance: Ohio Admin Code 3775-16-08 — problem gambling helpline mandatory on ads
+    condition_dsl: |
+      feature.advertisement_missing_problem_gambling_helpline == true
+    reads: [feature.advertisement_missing_problem_gambling_helpline]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-032
+    name: oh_promo_no_risk_free_if_patron_funds_at_risk
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Ohio Admin Code 3775-16-09: offers described as "free or
+      risk-free must not require the patron to incur any loss or
+      risk their own money to use or withdraw winnings from the
+      free wager."  Joins ME, MA pattern.
+    cites: ["Ohio-Admin-Code-3775-16-09"]
+    threshold_provenance: Ohio Admin Code 3775-16-09 — risk-free claim prohibited if patron money at risk
+    condition_dsl: |
+      feature.promo_labeled_risk_free_with_patron_money_at_risk == true
+    reads: [feature.promo_labeled_risk_free_with_patron_money_at_risk]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-033
+    name: oh_promo_no_restrict_patron_own_funds_withdrawal
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Ohio Admin Code 3775-16-09: promotion playthrough may apply
+      to bonus funds, but operator cannot "restrict the patron
+      from withdrawing their own funds or withdrawing winnings
+      from wagers placed using their own funds."  Joins ME pattern.
+    cites: ["Ohio-Admin-Code-3775-16-09"]
+    threshold_provenance: Ohio Admin Code 3775-16-09 — patron-own-funds withdrawal cannot be restricted
+    condition_dsl: |
+      feature.promo_restricts_patron_own_funds_withdrawal == true
+    reads: [feature.promo_restricts_patron_own_funds_withdrawal]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-034
+    name: oh_change_management_high_impact_5bd_prenotice
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      Ohio Admin Code 3775-16-02: "High Impact" sports gaming
+      system changes (operational integrity / ITL critical) require
+      "commission notification at least five business days prior
+      to installation."  Executive director may deny/postpone.
+      Emergency modifications: 48-hour post-implementation report.
+      ITL testing letter to commission within 90 days when
+      mandated.
+    cites: ["Ohio-Admin-Code-3775-16-02"]
+    threshold_provenance: Ohio Admin Code 3775-16-02 — 5-BD pre-notice for high-impact changes; 48h emergency post-notice
+    condition_dsl: |
+      feature.high_impact_change_pre_notice_business_days < 5
+    reads: [feature.high_impact_change_pre_notice_business_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-035
+    name: oh_emergency_change_48h_post_report
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Ohio Admin Code 3775-16-02: emergency changes bypass the
+      5-BD pre-notice requirement but must be reported to
+      commission "within forty-eight hours of implementation."
+    cites: ["Ohio-Admin-Code-3775-16-02"]
+    threshold_provenance: Ohio Admin Code 3775-16-02 — 48-hour emergency-change post-notice
+    condition_dsl: |
+      feature.emergency_change_post_notice_hours > 48
+    reads: [feature.emergency_change_post_notice_hours]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-036
+    name: oh_internal_audit_annual
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ohio Admin Code 3775-16-19: "The audit satisfying the
+      requirements of this rule must be performed at least
+      annually."  Scope: compliance with Chapter 3775, rules
+      adopted thereunder, house rules, required procedures.
+      Independence: independent internal audit dept OR third-party
+      CPA firm licensed in Ohio.  Corrective-action follow-up
+      verification within 6 months of noncompliance notification.
+    cites: ["Ohio-Admin-Code-3775-16-19"]
+    threshold_provenance: Ohio Admin Code 3775-16-19 — annual internal audit + 6-mo corrective-action follow-up
+    condition_dsl: |
+      feature.internal_audit_days_since_last >= 365
+    reads: [feature.internal_audit_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-037
+    name: oh_external_financial_audit_120d_after_fye
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ohio Admin Code 3775-16-20: annual financial audit by
+      independent CPA firm; reports due "within one hundred twenty
+      days following the end of the fiscal year."  Lead-auditor
+      mandatory rotation max 5 years.  All audits at proprietor's
+      sole expense.
+    cites: ["Ohio-Admin-Code-3775-16-20"]
+    threshold_provenance: Ohio Admin Code 3775-16-20 — 120-day post-FYE financial audit deadline + 5-yr lead-auditor rotation
+    condition_dsl: |
+      feature.financial_audit_days_after_fye > 120
+    reads: [feature.financial_audit_days_after_fye]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-038
+    name: oh_it_audit_90d_initial_then_annual
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      Ohio Admin Code 3775-16-20: IT audits "within ninety days of
+      commencing initial operations and at least once each
+      calendar year."  Scope: design, controls, maintenance,
+      security of IT systems + IT/gaming system compliance.
+      Reports within 120 days of FYE or upon receipt, whichever
+      is earlier.  Joins KY 90-day initial pattern.
+    cites: ["Ohio-Admin-Code-3775-16-20"]
+    threshold_provenance: Ohio Admin Code 3775-16-20 — 90-day initial IT audit + annual cadence
+    condition_dsl: |
+      feature.it_audit_days_since_last >= 365
+    reads: [feature.it_audit_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-039
+    name: oh_incident_immediate_report
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      Ohio Admin Code 3775-16-17: proprietors must IMMEDIATELY
+      report to commission: (1) wager violations of Ch. 3775 /
+      federal law; (2) conduct corrupting betting outcome for
+      financial gain; (3) IT security breach / IT risk; (4)
+      breaches of patron PII; (5) physical security breach;
+      (6) other incidents prescribed by executive director.
+      Manner prescribed by executive director.  Plus AML
+      monitoring procedures required.
+    cites: ["Ohio-Admin-Code-3775-16-17"]
+    threshold_provenance: Ohio Admin Code 3775-16-17 — immediate incident reporting (IT, PII, physical, wager corruption, AML)
+    condition_dsl: |
+      feature.incident_report_pending == true
+    reads: [feature.incident_report_pending]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-040
+    name: oh_integrity_monitor_data_asap
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Ohio Admin Code 3775-16-10: "underlying data for sports
+      gaming activity the proprietor deems to be unusual" must be
+      provided to contracted integrity monitor "as soon as
+      practically possible."  Integrity monitoring reports/data
+      not public records — sharing limited to Chapter 3775 scope.
+    cites: ["Ohio-Admin-Code-3775-16-10"]
+    threshold_provenance: Ohio Admin Code 3775-16-10 — integrity monitor "as soon as practically possible" data SLA
+    condition_dsl: |
+      feature.integrity_monitor_unusual_activity_unreported == true
+    reads: [feature.integrity_monitor_unusual_activity_unreported]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-041
+    name: oh_involuntary_exclusion_monthly_breach_report
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Ohio Admin Code 3775-1-09: proprietors must "notify the
+      commission, on a monthly basis, if an individual on the
+      involuntary exclusion list has entered the sports gaming
+      facility."  Detected involuntary-exclusion entries trigger
+      monthly batch report.
+    cites: ["Ohio-Admin-Code-3775-1-09"]
+    threshold_provenance: Ohio Admin Code 3775-1-09 — monthly involuntary-exclusion entry report
+    condition_dsl: |
+      feature.involuntary_exclusion_breach_report_days_overdue > 0
+    reads: [feature.involuntary_exclusion_breach_report_days_overdue]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-042
+    name: oh_wager_catalogue_3bd_advance_request
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ohio Admin Code 3775-11-01: new sporting event / wager type
+      requests must be submitted "at least three business days in
+      advance."  If executive director does not respond within 3
+      days, request is automatically approved.  UNIQUE silence-as-
+      approval cadence.  Wagers offered without approval (or
+      pre-3-BD lead) are out of compliance.
+    cites: ["Ohio-Admin-Code-3775-11-01"]
+    threshold_provenance: Ohio Admin Code 3775-11-01 — UNIQUE 3-BD silence-as-approval catalogue process
+    condition_dsl: |
+      feature.unapproved_wager_type_offered == true
+    reads: [feature.unapproved_wager_type_offered]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-043
+    name: oh_summary_statement_5yr_on_request
+    tier: 2
+    effect: alert
+    priority: 45
+    description: >
+      Ohio Admin Code 3775-16-03: patrons get "on-demand access
+      to a summary statement of all their patron account wagering
+      activity during the past year" PLUS ability to request a
+      summary statement covering the past five years.  Failure to
+      provide on-demand 1-yr or on-request 5-yr statement = non-
+      compliance.
+    cites: ["Ohio-Admin-Code-3775-16-03"]
+    threshold_provenance: Ohio Admin Code 3775-16-03 — 1-yr on-demand + 5-yr on-request statement
+    condition_dsl: |
+      feature.summary_statement_request_pending_days > 5
+    reads: [feature.summary_statement_request_pending_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-OH-044
+    name: oh_mfa_option_required
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Ohio Admin Code 3775-16-03: accounts must "provide the
+      option to protect access to funded sports gaming accounts
+      with multi-factor authentication or similar authentication
+      method."  Operator-side MFA opt-in must be available.
+    cites: ["Ohio-Admin-Code-3775-16-03"]
+    threshold_provenance: Ohio Admin Code 3775-16-03 — MFA option mandatory at operator
+    condition_dsl: |
+      feature.mfa_option_unavailable == true
+    reads: [feature.mfa_option_unavailable]
+    mutates: [feature.requires_compliance_review]

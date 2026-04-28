@@ -1,0 +1,111 @@
+# =====================================================================
+# South Carolina — Citation reference catalog
+# Jurisdiction: US-SC
+# Purpose: Authoritative citation anchors for every rule in
+#          ontology/rules/states/us-sc.yaml.
+# =====================================================================
+
+reference_sets:
+
+  sc_constitution_article_xvii_section_7_lottery_bingo_raffle_carve_out:
+    instrument: "South Carolina Constitution Article XVII § 7 — Lotteries; Bingo; Raffles"
+    short_name: "S.C. Const. Art. XVII § 7"
+    raw_text: "ontology/regulations/us-sc/raw/sc_constitutional_and_statutory_consolidated.md"
+    adoption: "1868 original Reconstruction-era SC Constitution lottery prohibition; 2000 voter-ratified amendment establishing state-lottery carve-out for SC Education Lottery; 2014 voter-ratified amendment adding nonprofit raffle carve-out"
+    sections_cited:
+      - id: "SC-Const-Art-XVII-Sec-7"
+        topic: "Constitutional state-lottery monopoly + 3-element constitutional framework: (1) state-monopoly on lotteries with Education Lottery Account proceeds dedication + (2) charitable/religious/fraternal/state-and-county-fair bingo carve-out + (3) general-law-defined nonprofit charitable/religious/fraternal/educational/eleemosynary raffle carve-out; UNIQUE in dataset for combined state-monopoly-lottery + bingo + raffle 3-element constitutional framework"
+
+  sc_code_title_16_chapter_19_gambling_and_lotteries:
+    instrument: "South Carolina Code of Laws Title 16 Chapter 19 — Gambling and Lotteries"
+    short_name: "S.C. Code §§ 16-19-10 to 16-19-160"
+    raw_text: "ontology/regulations/us-sc/raw/sc_constitutional_and_statutory_consolidated.md"
+    sections_cited:
+      - id: "SC-Code-16-19-10"
+        topic: "Setting Up Lotteries — misdemeanor; $1,000 mandatory fine + 1-year imprisonment; UNIQUE 1/3-share informer-recovery framework ('One-third of the fine imposed shall be paid to the person, if any, who informed law enforcement officials')"
+      - id: "SC-Code-16-19-20"
+        topic: "Adventuring in Lotteries — $100 forfeiture per offense; moiety-based recovery (1/2 to State + 1/2 to informer-suer)"
+      - id: "SC-Code-16-19-30"
+        topic: "Selling Lottery Tickets — $10,000 fine ceiling per offense; office-keeping prohibition"
+      - id: "SC-Code-16-19-40"
+        topic: "Unlawful Games and Betting — UNIQUE explicit historical-game-name enumeration (A-B-C, E-O, roley-poley, rouge et noir, faro bank) + UNIQUE billiards/bowls/backgammon/chess/draughts/whist no-betting carve-out + 30 days max imprisonment"
+      - id: "SC-Code-16-19-50"
+        topic: "Keeping Unlawful Gaming Tables — $500-$2,000 indictment-forfeiture range; STRICTER penalty than § 16-19-40 player-side play"
+      - id: "SC-Code-16-19-60"
+        topic: "Social Games Exception — UNIQUE 5-element narrow social-game defense: (1) tiles/cards/dice/dominoes only + (2) private dwelling/residence + (3) household members or invited social guests + (4) no rake or other charge for play + (5) no unlawfully-present participant"
+      - id: "SC-Code-16-19-130"
+        topic: "Betting, Pool Selling, Bookmaking and the Like Prohibited — DIRECTLY captures sports wagering via 'trial or contest of skill, speed or power of endurance of man or beast' framing; UNIQUE 'man or beast' speed/endurance contest framing + UNIQUE explicit political-event wagering prohibition + UNIQUE 'forward' element captures payment-processor liability + UNIQUE float/vessel premises inclusion"
+      - id: "SC-Code-16-19-140"
+        topic: "Common Nuisance — UNIQUE explicit common-nuisance designation framework with abate-and-remove court authority"
+      - id: "SC-Code-16-19-150"
+        topic: "Punishment of § 16-19-130 Offenses — $200-$5,000 fine + 30 days to 1 year imprisonment; misdemeanor (below felony threshold)"
+      - id: "SC-Code-16-19-160"
+        topic: "Recovery of Money or Thing of Value Lost on Bet — UNIQUE $50-loss-trigger + 3-month-loser-recovery + post-3-month-informer-recovery framework in dataset; civil exposure beyond criminal-statute enforcement"
+
+  sc_code_title_12_chapter_21_section_2710_slot_machine_video_poker_prohibition:
+    instrument: "South Carolina Code § 12-21-2710 — Types of Machines and Devices Prohibited by Law; Penalties"
+    short_name: "S.C. Code § 12-21-2710"
+    raw_text: "ontology/regulations/us-sc/raw/sc_constitutional_and_statutory_consolidated.md"
+    adoption: "Effective July 1, 2000 — total state video poker ban via 1999 voter-referendum framework; SC Supreme Court precedent: Joytime Distribs. & Amusement Co. v. SC, 338 S.C. 634, 528 S.E.2d 647 (1999) + Mims Amusement Co. v. SC Law Enforcement Div., 366 S.C. 141, 621 S.E.2d 344 (2005)"
+    sections_cited:
+      - id: "SC-Code-12-21-2710"
+        topic: "Total state prohibition on slot machines + video poker + vending machines with free-play + poker-blackjack-keno-lotto-bingo-craps slot devices + § 12-21-2720 licensed machines + punch boards + pull boards + games-of-chance devices; UNIQUE statutory closing clause: 'Any video game machine and a video poker machine are prohibited.' UNIQUE in dataset for ABRUPT-AND-COMPLETE-VIDEO-POKER-PROHIBITION precedent (35,000+ machines + $610M industry shut down overnight via 1999 voter referendum + July 2000 effective date)"
+      - id: "SC-Joytime-1999"
+        topic: "Joytime Distribs. & Amusement Co. v. SC, 338 S.C. 634, 528 S.E.2d 647 (1999) — SC Supreme Court upheld state authority to prohibit video poker machines"
+      - id: "SC-Mims-2005"
+        topic: "Mims Amusement Co. v. SC Law Enforcement Div., 366 S.C. 141, 621 S.E.2d 344 (2005) — confirmed enforcement framework for total state video poker prohibition"
+
+  sc_code_title_27_chapter_16_catawba_indian_claims_settlement_act:
+    instrument: "South Carolina Code Title 27 Chapter 16 — Catawba Indian Claims Settlement Act"
+    short_name: "S.C. Code § 27-16-110"
+    raw_text: "ontology/regulations/us-sc/raw/sc_constitutional_and_statutory_consolidated.md"
+    adoption: "1993 SC state implementing legislation for federal Catawba Indian Tribe of South Carolina Land Claims Settlement Act of 1993"
+    sections_cited:
+      - id: "SC-Code-27-16-110"
+        topic: "Catawba Indian Tribe gambling restriction within SC: (A) Catawba authorized to conduct bingo on and off Reservation pursuant to Title 12 Ch 21 Art 24; deemed nonprofit organization for bingo purposes + (B) UNIQUE explicit statutory prohibition on electronic gambling devices + slot machines + video poker + similar electronic play devices for Catawba within SC + (C) ALL OTHER SC laws/ordinances/regulations govern Catawba gambling on and off Reservation"
+
+  federal_catawba_indian_tribe_of_south_carolina_land_claims_settlement_act_1993:
+    instrument: "Federal Catawba Indian Tribe of South Carolina Land Claims Settlement Act of 1993 — Pub. L. 103-116, 25 U.S.C. § 941 et seq."
+    short_name: "Federal Pub. L. 103-116 / 25 USC § 941 et seq."
+    adoption: "Enacted October 27, 1993 (103rd Congress, H.R. 2399)"
+    sections_cited:
+      - id: "Federal-Pub-L-103-116-1993"
+        topic: "1993 federal statute restoring federal recognition to Catawba Indian Tribe (extinguishing 1959 termination) + $50M land-claims settlement + UNIQUE statutory framework making Indian Gaming Regulatory Act (25 U.S.C. § 2701 et seq.) INAPPLICABLE to Catawba Tribe within South Carolina; UNIQUE in U.S. dataset eliminating Class II + Class III tribal gaming framework for a federally-recognized tribe via federal statutory exception"
+      - id: "Federal-25-USC-941-et-seq"
+        topic: "Codification of Pub. L. 103-116 at 25 U.S.C. § 941 et seq.; binds Catawba gaming activities within SC to SC state law; explicit IGRA-INAPPLICABILITY to Catawba within SC"
+      - id: "Catawba-Two-Kings-Casino-2020-DOI-Trust"
+        topic: "U.S. Department of the Interior 2020 placement of 16-acre Kings Mountain, North Carolina parcel into federal trust for Catawba (reversing prior denial); Catawba Two Kings Casino opened temporary 'pre-launch' casino 2021 with 1,000 slot machines + electronic table games + retail sportsbook + restaurant in NORTH CAROLINA per NC IGRA Class III compact framework, NOT South Carolina; cross-border cross-jurisdictional product distribution"
+
+  sc_code_title_59_chapter_150_education_lottery_act:
+    instrument: "South Carolina Education Lottery Act — S.C. Code Title 59 Chapter 150"
+    short_name: "S.C. Code Title 59 Ch. 150"
+    sections_cited:
+      - id: "SC-Code-Title-59-Ch-150"
+        topic: "South Carolina Education Lottery Commission enabling statute (2000 voter-ratified constitutional amendment implementation); exclusive state-lottery operator; traditional draw + scratch-off + multi-state Powerball/Mega Millions; explicitly EXCLUDES machines and lottery games (including video poker lottery games) prohibited by §§ 12-21-2710 + 16-19-40 + 16-19-50; NO iLottery / online lottery sales authorized; proceeds dedicated to Education Lottery Account"
+
+  sc_code_title_33_chapter_57_nonprofit_raffles_for_charitable_purposes:
+    instrument: "South Carolina Nonprofit Raffles for Charitable Purposes Act — S.C. Code Title 33 Chapter 57"
+    short_name: "S.C. Code §§ 33-57-100 et seq."
+    adoption: "2014 voter-ratified constitutional amendment + general law implementation"
+    sections_cited:
+      - id: "SC-Code-33-57-100"
+        topic: "Lotteries or raffles unlawful unless authorized — explicit unlawful-unless-authorized framework"
+      - id: "SC-Code-Title-33-Ch-57"
+        topic: "SC Secretary of State licensing authority + tiered annual prize value caps + reporting requirements + use-of-proceeds restrictions for nonprofit charitable raffles"
+
+  sc_code_title_12_chapter_21_article_24_bingo_regulation:
+    instrument: "South Carolina Bingo Tax Act — S.C. Code Title 12 Chapter 21 Article 24"
+    short_name: "S.C. Code Title 12 Ch. 21 Art. 24"
+    sections_cited:
+      - id: "SC-Code-12-21-Art-24-Bingo"
+        topic: "SC Department of Revenue Bingo Tax Section as bingo licensing authority; tiered Class AA / Class B / Class C / Class D / Class E / Class F / Class G / Class L licenses by venue size + prize value; restricts bingo to 501(c)(3) charitable, religious, fraternal organizations + state and county fairs + Catawba Tribe (per § 27-16-110(A))"
+
+  sc_2018_2026_legislative_failures_and_pending_bills:
+    instrument: "South Carolina Sports Wagering / Gambling Legislation 2018-2026 (Failed and Pending)"
+    short_name: "SC 2018-2026 Legislative Tracking"
+    note: "EVERY sports-wagering bill 2018-2026 has FAILED. Constitutional amendment requirement raises legalization bar above mere statutory amendment. LOW sports-wagering legalization probability. Combined with SC Code § 16-19-130 + § 12-21-2710 + § 27-16-110 prohibitive framework, SC remains UNLAWFUL for sports wagering, casino, pari-mutuel."
+    sections_cited:
+      - id: "SC-Pending-2025-2026-H3625-H3353-H4176"
+        topic: "2025-2026 PENDING: H 3625 Interactive Sports Wagering (Murphy + Rutherford + Herbkersman + Brewer + Sessions + Wetmore + Stavrinakis + Kirby + B. Newton + M.M. Smith + Rose) creating SC Sports Wagering Commission + privilege tax + licenses + regulations; H 3353 Constitutional Amendment authorizing General Assembly to provide for gambling and gaming activities including sports betting on professional sports + casino activities + games of chance with revenue dedicated to highway/road/bridge maintenance; H 4176 Gaming Commission; H 444 Interactive Sports Wagering companion; S 344 SC Equine Advancement Act"
+      - id: "SC-Failed-2018-2024-Sports-Wagering-Bills"
+        topic: "Failed bills: 2023-2024 H 3749 + H 68 + H 3095 + 2021-2022 H 5277 + H 3395 + S 67 + 2019-2020 H 3409 + S 57 — every sports-wagering / gambling-expansion bill 2018-2024 has FAILED"

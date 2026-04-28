@@ -1,0 +1,222 @@
+# Nevada (US-NV) — Rules engine library
+#
+# Sources:
+#   - Nev. Gaming Comm'n Reg 5A — Operation of Interactive Gaming (Rev. 05/24)
+#   - Nev. Gaming Comm'n Reg 22 — Race Books and Sports Pools (Rev. 11/24)
+#   - Nev. Gaming Comm'n Reg 5.225 — Wagering Accounts
+#   - NRS Chapter 463 — Licensing and Control of Gaming
+# Authority: Nevada Gaming Control Board (enforcement) /
+#            Nevada Gaming Commission (regulations)
+# Raw documents: ontology/regulations/us-nv/raw/
+#
+# *** SOURCE-EXTRACTION NOTE ***
+# The canonical PDFs at gaming.nv.gov are binary-encoded and did not
+# text-extract directly. Verbatim language for each rule below was
+# obtained from primary-source-quoting search results that indexed the
+# official PDF text. Each citation points to the exact PDF section.
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31T00:00:00Z
+  jurisdiction_scope: [US-NV]
+  operator_scope: []
+  segment_scope: []
+
+rules:
+
+  # ── Tier 1 — Hard regulatory invariants (registration + identity) ──────
+
+  - id: R-NV-001
+    name: nv_age_under_21_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.age < 21
+    threshold_provenance: nv_ngc_reg_5a_110_2
+    description: >
+      Per Nev. Gaming Comm'n Reg 5A.110(2) "An IG Operator may register
+      an individual as an authorized player only if the IG Operator
+      establishes ... that the individual is 21 years of age or older."
+      Block any wager from an under-21 patron. NRS Chapter 463 sets the
+      statutory floor at 21 for all gaming.
+    reads: [person.age]
+    mutates: []
+    carries: [NV_UNDER_21]
+    cites: [nv_ngc_reg_5a, nv_ngc_reg_22, nv_ngc_reg_5_225]
+
+  - id: R-NV-002
+    name: nv_identity_unverified_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.identity_verified == false
+       || person.kyc_status in ['rejected', 'expired', 'pending']
+    threshold_provenance: nv_ngc_reg_5a_110_1
+    description: >
+      Per Nev. Gaming Comm'n Reg 5A.110(1) the operator must establish
+      "the identity of the individual." Reg 5.225 requires "valid
+      government issued picture identification credential" and identity
+      verification sufficient to form "a reasonable belief that it
+      knows the true identity of the patron." Block on unverified
+      identity.
+    reads: [person.identity_verified, person.kyc_status]
+    mutates: []
+    carries: [NV_KYC_UNVERIFIED]
+    cites: [nv_ngc_reg_5a, nv_ngc_reg_5_225]
+
+  - id: R-NV-003
+    name: nv_residence_unverified_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.residential_address_verified == false
+    threshold_provenance: nv_ngc_reg_5a_110_3
+    description: >
+      Per Nev. Gaming Comm'n Reg 5A.110(3) the operator must establish
+      "the physical location where the individual resides." Block any
+      wager from an account where the residential address has not been
+      verified.
+    reads: [person.residential_address_verified]
+    mutates: []
+    carries: [NV_RESIDENCE_UNVERIFIED]
+    cites: [nv_ngc_reg_5a]
+
+  - id: R-NV-004
+    name: nv_us_resident_no_ssn_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.country == 'US'
+       && person.ssn_last_4 == null
+    threshold_provenance: nv_ngc_reg_5a_110_4
+    description: >
+      Per Nev. Gaming Comm'n Reg 5A.110(4) the operator must establish
+      "the social security for the individual, if a U.S. resident."
+      Reg 5.225 specifies "the last four digits of the social security
+      number." Block US-resident accounts missing SSN-last-4.
+    reads: [person.country, person.ssn_last_4]
+    mutates: []
+    carries: [NV_US_NO_SSN]
+    cites: [nv_ngc_reg_5a, nv_ngc_reg_5_225]
+
+  - id: R-NV-005
+    name: nv_self_excluded_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.self_excluded_at_operator == true
+       || (person.self_excluded_until != null
+            && person.self_excluded_until > now())
+    threshold_provenance: nv_ngc_reg_5a_110_5
+    description: >
+      Per Nev. Gaming Comm'n Reg 5A.110(5) the operator must establish
+      "that the individual has not previously self-excluded with the
+      IG Operator." Revoke facility on any self-exclusion match (active
+      duration or operator-recorded prior exclusion).
+    reads: [person.self_excluded_at_operator, person.self_excluded_until]
+    mutates: [credit.facility]
+    carries: [NV_SELF_EXCLUDED]
+    cites: [nv_ngc_reg_5a]
+
+  - id: R-NV-006
+    name: nv_state_excluded_persons_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.nv_excluded_persons_list_match == true
+    threshold_provenance: nv_ngc_reg_5a_110_6
+    description: >
+      Per Nev. Gaming Comm'n Reg 5A.110(6) the operator must establish
+      "that the individual is not on Nevada's list of excluded persons"
+      (the NGCB-maintained statewide exclusion list, distinct from the
+      operator's self-exclusion record).
+    reads: [person.nv_excluded_persons_list_match]
+    mutates: [credit.facility]
+    carries: [NV_STATE_EXCLUDED]
+    cites: [nv_ngc_reg_5a]
+
+  # ── Tier 1 — Geolocation enforcement (Reg 22.140) ──────────────────────
+
+  - id: R-NV-010
+    name: nv_sports_wager_outside_state_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.product_type in ['sports_wager', 'race_wager_nonparimutuel', 'event_wager']
+       && drawdown.geolocation_state != 'NV'
+    threshold_provenance: nv_ngc_reg_22_140
+    description: >
+      Per Nev. Gaming Comm'n Reg 22.140 "Patrons are prohibited by law
+      from placing sports wagers, nonpari-mutuel race wagers, and
+      other event wagers from outside Nevada, and books are prohibited
+      from accepting such wagers."
+    reads: [drawdown.product_type, drawdown.geolocation_state]
+    mutates: []
+    carries: [NV_SPORTS_OUTSIDE_STATE]
+    cites: [nv_ngc_reg_22]
+
+  - id: R-NV-011
+    name: nv_mobile_sports_wager_outside_state_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.product_type == 'mobile_sports_wager'
+       && drawdown.geolocation_state != 'NV'
+    threshold_provenance: nv_ngc_reg_22_140
+    description: >
+      Per Nev. Gaming Comm'n Reg 22.140 "Mobile sports wagering is
+      limited to those physically located in Nevada." Hard geolocation
+      gate.
+    reads: [drawdown.product_type, drawdown.geolocation_state]
+    mutates: []
+    carries: [NV_MOBILE_SPORTS_OUTSIDE_STATE]
+    cites: [nv_ngc_reg_22]
+
+  - id: R-NV-012
+    name: nv_online_poker_outside_compact_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.product_type == 'online_poker'
+       && drawdown.geolocation_state != 'NV'
+       && drawdown.compact_jurisdiction_authorized != true
+    threshold_provenance: nv_ngc_reg_22_140
+    description: >
+      Per Nev. Gaming Comm'n Reg 22.140 "Online poker is limited to
+      those physically located in Nevada or a jurisdiction that has
+      entered into a compact with Nevada." Nevada participates in
+      MSIGA (Multi-State Internet Gaming Agreement) with NJ, DE.
+    reads: [drawdown.product_type, drawdown.geolocation_state,
+            drawdown.compact_jurisdiction_authorized]
+    mutates: []
+    carries: [NV_ONLINE_POKER_OUTSIDE_COMPACT]
+    cites: [nv_ngc_reg_22]
+
+  - id: R-NV-013
+    name: nv_geolocation_barred_disable_account
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      feature.wager_attempts_from_barred_location > 0
+    threshold_provenance: nv_ngc_reg_22_140
+    description: >
+      Per Nev. Gaming Comm'n Reg 22.140 "These products must have
+      geolocation services, and not accept wagers and disable the
+      account if wagers are attempted from a barred location." Revoke
+      the facility upon any wager attempt from a barred geolocation.
+    reads: [feature.wager_attempts_from_barred_location]
+    mutates: [credit.facility]
+    carries: [NV_BARRED_LOCATION_WAGER]
+    cites: [nv_ngc_reg_22]

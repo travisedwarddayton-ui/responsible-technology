@@ -1,0 +1,542 @@
+# =====================================================================
+# Utah — Rules engine YAML
+# Jurisdiction: US-UT  (PROHIBITIVE — constitutional + statutory
+#                       absolute gambling prohibition; no state
+#                       lottery, no commercial casinos, no racetrack
+#                       pari-mutuel, no charitable gaming, no tribal-
+#                       state Class III gaming compact, no statutory
+#                       sports wagering authorization.  ONE OF ONLY
+#                       TWO U.S. STATES with absolute prohibition,
+#                       alongside Hawaii.)
+# Primary sources:
+#   - Utah Constitution Article VI § 27 (original 1895; never
+#     amended): "The Legislature shall not authorize any game of
+#     chance, lottery or gift enterprise under any pretense or for
+#     any purpose."
+#   - Utah Code Title 76 Chapter 9 Part 14 — Gambling (effective
+#     May 7, 2025; recodified by HB 21 of 2025 from former Title
+#     76 Chapter 10 Part 11):
+#       § 76-9-1401 Definitions
+#       § 76-9-1402 Participating in gambling (class B misd / class
+#                   A on prior conviction)
+#       § 76-9-1404 Online gambling promotion (third degree felony)
+#       § 76-9-1405 General gambling promotion
+#       § 76-9-1407 Possessing a gambling device or record (class
+#                   A misd / 3rd degree felony on prior)
+#       § 76-9-1408 Deriving a benefit from a fringe gaming device
+#       § 76-9-1412 Private right of action for gambling-loss
+#                   recovery (UNIQUE in dataset)
+#   - Utah HB 21 of 2025 (Criminal Code Recodification and Cross
+#     References, enrolled 5/7/2025) — recodification authority
+#   - Utah Code Title 24 Chapter 1 — Utah Uniform Forfeiture
+#     Procedures Act (cross-incorporated for gambling-device
+#     forfeiture)
+#   - Federal IGRA, 25 U.S.C. § 2710(d)(1)(B) — Class III tribal
+#     gaming requires state authorization "for any purpose by any
+#     person, organization, or entity"; UT's absolute prohibition
+#     federally precludes Class III tribal gaming on UT tribal
+#     lands.
+# Authority: Utah Attorney General + county/municipal prosecutors
+#   (no gaming commission exists; criminal-statute enforcement
+#   model).
+# Live operations: NONE.  No legal sports wagering, online or
+#   retail, in any form, anywhere in Utah.
+# Raw text reproduced under: ontology/regulations/us-ut/raw/
+# Notes:
+#   - UT PROHIBITIVE FRAMEWORK — joins HI as one of only two
+#     U.S. states with absolute gambling prohibition.  Both have
+#     no state lottery, no commercial casinos, no racetrack pari-
+#     mutuel, no charitable gaming, no tribal-state Class III
+#     gaming compact framework.
+#   - UT UNIQUE OLDEST + STRONGEST CONSTITUTIONAL GAMBLING BAN —
+#     Utah Const. Art. VI § 27 from 1895 original (effective on
+#     statehood Jan 4, 1896).  Never amended.  "The Legislature
+#     shall not authorize any game of chance, lottery or gift
+#     enterprise under any pretense or for any purpose."  STRONGEST
+#     constitutional language in U.S. dataset (no other state's
+#     constitution explicitly bars all three: chance + lottery +
+#     gift enterprise + categorical purpose-blocking).
+#   - UT THIRD-DEGREE FELONY OPERATOR EXPOSURE (§ 76-9-1404 Online
+#     gambling promotion) — any operator that "intentionally
+#     provides or offers to provide a form of online gambling to
+#     an individual in this state" commits a third degree felony
+#     regardless of operator's home jurisdiction or licensing
+#     status.  STRONGEST operator-side criminal exposure in U.S.
+#     dataset.
+#   - UT NO STATUTORY SAFE HARBOR — no exception for private home
+#     games, social bets, office pools, fantasy contests
+#     (statutorily classified as gambling), charitable raffles
+#     or bingo, or tribal gaming.  Joins HI in zero-exemption
+#     framework.
+#   - UT FEDERAL IGRA PRECLUSION — 8 federally-recognized UT
+#     tribes (Goshute, Navajo Nation UT portion, Paiute, San Juan
+#     Southern Paiute, Skull Valley Band of Goshute, Ute, Ute
+#     Mountain UT portion, Northwestern Band of Shoshone Nation).
+#     ZERO tribal-state Class III compacts because IGRA §
+#     2710(d)(1)(B) requires state authorization "for any purpose
+#     by any person, organization, or entity" — UT's absolute
+#     ban precludes Class III negotiation.  UNIQUE in dataset
+#     for hosting federally-recognized tribes WITHOUT any Class
+#     III compact framework (vs SD/ND/WI/NM/OK/CA/MN/WA tribal-
+#     compact-framework-state cluster).
+#   - UT FRINGE-GAMBLING ANTI-CIRCUMVENTION FRAMEWORK (§ 76-9-
+#     1401 fringe gaming device definition): "includes a machine
+#     or device similar to one described that seeks to avoid
+#     application or circumvent this part or Utah Constitution,
+#     Article VI, Section 27."  UNIQUE explicit anti-circumvention
+#     statutory hook in dataset.
+#   - UT UNIQUE PRIVATE RIGHT OF ACTION (§ 76-9-1412) — gambling-
+#     loss recovery claims actionable by private individuals.
+#     UNIQUE in dataset.
+#   - UT UNIQUE 2025 RECODIFICATION (HB 21) — gambling provisions
+#     moved from Title 76 Chapter 10 Part 11 to Title 76 Chapter
+#     9 Part 14 effective May 7, 2025.  Substantive content
+#     preserved; both citation framings remain authoritative
+#     anchors for pre-May-2025 + post-May-2025 enforcement.
+#   - UT 2026 PROPOSITION-BET BILL (HB 243) — explicit prop-bet
+#     prohibition tracked for awareness.  Defines "proposition
+#     bet" as "a gambling bet on an individual action, statistic,
+#     occurrence or nonoccurrence."  NOT YET EFFECTIVE; tracked
+#     for early-warning of enforcement-scope expansion against
+#     prediction-market loophole exploitation.
+#   - UT NO REGULATOR — no Utah Gaming Commission or analogous
+#     body exists.  Enforcement is criminal-statute-driven via
+#     Utah Attorney General + county/municipal prosecutors.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-UT]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants (block any UT-jurisdictional flow)
+  # -------------------------------------------------------------------
+
+  - id: R-UT-001
+    name: ut_constitutional_absolute_prohibition_blocks_any_ut_jurisdictional_wagering
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Utah Const. Art. VI § 27 (original 1895; never amended):
+      "The Legislature shall not authorize any game of chance,
+      lottery or gift enterprise under any pretense or for any
+      purpose."  STRONGEST constitutional gambling prohibition
+      in U.S. dataset.  Operator may not establish any wagering
+      account, accept any wager, or offer any gambling product
+      to any individual in Utah.
+    cites: ["UT-Const-Art-VI-Sec-27"]
+    threshold_provenance: "Utah Const. Art. VI § 27 — absolute constitutional prohibition on any game of chance, lottery, or gift enterprise"
+    condition_dsl: |
+      jurisdiction.is_ut == true
+    reads: [jurisdiction.is_ut]
+    mutates: []
+
+  - id: R-UT-002
+    name: ut_online_gambling_promotion_to_ut_individual_is_third_degree_felony
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Utah Code § 76-9-1404 (Online gambling promotion, eff
+      5/7/2025): "An actor commits online gambling promotion if
+      the actor intentionally provides or offers to provide a
+      form of online gambling to an individual in this state.
+      A violation of this section is a third degree felony."
+      STRONGEST operator-side criminal exposure in U.S. dataset.
+      Any operator providing or offering online gambling to a
+      person located in UT commits a third-degree felony
+      regardless of operator's home jurisdiction or licensing
+      status.
+    cites: ["UT-Code-76-9-1404"]
+    threshold_provenance: "Utah Code § 76-9-1404 — third-degree felony operator exposure for providing or offering online gambling to UT individual"
+    condition_dsl: |
+      person.is_located_in_ut == true
+    reads: [person.is_located_in_ut]
+    mutates: []
+
+  - id: R-UT-003
+    name: ut_residency_blocks_account_creation
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Derived from Utah Const. Art. VI § 27 + Utah Code § 76-9-
+      1402 (Participating in gambling) + § 76-9-1404 (Online
+      gambling promotion): UT-resident individual is statutorily
+      barred from participating in gambling, fringe gambling, or
+      online gambling (class B misd / class A on prior conviction).
+      Operator that opens an account for a UT-resident commits
+      online gambling promotion (third degree felony).
+    cites: ["UT-Const-Art-VI-Sec-27", "UT-Code-76-9-1402", "UT-Code-76-9-1404"]
+    threshold_provenance: "Utah Code §§ 76-9-1402 + 76-9-1404 — UT-resident participation prohibited + UT-individual operator-offer prohibited"
+    condition_dsl: |
+      person.is_ut_resident == true
+    reads: [person.is_ut_resident]
+    mutates: []
+
+  - id: R-UT-004
+    name: ut_geolocated_session_blocks_any_wagering_or_funding
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Operator must geofence-block any session originating from
+      a UT-geolocated IP, device GPS, or other locational signal.
+      Per Utah Code § 76-9-1404, operator that "provides or
+      offers to provide" online gambling to a UT-located person
+      commits a third-degree felony.  Geofencing-required even
+      if patron's account-record residential address is non-UT.
+    cites: ["UT-Code-76-9-1404"]
+    threshold_provenance: "Utah Code § 76-9-1404 — geolocation-based offer-to-UT-located-person liability requires geofence enforcement"
+    condition_dsl: |
+      person.session_geolocated_in_ut == true
+    reads: [person.session_geolocated_in_ut]
+    mutates: []
+
+  - id: R-UT-005
+    name: ut_funding_from_ut_located_source_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Derived from Utah Const. Art. VI § 27 + Utah Code § 76-9-
+      1402 + § 76-9-1404: any deposit originating from a UT-
+      located source (UT bank, UT-billing-address payment card,
+      UT-issued state ID-validated funding instrument, or UT-
+      residential-address ACH) constitutes operator participation
+      in providing online gambling to a UT individual.
+    cites: ["UT-Code-76-9-1402", "UT-Code-76-9-1404"]
+    threshold_provenance: "Utah Code §§ 76-9-1402 + 76-9-1404 — UT-located funding source operator-side felony exposure"
+    condition_dsl: |
+      deposit.is_from_ut_located_source == true
+    reads: [deposit.is_from_ut_located_source]
+    mutates: []
+
+  - id: R-UT-006
+    name: ut_state_issued_government_id_kyc_blocks_account_creation
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Utah Code § 76-9-1404 enforcement: operator KYC framework
+      that accepts UT-issued state government photo ID
+      (driver license, state ID card) as identity-verification
+      document creates rebuttable presumption of UT residency
+      requiring account-creation block.  Operator must block
+      account creation upon UT-state-ID detection unless patron
+      provides clear evidence of non-UT residency AND non-UT
+      session geolocation.
+    cites: ["UT-Code-76-9-1404"]
+    threshold_provenance: "Utah Code § 76-9-1404 — UT-state-ID detection at KYC requires account creation block absent rebuttal evidence"
+    condition_dsl: |
+      person.kyc_id_is_ut_state_issued_without_non_ut_rebuttal == true
+    reads: [person.kyc_id_is_ut_state_issued_without_non_ut_rebuttal]
+    mutates: []
+
+  - id: R-UT-007
+    name: ut_residential_address_blocks_account_creation
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Derived from Utah Code § 76-9-1404: operator must block
+      account creation when patron's claimed residential address
+      is in Utah.  Reinforces R-UT-003 with explicit address-
+      element check independent of citizenship/residency claims.
+    cites: ["UT-Code-76-9-1404"]
+    threshold_provenance: "Utah Code § 76-9-1404 — UT residential address operator-offer-prohibition"
+    condition_dsl: |
+      person.residential_address_state == 'UT'
+    reads: [person.residential_address_state]
+    mutates: []
+
+  - id: R-UT-008
+    name: ut_fringe_gambling_anti_circumvention_blocks_disguised_offerings
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Utah Code § 76-9-1401 fringe gaming device definition
+      (eff 5/7/2025): "includes a machine or device similar to
+      one described that seeks to avoid application or
+      circumvent this part or Utah Constitution, Article VI,
+      Section 27."  UNIQUE explicit anti-circumvention statutory
+      hook in dataset — captures sweepstakes-cafe, dual-currency,
+      no-purchase-necessary-but-effectively-required, prediction-
+      market-as-wagering, and similar circumvention models.
+      Operator may not offer any UT-targeted product designed to
+      evade § 76-9-1404 online gambling promotion prohibition.
+    cites: ["UT-Code-76-9-1401", "UT-Const-Art-VI-Sec-27"]
+    threshold_provenance: "Utah Code § 76-9-1401 fringe gaming device definition — UNIQUE anti-circumvention hook against schemes designed to evade Art. VI § 27 + Part 14"
+    condition_dsl: |
+      facility.product_offered_to_ut_designed_to_circumvent_prohibition == true
+    reads: [facility.product_offered_to_ut_designed_to_circumvent_prohibition]
+    mutates: []
+
+  - id: R-UT-009
+    name: ut_lottery_offering_constitutionally_prohibited
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Utah Const. Art. VI § 27 explicitly prohibits "lottery."
+      Reinforced by Utah Code § 76-9-1401 (gambling definition
+      "includes a lottery").  Operator may not offer any
+      lottery, lottery-style draw, sweepstakes structured as
+      lottery, or raffle to UT-located persons.
+    cites: ["UT-Const-Art-VI-Sec-27", "UT-Code-76-9-1401"]
+    threshold_provenance: "Utah Const. Art. VI § 27 + Utah Code § 76-9-1401 — explicit constitutional + statutory lottery prohibition"
+    condition_dsl: |
+      facility.lottery_or_raffle_offered_to_ut_person == true
+    reads: [facility.lottery_or_raffle_offered_to_ut_person]
+    mutates: []
+
+  - id: R-UT-010
+    name: ut_gambling_device_possession_intent_to_use_prohibited
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Utah Code § 76-9-1407 (Possessing a gambling device or
+      record): "An actor commits possessing a gambling device
+      or record if the actor knowingly possesses a gambling
+      device or record and intends to use the gambling device
+      or record in gambling or fringe gambling.  A violation of
+      this section is a class A misdemeanor, or a third degree
+      felony if the actor has previously been convicted of a
+      violation of this section."  Operator (or operator's
+      agent) may not knowingly possess any gambling device or
+      record in Utah for purpose of gambling/fringe-gambling
+      operation.
+    cites: ["UT-Code-76-9-1407"]
+    threshold_provenance: "Utah Code § 76-9-1407 — knowing possession of gambling device/record with intent to use is class A misd / 3rd degree felony"
+    condition_dsl: |
+      facility.knowingly_possesses_gambling_device_in_ut == true
+    reads: [facility.knowingly_possesses_gambling_device_in_ut]
+    mutates: []
+
+  - id: R-UT-011
+    name: ut_fringe_gaming_device_benefit_from_real_or_personal_property_prohibited
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      Utah Code § 76-9-1408 (Deriving a benefit from a fringe
+      gaming device, renumbered from former § 76-10-1110):
+      "An actor commits deriving a benefit from a fringe gaming
+      device if the actor permits a fringe gaming device to be
+      located on or in real or personal property owned, rented,
+      or under the control of the actor."  Operator (or
+      operator's UT premises lessee/contractor) may not permit
+      fringe gaming device on any UT property under operator's
+      control.
+    cites: ["UT-Code-76-9-1408"]
+    threshold_provenance: "Utah Code § 76-9-1408 — operator-controlled UT property permitting fringe gaming device"
+    condition_dsl: |
+      facility.permits_fringe_gaming_device_on_ut_property == true
+    reads: [facility.permits_fringe_gaming_device_on_ut_property]
+    mutates: []
+
+  - id: R-UT-012
+    name: ut_no_tribal_lands_carve_out_igra_class_iii_federally_precluded
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Federal IGRA, 25 U.S.C. § 2710(d)(1)(B): Class III tribal
+      gaming requires state authorization "for any purpose by
+      any person, organization, or entity."  Utah Const. Art.
+      VI § 27 + Utah Code §§ 76-9-1402 + 76-9-1404 absolute
+      prohibition means UT does not permit Class III gaming for
+      ANY purpose — therefore Class III tribal gaming is
+      FEDERALLY PRECLUDED on all 8 federally-recognized UT
+      tribal reservations (Goshute, Navajo Nation UT portion,
+      Paiute, San Juan Southern Paiute, Skull Valley Band of
+      Goshute, Ute Indian Tribe of Uintah and Ouray, Ute
+      Mountain UT portion, Northwestern Band of Shoshone
+      Nation).  Operator may not invoke tribal-lands carve-out
+      to offer wagering on UT tribal lands.
+    cites: ["UT-Const-Art-VI-Sec-27", "UT-Code-76-9-1402", "UT-Code-76-9-1404", "Federal-25-USC-2710(d)(1)(B)"]
+    threshold_provenance: "Federal IGRA 25 U.S.C. § 2710(d)(1)(B) + Utah Const. Art. VI § 27 — federal preclusion of Class III tribal gaming on UT tribal lands due to absolute state prohibition"
+    condition_dsl: |
+      facility.is_on_ut_tribal_lands == true
+    reads: [facility.is_on_ut_tribal_lands]
+    mutates: []
+
+  - id: R-UT-013
+    name: ut_fantasy_contest_classified_as_gambling_no_safe_harbor
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      Derived from Utah Code § 76-9-1401 gambling definition +
+      no statutory fantasy-contest safe harbor: fantasy sports
+      contests (DFS, season-long fantasy with entry fees + cash
+      prizes) meet UT statutory gambling definition (chance
+      element + value-on-outcome agreement) and are not
+      exempted.  UNIQUE no-fantasy-safe-harbor framework in
+      dataset (vs 26+ states with explicit DFS legalization).
+      Operator may not offer fantasy contests with entry fee +
+      prize structure to UT-located persons.
+    cites: ["UT-Code-76-9-1401", "UT-Code-76-9-1404"]
+    threshold_provenance: "Utah Code § 76-9-1401 — fantasy contest meets statutory gambling definition; no DFS safe harbor; § 76-9-1404 felony exposure for offering"
+    condition_dsl: |
+      facility.fantasy_contest_with_entry_fee_offered_to_ut_person == true
+    reads: [facility.fantasy_contest_with_entry_fee_offered_to_ut_person]
+    mutates: []
+
+  - id: R-UT-014
+    name: ut_no_social_or_private_gambling_safe_harbor
+    tier: 1
+    effect: revoke
+    priority: 80
+    description: >
+      Utah Code § 76-9-1402 (Participating in gambling) contains
+      NO statutory safe harbor for private home games, social
+      bets, office pools, or charitable raffles.  UT is one of
+      only two U.S. states (with HI) with zero-exemption
+      gambling-prohibition framework.  Operator may not invoke
+      "social pastime" or "private residence" defenses to offer
+      any wagering product to UT-located persons.
+    cites: ["UT-Code-76-9-1402"]
+    threshold_provenance: "Utah Code § 76-9-1402 — no statutory social/private/home/charitable gambling safe harbor; zero-exemption framework"
+    condition_dsl: |
+      facility.invokes_ut_social_or_private_gambling_safe_harbor == true
+    reads: [facility.invokes_ut_social_or_private_gambling_safe_harbor]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational thresholds + UT-touch detection alerts
+  # -------------------------------------------------------------------
+
+  - id: R-UT-015
+    name: ut_geolocation_change_to_ut_triggers_immediate_session_termination
+    tier: 2
+    effect: freeze
+    priority: 95
+    description: >
+      Operational implementation of R-UT-004: any in-flight
+      session whose geolocation signal transitions to UT must
+      be terminated immediately.  Per Utah Code § 76-9-1404,
+      continued operator service to UT-located person creates
+      third-degree felony exposure.  Recommend velocity-aware
+      geofence recheck on all sessions originating near UT
+      borders (ID/NV/AZ/CO/WY/NM border-state proximity).
+    cites: ["UT-Code-76-9-1404"]
+    threshold_provenance: "Utah Code § 76-9-1404 — operational geofence-recheck SLA derived from felony exposure for any UT-located service moment"
+    condition_dsl: |
+      person.session_geolocation_changed_to_ut_mid_session == true
+    reads: [person.session_geolocation_changed_to_ut_mid_session]
+    mutates: []
+
+  - id: R-UT-016
+    name: ut_marketing_targeting_ut_residents_creates_solicitation_exposure
+    tier: 2
+    effect: alert
+    priority: 90
+    description: >
+      Derived from Utah Code § 76-9-1404 ("provides or offers
+      to provide" online gambling to UT individual = 3rd-degree
+      felony): marketing/advertising specifically targeting UT
+      residents (geo-targeted ads, UT-zip-code direct mail, UT-
+      market broadcast spots) constitutes "offer to provide"
+      element.  Operator must enforce UT-targeting prohibition
+      across all marketing channels including affiliate
+      campaigns.
+    cites: ["UT-Code-76-9-1404"]
+    threshold_provenance: "Utah Code § 76-9-1404 'offers to provide' element — marketing-targeting UT creates solicitation exposure"
+    condition_dsl: |
+      facility.marketing_campaign_targets_ut_residents == true
+    reads: [facility.marketing_campaign_targets_ut_residents]
+    mutates: []
+
+  - id: R-UT-017
+    name: ut_recodification_dual_citation_anchor_pre_and_post_may_2025
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Per HB 21 of 2025 (effective 5/7/2025), Utah gambling
+      provisions were renumbered from Title 76 Chapter 10 Part
+      11 to Title 76 Chapter 9 Part 14.  Both citation framings
+      remain authoritative anchors for pre-May-2025 (former
+      Title 76 Ch 10 Part 11) + post-May-2025 (current Title 76
+      Ch 9 Part 14) enforcement actions.  Compliance teams
+      should reference both citation sets when reviewing
+      historical enforcement decisions or charging documents.
+    cites: ["UT-HB21-2025"]
+    threshold_provenance: "Utah HB 21 of 2025 (Criminal Code Recodification) — dual-citation framework for pre/post 5/7/2025 enforcement context"
+    condition_dsl: |
+      facility.uses_legacy_pre_may_2025_ut_citation_only == true
+    reads: [facility.uses_legacy_pre_may_2025_ut_citation_only]
+    mutates: []
+
+  - id: R-UT-018
+    name: ut_2026_proposition_bet_bill_tracking_alert
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      Utah HB 243 of 2026 (NOT YET EFFECTIVE; tracked for
+      awareness) — explicit proposition-bet prohibition;
+      defines "proposition bet" as "a gambling bet on an
+      individual action, statistic, occurrence or non-
+      occurrence."  Targets prediction-market loophole
+      exploitation.  Operator should track HB 243 enactment
+      status and treat any prediction-market or prop-bet-style
+      product offered to UT-located persons as additionally
+      enumerated prohibited conduct upon enactment.
+    cites: ["UT-HB243-2026"]
+    threshold_provenance: "Utah HB 243 of 2026 — pending proposition-bet prohibition; tracking-alert for enactment-driven enforcement-scope expansion"
+    condition_dsl: |
+      facility.offers_prediction_market_or_prop_bet_product_to_ut_person == true
+    reads: [facility.offers_prediction_market_or_prop_bet_product_to_ut_person]
+    mutates: []
+
+  - id: R-UT-019
+    name: ut_private_right_of_action_for_gambling_loss_recovery
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Utah Code § 76-9-1412 — UNIQUE statutory private right of
+      action allowing private individuals to seek recovery of
+      certain gambling-related losses.  UNIQUE in dataset.
+      Operator faces civil exposure beyond criminal-statute
+      enforcement.  Patron loss-recovery suits actionable
+      independently of Utah Attorney General prosecutorial
+      discretion.
+    cites: ["UT-Code-76-9-1412"]
+    threshold_provenance: "Utah Code § 76-9-1412 — UNIQUE private right of action for gambling-loss recovery"
+    condition_dsl: |
+      person.is_ut_resident_with_recoverable_gambling_loss_claim == true
+    reads: [person.is_ut_resident_with_recoverable_gambling_loss_claim]
+    mutates: []
+
+  - id: R-UT-020
+    name: ut_uniform_forfeiture_procedures_act_device_seizure_exposure
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      Cross-incorporated by Title 76 Chapter 9 Part 14: when a
+      magistrate determines that any devices/equipment are
+      being used or kept for gambling, the magistrate may
+      authorize seizure and institute forfeiture proceedings
+      under Utah Code Title 24 Chapter 1 (Utah Uniform
+      Forfeiture Procedures Act).  Operator (or operator's
+      UT-premises lessee) faces device-seizure + asset-
+      forfeiture exposure for any gambling-device possession in
+      Utah.
+    cites: ["UT-Code-Title-24-Ch-1"]
+    threshold_provenance: "Utah Code Title 24 Chapter 1 (Utah Uniform Forfeiture Procedures Act) — device seizure + asset forfeiture exposure for UT-located gambling devices"
+    condition_dsl: |
+      facility.has_gambling_device_subject_to_ut_forfeiture_seizure == true
+    reads: [facility.has_gambling_device_subject_to_ut_forfeiture_seizure]
+    mutates: []

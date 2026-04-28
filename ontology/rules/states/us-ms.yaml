@@ -1,0 +1,869 @@
+# =====================================================================
+# Mississippi — Rules engine YAML
+# Jurisdiction: US-MS  (Mississippi Gaming Commission, MGC)
+# Primary sources:
+#   - Miss. Code Ann. Title 75 Chapter 76 (Mississippi Gaming Control
+#     Act, as amended by SB 2541 of 2017 — "Mississippi Fantasy
+#     Contests Act" and existing § 75-76-89 sportsbook authorization
+#     after Murphy v. NCAA, May 14, 2018)
+#   - 13 Miss. Admin. Code Part 9 — Racebooks and Sports Pools
+#     (effective August 1, 2018; first MS retail sportsbook live
+#     August 1, 2018 at Beau Rivage and Gold Strike)
+#     - Chapter 1 Definitions
+#     - Chapter 2 Licensing
+#     - Chapter 3 Operations (3.1 reserves; 3.2 house rules; 3.4
+#       acceptance; 3.5 $10K identification + Book Wagering Report;
+#       3.6 multi-transaction $5K log; 3.7 anti-structuring; 3.8
+#       payment of winning wagers; 3.10 in-state-only layoff; 3.11
+#       prohibited wagers; 3.12 suspicious wager $5K + 5-day; 3.13
+#       odds/lines integrity; 3.14 communications technology + annual
+#       July 1 recertification; 3.15 ON-PREMISES MOBILE ONLY; 3.16
+#       sports wagering manager + 3-yr retention; 3.18 global risk
+#       management; 3.19 sports integrity 12-hr alert)
+#     - Chapter 4 Pari-mutuel wagering (race book pari-mutuel pools)
+#   - 13 Miss. Admin. Code Part 3 — Operations (general gaming
+#     provisions applicable to sports pool):
+#     - Chapter 9 Unsupervised Minors (Rule 9.1 — minor = <21)
+#     - Chapter 10 Self-Exclusion (Rule 10.1-10.8 — 5-YEAR MIN SE,
+#       LA + Choctaw reciprocity)
+#     - Chapter 11 Security (Rule 11.9 — minimum age 21)
+# Authority: Mississippi Gaming Commission (MGC), regulator landing
+#   msgamingcommission.com.  MGC is independent agency reporting to
+#   Governor, established by Miss. Code Ann. § 75-76-7.
+# Live operations: Retail sports wagering live August 1, 2018 (1st
+#   in the South, 4th in the US after NJ/DE/MS).  As of April 2026
+#   MOBILE WAGERING IS ON-PREMISES ONLY (UNIQUE in dataset — no
+#   statewide mobile app; HB 1302 (2025 Reg. Session) introduced to
+#   authorize statewide mobile but did not pass; HB 271 of 2024 also
+#   failed.  All wagering must be at physical sportsbook or in-
+#   property mobile within casino-hotel boundaries — excludes
+#   parking).
+# Raw text reproduced under: ontology/regulations/us-ms/raw/
+# Notes:
+#   - MS UNIQUE on-premises-only mobile gaming (CGR 3.15) — no
+#     statewide geofence; mobile gaming confined to casino-hotel
+#     property boundaries explicitly excluding parking garages and
+#     parking areas.  Onlyl jurisdiction in dataset with this
+#     restriction.  All other states have statewide mobile.
+#   - MS UNIQUE 5-year MINIMUM self-exclusion period (Part 3 Rule
+#     10.2(c)(2)) — joins LA 5-year-minimum cluster (only LA had
+#     this; MS = 2nd state).
+#   - MS UNIQUE LA + Choctaw Gaming Commission reciprocal SE list
+#     sharing (Part 3 Rule 10.2(c)(4) + Rule 10.8) — joins NC's
+#     multi-jurisdictional VEP sharing pattern.
+#   - MS UNIQUE annual July 1 communications technology
+#     recertification SLA (Part 9 Rule 3.14(b)).
+#   - MS UNIQUE 5-CALENDAR-DAY suspicious wager filing + 10-day max
+#     delay (Part 9 Rule 3.12(c)) — vs LA/AR/MA 30-day standard.
+#   - MS UNIQUE 12-hour integrity alert SLA (Part 9 Rule 3.19(b)).
+#   - MS UNIQUE 12-hour alert-acknowledgment SLA when receiving
+#     alert from another property (Part 9 Rule 3.19(d)).
+#   - MS UNIQUE in-state-only layoff bets (Part 9 Rule 3.10) — only
+#     between MS-licensed books.
+#   - MS UNIQUE 24-hour underage breach reporting + Commission-
+#     SEIZED winnings (Part 3 Rule 9.1(g)) — joins NC confiscation
+#     cluster.
+#   - MS UNIQUE 5-WORKING-DAY SE-breach report + casino-RETAINED
+#     winnings DONATED to Commission (Part 3 Rule 10.4(e)) — joins
+#     NC treatment-funded escheat cluster + LA/KS/OH winnings-
+#     surrender cluster.
+#   - MS UNIQUE 14-day pre-implementation SE procedure amendment
+#     notice (Part 3 Rule 10.4(f)).
+#   - MS UNIQUE 30-day pre-submission for Global Risk Management
+#     agreement (Part 9 Rule 3.18(c)).
+#   - MS UNIQUE explicit no-specialized-wagering-proposition-to-
+#     favor-patron rule (Part 9 Rule 3.13(c)-(d)).
+#   - MS PERMITS PLAYER LOYALTY POINTS based on wagers placed (Part
+#     9 Rule 3.13(a)) — only redeemable per program rules.
+#   - MS PERMITS AFFILIATED-BOOK WINNING-TICKET PAYMENT (Part 9
+#     Rule 3.8(b)) IF 3-yr accounting + revenue inclusion.
+#   - MS PERMITS CREDIT EXTENSION via internal-controls-and-MGC-
+#     regulations (Part 9 Rule 3.4(a)) — does NOT explicitly
+#     prohibit operator credit (joins LA via §III-2729 marker rules
+#     = 2nd explicit-credit-PERMITTED state in dataset).
+#   - MS no-self-void-without-prior-Ex-Dir-written-approval (Part 9
+#     Rule 3.4(h)) — joins OH/WY/AR no-self-void cluster (now 4
+#     states).
+#   - MS sports integrity broader than TN: includes "cheating,
+#     manipulation, interference with the regular conduct of sport,
+#     OR violations of the integrity of any sport" (Part 9 Rule
+#     3.19(a)) — broader scope than NC integrity-monitor framework.
+#   - MS HONORS WINNING TICKETS for 30 DAYS + 10-day mail SLA (Part
+#     9 Rule 3.8(c)) — joins AR 30-day cluster.
+#   - MS reserve $50K-or-formula minimum (Part 9 Rule 3.1) — vs LA
+#     $100K, NC formula+state-tax, AR $25K.
+#   - MS prohibited wagers: amateur (except Olympic + collegiate),
+#     coach/participant, election, contrary to public policy (Part
+#     9 Rule 3.11) — joins AR election cluster (now 2 states).
+#   - MS Sports Governing Body voluntary restrict-wagering notice
+#     (Part 9 Rule 3.11(f)).
+#   - MS annual SE-procedure training cadence for direct-patron-
+#     interacting employees (Part 3 Rule 10.6).
+#   - MS NO state-server-location mandate.
+#   - MS NO geofence rules (because mobile is on-premises only —
+#     the casino property boundary IS the geofence, enforced by
+#     property security and Wi-Fi/cellular signal).
+#   - MS NO velocity-aware geofence rules (N/A since on-premises).
+#   - MS NO automatic SE removal restrictions beyond expiration (vs
+#     CO/OH no-automatic-removal cluster).
+#   - MS NO independent third-party RG audit cadence (vs MA 3-year
+#     and KY 5-year).
+#   - MS NO explicit credit-card funding ban or permission rule.
+#   - MS NO advertising chapter as exhaustive as NC/VT — relies on
+#     Commission-approval framework + general truthfulness.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-MS]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-MS-001
+    name: ms_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Mississippi Title 13 Part 3 Chapter 9 Rule 9.1 defines "Minor"
+      as a person younger than twenty-one (21) years of age and
+      prohibits any minor from playing, placing wagers, or
+      collecting winnings.  Part 3 Chapter 11 Rule 11.9 reinforces
+      that no person under 21 shall play, place wagers, or collect
+      winnings from any gaming authorized under the Gaming Control
+      Act.  Underage registration must be denied.
+    cites: ["MS-Part3-9.1(a)(1)", "MS-Part3-9.1(c)", "MS-Part3-11.9"]
+    threshold_provenance: "MS Title 13 Part 3 Rules 9.1 + 11.9"
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: []
+
+  - id: R-MS-002
+    name: ms_on_premises_only_mobile_gaming
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.15 (Sports Pool or Race
+      Book Wagering by Electronic Means) authorizes electronic
+      wagering ONLY WITHIN AN APPROVED CASINO AND HOTEL FACILITY
+      on mobile devices.  Wagers shall only be placed within a
+      facility approved by the Executive Director for mobile
+      gaming.  The approved facility shall include any area
+      located WITHIN THE PROPERTY BOUNDARIES OF THE CASINO HOTEL
+      FACILITY.  This SHALL NOT INCLUDE PARKING GARAGES OR
+      PARKING AREAS.  Mobile gaming SHALL NOT EXTEND OUTSIDE OF
+      THE PROPERTY BOUNDARIES of the casino hotel facility
+      authorized for gaming.  UNIQUE in dataset — no statewide
+      mobile.
+    cites: ["MS-Part9-3.15(a)", "MS-Part9-3.15(b)(2)", "MS-Part9-3.15(c)", "MS-Part9-3.15(d)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.15"
+    condition_dsl: |
+      feature.location_within_casino_property == false
+    reads: [feature.location_within_casino_property]
+    mutates: []
+
+  - id: R-MS-003
+    name: ms_no_parking_area_mobile_gaming
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.15(c) explicitly states
+      that the approved facility for mobile gaming SHALL NOT
+      INCLUDE PARKING GARAGES OR PARKING AREAS of a casino hotel
+      facility.  Even within property boundaries, parking
+      facilities are excluded zones.
+    cites: ["MS-Part9-3.15(c)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.15(c)"
+    condition_dsl: |
+      feature.in_parking_area == true
+    reads: [feature.in_parking_area]
+    mutates: []
+
+  - id: R-MS-004
+    name: ms_in_person_account_verification_required
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.4(a) requires that a
+      Wagering account must be established by a patron with the
+      licensee, and an INITIAL VERIFICATION OF THE ACCOUNT MUST
+      BE DONE IN-PERSON BY A PATRON AT THE LICENSEE'S PREMISES
+      before the acceptance of any wager that will utilize a
+      Wagering account.  Rule 3.15(b)(1) reiterates that for
+      mobile wagering, in-person verification is required at the
+      property.
+    cites: ["MS-Part9-3.4(a)", "MS-Part9-3.15(b)(1)"]
+    threshold_provenance: "MS Title 13 Part 9 Rules 3.4(a) + 3.15(b)(1)"
+    condition_dsl: |
+      person.in_person_verification_complete == false
+    reads: [person.in_person_verification_complete]
+    mutates: []
+
+  - id: R-MS-005
+    name: ms_no_proxy_or_messenger_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.4(e) prohibits a book or
+      its agent or employee from accepting a wager from a person
+      who the book knows or reasonably should know is placing the
+      wager FOR THE BENEFIT OF ANOTHER FOR COMPENSATION, or is
+      placing the wager in violation of state or federal law.
+      Rule 3.8(a) reciprocally prohibits payment to a person
+      collecting payment on behalf of another for monetary
+      consideration.
+    cites: ["MS-Part9-3.4(e)", "MS-Part9-3.8(a)"]
+    threshold_provenance: "MS Title 13 Part 9 Rules 3.4(e) + 3.8(a)"
+    condition_dsl: |
+      drawdown.bettor_type == 'messenger_or_proxy_for_compensation'
+    reads: [drawdown.bettor_type]
+    mutates: []
+
+  - id: R-MS-006
+    name: ms_no_completed_event_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.4(c) prohibits books from
+      knowingly accepting money or its equivalent ostensibly as a
+      wager upon an event whose outcome has already been
+      determined.  A licensed sports pool shall not accept a wager
+      on an event unless the date and time at which the outcome
+      of the event is determined can be confirmed from reliable
+      sources.
+    cites: ["MS-Part9-3.4(c)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.4(c)"
+    condition_dsl: |
+      drawdown.event_status == 'completed'
+    reads: [drawdown.event_status]
+    mutates: []
+
+  - id: R-MS-007
+    name: ms_no_unposted_proposition_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 85
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.4(g) prohibits accepting
+      wagers on a race or sporting event unless the wagering
+      proposition is posted.  Propositions may be posted by
+      electronic or manual means.
+    cites: ["MS-Part9-3.4(g)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.4(g)"
+    condition_dsl: |
+      drawdown.proposition_posted == false
+    reads: [drawdown.proposition_posted]
+    mutates: []
+
+  - id: R-MS-008
+    name: ms_no_amateur_event_wagering_except_olympic_collegiate
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.11(a)(1) prohibits
+      acceptance of wagers on any amateur sport or athletic event
+      OTHER THAN: (i) Olympic sporting/athletic events sanctioned
+      by the IOC (subject to Executive Director limitation); and
+      (ii) collegiate sporting/athletic events.
+    cites: ["MS-Part9-3.11(a)(1)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.11(a)(1)"
+    condition_dsl: |
+      drawdown.event_category == 'amateur_non_olympic_non_collegiate'
+    reads: [drawdown.event_category]
+    mutates: []
+
+  - id: R-MS-009
+    name: ms_no_coach_participant_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.11(a)(2) prohibits
+      acceptance of wagers on any sport or athletic event which
+      the licensee knows or reasonably should know is being
+      placed by, or on behalf of, a coach or participant in that
+      event.  Each licensee shall take reasonable steps to prevent
+      circumvention.
+    cites: ["MS-Part9-3.11(a)(2)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.11(a)(2)"
+    condition_dsl: |
+      person.is_coach_or_participant == true
+    reads: [person.is_coach_or_participant]
+    mutates: []
+
+  - id: R-MS-010
+    name: ms_no_election_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.11(a)(3) prohibits
+      acceptance of wagers on the OUTCOME OF ANY ELECTION FOR
+      ANY PUBLIC OFFICE.  Joins AR (CGR 20.120(1)(c)) — MS = 2nd
+      explicit election-wagering-ban state in dataset.
+    cites: ["MS-Part9-3.11(a)(3)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.11(a)(3)"
+    condition_dsl: |
+      drawdown.event_category == 'public_office_election'
+    reads: [drawdown.event_category]
+    mutates: []
+
+  - id: R-MS-011
+    name: ms_no_public_policy_contrary_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 88
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.11(a)(4) prohibits
+      acceptance of wagers on any event which the Executive
+      Director deems to be CONTRARY TO PUBLIC POLICY.
+    cites: ["MS-Part9-3.11(a)(4)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.11(a)(4)"
+    condition_dsl: |
+      drawdown.event_against_public_policy == true
+    reads: [drawdown.event_against_public_policy]
+    mutates: []
+
+  - id: R-MS-012
+    name: ms_no_self_excluded_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Mississippi Title 13 Part 3 Rule 10.4(c)(1)-(2) requires
+      casinos to maintain procedures to identify self-excluded
+      persons present in the casino + utilize player tracking
+      systems and other electronic means (including checking all
+      taxable patron winnings against the self-exclusion list) to
+      assist in determining whether self-excluded persons are
+      participating in any gaming activities.  Rule 10.4(c)(3)
+      requires denial of casino credit, check cashing, player
+      club membership, complimentary goods/services, junket
+      participation, and similar privileges to any self-excluded
+      person.
+    cites: ["MS-Part3-10.4(c)(1)", "MS-Part3-10.4(c)(2)", "MS-Part3-10.4(c)(3)"]
+    threshold_provenance: "MS Title 13 Part 3 Rule 10.4(c)"
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: []
+
+  - id: R-MS-013
+    name: ms_no_promotional_to_self_excluded
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      Mississippi Title 13 Part 3 Rule 10.4(c)(4) requires casinos
+      to ensure that self-excluded persons do not receive, either
+      from the casino or any agent thereof, targeted mailings,
+      telemarketing promotions, player club materials or other
+      promotional materials relative to gaming activities.
+    cites: ["MS-Part3-10.4(c)(4)"]
+    threshold_provenance: "MS Title 13 Part 3 Rule 10.4(c)(4)"
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: []
+
+  - id: R-MS-014
+    name: ms_no_unilateral_wager_rescission_without_executive_director_approval
+    tier: 1
+    effect: block_drawdown
+    priority: 88
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.4(h) prohibits a book
+      from unilaterally rescinding any wager WITHOUT THE PRIOR
+      WRITTEN APPROVAL OF THE EXECUTIVE DIRECTOR.  Joins OH/WY/AR
+      no-self-void cluster.
+    cites: ["MS-Part9-3.4(h)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.4(h)"
+    condition_dsl: |
+      drawdown.operator_initiated_void == true
+    reads: [drawdown.operator_initiated_void]
+    mutates: []
+
+  - id: R-MS-015
+    name: ms_no_anti_structuring_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 88
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.7 prohibits a book, its
+      officers, employees or agents from encouraging or
+      instructing the patron to structure or attempt to structure
+      wagers, and from knowingly assisting a patron in
+      structuring.  "Structure wagers" means to willfully conduct
+      or attempt to conduct a series of wagers in any amount, at
+      one or more books, on one or more days in any manner as to
+      willfully evade the recording and reporting requirements of
+      Rule 3.5.  Joins AR CGR 20.063 — MS = 2nd state with
+      explicit anti-structuring provision.
+    cites: ["MS-Part9-3.7(a)", "MS-Part9-3.7(b)", "MS-Part9-3.7(c)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.7"
+    condition_dsl: |
+      feature.suspected_structured_wager_pattern == true
+    reads: [feature.suspected_structured_wager_pattern]
+    mutates: []
+
+  - id: R-MS-016
+    name: ms_no_specialized_wagering_proposition_to_favor_patron
+    tier: 1
+    effect: block_drawdown
+    priority: 88
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.13(c)-(d) prohibits a
+      book from offering a SPECIALIZED WAGERING PROPOSITION, or
+      setting/moving its wagering odds, lines or limits, in an
+      attempt to provide a benefit to a patron, AND from setting
+      lines or odds, or offering wagering propositions, designed
+      for the purposes of ensuring that a patron will win.  UNIQUE
+      explicit anti-favoritism rule in dataset.
+    cites: ["MS-Part9-3.13(c)", "MS-Part9-3.13(d)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.13(c)-(d)"
+    condition_dsl: |
+      drawdown.proposition_designed_to_favor_specific_patron == true
+    reads: [drawdown.proposition_designed_to_favor_specific_patron]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational rules
+  # -------------------------------------------------------------------
+
+  - id: R-MS-030
+    name: ms_5yr_minimum_self_exclusion_period
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      Mississippi Title 13 Part 3 Rule 10.2(c)(2) provides that
+      the length of the self-exclusion period requested by the
+      person may be for any length of time up to lifetime, BUT
+      IN NO EVENT FOR LESS THAN FIVE YEARS.  Joins LA 5-year
+      minimum cluster — MS = 2nd state in dataset with 5-yr
+      MINIMUM SE floor (most other states use 72-hour or no
+      explicit minimum, except AR's 30-day minimum).
+    cites: ["MS-Part3-10.2(c)(2)"]
+    threshold_provenance: "MS Title 13 Part 3 Rule 10.2(c)(2) — 5-year MINIMUM SE period"
+    condition_dsl: |
+      limit_change.requested_self_exclusion_hours < 43800
+    reads: [limit_change.requested_self_exclusion_hours]
+    mutates: []
+
+  - id: R-MS-031
+    name: ms_se_breach_winnings_donated_to_commission
+    tier: 2
+    effect: freeze
+    priority: 78
+    description: >
+      Mississippi Title 13 Part 3 Rule 10.4(e) requires that upon
+      discovery by a casino that a self-excluded person has
+      breached his self-exclusion and obtained access to the
+      premises, the casino SHALL RETAIN ANY SUCH WINNINGS AND,
+      AFTER WITHHOLDING APPROPRIATE TAXES, DONATE SAID WINNINGS
+      TO THE MISSISSIPPI GAMING COMMISSION.  A report shall be
+      forwarded to the Commission WITHIN FIVE (5) WORKING DAYS
+      after the breach is discovered.  Joins NC treatment-funded
+      escheat + LA/KS/OH winnings-surrender cluster.
+    cites: ["MS-Part3-10.4(e)"]
+    threshold_provenance: "MS Title 13 Part 3 Rule 10.4(e) — 5-working-day SE-breach report"
+    condition_dsl: |
+      feature.se_breach_report_age_working_days > 5
+    reads: [feature.se_breach_report_age_working_days]
+    mutates: []
+
+  - id: R-MS-032
+    name: ms_se_list_update_within_10_days
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      Mississippi Title 13 Part 3 Rule 10.3(c) requires each
+      casino to maintain its own copy of the self-exclusion list
+      and establish procedures to ensure that its copy is updated
+      and that all appropriate employees and agents of the casino
+      are notified of any addition to or deletion from the list
+      WITHIN TEN (10) DAYS after the day the notice is received
+      by the casino.
+    cites: ["MS-Part3-10.3(c)"]
+    threshold_provenance: "MS Title 13 Part 3 Rule 10.3(c) — 10-day SE-list update"
+    condition_dsl: |
+      feature.se_list_update_age_days > 10
+    reads: [feature.se_list_update_age_days]
+    mutates: []
+
+  - id: R-MS-033
+    name: ms_se_procedure_amendment_14day_notice
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      Mississippi Title 13 Part 3 Rule 10.4(f) requires that any
+      amendment to the casino's self-exclusion procedures shall
+      be submitted to the Commission AT LEAST FOURTEEN (14) DAYS
+      PRIOR to their implementation.
+    cites: ["MS-Part3-10.4(f)"]
+    threshold_provenance: "MS Title 13 Part 3 Rule 10.4(f)"
+    condition_dsl: |
+      feature.se_procedure_amendment_days_until_implementation < 14
+    reads: [feature.se_procedure_amendment_days_until_implementation]
+    mutates: []
+
+  - id: R-MS-034
+    name: ms_la_choctaw_se_reciprocity
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Mississippi Title 13 Part 3 Rule 10.8 authorizes the
+      Commission to enter into agreements with the LOUISIANA
+      GAMING COMMISSION, the CHOCTAW GAMING COMMISSION, or other
+      regulated gaming jurisdiction for the mutual sharing of
+      self-exclusion lists.  Self-exclusions in those
+      jurisdictions are then enforceable in MS just as if the
+      person had submitted a SE request in MS.  UNIQUE explicit
+      MS-LA-Choctaw reciprocity in dataset.
+    cites: ["MS-Part3-10.2(c)(4)", "MS-Part3-10.8"]
+    threshold_provenance: "MS Title 13 Part 3 Rule 10.8 — explicit LA + Choctaw reciprocal SE list"
+    condition_dsl: |
+      person.on_la_choctaw_se_list == true
+    reads: [person.on_la_choctaw_se_list]
+    mutates: []
+
+  - id: R-MS-035
+    name: ms_50K_or_formula_book_reserve
+    tier: 2
+    effect: require_review
+    priority: 78
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.1(a) requires each book
+      to maintain at all times access to a cash reserve of NOT
+      LESS THAN THE GREATER OF $50,000 OR THE SUM OF: (i) amounts
+      held by the book for the account of patrons; (ii) aggregate
+      amounts accepted by the book as wagers on contingencies
+      whose outcomes have not been determined; and (iii) amounts
+      owed but unpaid by the book on winning wagers through the
+      established redemption period.
+    cites: ["MS-Part9-3.1(a)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.1(a) — $50K-or-formula minimum"
+    condition_dsl: |
+      feature.book_reserve_deficiency_dollars > 0
+    reads: [feature.book_reserve_deficiency_dollars]
+    mutates: []
+
+  - id: R-MS-036
+    name: ms_10K_wager_payout_identification_recordkeeping
+    tier: 2
+    effect: require_review
+    priority: 78
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.5(a) requires the book,
+      prior to accepting any nonpari-mutuel wager in excess of
+      $10,000 or making a payout in excess of $10,000 on a
+      nonpari-mutuel winning wager, to obtain the patron's name,
+      permanent address, social security number, and one of
+      enumerated identification credentials.  Rule 3.5(e)
+      requires the book to file a Book Wagering Report with the
+      Commission NO LATER THAN 15 DAYS after the end of the
+      month of the occurrence.  Records shall be retained AT
+      LEAST 3 YEARS.
+    cites: ["MS-Part9-3.5(a)", "MS-Part9-3.5(e)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.5 — $10K identification + 15-day Book Wagering Report"
+    condition_dsl: |
+      drawdown.amount >= 10000
+    reads: [drawdown.amount]
+    mutates: []
+
+  - id: R-MS-037
+    name: ms_5K_multi_transaction_log
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.6(b) requires each book
+      to record in a wagering multiple transaction log all
+      nonpari-mutuel wagers in excess of $5,000, or in smaller
+      amounts that aggregate in excess of $5,000 when any single
+      officer/employee/agent has actual knowledge or would in the
+      ordinary course of business have reason to know.  Records
+      shall be made for nonpari-mutuel wagers occurring during a
+      designated 24-hour period within a monitoring area.
+    cites: ["MS-Part9-3.6(b)", "MS-Part9-3.6(d)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.6 — $5K multi-transaction log"
+    condition_dsl: |
+      feature.cumulative_wager_24hr_dollars > 5000
+    reads: [feature.cumulative_wager_24hr_dollars]
+    mutates: []
+
+  - id: R-MS-038
+    name: ms_suspicious_wager_5K_5_calendar_day_filing
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.12(b)(1) requires a
+      sports pool licensee to file with the commission, by using
+      a Commission-developed form, a report of any suspicious
+      wager IF IT INVOLVES OR AGGREGATES TO MORE THAN $5,000 in
+      funds or other assets.  Rule 3.12(c) requires the report
+      filed NO LATER THAN 5 CALENDAR DAYS after the initial
+      detection by the licensee, with possible 5-day extension
+      to identify a suspect (10-day MAX delay).  UNIQUE 5-day
+      initial filing SLA in dataset (vs LA/AR/MA 30-day standard).
+      Records retained 3 years.
+    cites: ["MS-Part9-3.12(a)", "MS-Part9-3.12(b)(1)", "MS-Part9-3.12(c)", "MS-Part9-3.12(d)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.12(c) — 5-calendar-day suspicious wager filing"
+    condition_dsl: |
+      feature.suspicious_wager_unreported_calendar_days > 5
+    reads: [feature.suspicious_wager_unreported_calendar_days]
+    mutates: []
+
+  - id: R-MS-039
+    name: ms_suspicious_wager_no_tipping_off
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.12(e) prohibits a
+      licensee and its directors, officers, employees, or agents
+      who file a suspicious wager report from notifying any
+      person involved in the transaction that the transaction
+      has been reported.  Reports are confidential and absolutely
+      privileged.
+    cites: ["MS-Part9-3.12(e)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.12(e)"
+    condition_dsl: |
+      feature.suspicious_wager_tipped_off == true
+    reads: [feature.suspicious_wager_tipped_off]
+    mutates: []
+
+  - id: R-MS-040
+    name: ms_30day_winning_ticket_validity
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.8(c) requires books to
+      honor winning betting tickets for 30 DAYS after the
+      conclusion of the event wagered upon (unless a longer
+      period is established by the book).  Payment by mail must
+      be made not later than 10 DAYS after presentment.
+    cites: ["MS-Part9-3.8(c)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.8(c) — 30-day ticket validity + 10-day mail payment"
+    condition_dsl: |
+      feature.expired_winning_ticket_days_since_event > 30
+    reads: [feature.expired_winning_ticket_days_since_event]
+    mutates: []
+
+  - id: R-MS-041
+    name: ms_in_state_only_layoff_wagers
+    tier: 2
+    effect: block_drawdown
+    priority: 75
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.10 defines a layoff
+      wager as a wager placed by a Mississippi book operator
+      with ANOTHER MISSISSIPPI BOOK OPERATOR for the purpose of
+      offsetting patron wagers.  Layoff wagers are permitted
+      ONLY between Mississippi-licensed books.  An operator
+      placing a layoff wager shall disclose its identity to the
+      operator accepting the wager.  UNIQUE in-state-only layoff
+      restriction in dataset.
+    cites: ["MS-Part9-3.10"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.10 — in-state-only layoff"
+    condition_dsl: |
+      drawdown.layoff_counterparty_out_of_state == true
+    reads: [drawdown.layoff_counterparty_out_of_state]
+    mutates: []
+
+  - id: R-MS-042
+    name: ms_communications_technology_annual_july1_recertification
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.14(b) requires the book
+      to obtain WRITTEN PERMISSION from the Executive Director
+      BY JULY 1ST OF EACH CALENDAR YEAR to continue using the
+      communications technology.  UNIQUE annual recertification
+      cadence in dataset.
+    cites: ["MS-Part9-3.14(b)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.14(b) — July 1 annual recertification"
+    condition_dsl: |
+      feature.communications_technology_days_since_last_july1_certification > 365
+    reads: [feature.communications_technology_days_since_last_july1_certification]
+    mutates: []
+
+  - id: R-MS-043
+    name: ms_sports_integrity_alert_12_hours
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.19(b) requires licensees
+      to file as soon as reasonably possible, but IN NO CASE MORE
+      THAN TWELVE (12) HOURS, an integrity alert report
+      detailing suspicious activity to the Executive Director or
+      designee on Commission-provided forms.  Rule 3.19(d)
+      requires a Licensee receiving notice of suspicious
+      activity at another property to RESPOND WITHIN TWELVE
+      (12) HOURS to confirm or deny similar betting trends and
+      activity.  UNIQUE 12-hour bidirectional alert SLA in
+      dataset.
+    cites: ["MS-Part9-3.19(b)", "MS-Part9-3.19(d)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.19 — 12-hour integrity alert SLA"
+    condition_dsl: |
+      feature.integrity_alert_detection_to_filing_hours > 12
+    reads: [feature.integrity_alert_detection_to_filing_hours]
+    mutates: []
+
+  - id: R-MS-044
+    name: ms_underage_breach_24h_report_winnings_seized
+    tier: 2
+    effect: freeze
+    priority: 78
+    description: >
+      Mississippi Title 13 Part 3 Rule 9.1(g) requires a licensee
+      that discovers a minor obtained access to the premises and
+      participated in gaming activities to notify the Commission
+      and forward a report WITHIN TWENTY-FOUR (24) HOURS after
+      the breach is discovered.  ANY AVAILABLE WINNINGS
+      ATTRIBUTABLE TO THE UNDERAGE PATRON SHALL BE SEIZED BY
+      THE COMMISSION.  Joins NC confiscation cluster.
+    cites: ["MS-Part3-9.1(g)"]
+    threshold_provenance: "MS Title 13 Part 3 Rule 9.1(g) — 24-hour underage breach report + winnings seized"
+    condition_dsl: |
+      feature.underage_breach_report_age_hours > 24
+    reads: [feature.underage_breach_report_age_hours]
+    mutates: []
+
+  - id: R-MS-045
+    name: ms_global_risk_management_30day_pre_submission
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.18(c) requires that AT
+      LEAST 30 DAYS PRIOR to providing global risk management
+      to a Mississippi licensee, a book shall submit to the
+      Executive Director the written agreement for the global
+      risk management.  The Executive Director may object in
+      writing in his sole and absolute discretion.  UNIQUE GRM
+      framework in dataset.
+    cites: ["MS-Part9-3.18(b)", "MS-Part9-3.18(c)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.18(c) — 30-day GRM pre-submission"
+    condition_dsl: |
+      feature.global_risk_mgmt_agreement_days_until_effective < 30
+    reads: [feature.global_risk_mgmt_agreement_days_until_effective]
+    mutates: []
+
+  - id: R-MS-046
+    name: ms_book_record_retention_3_years
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.16(b) requires books to
+      preserve the records required by Part 9 regulations for
+      AT LEAST 3 YEARS after they are made.  Rule 3.5(e)
+      reinforces 3-year Book Wagering Report retention.  Rule
+      3.12(d) reinforces 3-year suspicious wager report
+      retention.  Rule 3.8(b)(1) requires 3-year affiliated-book
+      payout accounting retention.
+    cites: ["MS-Part9-3.16(b)", "MS-Part9-3.5(e)", "MS-Part9-3.12(d)", "MS-Part9-3.8(b)(1)"]
+    threshold_provenance: "MS Title 13 Part 9 Rules 3.5/3.8/3.12/3.16 — 3-year retention floor"
+    condition_dsl: |
+      feature.book_record_retention_age_days < 1095
+    reads: [feature.book_record_retention_age_days]
+    mutates: []
+
+  - id: R-MS-047
+    name: ms_sports_wagering_manager_required
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.16(a) requires each
+      book to employ or engage the services of a SPORTS WAGERING
+      MANAGER, or similar employee, with experience and
+      expertise in the operations of a sports book.
+    cites: ["MS-Part9-3.16(a)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.16(a)"
+    condition_dsl: |
+      feature.operator_has_sports_wagering_manager == false
+    reads: [feature.operator_has_sports_wagering_manager]
+    mutates: []
+
+  - id: R-MS-048
+    name: ms_house_rules_executive_director_pre_approval
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Mississippi Title 13 Part 9 Rule 3.2(a) requires each book
+      to adopt and adhere to written, comprehensive house rules
+      governing wagering transactions with patrons.  Prior to
+      adopting or amending such house rules, a book shall submit
+      such rules to the Executive Director for approval.
+    cites: ["MS-Part9-3.2(a)"]
+    threshold_provenance: "MS Title 13 Part 9 Rule 3.2(a)"
+    condition_dsl: |
+      feature.house_rules_executive_director_pre_approval_status == false
+    reads: [feature.house_rules_executive_director_pre_approval_status]
+    mutates: []
+
+  - id: R-MS-049
+    name: ms_annual_se_training_for_patron_facing_employees
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Mississippi Title 13 Part 3 Rule 10.6 requires each casino
+      to implement procedures for training for all new
+      employees, and ANNUAL RE-TRAINING for all employees who
+      directly interact with gaming patrons in gaming areas.
+      Training shall consist of information concerning the
+      nature of problem gambling, the procedures for requesting
+      self-exclusion, and assisting patrons in obtaining
+      information about problem gambling programs.
+    cites: ["MS-Part3-10.6"]
+    threshold_provenance: "MS Title 13 Part 3 Rule 10.6 — annual SE training cadence"
+    condition_dsl: |
+      feature.days_since_last_se_employee_training > 365
+    reads: [feature.days_since_last_se_employee_training]
+    mutates: []
+
+  - id: R-MS-050
+    name: ms_problem_gambling_signage_at_entrance_exit_cage_atm
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Mississippi Title 13 Part 3 Rule 10.4(d) requires each
+      casino to post or provide AT EACH ENTRANCE AND EXIT to
+      the gaming premises, AND IN CONSPICUOUS PLACES IN OR NEAR
+      GAMING OR CAGE AREAS AND CASH DISPENSING MACHINES,
+      written materials concerning the nature and symptoms of
+      problem gambling, the procedure for self-exclusion, and
+      the toll-free number of the Mississippi Council on
+      Compulsive Gambling.
+    cites: ["MS-Part3-10.4(d)"]
+    threshold_provenance: "MS Title 13 Part 3 Rule 10.4(d)"
+    condition_dsl: |
+      feature.problem_gambling_signage_compliant == false
+    reads: [feature.problem_gambling_signage_compliant]
+    mutates: []

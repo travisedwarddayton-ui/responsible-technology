@@ -1,0 +1,1350 @@
+# =====================================================================
+# Missouri — Rules engine YAML
+# Jurisdiction: US-MO  (Constitutional commercial sports wagering;
+#                       authorized by Article III §39(g) Mo. Const.
+#                       via Constitutional Amendment 2 of November 5,
+#                       2024 ballot, effective December 5, 2024;
+#                       launches expected late 2025; regulator =
+#                       Missouri Gaming Commission, MGC.)
+# Primary sources:
+#   - 11 CSR 45-20.090 (License Fees, Application Fees, License
+#     Renewal Fees) — proposed rule filed Feb 18, 2025
+#   - 11 CSR 45-20.110 (Prohibition and Reporting of Certain
+#     Transactions) — proposed rule filed Feb 18, 2025
+#   - 11 CSR 45-20.150 (Disciplinary Actions) — proposed rule
+#     filed May 14, 2025
+#   - 11 CSR 45-20.210 (Required Surveillance Equipment and
+#     Coverage) — proposed rule filed May 14, 2025
+#   - 11 CSR 45-20.320 (Online Sports Wagering Accounts) —
+#     proposed rule filed May 14, 2025
+#   - 11 CSR 45-20.570 (Promotions and Marketing) — proposed
+#     rule filed May 14, 2025
+#   - 11 CSR 45-20.600 (Self-Excluded Persons List Created — Right
+#     to Self-Exclude from Sports Wagering Activities) — proposed
+#     rule filed May 14, 2025
+#   - Article III, Section 39(g) Missouri Constitution (Amendment
+#     2 of November 5, 2024 ballot)
+#   - RSMo § 313.004 + RSMo §§ 313.800–313.850 (sports wagering
+#     statutory authority)
+# Authority: Missouri Gaming Commission per Article III §39(g)
+#   Mo. Const. + RSMo §§ 313.004 + 313.800–313.850.  Executive
+#   director carries fee-waiver discretion (excluding Retail/Mobile
+#   licenses) per 20.090(12).  Commission carries material-change-
+#   in-ownership-or-control approval authority requiring clear-and-
+#   convincing evidence per 20.110(13).
+# Live operations: NOT YET LIVE.  Rules under proposed-rule
+#   framework with public hearings April 17 + July 17 2025;
+#   Constitutional Amendment 2 effective Dec 5, 2024; statutory
+#   12-month launch window per RSMo § 313.804.4.
+# Raw text reproduced under: ontology/regulations/us-mo/raw/
+# Notes:
+#   - MO COMMERCIAL DUAL-CHANNEL MODEL — Retail (associated with
+#     each existing MO commercial casino licensee + each MO
+#     professional sports team home venue) + Mobile (up to 6
+#     untethered Mobile licensees + 1 tethered per casino licensee).
+#     MO is 39th state in dataset and the LATEST commercial-casino-
+#     state to authorize.  Joins commercial-dual-channel cluster
+#     (PA/MI/IL/IN/IA/CO/KS/MD/OH/AZ/LA + many).
+#   - MO MIN AGE 21 (11 CSR 45-20.320(3)(E)) — joins commercial-
+#     casino standard.
+#   - MO UNIQUE $250K RETAIL + $500K MOBILE LICENSE FEE (11 CSR
+#     45-20.090(1)+(2)) — fee structure is moderate-tier in
+#     commercial-casino dataset (vs PA/NY $10M+ / MA $5M+ /
+#     IN/IL/MI/CO/CT moderate-fee cluster).
+#   - MO UNIQUE TIERED OFFICIAL LEAGUE DATA PROVIDER ANNUAL
+#     LICENSE FEE (11 CSR 45-20.090(5)) — sliding scale $10K to
+#     $150K based on data sales to Retail/Mobile licensees.  RARE
+#     explicit data-provider-fee-tier-per-revenue model in dataset
+#     (vs flat-fee licensing in most states).
+#   - MO UNIQUE WAIVABILITY OF SW OCCUPATIONAL FEES IF EXISTING
+#     LICENSE HELD UNDER 11 CSR 45-4 (11 CSR 45-20.090(11)) —
+#     rare cross-license fee-waiver framework (commission may
+#     waive application fee + annual license fee).
+#   - MO LICENSE NON-PLEDGE / NON-HYPOTHECATION / NON-TRANSFER
+#     PROHIBITION WITH AUTOMATIC NULL-AND-VOID-OF-NO-LEGAL-EFFECT
+#     CONSEQUENCE (11 CSR 45-20.110(3)) — joins NV/PA/IL automatic-
+#     forfeiture cluster.
+#   - MO UNIQUE 10% OWNERSHIP-INTEREST DISCLOSURE THRESHOLD WITH
+#     60-DAY (NON-PUBLIC) / 15-DAY (PUBLIC) PRE-CONSUMMATION
+#     NOTICE (11 CSR 45-20.110(5)+(6)) — among the most granular
+#     ownership-tracking-and-pre-consummation-notice frameworks
+#     in dataset.
+#   - MO UNIQUE 10-DAY POST-CONSUMMATION REPORTING ON ≥10% OF
+#     TOTAL ASSETS TRANSACTION (11 CSR 45-20.110(9)) — broader
+#     than ownership-only (covers any transaction involving
+#     licensee).
+#   - MO UNIQUE 25% OR MAJORITY-DIRECTOR-ELECTION MATERIAL CHANGE
+#     IN OWNERSHIP OR CONTROL DEFINITION WITH AUTOMATIC NULL-AND-
+#     VOID-OF-NO-LEGAL-EFFECT CONSEQUENCE (11 CSR 45-20.110(13))
+#     + clear-and-convincing-evidence 5-prong standard for
+#     petition approval (best interest + not-injurious + no-
+#     material-negative-competitive-impact + no-suitability-effect
+#     + no-significant-negative-financial-change).
+#   - MO 24 ENUMERATED GROUNDS FOR DISCIPLINE (11 CSR 45-20.150(1))
+#     — among the most enumerated disciplinary frameworks in
+#     dataset; includes UNIQUE final-judgment unfair-labor /
+#     discrimination ground (1)(U) and UNIQUE failure-to-satisfy-
+#     court-judgments ground (1)(V).
+#   - MO UNIQUE $50K PER-VIOLATION FINE CAP + $100K PER-OCCURRENCE
+#     AGGREGATE FINE CAP (11 CSR 45-20.150(5)) — moderate-tier in
+#     dataset (vs OH $1M+ / NY $5K+ / IL $10K+).
+#   - MO RETAIL-ONLY SURVEILLANCE MANDATE (11 CSR 45-20.210(1)) —
+#     NO mobile surveillance equipment requirement; aligns with
+#     mobile-no-physical-coverage cluster.
+#   - MO UNIQUE 470+ LINE COLOR CAMERA MINIMUM RESOLUTION (11 CSR
+#     45-20.210(1)(A)) — among technical-spec-detailed cluster
+#     (vs PA/MI/NV/MA broad-coverage-only frameworks).
+#   - MO UNIQUE 12+ INCH MONITOR MINIMUM (11 CSR 45-20.210(1)(C))
+#     — RARE explicit monitor-size minimum in dataset.
+#   - MO UNIQUE 7-10 SECOND BACKUP-GENERATOR RESTORATION WINDOW
+#     (11 CSR 45-20.210(1)(F)) — extremely granular technical spec
+#     for power-outage recovery.
+#   - MO UNIQUE 30 FPS × 4 CIF DVR REQUIREMENT (11 CSR 45-20.210(1)
+#     (I)) — RARE explicit framerate + resolution standard.
+#   - MO UNIQUE AUDIO-IN-COUNT-ROOM MANDATE (11 CSR 45-20.210(1)(J))
+#     + secure-network-independence-from-sports-wagering-systems
+#     mandate (11 CSR 45-20.210(2)) — aligns with surveillance-
+#     network-segregation cluster.
+#   - MO UNIQUE 12 ENUMERATED DEDICATED CAMERA VIEWS (11 CSR 45-
+#     20.210(3)) — broadest dedicated-camera-view enumeration in
+#     commercial-casino sub-cluster.
+#   - MO 10-FIELD ELECTRONIC PATRON FILE WITH UNIQUE PROHIBITED-
+#     PARTICIPANT-DISCLOSURE FIELD (11 CSR 45-20.320(3)(A)(10)) —
+#     UNIQUE patron-self-disclosure of athlete/coach/referee/
+#     official/manager/medical-professional/athletic-trainer/
+#     employee-or-contractor-of-pro-or-collegiate-team status at
+#     account creation.  RARE explicit disclosure-collection
+#     mandate at account-opening (vs pure operator-side detection).
+#   - MO LAST-4-SSN COLLECTION + ENCRYPTED-AT-REST (11 CSR 45-
+#     20.320(3)(A)(3)+(3)(B)(1)) — joins PA/NJ/MI/IL last-4-SSN
+#     cluster; encrypted-at-rest joins NV/MA/CT encryption-mandate
+#     cluster.
+#   - MO PO-BOX-PROHIBITED RESIDENTIAL ADDRESS (11 CSR 45-20.320(3)
+#     (A)(5)) — joins PA/NJ/IN PO-box-prohibition cluster.
+#   - MO REMOTE MULTI-SOURCED AUTHENTICATION + PHOTO-ID MANDATE
+#     (11 CSR 45-20.320(3)(C)) — joins NJ/MI/CT remote-MSA cluster.
+#   - MO MFA WITH UNIQUE 14-DAY PER-DEVICE PERSISTENCE + ALWAYS-
+#     REQUIRE-MFA OPT-IN (11 CSR 45-20.320(3)(D)) — RARE explicit
+#     time-bounded MFA-trust window in dataset.
+#   - MO NO-LOGIN AS SE-LIST + MGC-EXCLUDED-PERSONS-LIST CHECK AT
+#     ACCOUNT OPENING (11 CSR 45-20.320(3)(E)) — joins all-state
+#     SE-check cluster + adds MGC-excluded-persons-list as second
+#     layer (RARE secondary-exclusion-list framework in dataset).
+#   - MO CONSTITUTIONAL ARTICLE III §39(g) ACKNOWLEDGMENT MANDATE
+#     AT ACCOUNT OPENING (11 CSR 45-20.320(3)(F)) — UNIQUE
+#     constitutional-text-acknowledgment-as-T&C-element framework
+#     (vs pure-rule acknowledgment in other states).
+#   - MO ONE-ACCOUNT-PER-PATRON + NON-TRANSFERABLE + UNIQUE-TO-
+#     PATRON + DISTINCT-FROM-OTHER-LICENSEE-ACCOUNTS (11 CSR 45-
+#     20.320(4)) — joins multi-state one-account-per-patron cluster.
+#   - MO 8-METHOD ENUMERATED FUNDING (11 CSR 45-20.320(6)) —
+#     credit/debit card, gift card, verified-non-transferable
+#     reloadable prepaid card, ACH, MTMA money transmitter, wire
+#     transfer, free/promo credits, adjustments.  CREDIT CARD
+#     PERMITTED in MO (vs 15-state credit-prohibition cluster:
+#     PA/DE/TN/VA/MA/ME/NC/VT/AR/MT/SD/ND/WI/MN/NE+OR).  MO is in
+#     credit-PERMITTED cluster with NV/NJ/MI/IL/IN/CO/KS/LA/MS.
+#   - MO MTMA INCORPORATION (11 CSR 45-20.320(6)(E)+(8)(E)) —
+#     funding/withdrawal via Money Transmission Modernization Act-
+#     licensed transmitters (RSMo §§ 361.900-361.1035).
+#   - MO 24-HOUR WINNINGS DEPOSIT SLA (11 CSR 45-20.320(7)) —
+#     joins NJ/PA/MI/IL 24-hour-winnings-credit cluster.
+#   - MO UNIQUE PRIOR-TO-WITHDRAWAL CARD-REFUND-OF-DEPOSIT-AMOUNT
+#     MANDATE (11 CSR 45-20.320(9)) — UNIQUE refund-to-source-
+#     card-up-to-deposit-amount-before-other-withdrawal-method
+#     framework in dataset.
+#   - MO CONFIRMATION-EMAIL-ON-EVERY-DEPOSIT/WITHDRAWAL/ADJUSTMENT
+#     (11 CSR 45-20.320(10)) — RARE explicit per-transaction
+#     confirmation mandate in dataset.
+#   - MO UNIQUE $500 ADJUSTMENT SUPERVISORY PRE-AUTHORIZATION
+#     THRESHOLD (11 CSR 45-20.320(12)) + WEEKLY REVIEW OF SUB-$500
+#     ADJUSTMENTS — RARE explicit dollar-tier supervisory-control
+#     framework for adjustments in dataset.
+#   - MO ON-DEMAND 6-MONTH SUMMARY STATEMENT (11 CSR 45-20.320(13))
+#     + 24-HOUR TRANSMISSION SLA + 2-YEAR AVAILABILITY — joins NJ
+#     activity-statement-on-demand cluster.
+#   - MO REQUIRED STATEMENT FIELDS INCLUDE RG-LIMIT HISTORY (11
+#     CSR 45-20.320(13)(E)) + STATEMENT REGARDING ASSISTANCE WITH
+#     GAMBLING PROBLEMS (11 CSR 45-20.320(13)(F)) — joins RG-info-
+#     in-statement cluster.
+#   - MO IDENTITY REVERIFICATION ON REASONABLE SUSPICION (11 CSR
+#     45-20.320(14)) — RARE explicit suspicion-triggered reverify
+#     mandate.
+#   - MO 5-BUSINESS-DAY WITHDRAWAL SLA AFTER VERIFICATION (11 CSR
+#     45-20.320(15)(A)) — moderate-tier in dataset (vs NJ/PA
+#     5-day cluster).
+#   - MO 5-YEAR DORMANCY THRESHOLD (11 CSR 45-20.320(16)) — among
+#     the LONGEST dormancy thresholds in dataset (vs MT 18-month /
+#     KY 24-month / OR 12-month cluster).  + 120-DAY POST-CLOSURE
+#     UNCLAIMED-FUNDS PRESUMPTION + ESCHEAT TO MISSOURI UNIFORM
+#     DISPOSITION OF UNCLAIMED PROPERTY ACT § 447.500 ET SEQ.
+#   - MO ACCOUNT-SUSPENSION NO-MARKETING-EMAIL MANDATE (11 CSR
+#     45-20.320(17)) — RARE explicit marketing-suppression-to-
+#     suspended-account mandate in dataset.
+#   - MO 5-BD ACCOUNT-SUSPENSION REFUND OF REMAINING BALANCE (11
+#     CSR 45-20.320(17)).
+#   - MO MANDATORY MGC TEST ACCOUNTS (11 CSR 45-20.320(18)) —
+#     joins NJ/PA/MI test-account-mandate cluster.
+#   - MO 5-YEAR INITIAL SE TERM WITH AUTO-REMOVAL UNLESS RENEWAL
+#     REQUEST (11 CSR 45-20.600(2)) — joins NJ/PA/IN/IL 5-year
+#     SE-term cluster + UNIQUE auto-removal-after-elapse framework
+#     (vs lifetime-default cluster).
+#   - MO UNIQUE 14-DAY POST-SE IN-PERSON-TICKET-REFUND WINDOW
+#     (11 CSR 45-20.600(4)) — RARE explicit post-SE-grace-period
+#     ticket-refund framework in dataset; refund only if event
+#     not yet commenced.
+#   - MO SE WAGER VOIDED (11 CSR 45-20.600(3)) — joins all-state
+#     SE-wager-void cluster.
+#   - MO SE BROAD ACCESS-DENIAL TAXONOMY (11 CSR 45-20.600(6)(C)):
+#     cash-advances, credit-card, debit-card, wire transfers,
+#     reward programs, sports wagering, account creation, wagering
+#     privileges, AND collect taxable winnings >$2K at retail and
+#     ALL mobile winnings.  UNIQUE explicit "ALL mobile winnings"
+#     language for SE-listed.
+#   - MO UNIQUE SPORTS DISTRICT PROMOTIONAL/ADVERTISING APPROVAL
+#     MANDATE BY HOME-PROFESSIONAL-SPORTS-TEAM (11 CSR 45-20.570
+#     (13)) — UNIQUE team-veto framework over in-district
+#     advertising in dataset.  Mobile carve-out for physical
+#     presence within sports district.
+#   - MO UNIQUE NO-VOLUME/OUTCOME-AFFILIATE-COMPENSATION (11 CSR
+#     45-20.570(12)) — anti-revshare-affiliate prohibition;
+#     compensation must be patron-acquisition-based.  RARE
+#     explicit revshare-affiliate-prohibition in dataset (vs
+#     CO/MA/NJ revshare-permitted clusters).
+#   - MO 11-ELEMENT ADVERTISING PROHIBITION TAXONOMY (11 CSR 45-
+#     20.570(11)) — among the most enumerated advertising-
+#     restriction frameworks in dataset.  Includes UNIQUE no-
+#     greater-chances-vs-other-licensees claim prohibition (11)(H)
+#     + no-greater-chances-by-quantity claim prohibition (11)(I).
+#   - MO MARKETING NON-TARGETING DUTY (11 CSR 45-20.570(10)(A)+(B))
+#     — under-21 + self-excluded.  Joins NJ/PA/CO marketing-
+#     duty cluster.
+#   - MO "RISK-FREE" FRAMING PROHIBITION IF PATRON RISKS OWN MONEY
+#     (11 CSR 45-20.570(3)(C)) — joins NY/MA/CO risk-free-framing-
+#     prohibition cluster.
+#   - MO 5-YEAR PROMO-RECORD + 5-YEAR ADVERTISING-MATERIAL +
+#     PUBLICATION-LOG RETENTION (11 CSR 45-20.570(6)+(8)) — joins
+#     5-year-retention dataset cluster.
+#   - MO RETAIL-ONLY SURVEILLANCE — NO mobile surveillance
+#     mandate.
+#   - MO NO STATUTORY TAX RATE in 11 CSR 45-20 chapter (RSMo §
+#     313.825 specifies 10% AGR — separate statute, not rule).
+#   - MO NO STATUTORY MAX BET in 11 CSR 45-20.320 (silent —
+#     internal-controls discretion per 20.320(2)).
+#   - MO NO STATUTORY ANONYMOUS-WAGER FLOOR in 11 CSR 45-20.320
+#     (silent — all online wagering requires Player Account per
+#     20.320(1)).
+#   - MO NO EXPLICIT TRIBAL-LANDS GEOFENCE (silent — no
+#     federally-recognized tribes in MO).
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-MO]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants (account creation, age, exclusion,
+  #                          one-account, license non-pledge)
+  # -------------------------------------------------------------------
+
+  - id: R-MO-001
+    name: mo_minimum_age_21_for_sports_wagering
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      11 CSR 45-20.320(3)(E): "Verify the patron is at least
+      twenty-one (21) years of age."  Reinforced by 11 CSR 45-
+      20.320(3)(H): "patron's acknowledgement that the legal age
+      for sports wagering is twenty-one (21) years."
+    cites: ["MO-11CSR45-20.320(3)(E)", "MO-11CSR45-20.320(3)(H)"]
+    threshold_provenance: "11 CSR 45-20.320(3)(E)+(H) — minimum age 21 for sports wagering"
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: []
+
+  - id: R-MO-002
+    name: mo_self_excluded_persons_list_blocks_account_creation
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      11 CSR 45-20.320(3)(E): account creation must verify patron
+      is "not on the List of Self-Excluded Persons."  See also
+      11 CSR 45-20.600(6)(C)(4): SE-list internal controls must
+      deny "creation of online sports wagering accounts."
+    cites: ["MO-11CSR45-20.320(3)(E)", "MO-11CSR45-20.600(6)(C)(4)"]
+    threshold_provenance: "11 CSR 45-20.320(3)(E) + 11 CSR 45-20.600(6)(C)(4) — SE-list account-creation denial"
+    condition_dsl: |
+      person.is_on_mo_self_excluded_persons_list == true
+    reads: [person.is_on_mo_self_excluded_persons_list]
+    mutates: []
+
+  - id: R-MO-003
+    name: mo_mgc_excluded_persons_list_blocks_account_creation
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      11 CSR 45-20.320(3)(E): account creation must verify patron
+      is not on "the MGC Excluded Persons List, or otherwise
+      prohibited from wagering with the licensee."  RARE explicit
+      secondary-exclusion-list framework alongside SE List.
+    cites: ["MO-11CSR45-20.320(3)(E)"]
+    threshold_provenance: "11 CSR 45-20.320(3)(E) — MGC Excluded Persons List account-creation denial"
+    condition_dsl: |
+      person.is_on_mgc_excluded_persons_list == true
+    reads: [person.is_on_mgc_excluded_persons_list]
+    mutates: []
+
+  - id: R-MO-004
+    name: mo_one_online_sports_wagering_account_per_patron
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      11 CSR 45-20.320(4): "The Mobile licensee shall use
+      commercially reasonable means to ensure that each patron
+      has only one online sports wagering account."
+    cites: ["MO-11CSR45-20.320(4)"]
+    threshold_provenance: "11 CSR 45-20.320(4) — one-account-per-patron"
+    condition_dsl: |
+      person.has_more_than_one_mo_online_sports_wagering_account == true
+    reads: [person.has_more_than_one_mo_online_sports_wagering_account]
+    mutates: []
+
+  - id: R-MO-005
+    name: mo_online_sports_wagering_account_non_transferable
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      11 CSR 45-20.320(4)(A): online sports wagering account
+      shall be "non-transferable."
+    cites: ["MO-11CSR45-20.320(4)(A)"]
+    threshold_provenance: "11 CSR 45-20.320(4)(A) — non-transferable account"
+    condition_dsl: |
+      person.online_sports_wagering_account_was_transferred == true
+    reads: [person.online_sports_wagering_account_was_transferred]
+    mutates: []
+
+  - id: R-MO-006
+    name: mo_online_sports_wagering_account_unique_to_patron
+    tier: 1
+    effect: revoke
+    priority: 98
+    description: >
+      11 CSR 45-20.320(4)(B): account shall be "unique to the
+      patron who established the account."  Plus 11 CSR 45-20.320
+      (5): "Mobile licensee shall assign a unique identifier to
+      each online sports wagering account."
+    cites: ["MO-11CSR45-20.320(4)(B)", "MO-11CSR45-20.320(5)"]
+    threshold_provenance: "11 CSR 45-20.320(4)(B) + (5) — unique-to-patron + unique-identifier"
+    condition_dsl: |
+      person.online_sports_wagering_account_unique_identifier_assigned == false
+    reads: [person.online_sports_wagering_account_unique_identifier_assigned]
+    mutates: []
+
+  - id: R-MO-007
+    name: mo_residential_address_po_box_prohibited
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      11 CSR 45-20.320(3)(A)(5): "Patron's residential address
+      (a post office box is not acceptable)."
+    cites: ["MO-11CSR45-20.320(3)(A)(5)"]
+    threshold_provenance: "11 CSR 45-20.320(3)(A)(5) — PO box prohibited as residential address"
+    condition_dsl: |
+      person.residential_address_is_po_box == true
+    reads: [person.residential_address_is_po_box]
+    mutates: []
+
+  - id: R-MO-008
+    name: mo_remote_multi_sourced_authentication_with_photo_id_required
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      11 CSR 45-20.320(3)(C): identity verification methodology
+      "shall include remote multi-sourced authentication, which
+      may include third-party or governmental databases, and
+      examining the patron's valid, non-expired state or federal
+      government-issued photo identification credential."
+    cites: ["MO-11CSR45-20.320(3)(C)"]
+    threshold_provenance: "11 CSR 45-20.320(3)(C) — remote multi-sourced authentication + photo ID mandate"
+    condition_dsl: |
+      person.identity_verified_via_remote_msa_and_photo_id == false
+    reads: [person.identity_verified_via_remote_msa_and_photo_id]
+    mutates: []
+
+  - id: R-MO-009
+    name: mo_pii_encryption_at_rest_required
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      11 CSR 45-20.320(3)(B): Mobile licensee shall encrypt SSN
+      or foreign equivalent (B)(1), previous and current
+      passwords/security-question-answers/PINs (B)(2), and
+      debit/credit card numbers + bank account numbers + other
+      personal financial information (B)(3).
+    cites: ["MO-11CSR45-20.320(3)(B)(1)", "MO-11CSR45-20.320(3)(B)(2)", "MO-11CSR45-20.320(3)(B)(3)"]
+    threshold_provenance: "11 CSR 45-20.320(3)(B) — encryption-at-rest of SSN + credentials + financial PII"
+    condition_dsl: |
+      person.electronic_patron_file_encryption_compliant == false
+    reads: [person.electronic_patron_file_encryption_compliant]
+    mutates: []
+
+  - id: R-MO-010
+    name: mo_multi_factor_authentication_for_each_new_device
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      11 CSR 45-20.320(3)(D): "A Mobile licensee shall also
+      utilize multi-factor authentication for each new device."
+    cites: ["MO-11CSR45-20.320(3)(D)"]
+    threshold_provenance: "11 CSR 45-20.320(3)(D) — MFA for each new device"
+    condition_dsl: |
+      person.mfa_enforced_on_new_device == false
+    reads: [person.mfa_enforced_on_new_device]
+    mutates: []
+
+  - id: R-MO-011
+    name: mo_constitutional_article_iii_section_39g_acknowledgment_required
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      11 CSR 45-20.320(3)(F): record patron's acceptance of
+      terms and conditions, "which shall at minimum include the
+      patron's acknowledgment of Article III Section 39(g) of
+      the Missouri Constitution and this rule."  UNIQUE
+      constitutional-text-acknowledgment-as-T&C-element framework.
+    cites: ["MO-11CSR45-20.320(3)(F)"]
+    threshold_provenance: "11 CSR 45-20.320(3)(F) — Article III §39(g) Mo. Const. + 11 CSR 45-20.320 acknowledgment as T&C element"
+    condition_dsl: |
+      person.constitutional_article_iii_39g_acknowledgment_recorded == false
+    reads: [person.constitutional_article_iii_39g_acknowledgment_recorded]
+    mutates: []
+
+  - id: R-MO-012
+    name: mo_patron_acknowledgment_of_age_21_and_no_third_party_account_access
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      11 CSR 45-20.320(3)(H): "patron's acknowledgement that the
+      legal age for sports wagering is twenty-one (21) years and
+      that he or she is prohibited from allowing any other person
+      to access or use his or her online sports wagering account."
+    cites: ["MO-11CSR45-20.320(3)(H)"]
+    threshold_provenance: "11 CSR 45-20.320(3)(H) — patron acknowledgment of 21+ age and no third-party account access"
+    condition_dsl: |
+      person.acknowledgment_of_age_21_and_no_third_party_access_recorded == false
+    reads: [person.acknowledgment_of_age_21_and_no_third_party_access_recorded]
+    mutates: []
+
+  - id: R-MO-013
+    name: mo_prohibited_participant_disclosure_required_at_account_creation
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      11 CSR 45-20.320(3)(A)(10): patron file shall include
+      "Patron's disclosure whether or not he or she is an
+      athlete, competitor, referee, official, coach, manager,
+      medical professional or athletic trainer or employee or
+      contractor of a professional or collegiate team or athletic
+      organization."  UNIQUE patron-self-disclosure-of-prohibited-
+      participant-status-at-account-creation framework.
+    cites: ["MO-11CSR45-20.320(3)(A)(10)"]
+    threshold_provenance: "11 CSR 45-20.320(3)(A)(10) — UNIQUE patron-self-disclosure of prohibited-participant status (athlete/coach/referee/official/manager/medical/trainer/employee/contractor of pro or collegiate team)"
+    condition_dsl: |
+      person.prohibited_participant_disclosure_collected == false
+    reads: [person.prohibited_participant_disclosure_collected]
+    mutates: []
+
+  - id: R-MO-014
+    name: mo_account_establishment_notification_required
+    tier: 1
+    effect: revoke
+    priority: 80
+    description: >
+      11 CSR 45-20.320(3)(I): "Notify the patron of the
+      establishment of the account via electronic or regular
+      mail."
+    cites: ["MO-11CSR45-20.320(3)(I)"]
+    threshold_provenance: "11 CSR 45-20.320(3)(I) — account establishment patron-notification required"
+    condition_dsl: |
+      person.account_establishment_notification_sent == false
+    reads: [person.account_establishment_notification_sent]
+    mutates: []
+
+  - id: R-MO-015
+    name: mo_online_wagering_only_via_online_account
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      11 CSR 45-20.320(1): "Online wagering shall only be
+      conducted by a patron through his or her online sports
+      wagering account that he or she has established with a
+      Mobile licensee."
+    cites: ["MO-11CSR45-20.320(1)"]
+    threshold_provenance: "11 CSR 45-20.320(1) — online wagering only via patron's online sports wagering account"
+    condition_dsl: |
+      person.online_wager_placed_without_account == true
+    reads: [person.online_wager_placed_without_account]
+    mutates: []
+
+  - id: R-MO-016
+    name: mo_funding_source_must_be_one_of_eight_enumerated_methods
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      11 CSR 45-20.320(6): online sports wagering account may be
+      funded only through (A) credit/debit card, (B) gift card,
+      (C) verified non-transferable reloadable prepaid card,
+      (D) ACH transfer, (E) MTMA-licensed money transmitter,
+      (F) wire transfer, (G) free or promotional credits, or
+      (H) adjustments/refunds pursuant to chapter — as approved
+      in licensee's internal control system.
+    cites: ["MO-11CSR45-20.320(6)"]
+    threshold_provenance: "11 CSR 45-20.320(6) — 8-method enumerated funding allowlist"
+    condition_dsl: |
+      deposit.funding_source_in_mo_eight_method_allowlist == false
+    reads: [deposit.funding_source_in_mo_eight_method_allowlist]
+    mutates: []
+
+  - id: R-MO-017
+    name: mo_reloadable_prepaid_card_must_be_verified_non_transferable
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      11 CSR 45-20.320(6)(C): reloadable prepaid card permitted
+      "if it has been verified by the Mobile licensee as being
+      issued to the patron and non-transferable."
+    cites: ["MO-11CSR45-20.320(6)(C)"]
+    threshold_provenance: "11 CSR 45-20.320(6)(C) — reloadable prepaid card must be verified issued-to-patron and non-transferable"
+    condition_dsl: |
+      deposit.funding_source == 'unverified_or_transferable_reloadable_prepaid_card'
+    reads: [deposit.funding_source]
+    mutates: []
+
+  - id: R-MO-018
+    name: mo_self_excluded_patron_wager_voided
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      11 CSR 45-20.600(3): "An individual on the SEP List shall
+      be prohibited from placing wagers and if a wager is
+      identified as having been placed by an individual on the
+      SEP List, that wager shall be deemed void."
+    cites: ["MO-11CSR45-20.600(3)"]
+    threshold_provenance: "11 CSR 45-20.600(3) — SE-listed wager voided"
+    condition_dsl: |
+      person.is_on_mo_self_excluded_persons_list == true
+    reads: [person.is_on_mo_self_excluded_persons_list]
+    mutates: []
+
+  - id: R-MO-019
+    name: mo_self_excluded_marketing_targeting_prohibited
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      11 CSR 45-20.600(6)(A)+(B): licensees shall remove SE-
+      listed persons from advertising/marketing and use
+      commercially and technologically reasonable methods to
+      ensure marketing/ads do not purposely target SE-listed.
+      Mass mailings to "Resident" allowed.  Mirrored by 11 CSR
+      45-20.570(10)(B).
+    cites: ["MO-11CSR45-20.600(6)(A)", "MO-11CSR45-20.600(6)(B)", "MO-11CSR45-20.570(10)(B)"]
+    threshold_provenance: "11 CSR 45-20.600(6)(A)+(B) + 11 CSR 45-20.570(10)(B) — SE-list marketing-targeting prohibition"
+    condition_dsl: |
+      person.is_targeted_by_marketing_while_on_se_list == true
+    reads: [person.is_targeted_by_marketing_while_on_se_list]
+    mutates: []
+
+  - id: R-MO-020
+    name: mo_self_excluded_credit_debit_wire_access_denied
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      11 CSR 45-20.600(6)(C)(1): licensee internal controls
+      shall deny SE-listed access to "Cash advances, credit card
+      transactions, debit card transactions, and wire transfers."
+    cites: ["MO-11CSR45-20.600(6)(C)(1)"]
+    threshold_provenance: "11 CSR 45-20.600(6)(C)(1) — SE-list cash-advance + credit/debit + wire denial"
+    condition_dsl: |
+      person.is_on_mo_self_excluded_persons_list == true
+    reads: [person.is_on_mo_self_excluded_persons_list]
+    mutates: []
+
+  - id: R-MO-021
+    name: mo_self_excluded_account_creation_denied
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      11 CSR 45-20.600(6)(C)(4): SE-listed denied "Creation of
+      online sports wagering accounts."
+    cites: ["MO-11CSR45-20.600(6)(C)(4)"]
+    threshold_provenance: "11 CSR 45-20.600(6)(C)(4) — SE-list account-creation denial"
+    condition_dsl: |
+      person.is_on_mo_self_excluded_persons_list == true
+    reads: [person.is_on_mo_self_excluded_persons_list]
+    mutates: []
+
+  - id: R-MO-022
+    name: mo_self_excluded_all_mobile_winnings_collection_prohibited
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      11 CSR 45-20.600(6)(C)(6): SE-listed denied "Collect
+      taxable winnings or prizes and any winnings greater than
+      two thousand dollars ($2,000) at retail locations and ALL
+      winnings for mobile wagers."  UNIQUE explicit "ALL mobile
+      winnings" denial language for SE-listed in dataset.
+    cites: ["MO-11CSR45-20.600(6)(C)(6)"]
+    threshold_provenance: "11 CSR 45-20.600(6)(C)(6) — UNIQUE SE-list ALL-mobile-winnings collection prohibition"
+    condition_dsl: |
+      person.is_on_mo_self_excluded_persons_list_with_pending_mobile_winnings == true
+    reads: [person.is_on_mo_self_excluded_persons_list_with_pending_mobile_winnings]
+    mutates: []
+
+  - id: R-MO-023
+    name: mo_self_excluded_retail_winnings_above_2k_collection_prohibited
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      11 CSR 45-20.600(6)(C)(6): SE-listed denied "any winnings
+      greater than two thousand dollars ($2,000) at retail
+      locations."
+    cites: ["MO-11CSR45-20.600(6)(C)(6)"]
+    threshold_provenance: "11 CSR 45-20.600(6)(C)(6) — SE-list retail winnings >$2K collection prohibition"
+    condition_dsl: |
+      person.is_on_mo_self_excluded_persons_list_with_pending_retail_winnings_above_2k == true
+    reads: [person.is_on_mo_self_excluded_persons_list_with_pending_retail_winnings_above_2k]
+    mutates: []
+
+  - id: R-MO-024
+    name: mo_license_pledge_hypothecation_or_transfer_prohibited
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      11 CSR 45-20.110(3): "No licensee may pledge, hypothecate,
+      or transfer in any way any license issued by the commission
+      or any interest in a license issued by the commission.
+      Upon any purported pledge, hypothecation, or transfer of
+      such a license or interest in such a license, the license
+      shall automatically become null and void and of no legal
+      effect."  Joins NV/PA/IL automatic-forfeiture cluster.
+    cites: ["MO-11CSR45-20.110(3)"]
+    threshold_provenance: "11 CSR 45-20.110(3) — license non-pledge/non-hypothecation/non-transfer with auto-null-void consequence"
+    condition_dsl: |
+      facility.license_was_pledged_hypothecated_or_transferred == true
+    reads: [facility.license_was_pledged_hypothecated_or_transferred]
+    mutates: []
+
+  - id: R-MO-025
+    name: mo_voluntary_material_change_in_ownership_or_control_requires_prior_commission_approval
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      11 CSR 45-20.110(13): voluntary material change in
+      ownership or control (defined in (2)(A) as transfer/
+      issuance resulting in 25%+ voting control or majority-
+      director-election control) renders licensee "automatically
+      null and void and of no legal effect, unless the commission
+      has approved such material change in ownership or control
+      by vote of the commissioners prior to its consummation."
+      Petition approval requires clear-and-convincing evidence
+      of (A) MO best interest + (B) not injurious + (C) no
+      material negative competitive impact + (D) no suitability
+      effect + (E) no significant negative financial change.
+    cites: ["MO-11CSR45-20.110(2)(A)", "MO-11CSR45-20.110(13)"]
+    threshold_provenance: "11 CSR 45-20.110(13) — voluntary material change in ownership/control requires prior commission approval; 25%/majority-director threshold per (2)(A)"
+    condition_dsl: |
+      facility.voluntary_material_change_in_ownership_consummated_without_prior_commission_approval == true
+    reads: [facility.voluntary_material_change_in_ownership_consummated_without_prior_commission_approval]
+    mutates: []
+
+  - id: R-MO-026
+    name: mo_marketing_under_21_targeting_prohibited
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      11 CSR 45-20.570(10)(A): licensees shall use commercially
+      and technologically reasonable means to ensure marketing
+      and advertisements "do not purposefully target individuals
+      under twenty-one (21) years of age."  Reinforced by 11 CSR
+      45-20.570(11)(A): no direct under-21 advertising; (E) no
+      under-21-appearing features; (F) no under-21 media outlets;
+      (G) no under-21-majority audience.
+    cites: ["MO-11CSR45-20.570(10)(A)", "MO-11CSR45-20.570(11)(A)", "MO-11CSR45-20.570(11)(D)", "MO-11CSR45-20.570(11)(E)", "MO-11CSR45-20.570(11)(F)", "MO-11CSR45-20.570(11)(G)"]
+    threshold_provenance: "11 CSR 45-20.570(10)(A) + (11) — under-21 marketing-targeting prohibition"
+    condition_dsl: |
+      person.is_under_21_targeted_by_marketing == true
+    reads: [person.is_under_21_targeted_by_marketing]
+    mutates: []
+
+  - id: R-MO-027
+    name: mo_sports_district_promo_without_team_approval_prohibited
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      11 CSR 45-20.570(13): "Promotional and advertising
+      activity within a sports district is prohibited unless
+      approved by the professional sports team that plays its
+      home games within the district."  However, this shall not
+      prohibit licensee from offering sports wagering through
+      online platform to persons physically located in sports
+      district.  UNIQUE team-veto framework over in-district
+      advertising.
+    cites: ["MO-11CSR45-20.570(13)"]
+    threshold_provenance: "11 CSR 45-20.570(13) — UNIQUE sports-district promo/advertising activity requires home-team approval"
+    condition_dsl: |
+      facility.in_sports_district_promo_without_team_approval == true
+    reads: [facility.in_sports_district_promo_without_team_approval]
+    mutates: []
+
+  - id: R-MO-028
+    name: mo_volume_or_outcome_based_affiliate_compensation_prohibited
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      11 CSR 45-20.570(12): "Licensees shall not enter into an
+      agreement with a third-party to conduct advertising or
+      marketing on behalf of, or to the benefit of, the licensee
+      when compensation is dependent on, or related to, the
+      volume or outcome of wagers instead of the number of
+      patrons acquired."  RARE explicit anti-revshare-affiliate
+      prohibition in dataset.
+    cites: ["MO-11CSR45-20.570(12)"]
+    threshold_provenance: "11 CSR 45-20.570(12) — RARE volume/outcome-based affiliate compensation prohibition"
+    condition_dsl: |
+      facility.has_volume_or_outcome_based_affiliate_arrangement == true
+    reads: [facility.has_volume_or_outcome_based_affiliate_arrangement]
+    mutates: []
+
+  - id: R-MO-029
+    name: mo_risk_free_misrepresentation_prohibited
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      11 CSR 45-20.570(3)(C): promotional rules shall "not be
+      described as risk-free if the patron needs to incur any
+      loss or risk the patron's own money to use or withdraw
+      winnings from the risk-free bet."  Joins NY/MA/CO risk-
+      free-framing-prohibition cluster.
+    cites: ["MO-11CSR45-20.570(3)(C)"]
+    threshold_provenance: "11 CSR 45-20.570(3)(C) — risk-free misrepresentation prohibition"
+    condition_dsl: |
+      facility.has_risk_free_promotion_with_patron_loss_or_risk == true
+    reads: [facility.has_risk_free_promotion_with_patron_loss_or_risk]
+    mutates: []
+
+  - id: R-MO-030
+    name: mo_retail_surveillance_system_required
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      11 CSR 45-20.210(1): "A Retail licensee shall install and
+      maintain, at the retail location, a closed-circuit
+      surveillance system in accordance with the specifications
+      in this rule and shall provide access to the system to the
+      commission."  Includes 470+ line color cameras (1)(A),
+      12-inch+ monitors (1)(C), DVR 30 fps × 4 CIF (1)(I),
+      audio in count room (1)(J), 7-10 second backup-generator
+      restoration (1)(F), and 12 dedicated camera views (3).
+    cites: ["MO-11CSR45-20.210(1)", "MO-11CSR45-20.210(2)", "MO-11CSR45-20.210(3)"]
+    threshold_provenance: "11 CSR 45-20.210(1)+(2)+(3) — retail closed-circuit surveillance system mandate with technical-spec + camera-view requirements"
+    condition_dsl: |
+      facility.retail_surveillance_system_compliant == false
+    reads: [facility.retail_surveillance_system_compliant]
+    mutates: []
+
+  - id: R-MO-031
+    name: mo_surveillance_independent_secure_network_required
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      11 CSR 45-20.210(2): "All digital recording systems shall
+      be on a secure network independent and separated from any
+      sports wagering systems or related information technology."
+    cites: ["MO-11CSR45-20.210(2)"]
+    threshold_provenance: "11 CSR 45-20.210(2) — surveillance independent secure network mandate"
+    condition_dsl: |
+      facility.surveillance_on_independent_secure_network == false
+    reads: [facility.surveillance_on_independent_secure_network]
+    mutates: []
+
+  - id: R-MO-032
+    name: mo_unauthorized_access_fraud_detection_systems_required
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      11 CSR 45-20.320(2): "A Mobile licensee shall implement
+      methods or systems in the online sports wagering platform
+      to detect unauthorized access to online sports wagering
+      accounts, fraud, theft, suspicious wagering activity, or
+      other prohibited activity. Those methods shall be
+      documented in the internal control system."
+    cites: ["MO-11CSR45-20.320(2)"]
+    threshold_provenance: "11 CSR 45-20.320(2) — fraud/theft/unauthorized-access detection systems mandate"
+    condition_dsl: |
+      facility.has_documented_fraud_unauthorized_access_detection_systems == false
+    reads: [facility.has_documented_fraud_unauthorized_access_detection_systems]
+    mutates: []
+
+  - id: R-MO-033
+    name: mo_mgc_test_accounts_required
+    tier: 1
+    effect: revoke
+    priority: 80
+    description: >
+      11 CSR 45-20.320(18): "Mobile licensees shall establish
+      test accounts for the commission to be used to test the
+      various components and operations of the sports wagering
+      system."
+    cites: ["MO-11CSR45-20.320(18)"]
+    threshold_provenance: "11 CSR 45-20.320(18) — MGC test-account mandate"
+    condition_dsl: |
+      facility.mgc_test_accounts_established == false
+    reads: [facility.mgc_test_accounts_established]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational thresholds + SLAs
+  # -------------------------------------------------------------------
+
+  - id: R-MO-034
+    name: mo_winnings_deposit_within_24_hours_after_official_results
+    name_aliases: []
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      11 CSR 45-20.320(7): "Proceeds of a winning wager shall
+      be deposited and reflected in the balance of the online
+      sports wagering account no later than twenty-four (24)
+      hours after the official results of the event or series of
+      events are determined."
+    cites: ["MO-11CSR45-20.320(7)"]
+    threshold_provenance: "11 CSR 45-20.320(7) — 24-hour winnings deposit SLA after official results"
+    condition_dsl: |
+      feature.winnings_deposit_hours_since_official_results > 24
+    reads: [feature.winnings_deposit_hours_since_official_results]
+    mutates: []
+
+  - id: R-MO-035
+    name: mo_adjustment_500_or_more_supervisory_pre_authorization_required
+    tier: 2
+    effect: require_review
+    priority: 85
+    description: >
+      11 CSR 45-20.320(12): "All adjustments of five hundred
+      dollars ($500) or more shall be authorized by supervisory
+      personnel prior to being entered."  RARE explicit dollar-
+      tier supervisory-control framework for adjustments.
+    cites: ["MO-11CSR45-20.320(12)"]
+    threshold_provenance: "11 CSR 45-20.320(12) — $500 adjustment supervisory pre-authorization threshold"
+    condition_dsl: |
+      feature.adjustment_amount_usd_pending_supervisory_authorization >= 500
+    reads: [feature.adjustment_amount_usd_pending_supervisory_authorization]
+    mutates: []
+
+  - id: R-MO-036
+    name: mo_adjustment_below_500_weekly_supervisory_review_required
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      11 CSR 45-20.320(12): "All adjustments under five hundred
+      dollars ($500) shall be reviewed at least weekly by
+      supervisory personnel as set forth in the internal control
+      system."
+    cites: ["MO-11CSR45-20.320(12)"]
+    threshold_provenance: "11 CSR 45-20.320(12) — sub-$500 adjustment weekly supervisory review SLA"
+    condition_dsl: |
+      feature.days_since_last_supervisory_review_of_sub_500_adjustments > 7
+    reads: [feature.days_since_last_supervisory_review_of_sub_500_adjustments]
+    mutates: []
+
+  - id: R-MO-037
+    name: mo_withdrawal_within_5_business_days_of_verification
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      11 CSR 45-20.320(15)(A): "Upon verification by the Mobile
+      licensee, the patron's request to withdraw funds shall be
+      honored within five (5) business days of the request."
+    cites: ["MO-11CSR45-20.320(15)(A)"]
+    threshold_provenance: "11 CSR 45-20.320(15)(A) — 5-business-day withdrawal SLA after verification"
+    condition_dsl: |
+      feature.withdrawal_business_days_since_verified_request > 5
+    reads: [feature.withdrawal_business_days_since_verified_request]
+    mutates: []
+
+  - id: R-MO-038
+    name: mo_summary_statement_six_month_lookback_required
+    tier: 2
+    effect: require_review
+    priority: 70
+    description: >
+      11 CSR 45-20.320(13): "The online sports wagering platform
+      shall, provide a summary statement on demand of the
+      patron's activity during at least the prior six (6)
+      months."  Joins NJ activity-statement-on-demand cluster.
+    cites: ["MO-11CSR45-20.320(13)"]
+    threshold_provenance: "11 CSR 45-20.320(13) — on-demand 6-month summary statement"
+    condition_dsl: |
+      feature.summary_statement_lookback_months_supported < 6
+    reads: [feature.summary_statement_lookback_months_supported]
+    mutates: []
+
+  - id: R-MO-039
+    name: mo_summary_statement_24_hour_transmission_sla
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      11 CSR 45-20.320(13): "When a statement is requested, it
+      shall be transmitted no later than twenty-four (24) hours
+      after the request is made."
+    cites: ["MO-11CSR45-20.320(13)"]
+    threshold_provenance: "11 CSR 45-20.320(13) — 24-hour summary statement transmission SLA"
+    condition_dsl: |
+      feature.summary_statement_transmission_hours_since_request > 24
+    reads: [feature.summary_statement_transmission_hours_since_request]
+    mutates: []
+
+  - id: R-MO-040
+    name: mo_summary_statement_two_year_availability_required
+    tier: 2
+    effect: require_review
+    priority: 70
+    description: >
+      11 CSR 45-20.320(13): platform "shall be capable of
+      providing a summary statement of all authorized
+      participant activity during the past two (2) years."
+    cites: ["MO-11CSR45-20.320(13)"]
+    threshold_provenance: "11 CSR 45-20.320(13) — 2-year summary statement availability mandate"
+    condition_dsl: |
+      feature.summary_statement_max_lookback_years_supported < 2
+    reads: [feature.summary_statement_max_lookback_years_supported]
+    mutates: []
+
+  - id: R-MO-041
+    name: mo_account_dormancy_at_5_years_no_login
+    tier: 2
+    effect: freeze
+    priority: 70
+    description: >
+      11 CSR 45-20.320(16): "The Mobile licensee shall consider
+      an online sports wagering account to be dormant if the
+      patron has not logged into the account for at least five
+      (5) years. A dormant account shall be closed by the
+      licensee."  Among the LONGEST dormancy thresholds in
+      dataset (vs MT 18-month / KY 24-month / OR 12-month).
+    cites: ["MO-11CSR45-20.320(16)"]
+    threshold_provenance: "11 CSR 45-20.320(16) — 5-year no-login dormancy threshold + auto-close"
+    condition_dsl: |
+      feature.years_since_last_account_login >= 5
+    reads: [feature.years_since_last_account_login]
+    mutates: []
+
+  - id: R-MO-042
+    name: mo_dormant_account_unclaimed_funds_120_day_presumption_then_escheat
+    tier: 2
+    effect: freeze
+    priority: 75
+    description: >
+      11 CSR 45-20.320(16): upon closure of dormant account,
+      "After one hundred and twenty (120) days of attempting
+      to contact the account holder, the unclaimed funds in a
+      dormant account shall be presumed abandoned. Licensees
+      shall remit all abandoned funds in accordance with the
+      'Missouri Uniform Disposition of Unclaimed Property Act'
+      section 447.500 et seq., RSMo."
+    cites: ["MO-11CSR45-20.320(16)", "MO-Stat-447.500"]
+    threshold_provenance: "11 CSR 45-20.320(16) — 120-day post-closure unclaimed-funds presumption + § 447.500 escheat"
+    condition_dsl: |
+      feature.days_since_dormant_account_closure_contact_attempts > 120
+    reads: [feature.days_since_dormant_account_closure_contact_attempts]
+    mutates: []
+
+  - id: R-MO-043
+    name: mo_account_suspension_refund_within_5_business_days
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      11 CSR 45-20.320(17): "Any remaining balance in the online
+      sports wagering account shall be refunded within five (5)
+      business days of the request, unless the licensee believes
+      in good faith that the patron engaged in either fraudulent
+      or prohibited conduct."
+    cites: ["MO-11CSR45-20.320(17)"]
+    threshold_provenance: "11 CSR 45-20.320(17) — 5-business-day account-suspension/closure refund SLA"
+    condition_dsl: |
+      feature.account_suspension_refund_business_days_since_request > 5
+    reads: [feature.account_suspension_refund_business_days_since_request]
+    mutates: []
+
+  - id: R-MO-044
+    name: mo_no_marketing_email_to_suspended_account
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      11 CSR 45-20.320(17): "If a patron has suspended his or
+      her account the licensee shall not send gaming-related
+      electronic mail to such patron while the account is
+      suspended."  RARE explicit marketing-suppression-to-
+      suspended-account mandate.
+    cites: ["MO-11CSR45-20.320(17)"]
+    threshold_provenance: "11 CSR 45-20.320(17) — no gaming-related email to suspended account"
+    condition_dsl: |
+      person.gaming_related_email_sent_while_account_suspended == true
+    reads: [person.gaming_related_email_sent_while_account_suspended]
+    mutates: []
+
+  - id: R-MO-045
+    name: mo_mfa_per_device_persistence_capped_at_14_days
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      11 CSR 45-20.320(3)(D): "After a successful login with
+      multi-factor authentication for a specific device, a
+      patron is not required to utilize multi-factor
+      authentication to access his or her online sports wagering
+      account from that device for a period of fourteen (14)
+      days."  RARE explicit time-bounded MFA-trust window.
+    cites: ["MO-11CSR45-20.320(3)(D)"]
+    threshold_provenance: "11 CSR 45-20.320(3)(D) — 14-day per-device MFA-trust window cap"
+    condition_dsl: |
+      feature.days_since_last_mfa_for_device > 14
+    reads: [feature.days_since_last_mfa_for_device]
+    mutates: []
+
+  - id: R-MO-046
+    name: mo_identity_reverification_on_reasonable_suspicion
+    tier: 2
+    effect: require_review
+    priority: 85
+    description: >
+      11 CSR 45-20.320(14): "A licensee shall reverify a
+      patron's identification any time there is reasonable
+      suspicion that the patron's identification has been
+      compromised."  RARE explicit suspicion-triggered reverify
+      mandate in dataset.
+    cites: ["MO-11CSR45-20.320(14)"]
+    threshold_provenance: "11 CSR 45-20.320(14) — suspicion-triggered identity reverification mandate"
+    condition_dsl: |
+      person.has_pending_identity_reverification_under_reasonable_suspicion == true
+    reads: [person.has_pending_identity_reverification_under_reasonable_suspicion]
+    mutates: []
+
+  - id: R-MO-047
+    name: mo_confirmation_email_required_on_every_deposit_withdrawal_or_adjustment
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      11 CSR 45-20.320(10): "Upon any deposit, withdrawal, or
+      adjustment, the licensee shall send a confirmation email
+      to the patron's registered address and shall provide a
+      means through which a patron may contest any transaction."
+      RARE explicit per-transaction confirmation mandate.
+    cites: ["MO-11CSR45-20.320(10)"]
+    threshold_provenance: "11 CSR 45-20.320(10) — per-transaction confirmation email + contest mechanism mandate"
+    condition_dsl: |
+      facility.per_transaction_confirmation_email_and_contest_mechanism_compliant == false
+    reads: [facility.per_transaction_confirmation_email_and_contest_mechanism_compliant]
+    mutates: []
+
+  - id: R-MO-048
+    name: mo_pre_withdrawal_card_refund_of_deposit_amount_required
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      11 CSR 45-20.320(9): "Prior to any withdrawal, if a patron
+      used a credit or debit card to fund an online sports
+      wagering account, any remaining balance in the account up
+      to the amount of the deposit shall be refunded to the
+      patron's credit or debit card account used to fund the
+      sports wagering account provided that a credit or debit
+      card issuer permits the return of a withdrawal from an
+      online sports wagering account funded by the credit or
+      debit card of the issuer."  UNIQUE refund-to-source-card-
+      up-to-deposit-amount-before-other-withdrawal-method.
+    cites: ["MO-11CSR45-20.320(9)"]
+    threshold_provenance: "11 CSR 45-20.320(9) — UNIQUE pre-withdrawal card-refund-of-deposit-amount mandate when card-funded"
+    condition_dsl: |
+      drawdown.event_category == 'withdrawal_skipping_required_card_deposit_refund'
+    reads: [drawdown.event_category]
+    mutates: []
+
+  - id: R-MO-049
+    name: mo_promotional_offer_record_5_year_retention
+    tier: 2
+    effect: require_review
+    priority: 70
+    description: >
+      11 CSR 45-20.570(6): "Licensees shall maintain a record of
+      all promotional wagering offers for five (5) years in a
+      file that shall be provided to the commission upon
+      request."  Joins 5-year-retention dataset cluster.
+    cites: ["MO-11CSR45-20.570(6)"]
+    threshold_provenance: "11 CSR 45-20.570(6) — 5-year promotional wagering offer record retention"
+    condition_dsl: |
+      feature.years_of_promotional_offer_record_retention < 5
+    reads: [feature.years_of_promotional_offer_record_retention]
+    mutates: []
+
+  - id: R-MO-050
+    name: mo_advertising_material_and_publication_log_5_year_retention
+    tier: 2
+    effect: require_review
+    priority: 70
+    description: >
+      11 CSR 45-20.570(8): "Licensees shall retain a copy of all
+      advertising and marketing materials intended to promote
+      any sports wagering operation in the state of Missouri,
+      including a publication log, to be retained for five (5)
+      years, of when and how those materials have been published,
+      aired, displayed, or distributed."
+    cites: ["MO-11CSR45-20.570(8)"]
+    threshold_provenance: "11 CSR 45-20.570(8) — 5-year advertising material + publication log retention"
+    condition_dsl: |
+      feature.years_of_advertising_material_and_publication_log_retention < 5
+    reads: [feature.years_of_advertising_material_and_publication_log_retention]
+    mutates: []
+
+  - id: R-MO-051
+    name: mo_se_in_person_ticket_refund_within_14_days_pre_event
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      11 CSR 45-20.600(4): "An individual who is placed on the
+      SEP List may, at the time of placement or within the
+      following fourteen (14) calendar days, return any in-
+      person wagering ticket to the Retail licensee that issued
+      it to obtain a refund of the original wager amount,
+      provided the refund occurs prior to the commencement of
+      any event or series of events on which the outcome of the
+      wager is dependent."  RARE explicit post-SE-grace-period
+      ticket-refund framework.
+    cites: ["MO-11CSR45-20.600(4)"]
+    threshold_provenance: "11 CSR 45-20.600(4) — UNIQUE 14-day post-SE in-person ticket refund window (pre-event-commencement)"
+    condition_dsl: |
+      feature.calendar_days_since_se_placement_for_in_person_ticket_refund_request > 14
+    reads: [feature.calendar_days_since_se_placement_for_in_person_ticket_refund_request]
+    mutates: []
+
+  - id: R-MO-052
+    name: mo_se_initial_term_5_years_with_auto_removal_unless_renewal
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      11 CSR 45-20.600(2): "The individual filing an initial
+      application for placement on the SEP List is requesting to
+      be excluded from sports wagering activities for five (5)
+      years. ... At the end of the five- (5-) year exclusion
+      period, the individual will be automatically removed from
+      the SEP List, unless the self-excluded person requests to
+      remain on the SEP List for an additional five (5) years."
+      Joins NJ/PA/IN/IL 5-year SE-term cluster + UNIQUE auto-
+      removal-after-elapse framework.
+    cites: ["MO-11CSR45-20.600(2)", "MO-11CSR45-20.600(7)"]
+    threshold_provenance: "11 CSR 45-20.600(2)+(7) — 5-year initial SE term with auto-removal absent renewal"
+    condition_dsl: |
+      feature.years_since_se_placement >= 5
+    reads: [feature.years_since_se_placement]
+    mutates: []
+
+  - id: R-MO-053
+    name: mo_disciplinary_fine_cap_50k_per_violation_or_100k_per_occurrence
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      11 CSR 45-20.150(5): "Any fines imposed shall not exceed
+      fifty thousand dollars ($50,000) per violation or one
+      hundred thousand dollars ($100,000) resulting from
+      violations of the same occurrence of events."  Moderate-
+      tier in dataset.
+    cites: ["MO-11CSR45-20.150(5)"]
+    threshold_provenance: "11 CSR 45-20.150(5) — $50K per-violation fine cap + $100K aggregate per-occurrence fine cap"
+    condition_dsl: |
+      feature.proposed_fine_amount_usd_per_violation > 50000
+    reads: [feature.proposed_fine_amount_usd_per_violation]
+    mutates: []
+
+  - id: R-MO-054
+    name: mo_commission_fee_invoice_payment_within_30_days
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      11 CSR 45-20.090(10): "All fees billed by the commission
+      shall be paid within thirty (30) calendar days of the date
+      of invoice."
+    cites: ["MO-11CSR45-20.090(10)"]
+    threshold_provenance: "11 CSR 45-20.090(10) — 30-calendar-day commission-fee-invoice payment SLA"
+    condition_dsl: |
+      feature.calendar_days_since_commission_fee_invoice > 30
+    reads: [feature.calendar_days_since_commission_fee_invoice]
+    mutates: []
+
+  - id: R-MO-055
+    name: mo_non_publicly_held_ownership_issuance_60_day_pre_consummation_notice
+    tier: 2
+    effect: require_review
+    priority: 85
+    description: >
+      11 CSR 45-20.110(5): "Any not publicly held licensee shall
+      notify the commission of its intention to consummate any
+      issuance of ownership interest in the licensee that will
+      equal ten percent (10%) or greater of the ownership
+      interest in the licensee after the issuance is complete.
+      The notice shall occur at least sixty (60) calendar days
+      prior to such consummation."
+    cites: ["MO-11CSR45-20.110(5)"]
+    threshold_provenance: "11 CSR 45-20.110(5) — 60-calendar-day pre-consummation notice for ≥10% non-publicly-held ownership issuance"
+    condition_dsl: |
+      feature.calendar_days_until_non_public_10pct_ownership_issuance_consummation < 60
+    reads: [feature.calendar_days_until_non_public_10pct_ownership_issuance_consummation]
+    mutates: []
+
+  - id: R-MO-056
+    name: mo_publicly_held_ownership_issuance_15_day_pre_consummation_notice
+    tier: 2
+    effect: require_review
+    priority: 85
+    description: >
+      11 CSR 45-20.110(6): "Any publicly held Retail, Mobile, or
+      SW Supplier licensee shall notify the commission of its
+      intention to consummate any issuance of ownership interest
+      in the licensee that will equal ten percent (10%) or
+      greater of the ownership interest in the licensee after
+      the issuance is complete. The notice shall occur at least
+      fifteen (15) calendar days prior to such consummation."
+    cites: ["MO-11CSR45-20.110(6)"]
+    threshold_provenance: "11 CSR 45-20.110(6) — 15-calendar-day pre-consummation notice for ≥10% publicly-held ownership issuance"
+    condition_dsl: |
+      feature.calendar_days_until_public_10pct_ownership_issuance_consummation < 15
+    reads: [feature.calendar_days_until_public_10pct_ownership_issuance_consummation]
+    mutates: []
+
+  - id: R-MO-057
+    name: mo_publicly_held_ownership_transfer_or_pledge_10_day_post_consummation_reporting
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      11 CSR 45-20.110(8): "Not later than ten (10) calendar
+      days after the consummation of any of the following
+      transactions, any licensee shall report such consummation
+      to the commission: (A) Any transfer or issuance of
+      ownership interest in a publicly held licensee, if such
+      transfer or issuance has resulted in an entity or group of
+      entities acting in concert directly owning a total amount
+      of ownership interest equaling ten percent (10%) or
+      greater of the ownership interest in the licensee; and
+      (B) Any pledge or hypothecation of, or grant of a security
+      interest in, ten percent (10%) or more of the ownership
+      interest in a publicly held licensee."
+    cites: ["MO-11CSR45-20.110(8)"]
+    threshold_provenance: "11 CSR 45-20.110(8) — 10-calendar-day post-consummation reporting for ≥10% publicly-held transfer/pledge"
+    condition_dsl: |
+      feature.calendar_days_since_public_10pct_ownership_transfer_or_pledge_consummation > 10
+    reads: [feature.calendar_days_since_public_10pct_ownership_transfer_or_pledge_consummation]
+    mutates: []
+
+  - id: R-MO-058
+    name: mo_total_assets_10pct_transaction_10_day_post_consummation_reporting
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      11 CSR 45-20.110(9): "Any licensee shall notify the
+      commission of its intention or the intention of any entity
+      affiliated with it to consummate any transaction that
+      involves or relates to the licensee and is ten percent
+      10% or greater of total assets, provided that such notice
+      shall be given no later than ten (10) calendar days
+      following such consummation."
+    cites: ["MO-11CSR45-20.110(9)"]
+    threshold_provenance: "11 CSR 45-20.110(9) — UNIQUE 10-calendar-day post-consummation reporting for ≥10% of total-assets transactions"
+    condition_dsl: |
+      feature.calendar_days_since_10pct_total_assets_transaction_consummation > 10
+    reads: [feature.calendar_days_since_10pct_total_assets_transaction_consummation]
+    mutates: []
+
+  - id: R-MO-059
+    name: mo_official_league_data_provider_annual_fee_threshold_alert
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      11 CSR 45-20.090(5): tiered annual license fee for
+      Official League Data Provider based on data sales: ≤$500K
+      → $10K; >$500K-$750K → $15K; >$750K-$1M → $20K; >$1M-$1.5M
+      → $50K; >$1.5M-$2M → $100K; >$2M → $150K.  RARE explicit
+      revenue-tiered data-provider fee structure in dataset.
+    cites: ["MO-11CSR45-20.090(5)"]
+    threshold_provenance: "11 CSR 45-20.090(5) — UNIQUE tiered Official League Data Provider annual license fee ($10K to $150K based on sales)"
+    condition_dsl: |
+      feature.official_league_data_provider_annual_fee_due_usd > 0
+    reads: [feature.official_league_data_provider_annual_fee_due_usd]
+    mutates: []
+
+  - id: R-MO-060
+    name: mo_funds_accepted_only_through_internal_control_approved_methods
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      11 CSR 45-20.320(6): account "may only be funded through
+      the following methods as approved in the licensee's
+      internal control system."  Mirrored at 20.320(8)(G):
+      withdrawals via "Any other means in the approved internal
+      control system."  Internal-controls-anchored funding
+      framework.
+    cites: ["MO-11CSR45-20.320(6)", "MO-11CSR45-20.320(8)(G)"]
+    threshold_provenance: "11 CSR 45-20.320(6)+(8)(G) — funding/withdrawal methods anchored to approved internal control system"
+    condition_dsl: |
+      facility.funding_methods_approved_in_internal_control_system == false
+    reads: [facility.funding_methods_approved_in_internal_control_system]
+    mutates: []

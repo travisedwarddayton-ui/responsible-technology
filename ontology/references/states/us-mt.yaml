@@ -1,0 +1,119 @@
+references:
+
+  - id: mt_code_23_7
+    source: mt_code_23_7
+    title: Mont. Code Ann. Title 23 Chapter 7 — State Lottery and Sports Wagering
+    publisher: State of Montana
+    jurisdiction: US-MT
+    parent_statute: Mont. Code Ann. § 23-7 (State Lottery and Sports Wagering Act, as amended by HB 725 of 2019, Chapter 284, Laws of 2019; signed May 3, 2019)
+    url: https://mca.legmt.gov/bills/mca/title_0230/chapter_0070/parts_index.html
+    summary: >
+      Statutory framework for the Montana State Lottery and
+      Sports Wagering Commission.  HB 725 of 2019 amended Title
+      23 Chapter 7 to authorize lottery-monopoly sports wagering,
+      with Sports Bet Montana (operated by Intralot) launched
+      March 9, 2020.  § 23-7-103 defines sports wagering license
+      as "including digital platforms operating within a single
+      facility's physical location" — confining mobile wagering
+      to on-premises within the licensed sales-agent facility.
+      § 23-7-202 grants the Commission rulemaking authority for
+      sports wagering.  § 23-7-301 establishes sales agent
+      licensing requirements.  § 23-7-302 imposes critical sales
+      restrictions: minimum age 18 (subsection 2), NO CREDIT
+      PURCHASE — only cash/check/debit card (subsection 3),
+      prohibited persons including commissioners/lottery staff/
+      gaming suppliers/auditors/investigators AND HOUSEHOLD
+      MEMBERS (subsection 4), no elected official names on
+      wagers (subsection 5).
+    sections_cited:
+      - MT-Code-23-7-102        — Lottery purpose
+      - MT-Code-23-7-103        — Definitions (sports wagering, account, equipment, facility, license)
+      - MT-Code-23-7-110        — Powers
+      - MT-Code-23-7-201        — Commission creation
+      - MT-Code-23-7-202        — Powers and duties of Commission (rulemaking)
+      - MT-Code-23-7-211        — Records
+      - MT-Code-23-7-212        — Reports
+      - MT-Code-23-7-301        — Sales agent licensing
+      - MT-Code-23-7-302        — Sales restrictions (age 18, no credit, prohibited persons, no official names)
+      - MT-Code-23-7-302(2)     — Min age 18 (joins NH/KY/WY)
+      - MT-Code-23-7-302(3)     — NO credit purchase (10th explicit-credit-prohibition state)
+      - MT-Code-23-7-302(4)     — Prohibited persons + household members (UNIQUE)
+      - MT-Code-23-7-302(5)     — No elected official names on wagers
+      - MT-Code-23-7-305        — Adequate disclosure of odds and payoffs
+      - MT-Code-23-7-306        — Sales agent operations
+      - MT-Code-23-7-307        — Sales agent location
+      - MT-Code-23-7-411        — Audit and investigative cooperation
+      - MT-Code-23-5-119        — Alcoholic beverage license (referenced for sports wagering eligibility)
+      - MT-Code-23-5-177        — Gambling operator license (referenced for sports wagering eligibility)
+
+  - id: mt_arm_2_63
+    source: mt_arm_2_63
+    title: Administrative Rules of Montana ARM Title 2 Chapter 63 — Montana State Lottery Commission (Sports Wagering provisions)
+    publisher: Montana State Lottery and Sports Wagering Commission (within Montana Department of Administration)
+    jurisdiction: US-MT
+    parent_statute: Mont. Code Ann. § 23-7-202 (Commission rulemaking authority)
+    url: https://www.fantiniresearch.com/images/MT-sports-betting-regs.pdf
+    summary: >
+      Subchapter 2.63.13 (Sports Wagering) was adopted via MAR
+      Notice No. 2-63-580, effective December 7, 2019 (final
+      adoption following the October 4, 2019 proposal published
+      in MAR Issue No. 19).  The subchapter consists of NEW
+      RULES I-IV (renumbered as 2.63.1301-1305 in final
+      adoption): NEW RULE I = 2.63.1301 Sports Wagering Accounts
+      (14 subsections covering account establishment, identity/
+      age/SE/prohibited-persons verification, one-account-per-
+      player, suspension triggers including 18-MONTH dormancy,
+      withdrawal restrictions, anonymous-wagers-at-facility,
+      no-multi-account-fund-transfer); NEW RULE II = 2.63.1304
+      Self-Exclusion Program (5 subsections — voluntary, online
+      enrollment, no-account-creation, FORFEIT all rewards/
+      points); NEW RULE III = 2.63.1305 Responsible Gaming (5
+      subsections — 3-component RG limit catalogue: deposit,
+      spending, time-based); NEW RULE IV = 2.63.1302 Age
+      Verification (sales agent + lottery age verification).
+      Cross-cutting amendments to ARM 2.63.204 (general provisions
+      — director-set 11-category sports wagering parameters), ARM
+      2.63.401 (sales agent eligibility — gambling-operator AND
+      alcoholic-beverage license REQUIRED), ARM 2.63.1005
+      (suspicious activity reporting + blanket transaction
+      monitoring), and ARM 2.63.1201 (prizes — $600 ID-required
+      ticket redemption threshold).  HB 725 of 2019 (Chapter 284,
+      Laws of 2019) is the underlying legislative authorization.
+    sections_cited:
+      - MT-ARM-2.63.204(6)        — 11-category director-set sports wagering game parameters
+      - MT-ARM-2.63.401(2)        — Sales agent dual-license eligibility (gambling + alcohol)
+      - MT-ARM-2.63.1005(2)       — Sales agent suspicious activity reporting
+      - MT-ARM-2.63.1005(4)       — UNIQUE Lottery blanket transaction monitoring mandate
+      - MT-ARM-2.63.1201(1)       — $600 ID-required ticket redemption threshold
+      - MT-ARM-2.63.1301          — Sports Wagering Accounts (NEW RULE I)
+      - MT-ARM-2.63.1301(1)       — Account required for mobile wagering
+      - MT-ARM-2.63.1301(2)       — UNIQUE anonymous wagers permitted at facility only
+      - MT-ARM-2.63.1301(4)       — Pre-account verification suite (identity/age/SE/prohibited)
+      - MT-ARM-2.63.1301(4)(b)    — Age 18+ verification
+      - MT-ARM-2.63.1301(4)(c)    — SE verification
+      - MT-ARM-2.63.1301(4)(d)    — § 23-7-302(4) prohibited-person verification
+      - MT-ARM-2.63.1301(4)(e)    — ID document number recordkeeping
+      - MT-ARM-2.63.1301(4)(f)    — T&C + privacy + no-share-account acknowledgment
+      - MT-ARM-2.63.1301(5)       — No unauthorized account access
+      - MT-ARM-2.63.1301(6)       — One account per player
+      - MT-ARM-2.63.1301(8)       — 6-trigger account suspension catalogue
+      - MT-ARM-2.63.1301(8)(a)    — UNIQUE LOWEST 18-month dormancy auto-suspension
+      - MT-ARM-2.63.1301(8)(b)    — Illegal activity suspension
+      - MT-ARM-2.63.1301(8)(c)    — Negative balance suspension
+      - MT-ARM-2.63.1301(8)(d)    — UNIQUE ACH-fraud carve-out for prior-success depositors
+      - MT-ARM-2.63.1301(8)(e)    — Account-issued-in-error suspension
+      - MT-ARM-2.63.1301(8)(f)    — T&C violation suspension
+      - MT-ARM-2.63.1301(9)       — Suspended account no-wagering/no-deposit rule
+      - MT-ARM-2.63.1301(11)      — Withdrawal methods restricted
+      - MT-ARM-2.63.1301(12)      — Withdrawal hold pending dispute/ACH/promo clearance
+      - MT-ARM-2.63.1301(13)      — UNIQUE no multi-account funds transfer
+      - MT-ARM-2.63.1301(14)      — UNIQUE 18-month auto-CLOSURE + funds returned
+      - MT-ARM-2.63.1301(14)(c)   — Closed-account-blocks-new-account rule
+      - MT-ARM-2.63.1302          — Age Verification (sales agent + lottery)
+      - MT-ARM-2.63.1304          — Self-Exclusion Program (NEW RULE II)
+      - MT-ARM-2.63.1304(3)       — SE block on account creation + winnings collection
+      - MT-ARM-2.63.1304(4)       — UNIQUE rewards/points forfeiture upon SE
+      - MT-ARM-2.63.1304(5)       — SE removal via montanalottery.com only
+      - MT-ARM-2.63.1305          — Responsible Gaming (NEW RULE III)
+      - MT-ARM-2.63.1305(1)       — 3-component RG limit catalogue (deposit/spending/time-based)
+      - MT-ARM-2.63.1305(5)       — Sub-18 prohibition reinforcement

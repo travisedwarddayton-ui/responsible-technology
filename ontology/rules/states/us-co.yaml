@@ -1,0 +1,383 @@
+# Colorado (US-CO) — Rules engine library
+#
+# Source: 1 CCR 207-2 — Sports Betting Regulations
+# Authority: Colorado Limited Gaming Control Commission / Division of Gaming
+# Parent statute: C.R.S. §§ 44-30-201 to 44-30-1703 (Colorado Limited Gaming Act,
+#                 Article 10 / Part 15)
+# Raw documents: ontology/regulations/us-co/raw/
+#
+# Sections fetched: Rule 7 (Requirements of Sports Betting Operations —
+# operations fee, system assessment, transactions, security, internal
+# controls, system requirements, kiosks, reports, accounting, geofence,
+# accounts, change control, exchange wagers — full); Rule 9 (Responsible
+# Gaming and Self-Restriction — full).
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31T00:00:00Z
+  jurisdiction_scope: [US-CO]
+  operator_scope: []
+  segment_scope: []
+
+rules:
+
+  # ── Tier 1 — Hard regulatory invariants ─────────────────────────────────
+
+  - id: R-CO-001
+    name: co_age_under_21_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.age < 21
+    threshold_provenance: co_ccr_207_2_7_11_2_a
+    description: >
+      Per 1 CCR 207-2-7.11(2)(a) "Only patrons 21 years or older
+      deposit funds or participate in betting. Operations deny fund
+      deposits or betting participation for those submitting birthdates
+      indicating underage status."
+    reads: [person.age]
+    mutates: []
+    carries: [CO_UNDER_21]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-002
+    name: co_geofence_outside_state_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.geolocation_state != 'CO'
+    threshold_provenance: co_ccr_207_2_7_10_1
+    description: >
+      Per 1 CCR 207-2-7.10(1) Sports Betting Operations must utilize
+      geofence systems "to prevent unauthorized internet or mobile
+      device wagers when patrons are outside Colorado" and
+      dynamically monitor location throughout the wagering session.
+    reads: [drawdown.geolocation_state]
+    mutates: []
+    carries: [CO_OUTSIDE_STATE]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-003
+    name: co_excluded_persons_list_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.co_division_exclusion_list_match == true
+       || (person.self_excluded_until != null
+            && person.self_excluded_until > now())
+    threshold_provenance: co_ccr_207_2_9_5_2_b
+    description: >
+      Per 1 CCR 207-2-9.5(2)(b) "Excluded or prohibited persons may
+      not participate in or collect winnings from Colorado gaming on
+      which they are prohibited." Combined with §9.5(2)(b) authority
+      to retain winnings of excluded persons. Daily-update SLA per
+      §9.5(1)(c). Revoke facility on any active exclusion-list match.
+    reads: [person.co_division_exclusion_list_match, person.self_excluded_until]
+    mutates: [credit.facility]
+    carries: [CO_EXCLUDED_PERSON]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-004
+    name: co_self_excluded_no_promo_redeem
+    tier: 1
+    effect: block_drawdown
+    priority: 950
+    condition_dsl: |
+      person.self_excluded_until != null
+       && person.self_excluded_until > now()
+       && drawdown.product_type in ['promo_redemption', 'bonus_redemption',
+                                    'comp_redemption', 'freeplay_redemption']
+    threshold_provenance: co_ccr_207_2_9_4_1_f
+    description: >
+      Per 1 CCR 207-2-9.4(1)(f) operators must "prevent self-excluded
+      players from redeeming points, bonuses, comps, or freeplay
+      while on the exclusion list."
+    reads: [person.self_excluded_until, drawdown.product_type]
+    mutates: []
+    carries: [CO_SELF_EXCLUDED_PROMO_REDEEM]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-005
+    name: co_prohibited_participant_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.co_prohibited_sports_participant == true
+    threshold_provenance: co_ccr_207_2_7_11_2_b
+    description: >
+      Per 1 CCR 207-2-7.11(2)(b) operator verification "uses
+      commercially reasonable standards per Rule 6.11, confirming
+      patrons are not prohibited participants." Per §7.6(11) operators
+      must cancel prohibited-participant wagers and refund wagered
+      amounts upon awareness.
+    reads: [person.co_prohibited_sports_participant]
+    mutates: []
+    carries: [CO_PROHIBITED_PARTICIPANT]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-006
+    name: co_entity_wagering_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.bettor_type == 'entity'
+       || drawdown.is_acting_on_entity_behalf == true
+    threshold_provenance: co_ccr_207_2_7_6_15
+    description: >
+      Per 1 CCR 207-2-7.6(15) "Entity wagering is prohibited. Only
+      individuals place wagers, excluding individuals acting on
+      entity behalf."
+    reads: [drawdown.bettor_type, drawdown.is_acting_on_entity_behalf]
+    mutates: []
+    carries: [CO_ENTITY_WAGER]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-007
+    name: co_single_account_per_patron
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.active_account_count_per_operator > 1
+    threshold_provenance: co_ccr_207_2_7_11_1_a
+    description: >
+      Per 1 CCR 207-2-7.11(1)(a) "Operations limit each patron to one
+      active, continuously used sports betting account and username."
+      §7.11(1)(b) requires terminating all accounts on multi-account
+      detection (including proxies). Revoke facility on multi-account
+      flag.
+    reads: [person.active_account_count_per_operator]
+    mutates: [credit.facility]
+    carries: [CO_MULTIPLE_ACCOUNTS]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-008
+    name: co_patron_to_patron_transfer_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.transfer_to_other_patron == true
+    threshold_provenance: co_ccr_207_2_7_11_7
+    description: >
+      Per 1 CCR 207-2-7.11(7) "Operations prohibit patron-to-patron
+      account fund transfers."
+    reads: [drawdown.transfer_to_other_patron]
+    mutates: []
+    carries: [CO_PATRON_TRANSFER]
+    cites: [co_ccr_207_2]
+
+  # ── Tier 2 — Self-imposed limit framework (§7.11(3)(b)) ────────────────
+
+  - id: R-CO-020
+    name: co_self_imposed_deposit_limit_exceeded
+    tier: 2
+    effect: block_drawdown
+    priority: 800
+    condition_dsl: |
+      person.deposit_limit_daily != null
+       && feature.deposits_today_total + deposit.amount
+            > person.deposit_limit_daily
+    threshold_provenance: co_ccr_207_2_7_11_3_b
+    description: >
+      Per 1 CCR 207-2-7.11(3)(b) operators must enforce self-imposed
+      deposit limits with immediate or clearly-indicated implementation.
+    reads: [person.deposit_limit_daily, feature.deposits_today_total,
+            deposit.amount]
+    mutates: []
+    carries: [CO_DEPOSIT_LIMIT_EXCEEDED]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-021
+    name: co_operator_limit_overrides_self
+    tier: 2
+    effect: block_drawdown
+    priority: 850
+    condition_dsl: |
+      person.operator_imposed_limit != null
+       && drawdown.amount > person.operator_imposed_limit
+    threshold_provenance: co_ccr_207_2_7_11_3_b
+    description: >
+      Per 1 CCR 207-2-7.11(3)(b) self-imposed limitation methods
+      include "non-override of more restrictive operator limitations."
+      The more-restrictive operator limit takes priority.
+    reads: [person.operator_imposed_limit, drawdown.amount]
+    mutates: []
+    carries: [CO_OPERATOR_LIMIT_EXCEEDED]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-022
+    name: co_self_limit_decrease_24h_notice
+    tier: 2
+    effect: require_review
+    priority: 700
+    condition_dsl: |
+      limit_change.direction == 'decrease_severity'
+       && limit_change.requested_at > now() - duration('24h')
+    threshold_provenance: co_ccr_207_2_7_11_3_b
+    description: >
+      Per 1 CCR 207-2-7.11(3)(b) self-imposed-limitation reductions
+      require "24-hour reduction notice or Commission-required
+      delays." Hold any decrease-severity request for the 24h notice
+      period.
+    reads: [limit_change.direction, limit_change.requested_at]
+    mutates: []
+    carries: [CO_LIMIT_DECREASE_NOTICE]
+    cites: [co_ccr_207_2]
+
+  # ── Tier 2 — ACH fraud (§7.11(6)) — matches WV verbatim ────────────────
+
+  - id: R-CO-030
+    name: co_ach_5_failures_temp_block
+    tier: 2
+    effect: freeze
+    priority: 850
+    condition_dsl: |
+      feature.ach_failed_attempts_10min >= 5
+       && feature.ach_failed_attempts_10min < 10
+    threshold_provenance: co_ccr_207_2_7_11_6
+    description: >
+      Per 1 CCR 207-2-7.11(6) operators must "temporarily block
+      accounts for five consecutive failed [ACH] attempts within 10
+      minutes for investigation."
+    reads: [feature.ach_failed_attempts_10min]
+    mutates: [credit.facility]
+    carries: [CO_ACH_FRAUD_5]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-031
+    name: co_ach_10_failures_suspend
+    tier: 2
+    effect: revoke
+    priority: 950
+    condition_dsl: |
+      feature.ach_failed_attempts_10min >= 10
+    threshold_provenance: co_ccr_207_2_7_11_6
+    description: >
+      Per 1 CCR 207-2-7.11(6) operators must "suspend accounts after
+      five additional consecutive failed attempts within 10 minutes"
+      (10 total).
+    reads: [feature.ach_failed_attempts_10min]
+    mutates: [credit.facility]
+    carries: [CO_ACH_FRAUD_10]
+    cites: [co_ccr_207_2]
+
+  # ── Tier 2 — Adjustments + structuring + dormancy ──────────────────────
+
+  - id: R-CO-040
+    name: co_adjustment_over_500_supervisory
+    tier: 2
+    effect: require_review
+    priority: 600
+    condition_dsl: |
+      limit_change.field == 'account_adjustment'
+       && limit_change.amount > 500
+    threshold_provenance: co_ccr_207_2_7_11_8
+    description: >
+      Per 1 CCR 207-2-7.11(8) "Supervisory personnel periodically
+      review adjustments of $500 or under per internal controls.
+      Other adjustments require supervisory authorization before
+      entry."
+    reads: [limit_change.field, limit_change.amount]
+    mutates: []
+    carries: [CO_ADJUSTMENT_OVER_500]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-041
+    name: co_transaction_over_10k_review
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      drawdown.amount > 10000
+       || deposit.amount > 10000
+    threshold_provenance: co_ccr_207_2_7_5_10
+    description: >
+      Per 1 CCR 207-2-7.5(10) internal controls must include
+      "controls for transactions exceeding $10,000." Route to
+      compliance review for CTR / SAR pipeline.
+    reads: [drawdown.amount, deposit.amount]
+    mutates: []
+    carries: [CO_TRANSACTION_OVER_10K]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-042
+    name: co_structuring_24h_pattern
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      feature.wagers_sub_threshold_count_24h >= 3
+    threshold_provenance: co_ccr_207_2_7_5_11
+    description: >
+      Per 1 CCR 207-2-7.5(11) operators must implement "Multiple
+      wager processes in 24-hour cycles, including patron structuring
+      identification." Three or more sub-threshold wagers in 24h is
+      classic structuring.
+    reads: [feature.wagers_sub_threshold_count_24h]
+    mutates: []
+    carries: [CO_STRUCTURING_24H]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-050
+    name: co_dormant_account_3_years
+    tier: 2
+    effect: revoke
+    priority: 500
+    condition_dsl: |
+      feature.days_since_last_patron_login >= 1095
+    threshold_provenance: co_ccr_207_2_7_11_12
+    description: >
+      Per 1 CCR 207-2-7.11(12) "Operations consider patron accounts
+      dormant if patrons have not logged in for three years or
+      longer. Dormant accounts are closed by operations." Three
+      years = 1095 days. Subject to escheat per C.R.S. §38-13-201.
+    reads: [feature.days_since_last_patron_login]
+    mutates: [credit.facility]
+    carries: [CO_DORMANT_3YR]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-051
+    name: co_withdrawal_5_business_days_sla
+    tier: 2
+    effect: alert
+    priority: 700
+    condition_dsl: |
+      drawdown.product_type == 'withdrawal'
+       && feature.business_days_since_request > 5
+       && drawdown.fraud_investigation_open != true
+    threshold_provenance: co_ccr_207_2_7_11_11_b
+    description: >
+      Per 1 CCR 207-2-7.11(11)(b) "Operations honor withdrawal
+      requests within five business days unless [fraud-investigation
+      conditions] are met." Alert if a withdrawal has aged past 5
+      business days without an open fraud-investigation flag.
+    reads: [drawdown.product_type, feature.business_days_since_request,
+            drawdown.fraud_investigation_open]
+    mutates: []
+    carries: [CO_WITHDRAWAL_SLA_BREACH]
+    cites: [co_ccr_207_2]
+
+  - id: R-CO-052
+    name: co_identity_compromise_reverify
+    tier: 2
+    effect: freeze
+    priority: 800
+    condition_dsl: |
+      feature.identity_compromise_signal == true
+    threshold_provenance: co_ccr_207_2_7_11_9_b
+    description: >
+      Per 1 CCR 207-2-7.11(9)(b) "Operations re-verify patron
+      identification upon reasonable suspicion of compromise."
+      Freeze and queue for re-verification.
+    reads: [feature.identity_compromise_signal]
+    mutates: [credit.facility]
+    carries: [CO_IDENTITY_COMPROMISE]
+    cites: [co_ccr_207_2]

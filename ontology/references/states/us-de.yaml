@@ -1,0 +1,37 @@
+references:
+
+  - id: de_dac_206
+    source: de_dac_206
+    title: >
+      10 Del. Admin. Code § 206 — Internet Lottery Rules and Regulations
+    publisher: Delaware Lottery (Office of the State Lottery, Department of Finance)
+    jurisdiction: US-DE
+    parent_statute: 29 Del. C. Ch. 48 (Delaware Gaming Competitiveness Act 2012)
+    url: https://www.law.cornell.edu/regulations/delaware/title-10/200/206
+    summary: >
+      Delaware's Internet Lottery rules. 19 sections covering definitions,
+      Minimum Internal Control Standards (incl. BSA reference at 3.1.7),
+      licensing of agents/tech providers/service providers/employees,
+      gambling equipment approval, internal control system approval,
+      incomplete games, customer registration + funds + protection
+      (the bulk of operational rules — single-account, identity, state
+      exclusion, self-exclusion, geolocation, account funding incl.
+      explicit credit prohibition at 13.23.2, inactive accounts),
+      promotional gaming, gaming records, accounting, monitoring,
+      enforcement, severability.
+    sections_cited:
+      - 3.1.7   — BSA CTR/SAR compliance
+      - 13.1    — registration required
+      - 13.5    — identity + age verification (real-money)
+      - 13.6    — only registered real-money players may deposit
+      - 13.7    — geolocation gate (DE physical presence)
+      - 13.8    — single account per agent + no inter-account/player transfer
+      - 13.10   — state exclusion list pre-account check
+      - 13.14   — SE durations (1yr / 5yr / lifetime)
+      - 13.16   — 48-hour SE list propagation SLA
+      - 13.19   — operator must prevent SE registration
+      - 13.22.1 — fail-closed geolocation
+      - 13.22.2 — DE-only or compact-authorized location
+      - 13.23   — negative balance prohibited
+      - 13.23.2 — credit extension prohibited (MATERIAL)
+      - 13.26-27 — dormancy + escheat to Title 12 Ch. 11

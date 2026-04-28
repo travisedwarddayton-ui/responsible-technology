@@ -1,0 +1,106 @@
+# =====================================================================
+# Alabama — Citation reference catalog
+# Jurisdiction: US-AL
+# Purpose: Authoritative citation anchors for every rule in
+#          ontology/rules/states/us-al.yaml.
+# =====================================================================
+
+reference_sets:
+
+  al_constitution:
+    instrument: "Alabama Constitution Article IV § 65 — Lotteries and Gift Enterprises"
+    short_name: "Alabama Const. Art. IV § 65"
+    adoption: "Original 1901 Alabama Constitution; Constitution of Alabama of 2022 recompilation (ratified Nov. 8, 2022; substantive content preserved); never amended"
+    raw_text: "ontology/regulations/us-al/raw/al_constitutional_and_statutory_consolidated.md"
+    sections_cited:
+      - id: "AL-Const-Art-IV-Sec-65"
+        topic: "STRONGEST U.S. constitutional lottery prohibition with three elements: (1) constitutional bar on legislative authority ('The legislature shall have no power to authorize lotteries or gift enterprises for any purposes'); (2) affirmative legislative duty ('shall pass laws to prohibit the sale in this state of lottery or gift enterprise tickets, or tickets in any scheme in the nature of a lottery'); (3) retroactive voiding of all pre-1901 acts authorizing lotteries. UNIQUE explicit 'gift enterprise' + 'tickets in any scheme in the nature of a lottery' anti-circumvention framework."
+
+  al_code_title_13a_chapter_12_article_2_gambling_offenses:
+    instrument: "Code of Alabama Title 13A Chapter 12 Article 2 — Gambling Offenses"
+    short_name: "Code of Alabama §§ 13A-12-20 to 13A-12-92"
+    raw_text: "ontology/regulations/us-al/raw/al_constitutional_and_statutory_consolidated.md"
+    sections_cited:
+      - id: "AL-Code-13A-12-20"
+        topic: "Definitions — Gambling (staking/risking value on outcome of contest of chance or future contingent event), Gambling Device (any device/machine/paraphernalia normally used or usable in gambling activity), Player (engaged solely as contestant/bettor without compensation), Advance Gambling Activity, Profit from Gambling Activity, Lottery, Gambling Record, Bookmaking"
+      - id: "AL-Code-13A-12-21"
+        topic: "Simple Gambling — Class C misdemeanor for player; defense for social game in private place (residence/hotel-room/non-public-office; excludes professional-gambler advancement)"
+      - id: "AL-Code-13A-12-22"
+        topic: "Promoting Gambling — Class A misdemeanor for advancing/profiting from unlawful gambling activity otherwise than as player; OPERATOR-SIDE PRIMARY EXPOSURE"
+      - id: "AL-Code-13A-12-23"
+        topic: "Conspiracy to Promote Gambling — Class A misdemeanor; AFFILIATE/MARKETING/PAYMENT-PROCESSOR EXPOSURE"
+      - id: "AL-Code-13A-12-25"
+        topic: "Possession of Gambling Records, Second Degree — Class A misdemeanor for knowing possession of writing/paper/instrument/article commonly used in gambling activity"
+      - id: "AL-Code-13A-12-26"
+        topic: "Defense to Prosecution for Possession of Gambling Records — social game + pre-publication news distribution carve-outs"
+      - id: "AL-Code-13A-12-27"
+        topic: "Possession of Gambling Device — Class A misdemeanor; UNIQUE pre-1960 mechanical antique slot machine display-only exception (added by Act No. 2022-189 / HB 40 of 2022)"
+      - id: "AL-Code-13A-12-28"
+        topic: "Prima Facie Proof of Gambling Offenses — evidentiary presumptions"
+      - id: "AL-Code-13A-12-30"
+        topic: "Forfeiture of Gambling Devices and Gambling Proceeds upon conviction"
+
+  al_act_2022_189_hb40_pre_1960_antique_slot_machine_exception:
+    instrument: "Act No. 2022-189 / HB 40 (2022 Regular Session)"
+    short_name: "AL Act 2022-189"
+    adoption: "Delivered to Governor March 15, 2022; effective 2022"
+    sections_cited:
+      - id: "AL-Act-2022-189"
+        topic: "Pre-1960 mechanical antique slot machine display-only exception added to § 13A-12-27 — UNIQUE pre-1960 cutoff (vs ID pre-1950 § 18-3810 + UT § 76-9-1407 antique exceptions)"
+
+  al_supreme_court_electronic_bingo_invalidation_cluster:
+    instrument: "Alabama Supreme Court Rulings Invalidating Electronic Bingo as Illegal Slot Machines"
+    short_name: "AL Sup. Ct. Cornerstone + Ex parte State + Houston County cluster"
+    sections_cited:
+      - id: "AL-Supreme-Court-Cornerstone"
+        topic: "Cornerstone Cmty. Outreach v. Bentley — judicial classification of electronic bingo machines as illegal slot machines under § 13A-12-27"
+      - id: "AL-Supreme-Court-Ex-Parte-State-VictoryLand"
+        topic: "Ex parte State of Alabama (VictoryLand cluster) — Local Constitutional Amendment 'bingo' authorization does NOT extend to electronic bingo machines; UNIQUE judicial-precedent-driven anti-electronic-bingo framework in dataset"
+
+  al_local_constitutional_amendments_charitable_bingo:
+    instrument: "Alabama Local Constitutional Amendments Authorizing Charitable Bingo (county-by-county)"
+    short_name: "AL LCAs (Macon 2003, Greene, Jefferson, Mobile, others)"
+    sections_cited:
+      - id: "AL-Local-Constitutional-Amendments-Charitable-Bingo"
+        topic: "UNIQUE Local Constitutional Amendment mechanism for county-by-county charitable bingo authorization; no other state in dataset uses county-level constitutional amendments to authorize specific gambling activities; authorization limited to traditional paper bingo by qualified non-profits per AL Sup. Ct. interpretation"
+
+  al_2024_hb151_hb152_senate_failure:
+    instrument: "Alabama 2024 HB151 + HB152 — Comprehensive Gambling Expansion (Senate-1-Vote-Failure)"
+    short_name: "AL 2024 HB151 + HB152"
+    adoption: "Passed Alabama House (HB151 72-29; HB152 70-29); FAILED Alabama Senate by 1 vote (failed 21-vote constitutional-amendment threshold)"
+    sections_cited:
+      - id: "AL-2024-HB151-Senate-Failure"
+        topic: "Comprehensive gambling expansion package — state lottery + commercial casinos + sports betting + tribal Class III gaming + regulatory body; FAILED Senate by 1 vote; RARE explicit one-vote-margin legislative-failure precedent in dataset"
+      - id: "AL-2024-HB152-Senate-Failure"
+        topic: "Enabling legislation companion bill to HB151; FAILED Senate by 1 vote"
+
+  al_2026_sb257_pending_legislation:
+    instrument: "Alabama 2026 SB257 — Comprehensive Gambling Expansion (Sen. Merika Coleman; PENDING)"
+    short_name: "AL 2026 SB257"
+    note: "PENDING legislation as of 2026-04-28. Authorizes lottery + casinos + sports betting + tribal compact authority. Tracked for early-warning of state-authorized sports wagering framework emergence."
+    sections_cited:
+      - id: "AL-2026-SB257-Pending"
+        topic: "Pending comprehensive gambling expansion proposal; would authorize statewide lottery + commercial casinos + online sports betting + tribal-state Class III compact authority"
+
+  poarch_band_creek_indians_tribal_class_ii_gaming:
+    instrument: "Poarch Band of Creek Indians (PCI) — Federally-Recognized Tribe Operating 3 Wind Creek Class II Gaming Facilities"
+    short_name: "PCI Wind Creek Casinos (Atmore + Montgomery + Wetumpka)"
+    note: "PCI federally recognized 1984. Operates 3 Class II ONLY casinos under federal IGRA § 2710(b). NO Class III tribal-state compact ever negotiated despite PCI's nearly two decades of attempts."
+    sections_cited:
+      - id: "PCI-Wind-Creek-Atmore"
+        topic: "Wind Creek Atmore (Escambia County) — Class II only"
+      - id: "PCI-Wind-Creek-Montgomery"
+        topic: "Wind Creek Montgomery (Montgomery County) — Class II only"
+      - id: "PCI-Wind-Creek-Wetumpka"
+        topic: "Wind Creek Wetumpka (Elmore County) — Class II only"
+      - id: "PCI-TGC"
+        topic: "Poarch Band of Creek Indians Tribal Gaming Commission — tribal Class II gaming regulator on PCI tribal lands"
+
+  federal_igra_class_ii_class_iii_framework:
+    instrument: "Federal Indian Gaming Regulatory Act (IGRA) — 25 U.S.C. § 2710"
+    short_name: "Federal IGRA"
+    sections_cited:
+      - id: "Federal-25-USC-2710(b)"
+        topic: "Class II tribal gaming permitted on Indian lands without state compact when state 'permits such gaming for any purpose by any person, organization or entity.' Alabama's Local Constitutional Amendments authorizing charitable bingo (Macon 2003 + others) satisfy this trigger statewide; PCI may offer Class II gaming on PCI tribal lands."
+      - id: "Federal-25-USC-2710(d)(1)(B)"
+        topic: "Class III tribal gaming requires state-tribal compact authorization. Alabama has NEVER negotiated a Class III tribal-state compact with PCI. PCI restricted to Class II only."

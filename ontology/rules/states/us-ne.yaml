@@ -1,0 +1,1385 @@
+# =====================================================================
+# Nebraska — Rules engine YAML
+# Jurisdiction: US-NE  (Racetrack-only commercial casino-and-sports
+#                       gaming model; ON-PREMISES MOBILE / IN-PERSON
+#                       OR KIOSK ONLY at licensed racetrack
+#                       enclosures.  NO statewide commercial mobile
+#                       sports wagering authorized — § 9-1110(1) +
+#                       NRGC Title 296 §13.002.07 require all sports
+#                       wagering in person or at wagering kiosk in
+#                       designated sports wagering area at the
+#                       licensed racetrack enclosure.  NO retail-
+#                       only commercial sportsbook outside racetrack
+#                       enclosures.  Sports wagering live at
+#                       WarHorse Lincoln (Sept 2023), WarHorse Omaha
+#                       (Aug 2024), Grand Island Casino Resort
+#                       (Dec 2022), Harrah's Columbus (Aug 2024),
+#                       Quick Bets at Horsemen's Park (Jan 2025).)
+# Primary sources:
+#   - Nebraska Racetrack Gaming Act, Neb. Rev. Stat. §§ 9-1101 to
+#     9-1118 (sub-Article 11)
+#   - Nebraska gaming tax statutes, Neb. Rev. Stat. §§ 9-1201 to
+#     9-1209 (sub-Article 12)
+#   - Nebraska Constitution Article III § 24 (amended by Initiative
+#     Measure 429 of 2020); statutory framework via Initiatives
+#     430 + 431 (2020); subsequent amendment by LB 561 (2021)
+#   - NRGC Title 296 (Version 2-1-2023) — Nebraska Racing and
+#     Gaming Commission adopted regulations
+#   - NRGC Minimum Internal Control Standards (MICS) v2.1, effective
+#     August 2024
+#   - NRGC MICS Addendums v1.1
+#   - Nebraska Clean Indoor Air Act, Neb. Rev. Stat. §§ 71-5716 +
+#     71-5735 (incorporated by Title 296 §12.005)
+# Authority: State Racing and Gaming Commission ("NRGC" / "the
+#   Commission") per § 9-1105 + § 9-1106 has full jurisdiction over
+#   and supervises all gaming operations under the Act.  Executive
+#   Director is the day-to-day commission staff member.
+# Live operations: 5 commercial casinos with retail sports
+#   wagering operational as of April 2026 (WarHorse Lincoln,
+#   WarHorse Omaha, Grand Island Casino Resort, Harrah's Columbus,
+#   Quick Bets at Horsemen's Park).  All wagers at these properties
+#   only — NO statewide mobile.
+# Raw text reproduced under: ontology/regulations/us-ne/raw/
+# Notes:
+#   - NE RACETRACK-ENCLOSURE-EXCLUSIVE GAMING MODEL — all gaming
+#     operators must operate within a Licensed Racetrack Enclosure
+#     (§ 9-1104(1)).  ONE OPERATOR PER RACETRACK CAP (§ 9-1104(2)).
+#   - NE STATUTORY MIN AGE 21 (§ 9-1104(4)+(5) + § 9-1115(1)+(2) +
+#     Title 296 §13.002.07): under-21 may not play, participate, or
+#     use any gaming device; operator MAY NOT permit; both
+#     CRIMINALIZED as Class I misdemeanors.  Commercial-casino
+#     standard (vs NH/KY/WY/MT 18 cluster).
+#   - NE OCCUPATIONAL LICENSE MIN AGE 19 (Title 296 §3.004.04) —
+#     UNIQUE 19-year occupational-license floor (vs typical 18+ or
+#     21+ employee-licensing patterns).  Joins ND 19-year-min-
+#     wagering cluster but applied to employees not patrons.
+#   - NE EXPLICIT CREDIT-CARD-FUNDING PROHIBITION (§ 9-1109) — 5th
+#     state in explicit credit-card-funding-prohibition cluster
+#     (joins TN/MA/VT/NM Compact).  Account funding LIMITED TO
+#     cash/coins/debit card/direct financial-institution link.
+#     UNIQUE statutory mandate that operator MUST DEMONSTRATE
+#     ability to RESTRICT credit card transactions in license
+#     application + internal controls application.
+#   - NE EXPLICIT OPERATOR CREDIT PROHIBITION (Title 296 §7.006.01)
+#     — 15th state in explicit operator-credit-prohibition cluster
+#     (joins PA/DE/TN/VA/MA/ME/NC/VT/AR/MT/SD/ND/WI/MN).  UNIQUE
+#     1-BANKING-DAY CHECK DEPOSIT FLOOR — failure to deposit a
+#     negotiable instrument by the next banking day "will be
+#     considered an extension of credit."  STRICTEST check-as-credit
+#     framework in dataset.
+#   - NE EXPLICIT NO-VOUCHER-AS-CREDIT (Title 296 §7.006.04) —
+#     UNIQUE explicit voucher-credit prohibition.
+#   - NE ON-PREMISES SPORTS WAGERING ONLY (§ 9-1110(1) + Title 296
+#     §13.002.07) — joins MS/MT/SD/ND on-premises-mobile-only
+#     cluster as 5th state.  All sports wagers must be placed
+#     "in person or at a wagering kiosk in the designated sports
+#     wagering area at the licensed racetrack enclosure."  UNIQUE
+#     racetrack-enclosure-bounded sports wagering (vs MS casino-
+#     hotel, MT facility, SD Deadwood-city, ND reservation-bounded).
+#   - NE EXHAUSTIVE AUTHORIZED-EVENT-CATEGORY ENUMERATION
+#     (§ 9-1103(3)(a)): pro / collegiate (with carve-outs) /
+#     international / pro motor race / pro sports drafts /
+#     individual sports awards / electronic sports / simulated
+#     games.  UNIQUE EXPLICIT INCLUSION of electronic sports +
+#     simulated games as authorized categories.
+#   - NE STATUTORY IN-STATE COLLEGIATE TEAM WAGER PROHIBITION
+#     (§ 9-1103(3)(b) + § 9-1103(14)(a)+(b)) — 6th state in in-state
+#     collegiate restriction cluster.  Cannot wager on (a) in-state
+#     collegiate sporting event in which an in-state team is
+#     participating, OR (b) individual athlete performance/
+#     nonperformance in such, OR (c) in-game wagers on any game/
+#     match in such.  UNIQUE 3-prong in-state collegiate prohibition.
+#   - NE STATUTORY MINOR LEAGUE / HIGH SCHOOL WAGER PROHIBITION
+#     (§ 9-1103(3)(b)) — UNIQUE statutory carve-out for minor
+#     league sporting events.  High school events excluded
+#     "regardless of the age of any individual participant."
+#   - NE STATUTORY U18 ATHLETE WAGER PROHIBITION
+#     (§ 9-1103(14)(c)): cannot wager on individual athlete under
+#     18 in a professional or international sporting event.
+#   - NE STATUTORY FANTASY-CONTEST WAGER PROHIBITION
+#     (§ 9-1103(3)(b)) — cannot wager on fantasy sports contest
+#     within sports wagering definition.  Joins SD fantasy
+#     prohibition cluster.
+#   - NE PARI-MUTUEL CARVE-OUT FROM SPORTS WAGERING DEFINITION
+#     (§ 9-1103(3)(b)) — pari-mutuel wagering is separately
+#     authorized under §§ 2-1201 to 2-1218 and IS PERMITTED in the
+#     designated sports wagering area (§ 9-1110(1) second sentence).
+#   - NE NO MAJORITY-U18 EVENT WAGERING (Title 296 §13.003.09C) —
+#     joins SD 4th state in this cluster (NE/SD/AR/MS).
+#   - NE NO INJURY PROPOSITION (Title 296 §13.003.09D) — 5th state
+#     in injury-proposition-prohibition cluster (joins TN/LA/AR/MS).
+#   - NE NO POST-OUTCOME WAGER ACCEPTANCE (Title 296 §13.003.09E)
+#     — joins AR/MS post-outcome cluster as 3rd state.
+#   - NE 4-CATEGORY PROHIBITED-PARTICIPANT TAXONOMY (§ 9-1103(12)):
+#     (a) agent/proxy + (b) athlete/coach/referee/player + (c) paid
+#     position of authority/influence (coach/manager/handler/athletic
+#     trainer + persons with access to exclusive information) +
+#     (d) sports-governing-body identified persons.  UNIQUE
+#     STATUTORY-LEVEL 4-CATEGORY taxonomy.
+#   - NE STATUTORY COMMISSION-MUST-DEVELOP-PROHIBITED-PARTICIPANT-
+#     ENFORCEMENT-PROCEDURES MANDATE (§ 9-1110(4)) — UNIQUE
+#     statutory positive duty.
+#   - NE EXHAUSTIVE 5-WAGER-TYPE ENUMERATION (Title 296
+#     §13.003.02): exchange / in-game / parlay / proposition /
+#     straight.  UNIQUE EXPLICIT EXCHANGE WAGERING AUTHORIZATION.
+#   - NE 10-DAY ADVANCE APPLICATION FOR NEW EVENT/WAGER TYPE
+#     (Title 296 §13.003.04) — UNIQUE 10-day pre-acceptance
+#     application window.
+#   - NE 10-DAY SPORTS-GOVERNING-BODY REQUEST FOR PROHIBITION
+#     (Title 296 §13.004.03) — joins NC/MS sports-governing-body
+#     framework.
+#   - NE ANNUAL SPORTS-WAGERING-EQUIPMENT-CERTIFICATION (Title 296
+#     §13.005.01) — UNIQUE annual recertification cadence (vs
+#     MS's July 1 annual cert + KY/MA periodic).
+#   - NE 20% GROSS GAMING REVENUE TAX (§ 9-1203) — joins MD 15% +
+#     NJ 13% + IL 15% cluster on the higher-end of state gaming
+#     tax rates.  Tax distribution: 75% to State Treasurer (2.5%
+#     Compulsive Gamblers Assistance Fund + 2.5% General Fund +
+#     70% Property Tax Credit Cash Fund) + 25% to county
+#     treasurer (§ 9-1204).
+#   - NE 20-YEAR MIN AUTHORIZED GAMING OPERATOR LICENSE TERM
+#     (§ 9-1106(8)) — UNIQUE 20-year minimum license term in
+#     dataset (longer than CA/MN compact 25-year terms when
+#     considering one-cycle terms; longer than commercial
+#     framework standard 5-yr/10-yr cycles).  Subject to annual
+#     review + $50,000 annual review fee.  $5M one-time license
+#     fee.
+#   - NE WEEKLY TAX REPORTING CADENCE (Title 296 §7.009.05-06) —
+#     UNIQUE WEEKLY tax-and-fee reporting cadence with
+#     Wednesday-noon reporting deadline + Thursday-11AM payment
+#     deadline.  Monthly tax payment by 15th (§ 9-1205).
+#   - NE TIERED ADMINISTRATIVE FINE FRAMEWORK (§ 9-1106(14)):
+#     ≤1-year-operator $50,000/violation cap + >1-year-operator
+#     3× highest daily gross receipts cap.  UNIQUE TIERED-BY-
+#     OPERATOR-TENURE administrative-fine framework.
+#   - NE 100% AVERAGE-DAILY-PAYOUT × 7-DAY CASH RESERVE FORMULA
+#     (Title 296 §7.010.01) — UNIQUE WEEKLY-PAYOUT-DRIVEN reserve
+#     formula (vs AR 25%-of-player-funds + LA $100K + KS $500K +
+#     standard $25K-or-formula patterns).
+#   - NE $25K-OR-FORMULA SPORTS BETTING RESERVE (Title 296
+#     §13.006.03) — joins AR/MS/SD $25K reserve cluster.
+#   - NE MONTHLY SPORTS RESERVE ATTESTATION (Title 296 §13.006.06)
+#     — joins SD monthly attestation cluster.
+#   - NE NO AUTOMATIC PATRON ACCOUNT FUNDS TRANSFER (Title 296
+#     §13.006.04) — joins MT no-multi-account-transfer +
+#     SD no-automatic-wagering-account-funds-transfer cluster.
+#   - NE 4-TIER SE DURATION (1 year / 3 years / 5 years / lifetime)
+#     (Title 296 §14.001.15) — joins NC unique 4-tier framework
+#     as 2nd state with 3-year-option self-exclusion duration.
+#   - NE 6-MONTH PRE-LIFETIME-ELECTION SE-PRESENCE REQUIREMENT
+#     (Title 296 §14.001.15D) — UNIQUE prerequisite that an
+#     individual may only select lifetime duration if their name
+#     has previously appeared on the Self-Exclusion List for at
+#     least 6 months.
+#   - NE SE WINNINGS REMITTED TO COMMISSION WITHIN 45 DAYS
+#     (Title 296 §14.001.28G) — joins LA/KS/OH/NC/VT/MS/MT/SD/NM
+#     SE-winnings-state-surrender cluster.  Funds used for problem
+#     gambling treatment, prevention, and education programs
+#     (§ 9-1118(6)).
+#   - NE SE LOSSES ALSO REMITTED TO COMMISSION WITHIN 45 DAYS
+#     (Title 296 §14.001.28G(ii)) — UNIQUE loss-remit pairing
+#     beyond winnings (vs VT 45-day winnings-only).
+#   - NE 15-BD HEARING REQUEST WINDOW for SE forfeiture contest
+#     (Title 296 §14.001.28G(i)) — UNIQUE forfeiture-contest hearing
+#     framework.
+#   - NE 72-HOUR SE LIST INTERNAL UPDATE CADENCE (Title 296
+#     §14.006.11 [sic]) — joins NC 72-hour SFTP SE-list refresh
+#     cluster as 2nd state.
+#   - NE 48-HOUR DESIGNATED-AGENT-TO-COMMISSION SE APPLICATION
+#     FORWARDING (Title 296 §14.001.09) — UNIQUE 48-hour SE
+#     application forwarding cadence.
+#   - NE MANDATORY EXIT SESSION FOR SE REMOVAL (Title 296
+#     §14.001.20) — joins NC/OH/VT exit-session cluster.
+#   - NE 48-HOUR INVOLUNTARY EXCLUSION VIOLATION REPORTING
+#     (Title 296 §8.005.03) — joins NC underage 24-hour cluster
+#     in same general band.
+#   - NE 14-CALENDAR-DAY PATRON COMPLAINT RESPONSE SLA (Title 296
+#     §11.001.06) — joins KY 14-day cluster.
+#   - NE 5-BUSINESS-DAY PATRON COMPLAINT FILING WINDOW (Title 296
+#     §11.001.02) — UNIQUE statutory complaint-filing window.
+#   - NE 5-YEAR COMPLAINT REPORT RETENTION (Title 296 §11.001.04)
+#     — joins SD 5-year retention cluster (broader than MS/AR/ND/OK
+#     3-year cluster).
+#   - NE 48-HOUR PATRON DISPUTE NOTIFICATION TO GAMING AGENT
+#     (Title 296 §11.001.01) — UNIQUE if-unresolved-within-48-hours
+#     trigger for refusal-to-pay disputes.
+#   - NE 30-DAY POST-COMMENCEMENT COMPULSIVE GAMBLING PLAN
+#     IMPLEMENTATION (Title 296 §12.001.03A(x)) — UNIQUE
+#     30-day-post-commencement implementation cadence.
+#   - NE STATUTORY HUMAN TRAFFICKING TRAINING MANDATE (Title 296
+#     §12.004) — UNIQUE statutory mandate for industry-wide human
+#     trafficking training program with NE Human Trafficking Task
+#     Force input + facility-wide poster + literature display.
+#   - NE NEBRASKA CLEAN INDOOR AIR ACT INCORPORATION (Title 296
+#     §12.005 → Neb. Rev. Stat. §§ 71-5716 + 71-5735) — UNIQUE
+#     statutory smoking regulation incorporation in compact.
+#   - NE NO-CASH-WAGERS-AT-GAMING-TABLES + CHIP-CONVERSION-FIRST
+#     MANDATE (Title 296 §7.007.02) — UNIQUE chip-conversion-first
+#     mandate.
+#   - NE $500+ CASH VERBALIZATION REQUIREMENT (Title 296
+#     §7.007.01B) — UNIQUE $500-floor table-cash verbalization
+#     procedure for floor-supervisor awareness.
+#   - NE NO TIPS FOR SUPERVISORY GAMING EMPLOYEES (Title 296
+#     §7.008.02) — UNIQUE supervisory-tip prohibition + UNIQUE
+#     gaming-employee-solicitation-of-tips prohibition.
+#   - NE CASH-OR-VOUCHER OR CASH-EQUIVALENT OR BONUS/PROMO OR
+#     CHIPS OR PATRON ACCOUNT OR DEBIT CARD ENUMERATED FUNDING
+#     METHODS for sports bets (Title 296 §13.002.08) — explicit
+#     enumeration EXCLUDES credit cards, reinforcing § 9-1109.
+#   - NE NO UNILATERAL OPERATOR-CANCEL OF ACCEPTED SPORTS BET
+#     WITHOUT PRIOR WRITTEN COMMISSION APPROVAL (Title 296
+#     §13.002.11) — joins OH/WY/AR/MS/SD no-self-void cluster as
+#     6th state.
+#   - NE OPERATOR REFUND-ALL-ACCEPTED-BETS-AS-SOON-AS-POSSIBLE on
+#     event/market cancellation (Title 296 §13.002.12) — UNIQUE
+#     operator-affirmative-refund duty.
+#   - NE 5-WORKING-DAY [sic — 2-business-day] EMERGENCY MODIFICATION
+#     COMMISSION REPORTING SLA (Title 296 §5.001.08) — UNIQUE 2-BD
+#     emergency-modification reporting.
+#   - NE COMMISSION-DESIGNATED INDEPENDENT TESTING LABORATORY
+#     (Title 296 §5.001.04, §13.005.01) — UNIQUE Commission-
+#     designated (vs NIGC-relied or operator-engaged).
+#   - NE CLASS IV FELONY for false statements/entries on
+#     applications/books/records/reports (§ 9-1114) — UNIQUE
+#     Class IV felony elevation for application/record falsification
+#     (vs Class I misdemeanor for cheating per § 9-1111).
+#   - NE NO IGAMING / NO INTERNET CASINO authorized by Nebraska
+#     Racetrack Gaming Act (silent — neither authorized nor
+#     prohibited).
+#   - NE NO ADVERTISING CHAPTER in Title 296 (rules silent).
+#   - NE NO GEOFENCE TECHNICAL STANDARDS in Title 296 (no statewide
+#     mobile authorized).
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-NE]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-NE-001
+    name: ne_minimum_age_21_for_game_of_chance
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Neb. Rev. Stat. § 9-1104(4): "No person younger than twenty-
+      one years of age shall play or participate in any way in any
+      game of chance or use any gaming device or limited gaming
+      device at a licensed racetrack enclosure."  § 9-1115(2)
+      criminalizes patron-side participation as Class I
+      misdemeanor.  Title 296 §13.002.07 reinforces 21+ for
+      designated sports wagering area.
+    cites: ["NE-Stat-9-1104(4)", "NE-Stat-9-1115(2)", "NE-Title-296-13.002.07"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1104(4) + § 9-1115 — statutory min age 21 for any game of chance"
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: []
+
+  - id: R-NE-002
+    name: ne_operator_must_not_permit_under_21_participation
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Neb. Rev. Stat. § 9-1104(5): "No authorized gaming operator
+      shall permit an individual younger than twenty-one years of
+      age to play or participate in any game of chance or use any
+      gaming device or limited gaming device conducted or
+      operated pursuant to the Nebraska Racetrack Gaming Act."
+      § 9-1115(1) criminalizes operator-side knowing permission
+      as Class I misdemeanor.
+    cites: ["NE-Stat-9-1104(5)", "NE-Stat-9-1115(1)"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1104(5) + § 9-1115(1) — operator-side under-21 permission prohibition"
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: []
+
+  - id: R-NE-003
+    name: ne_no_credit_card_funding_for_any_wager_or_account
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Neb. Rev. Stat. § 9-1109: "Credit cards shall not be
+      accepted by any authorized gaming operator for payment for
+      any wager or to purchase coins, tokens, or other forms of
+      credit to be wagered on any game of chance. An account for
+      the purpose of participating in a game of chance under the
+      Nebraska Racetrack Gaming Act may only be funded with cash,
+      coins, a debit card, or a direct link to an account with a
+      financial institution in the name of the player. The
+      commission shall require an authorized gaming operator or
+      applicant for an authorized gaming operator license to
+      demonstrate in the license application and internal controls
+      application the ability to restrict credit card
+      transactions."  5th state in explicit credit-card-funding-
+      prohibition cluster (joins TN/MA/VT/NM Compact).
+    cites: ["NE-Stat-9-1109"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1109 — credit cards prohibited for any wager or account funding"
+    condition_dsl: |
+      deposit.funding_source == 'credit_card'
+    reads: [deposit.funding_source]
+    mutates: []
+
+  - id: R-NE-004
+    name: ne_no_operator_credit_extension_or_loan
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      NRGC Title 296 §7.006.01: "No holder of an Authorized
+      Gaming Operator License will make any loan, or otherwise
+      provide or allow to any person any credit or advance of
+      anything of value or which represents value to enable any
+      person to take part in Gaming activity."  15th state in
+      explicit operator-credit-prohibition cluster (joins PA/DE/
+      TN/VA/MA/ME/NC/VT/AR/MT/SD/ND/WI/MN).
+    cites: ["NE-Title-296-7.006.01"]
+    threshold_provenance: "NRGC Title 296 §7.006.01 — explicit operator credit / loan / advance prohibition"
+    condition_dsl: |
+      drawdown.funding_source == 'operator_credit'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-NE-005
+    name: ne_check_not_deposited_by_next_banking_day_is_extension_of_credit
+    tier: 1
+    effect: alert
+    priority: 95
+    description: >
+      NRGC Title 296 §7.006.01 second sentence: "The failure to
+      deposit for collection a negotiable instrument by the next
+      banking day following receipt will be considered an
+      extension of credit."  UNIQUE 1-BANKING-DAY check-deposit
+      floor — STRICTEST check-as-credit framework in dataset.
+    cites: ["NE-Title-296-7.006.01"]
+    threshold_provenance: "NRGC Title 296 §7.006.01 — UNIQUE 1-banking-day check-deposit floor before becoming extension of credit"
+    condition_dsl: |
+      feature.banking_days_since_check_receipt > 1
+    reads: [feature.banking_days_since_check_receipt]
+    mutates: []
+
+  - id: R-NE-006
+    name: ne_no_voucher_as_credit_extension
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      NRGC Title 296 §7.006.04: "An Authorized Gaming Operator may
+      not issue nor cause to be issued a Voucher as a means of
+      extending credit."  UNIQUE explicit voucher-credit
+      prohibition.
+    cites: ["NE-Title-296-7.006.04"]
+    threshold_provenance: "NRGC Title 296 §7.006.04 — UNIQUE explicit voucher-as-credit-extension prohibition"
+    condition_dsl: |
+      drawdown.funding_source == 'voucher_as_credit'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-NE-007
+    name: ne_sports_wagering_only_at_licensed_racetrack_enclosure_in_designated_area
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Neb. Rev. Stat. § 9-1110(1): "Any sports wager shall be
+      placed in person or at a wagering kiosk in the designated
+      sports wagering area at the licensed racetrack enclosure."
+      NRGC Title 296 §13.002.07: "Sports wagering may only be
+      conducted in person or at a wagering kilsk in the
+      designated sports wagering are at the license racetrack
+      enclosure."  5th state in on-premises-mobile-only cluster
+      (joins MS/MT/SD/ND).
+    cites: ["NE-Stat-9-1110(1)", "NE-Title-296-13.002.07"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1110(1) + NRGC Title 296 §13.002.07 — racetrack-enclosure-bounded sports wagering"
+    condition_dsl: |
+      feature.sports_wager_within_designated_racetrack_area == false
+    reads: [feature.sports_wager_within_designated_racetrack_area]
+    mutates: []
+
+  - id: R-NE-008
+    name: ne_designated_sports_wagering_area_under_21_inaccessible
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      Neb. Rev. Stat. § 9-1110(2): "The area shall not be
+      accessible to persons under twenty-one years of age and
+      shall have a sign posted to restrict access. Exceptions to
+      this subsection must be approved in writing by the
+      commission."
+    cites: ["NE-Stat-9-1110(2)"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1110(2) — designated sports wagering area must restrict under-21 access"
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: []
+
+  - id: R-NE-009
+    name: ne_no_in_state_collegiate_team_event_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Neb. Rev. Stat. § 9-1103(3)(b): "Authorized sporting event
+      does not include an instate collegiate sporting event in
+      which an instate collegiate or university team is a
+      participant."  NRGC Title 296 §13.003.09A reinforces.
+    cites: ["NE-Stat-9-1103(3)(b)", "NE-Title-296-13.003.09A"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1103(3)(b) — in-state collegiate team event excluded from authorized sporting event"
+    condition_dsl: |
+      feature.event_is_in_state_collegiate_team_participating == true
+    reads: [feature.event_is_in_state_collegiate_team_participating]
+    mutates: []
+
+  - id: R-NE-010
+    name: ne_no_in_state_collegiate_individual_athlete_performance_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Neb. Rev. Stat. § 9-1103(14)(a): "Sports wagering does not
+      include … placing a wager on the performance or
+      nonperformance of any individual athlete participating in a
+      single game or match of a collegiate sporting event in which
+      a collegiate team from this state is participating."
+    cites: ["NE-Stat-9-1103(14)(a)"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1103(14)(a) — in-state collegiate individual athlete prop ban"
+    condition_dsl: |
+      feature.wager_on_in_state_collegiate_individual_athlete_performance == true
+    reads: [feature.wager_on_in_state_collegiate_individual_athlete_performance]
+    mutates: []
+
+  - id: R-NE-011
+    name: ne_no_in_state_collegiate_in_game_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Neb. Rev. Stat. § 9-1103(14)(b): "Sports wagering does not
+      include … placing an in-game wager on any game or match of
+      a collegiate sporting event in which a collegiate team from
+      this state is participating."  UNIQUE 3rd-prong in-state
+      collegiate prohibition (in-game) beyond team-event +
+      individual-prop.
+    cites: ["NE-Stat-9-1103(14)(b)"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1103(14)(b) — UNIQUE in-state collegiate in-game wager ban"
+    condition_dsl: |
+      feature.in_game_wager_on_in_state_collegiate_event == true
+    reads: [feature.in_game_wager_on_in_state_collegiate_event]
+    mutates: []
+
+  - id: R-NE-012
+    name: ne_no_under_18_athlete_pro_or_intl_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Neb. Rev. Stat. § 9-1103(14)(c): "Sports wagering does not
+      include … placing a wager on the performance or
+      nonperformance of any individual athlete under eighteen
+      years of age participating in a professional or
+      international sporting event."
+    cites: ["NE-Stat-9-1103(14)(c)"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1103(14)(c) — under-18 athlete pro/international event wager ban"
+    condition_dsl: |
+      feature.wager_on_under_18_individual_athlete_pro_or_intl == true
+    reads: [feature.wager_on_under_18_individual_athlete_pro_or_intl]
+    mutates: []
+
+  - id: R-NE-013
+    name: ne_no_minor_league_event_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Neb. Rev. Stat. § 9-1103(3)(b): authorized sporting event
+      "does not include … a minor league sporting event."  UNIQUE
+      statutory minor-league exclusion.
+    cites: ["NE-Stat-9-1103(3)(b)"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1103(3)(b) — UNIQUE statutory minor-league sporting event wager ban"
+    condition_dsl: |
+      feature.event_is_minor_league_sporting_event == true
+    reads: [feature.event_is_minor_league_sporting_event]
+    mutates: []
+
+  - id: R-NE-014
+    name: ne_no_high_school_or_below_event_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Neb. Rev. Stat. § 9-1103(3)(b): authorized sporting event
+      "does not include … a sporting event at the high school
+      level or below regardless of the age of any individual
+      participant."  UNIQUE explicit "regardless of age" framing.
+    cites: ["NE-Stat-9-1103(3)(b)"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1103(3)(b) — UNIQUE high-school-or-below wager ban regardless of participant age"
+    condition_dsl: |
+      feature.event_is_high_school_or_below == true
+    reads: [feature.event_is_high_school_or_below]
+    mutates: []
+
+  - id: R-NE-015
+    name: ne_no_fantasy_sports_contest_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Neb. Rev. Stat. § 9-1103(3)(b): authorized sporting event
+      "does not include … a fantasy sports contest."  Joins SD
+      fantasy prohibition cluster.
+    cites: ["NE-Stat-9-1103(3)(b)"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1103(3)(b) — fantasy sports contest excluded from authorized sporting event"
+    condition_dsl: |
+      feature.event_is_fantasy_sports_contest == true
+    reads: [feature.event_is_fantasy_sports_contest]
+    mutates: []
+
+  - id: R-NE-016
+    name: ne_no_majority_under_18_athletes_event_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      NRGC Title 296 §13.003.09C: Authorized Gaming Operators and
+      Sports Wagering Services Providers may not accept sports
+      wagers on "any sporting event where the majority of the
+      athletes are under eighteen years of age."  Joins SD/AR/MS
+      majority-under-18 cluster as 4th state.
+    cites: ["NE-Title-296-13.003.09C"]
+    threshold_provenance: "NRGC Title 296 §13.003.09C — majority-under-18-athletes event wager ban"
+    condition_dsl: |
+      feature.event_majority_athletes_under_18 == true
+    reads: [feature.event_majority_athletes_under_18]
+    mutates: []
+
+  - id: R-NE-017
+    name: ne_no_athlete_injury_proposition_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      NRGC Title 296 §13.003.09D: Authorized Gaming Operators and
+      Sports Wagering Services Providers may not accept sports
+      wagers on "the injury of an athlete in a sporting event."
+      Joins TN/LA/AR/MS injury-proposition-prohibition cluster as
+      5th state.
+    cites: ["NE-Title-296-13.003.09D"]
+    threshold_provenance: "NRGC Title 296 §13.003.09D — injury-of-athlete proposition wager ban"
+    condition_dsl: |
+      feature.wager_type_is_injury_proposition == true
+    reads: [feature.wager_type_is_injury_proposition]
+    mutates: []
+
+  - id: R-NE-018
+    name: ne_no_post_outcome_wager_acceptance
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      NRGC Title 296 §13.003.09E: Authorized Gaming Operators and
+      Sports Wagering Services Providers may not accept sports
+      wagers on "any event category or wager type whose outcome
+      has already been determined and is publicly known."  Joins
+      AR/MS post-outcome-prohibition cluster as 3rd state.
+    cites: ["NE-Title-296-13.003.09E"]
+    threshold_provenance: "NRGC Title 296 §13.003.09E — post-outcome-determined wager acceptance ban"
+    condition_dsl: |
+      feature.event_outcome_already_determined_and_publicly_known == true
+    reads: [feature.event_outcome_already_determined_and_publicly_known]
+    mutates: []
+
+  - id: R-NE-019
+    name: ne_no_unposted_wagering_proposition_acceptance
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      NRGC Title 296 §13.002.05: "An Authorized Gaming Operator or
+      Sports Wagering Services Provider may not accept a sports
+      bet on an event unless a wagering proposition is posted on
+      the sports wagering system."
+    cites: ["NE-Title-296-13.002.05"]
+    threshold_provenance: "NRGC Title 296 §13.002.05 — unposted wagering proposition bet acceptance ban"
+    condition_dsl: |
+      feature.wager_proposition_posted_on_sports_system == false
+    reads: [feature.wager_proposition_posted_on_sports_system]
+    mutates: []
+
+  - id: R-NE-020
+    name: ne_no_lines_or_odds_designed_to_ensure_patron_win
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      NRGC Title 296 §13.002.06: "An Authorized Gaming Operator or
+      Sports Wagering Services Provider may not set lines or odds
+      or offer wagering propositions designed for the purposes of
+      ensuring that a patron will win a sports bet or a series of
+      sports bets unless the lines, odds, or wagering propositions
+      are offered in connection with a bonus or promotional offer
+      approved by the commission."  Joins MS/SD no-specialized-
+      proposition cluster.
+    cites: ["NE-Title-296-13.002.06"]
+    threshold_provenance: "NRGC Title 296 §13.002.06 — no lines/odds designed to ensure patron win"
+    condition_dsl: |
+      feature.lines_or_odds_designed_to_ensure_patron_win_without_promo == true
+    reads: [feature.lines_or_odds_designed_to_ensure_patron_win_without_promo]
+    mutates: []
+
+  - id: R-NE-021
+    name: ne_no_unilateral_operator_self_void_without_commission_approval
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      NRGC Title 296 §13.002.11: "Except as otherwise provided in
+      this Chapter, an Authorized Gaming Operator or Sports
+      Wagering Services Provider may not unilaterally cancel an
+      accepted sports bet without prior written approval of the
+      Commission."  Joins OH/WY/AR/MS/SD no-self-void cluster as
+      6th state.
+    cites: ["NE-Title-296-13.002.11"]
+    threshold_provenance: "NRGC Title 296 §13.002.11 — no unilateral operator-cancel of accepted sports bet without prior written Commission approval"
+    condition_dsl: |
+      feature.operator_unilateral_cancel_without_commission_approval == true
+    reads: [feature.operator_unilateral_cancel_without_commission_approval]
+    mutates: []
+
+  - id: R-NE-022
+    name: ne_uncertified_sports_wagering_equipment_prohibited
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      NRGC Title 296 §13.005.01: "Prior to conducting sports
+      wagering, and annually thereafter, all equipment and
+      systems integral to the conduct of sports wagering must be
+      submitted to a Commission-designated independent testing
+      laboratory for evaluation. Certification and Commission
+      approval must be received prior to the use of any equipment
+      or system to conduct sports wagering."  UNIQUE annual
+      recertification cadence + UNIQUE Commission-DESIGNATED ITL
+      framework.
+    cites: ["NE-Title-296-13.005.01"]
+    threshold_provenance: "NRGC Title 296 §13.005.01 — uncertified or unrenewed sports wagering equipment prohibited"
+    condition_dsl: |
+      feature.sports_wagering_equipment_certified_within_12_months == false
+    reads: [feature.sports_wagering_equipment_certified_within_12_months]
+    mutates: []
+
+  - id: R-NE-023
+    name: ne_uncertified_gaming_equipment_prohibited
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      NRGC Title 296 §5.001.06: "No device, software, hardware, or
+      other technology will be approved unless the certified
+      independent testing laboratory concludes that the item at
+      issue complies with the Act, these rules, and the
+      Commission's technical standards."  Title 296 §5.001.03
+      enumerates affected categories: gaming devices + table-game
+      mechanical/electromechanical devices + system-to-system
+      communication software + electromechanical accounting
+      devices + any other technology that may affect integrity.
+    cites: ["NE-Title-296-5.001.03", "NE-Title-296-5.001.06"]
+    threshold_provenance: "NRGC Title 296 §5.001.06 — uncertified gaming equipment prohibited"
+    condition_dsl: |
+      feature.gaming_equipment_certified_by_commission_itl == false
+    reads: [feature.gaming_equipment_certified_by_commission_itl]
+    mutates: []
+
+  - id: R-NE-024
+    name: ne_self_excluded_person_wager_blocked
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      NRGC Title 296 §14.001.27: "Any person placed on the Self-
+      Exclusion List pursuant to this Chapter is deemed ineligible
+      to place a wager at any Gaming Facility under the
+      jurisdiction of the Commission. Persons on the Self-
+      Exclusion List will not be entitled to recover losses
+      resulting from their gambling activity since the wager was
+      void from its beginning."  § 9-1118(6) reinforces.  § 9-1118(3)
+      provides operator sanction (revoke/limit/condition/suspend/
+      fine) for knowing/reckless failure to exclude or eject.
+    cites: ["NE-Stat-9-1118(3)", "NE-Stat-9-1118(6)", "NE-Title-296-14.001.27"]
+    threshold_provenance: "NRGC Title 296 §14.001.27 + § 9-1118 — SE persons ineligible to wager + losses unrecoverable"
+    condition_dsl: |
+      person.is_on_ne_self_exclusion_list == true
+    reads: [person.is_on_ne_self_exclusion_list]
+    mutates: []
+
+  - id: R-NE-025
+    name: ne_involuntary_excluded_person_facility_entry_prohibited
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      NRGC Title 296 §8.001.02: "An individual on the involuntary
+      exclusion list is prohibited from entering any gaming
+      facility in this state."  §8.005.02 mandates operator
+      exclusion of any individual on the list.
+    cites: ["NE-Title-296-8.001.02", "NE-Title-296-8.005.02"]
+    threshold_provenance: "NRGC Title 296 §8.001.02 + §8.005.02 — involuntary-excluded persons prohibited from facility entry"
+    condition_dsl: |
+      person.is_on_ne_involuntary_exclusion_list == true
+    reads: [person.is_on_ne_involuntary_exclusion_list]
+    mutates: []
+
+  - id: R-NE-026
+    name: ne_prohibited_participant_wager_blocked
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      Neb. Rev. Stat. § 9-1103(12) defines prohibited participant
+      to include: (a) agent or proxy wager; (b) athlete/coach/
+      referee/player in sporting event overseen by sport's
+      governing body; (c) paid position of authority/influence
+      (coach/manager/handler/athletic trainer + persons with
+      access to certain types of exclusive information); (d)
+      person identified by sports governing body list.  § 9-1110(4):
+      Commission shall develop policies and procedures to ensure
+      a prohibited participant is unable to place a sports wager
+      or parimutuel wager.
+    cites: ["NE-Stat-9-1103(12)", "NE-Stat-9-1110(4)"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1103(12) + § 9-1110(4) — 4-category prohibited participant taxonomy"
+    condition_dsl: |
+      person.is_ne_prohibited_participant == true
+    reads: [person.is_ne_prohibited_participant]
+    mutates: []
+
+  - id: R-NE-027
+    name: ne_no_cash_wagers_at_gaming_tables_chip_conversion_first
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      NRGC Title 296 §7.007.02: "No cash wagers will be allowed to
+      be placed at any gaming table. The cash will be converted to
+      chips prior to acceptance of a wager."  UNIQUE chip-
+      conversion-first mandate.
+    cites: ["NE-Title-296-7.007.02"]
+    threshold_provenance: "NRGC Title 296 §7.007.02 — UNIQUE chip-conversion-first mandate at gaming tables"
+    condition_dsl: |
+      feature.cash_wager_attempted_at_gaming_table_without_chip_conversion == true
+    reads: [feature.cash_wager_attempted_at_gaming_table_without_chip_conversion]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Enforcement / operational SLAs
+  # -------------------------------------------------------------------
+
+  - id: R-NE-028
+    name: ne_500_dollar_table_cash_verbalization_for_floor_supervisor
+    effect: alert
+    priority: 80
+    description: >
+      NRGC Title 296 §7.007.01B: "The cash value amount, if over
+      five hundred dollars ($500), will be verbalized by the
+      dealer or box person accepting it in a tone of voice
+      calculated to be heard by the patron and the floor
+      supervisor assigned to that gaming table."  UNIQUE $500
+      table-cash verbalization floor.
+    cites: ["NE-Title-296-7.007.01B"]
+    threshold_provenance: "NRGC Title 296 §7.007.01B — UNIQUE $500 table-cash verbalization procedure"
+    condition_dsl: |
+      feature.table_cash_500_or_more_without_floor_supervisor_verbalization == true
+    reads: [feature.table_cash_500_or_more_without_floor_supervisor_verbalization]
+    mutates: []
+
+  - id: R-NE-029
+    name: ne_no_supervisory_employee_tip_acceptance
+    effect: alert
+    priority: 75
+    description: >
+      NRGC Title 296 §7.008.02: "No licensed employee who is
+      acting in a supervisory capacity will solicit or accept …
+      any tip or gratuity from any player or patron of the Gaming
+      Facility where they are employed."  UNIQUE supervisory-
+      tip-acceptance prohibition.
+    cites: ["NE-Title-296-7.008.02"]
+    threshold_provenance: "NRGC Title 296 §7.008.02 — UNIQUE no-supervisory-employee tip acceptance"
+    condition_dsl: |
+      feature.supervisory_employee_solicited_or_accepted_tip == true
+    reads: [feature.supervisory_employee_solicited_or_accepted_tip]
+    mutates: []
+
+  - id: R-NE-030
+    name: ne_no_gaming_employee_solicitation_of_tips
+    effect: alert
+    priority: 75
+    description: >
+      NRGC Title 296 §7.008.02 second clause: "no licensed gaming
+      employee will solicit, any tip or gratuity from any player
+      or patron of the Gaming Facility where they are employed."
+      UNIQUE gaming-employee-solicitation-of-tips prohibition.
+    cites: ["NE-Title-296-7.008.02"]
+    threshold_provenance: "NRGC Title 296 §7.008.02 — UNIQUE no-gaming-employee tip solicitation"
+    condition_dsl: |
+      feature.gaming_employee_solicited_tip == true
+    reads: [feature.gaming_employee_solicited_tip]
+    mutates: []
+
+  - id: R-NE-031
+    name: ne_weekly_tax_reporting_wednesday_noon_sla
+    effect: alert
+    priority: 90
+    description: >
+      NRGC Title 296 §7.009.06: "The reporting form must be
+      received in the Commission office by noon on Wednesday
+      following the week's end."  UNIQUE WEEKLY tax-and-fee
+      reporting cadence with Monday-Sunday week + Wednesday-noon
+      reporting deadline.
+    cites: ["NE-Title-296-7.009.05", "NE-Title-296-7.009.06"]
+    threshold_provenance: "NRGC Title 296 §7.009.05-06 — UNIQUE WEEKLY tax-and-fee reporting with Wednesday-noon SLA"
+    condition_dsl: |
+      feature.weekly_tax_reporting_form_received_by_wednesday_noon == false
+    reads: [feature.weekly_tax_reporting_form_received_by_wednesday_noon]
+    mutates: []
+
+  - id: R-NE-032
+    name: ne_weekly_tax_payment_thursday_11am_sla
+    effect: alert
+    priority: 95
+    description: >
+      NRGC Title 296 §7.009.06 second sentence: "The moneys owed,
+      according to the reporting form, must be received in the
+      treasurer's office by 11 a.m. on the Thursday following the
+      week's end."  UNIQUE Thursday-11AM weekly payment SLA.
+    cites: ["NE-Title-296-7.009.06"]
+    threshold_provenance: "NRGC Title 296 §7.009.06 — UNIQUE Thursday-11AM weekly tax payment SLA"
+    condition_dsl: |
+      feature.weekly_tax_payment_received_by_thursday_11am == false
+    reads: [feature.weekly_tax_payment_received_by_thursday_11am]
+    mutates: []
+
+  - id: R-NE-033
+    name: ne_monthly_tax_payment_by_15th_of_month
+    effect: alert
+    priority: 90
+    description: >
+      Neb. Rev. Stat. § 9-1205: "Every authorized gaming operator
+      subject to taxation … shall pay such tax by the fifteenth
+      of each month to the gaming commission and make report
+      thereof to the gaming commission …"  Joins OK 20th-of-month
+      cluster but earlier (15th).
+    cites: ["NE-Stat-9-1205"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1205 — monthly gaming tax due by 15th of month"
+    condition_dsl: |
+      feature.monthly_gaming_tax_paid_by_15th == false
+    reads: [feature.monthly_gaming_tax_paid_by_15th]
+    mutates: []
+
+  - id: R-NE-034
+    name: ne_20_pct_gross_gaming_revenue_tax
+    effect: alert
+    priority: 85
+    description: >
+      Neb. Rev. Stat. § 9-1203: "An annual gaming tax is imposed
+      on gross gaming revenue generated by authorized gaming
+      operators within licensed racetrack enclosures from the
+      operation of all games of chance equal to twenty percent of
+      such gross gaming revenue."
+    cites: ["NE-Stat-9-1203"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1203 — 20% GGR tax"
+    condition_dsl: |
+      feature.ggr_tax_remitted_at_20_pct == false
+    reads: [feature.ggr_tax_remitted_at_20_pct]
+    mutates: []
+
+  - id: R-NE-035
+    name: ne_100_pct_average_daily_payout_x_7_cash_reserve_formula
+    effect: alert
+    priority: 90
+    description: >
+      NRGC Title 296 §7.010.01B: "In the second and subsequent
+      months of operation, cash reserves must meet or exceed one
+      hundred percent (100%) of licensee's actual payout to
+      patrons (electronic gaming device and table game drop minus
+      licensee win) for a weekly period, based on the average
+      daily payout multiplied by seven (7) from the previous
+      month's operation."  UNIQUE WEEKLY-PAYOUT-DRIVEN reserve
+      formula in dataset.
+    cites: ["NE-Title-296-7.010.01"]
+    threshold_provenance: "NRGC Title 296 §7.010.01 — UNIQUE 100% × average-daily-payout × 7-day cash reserve formula"
+    condition_dsl: |
+      feature.cash_reserve_meets_100_pct_avg_daily_payout_x_7 == false
+    reads: [feature.cash_reserve_meets_100_pct_avg_daily_payout_x_7]
+    mutates: []
+
+  - id: R-NE-036
+    name: ne_25k_or_formula_sports_betting_reserve
+    effect: alert
+    priority: 90
+    description: >
+      NRGC Title 296 §13.006.03: "The reserve must be not less
+      than the greater of twenty-five thousand dollars
+      ($25,000.00) or the sum of the following amounts: the daily
+      ending cashable balance of all patron accounts; pending
+      withdrawals from patron accounts; amounts accepted by the
+      Authorized Gaming Operator on sports wagers whose outcomes
+      have not been determined; and amounts owed but unpaid on
+      vouchers and winning sports wagers …"  Joins AR/MS/SD $25K
+      reserve cluster.
+    cites: ["NE-Title-296-13.006.03"]
+    threshold_provenance: "NRGC Title 296 §13.006.03 — $25K-or-formula sports book reserve"
+    condition_dsl: |
+      feature.sports_betting_reserve_meets_25k_or_formula == false
+    reads: [feature.sports_betting_reserve_meets_25k_or_formula]
+    mutates: []
+
+  - id: R-NE-037
+    name: ne_monthly_sports_reserve_attestation_to_commission
+    effect: alert
+    priority: 85
+    description: >
+      NRGC Title 296 §13.006.06: "Unless otherwise directed by the
+      Commission, an Authorized Gaming Operator must file a
+      monthly attestation with the Commission, in the form and
+      manner prescribed by the Commission, that funds have been
+      safeguarded under this rule."  Joins SD monthly attestation
+      cluster.
+    cites: ["NE-Title-296-13.006.06"]
+    threshold_provenance: "NRGC Title 296 §13.006.06 — monthly sports reserve attestation to Commission"
+    condition_dsl: |
+      feature.days_since_last_monthly_sports_reserve_attestation > 30
+    reads: [feature.days_since_last_monthly_sports_reserve_attestation]
+    mutates: []
+
+  - id: R-NE-038
+    name: ne_no_automatic_patron_account_funds_transfer
+    effect: alert
+    priority: 85
+    description: >
+      NRGC Title 296 §13.006.04: "Funds held in patron accounts
+      must not be automatically transferred by an Authorized
+      Gaming Operator. An Authorized Gaming Operator must not
+      require a patron to transfer funds from his or her patron
+      account, in order to circumvent this rule."  Joins MT/SD
+      no-multi-account-transfer cluster.
+    cites: ["NE-Title-296-13.006.04"]
+    threshold_provenance: "NRGC Title 296 §13.006.04 — no automatic patron account funds transfer"
+    condition_dsl: |
+      feature.automatic_patron_account_funds_transfer_attempted == true
+    reads: [feature.automatic_patron_account_funds_transfer_attempted]
+    mutates: []
+
+  - id: R-NE-039
+    name: ne_4_tier_se_duration_options_with_lifetime_6_month_prerequisite
+    effect: alert
+    priority: 85
+    description: >
+      NRGC Title 296 §14.001.15: "An individual may select any of
+      the following time periods as a minimum length of
+      exclusion: 14.001.15A One (1) year; 14.001.15B Three (3)
+      years; 14.001.15C Five (5) years; or 14.001.15D Lifetime (an
+      individual may only select the lifetime duration if their
+      name has previously appeared on the Self-Exclusion List for
+      at least six (6) months)."  Joins NC unique 4-tier
+      framework.  UNIQUE 6-MONTH PRE-LIFETIME-ELECTION SE-PRESENCE
+      requirement in dataset.
+    cites: ["NE-Title-296-14.001.15"]
+    threshold_provenance: "NRGC Title 296 §14.001.15 — 4-tier SE duration with UNIQUE 6-month pre-lifetime-election prerequisite"
+    condition_dsl: |
+      feature.se_duration_option_supported_per_4_tier_framework == false
+    reads: [feature.se_duration_option_supported_per_4_tier_framework]
+    mutates: []
+
+  - id: R-NE-040
+    name: ne_se_winnings_remitted_to_commission_within_45_days
+    effect: alert
+    priority: 90
+    description: >
+      NRGC Title 296 §14.001.28G: "Upon withholding or refusing
+      to pay an individual on the self-exclusion list, the
+      Licensee or retailer will promptly notify the Commission.
+      The monetary value of the withheld winnings and wagering
+      instrument will be paid to the Commission within forty-five
+      (45) days."  § 9-1118(6) provides funds used for problem
+      gambling treatment, prevention, and education programs.
+      Joins LA/KS/OH/NC/VT/MS/MT/SD/NM SE-winnings-state-surrender
+      cluster.
+    cites: ["NE-Stat-9-1118(6)", "NE-Title-296-14.001.28G"]
+    threshold_provenance: "NRGC Title 296 §14.001.28G + § 9-1118(6) — SE winnings remitted to Commission within 45 days for problem gambling programs"
+    condition_dsl: |
+      feature.days_since_se_winnings_withheld_without_commission_remit > 45
+    reads: [feature.days_since_se_winnings_withheld_without_commission_remit]
+    mutates: []
+
+  - id: R-NE-041
+    name: ne_se_losses_remitted_to_commission_within_45_days
+    effect: alert
+    priority: 85
+    description: >
+      NRGC Title 296 §14.001.28G(ii): "In cooperation with the
+      Commission, and where reasonably possible, the Authorized
+      Gaming Operator will determine the amount wagered and lost
+      by an individual who is prohibited from gambling. The
+      monetary value of the losses will be paid to the Commission
+      within forty-five (45) days."  UNIQUE loss-remit pairing
+      beyond winnings.
+    cites: ["NE-Title-296-14.001.28G"]
+    threshold_provenance: "NRGC Title 296 §14.001.28G(ii) — UNIQUE SE losses remitted to Commission within 45 days"
+    condition_dsl: |
+      feature.days_since_se_loss_determination_without_commission_remit > 45
+    reads: [feature.days_since_se_loss_determination_without_commission_remit]
+    mutates: []
+
+  - id: R-NE-042
+    name: ne_15_business_day_se_forfeiture_contest_hearing_window
+    effect: alert
+    priority: 75
+    description: >
+      NRGC Title 296 §14.001.28G(i): "If an individual on the
+      Self-Exclusion List wishes to contest the forfeiture of
+      winnings or things of value, the individual may request a
+      hearing in writing with the Commission within fifteen (15)
+      business days of the date of the forfeiture."  UNIQUE
+      forfeiture-contest hearing framework.
+    cites: ["NE-Title-296-14.001.28G"]
+    threshold_provenance: "NRGC Title 296 §14.001.28G(i) — UNIQUE 15-business-day SE-forfeiture-contest hearing request window"
+    condition_dsl: |
+      feature.business_days_since_se_forfeiture_for_hearing_request > 15
+    reads: [feature.business_days_since_se_forfeiture_for_hearing_request]
+    mutates: []
+
+  - id: R-NE-043
+    name: ne_72_hour_se_list_internal_management_system_update
+    effect: alert
+    priority: 80
+    description: >
+      NRGC Title 296 §14.006.11 [sic — numbering error in source]:
+      "If the Authorized gaming operator utilizes an internal
+      management system to track individuals on the Self-
+      Exclusion List, they will update that system at least every
+      seventy-two (72) hours with names of individuals being added
+      or removed from the Self-Exclusion List."  Joins NC 72-hour
+      SFTP SE-list refresh cluster as 2nd state.
+    cites: ["NE-Title-296-14.006.11"]
+    threshold_provenance: "NRGC Title 296 §14.006.11 — 72-hour SE list internal management system update cadence"
+    condition_dsl: |
+      feature.hours_since_last_se_internal_system_update > 72
+    reads: [feature.hours_since_last_se_internal_system_update]
+    mutates: []
+
+  - id: R-NE-044
+    name: ne_48_hour_designated_agent_to_commission_se_application_forwarding
+    effect: alert
+    priority: 80
+    description: >
+      NRGC Title 296 §14.001.09: "The designated agent will
+      forward the signed application for Self-Exclusion to the
+      Commission within forty-eight (48) hours of completion in a
+      manner directed by the Commission."  UNIQUE 48-hour SE-
+      application forwarding cadence.
+    cites: ["NE-Title-296-14.001.09"]
+    threshold_provenance: "NRGC Title 296 §14.001.09 — UNIQUE 48-hour designated-agent-to-Commission SE application forwarding"
+    condition_dsl: |
+      feature.hours_since_se_application_completion_without_commission_forwarding > 48
+    reads: [feature.hours_since_se_application_completion_without_commission_forwarding]
+    mutates: []
+
+  - id: R-NE-045
+    name: ne_mandatory_exit_session_for_se_removal
+    effect: revoke
+    priority: 85
+    description: >
+      NRGC Title 296 §14.001.20: "To be eligible for removal from
+      the Self-Exclusion List the petitioner will participate in
+      an exit session with a designated agent. The exit session
+      will include a review of the risks and responsibilities of
+      gambling, budget setting, and a review of problem gambling
+      resources should the petitioner wish to seek them."  Joins
+      NC/OH/VT exit-session cluster.
+    cites: ["NE-Title-296-14.001.20"]
+    threshold_provenance: "NRGC Title 296 §14.001.20 — mandatory exit session prerequisite for SE removal"
+    condition_dsl: |
+      feature.exit_session_completed_for_se_removal == false
+    reads: [feature.exit_session_completed_for_se_removal]
+    mutates: []
+
+  - id: R-NE-046
+    name: ne_48_hour_involuntary_excluded_entry_attempt_reporting_sla
+    effect: alert
+    priority: 90
+    description: >
+      NRGC Title 296 §8.005.03: "Each Authorized Gaming Operator
+      will notify the Commission's gaming agents, in writing and
+      within 48 hours, if an excluded individual has entered or
+      attempted to enter the Gaming Facility."
+    cites: ["NE-Title-296-8.005.03"]
+    threshold_provenance: "NRGC Title 296 §8.005.03 — 48-hour involuntary-excluded entry/attempted-entry reporting SLA"
+    condition_dsl: |
+      feature.hours_since_involuntary_excluded_entry_attempt_without_reporting > 48
+    reads: [feature.hours_since_involuntary_excluded_entry_attempt_without_reporting]
+    mutates: []
+
+  - id: R-NE-047
+    name: ne_14_calendar_day_patron_complaint_response_sla
+    effect: alert
+    priority: 80
+    description: >
+      NRGC Title 296 §11.001.06: "An Authorized Gaming Operator
+      must investigate each complaint and provide a response to
+      the patron within fourteen (14) calendar days after receipt
+      of the complaint."  Joins KY 14-day cluster.
+    cites: ["NE-Title-296-11.001.06"]
+    threshold_provenance: "NRGC Title 296 §11.001.06 — 14-calendar-day patron complaint response SLA"
+    condition_dsl: |
+      feature.days_since_patron_complaint_received_without_response > 14
+    reads: [feature.days_since_patron_complaint_received_without_response]
+    mutates: []
+
+  - id: R-NE-048
+    name: ne_5_business_day_patron_complaint_filing_window
+    effect: alert
+    priority: 75
+    description: >
+      NRGC Title 296 §11.001.02: "The patron shall submit the
+      complaint within five (5) business days of the incident
+      that led to the patron dispute."  UNIQUE 5-BD complaint-
+      filing window.
+    cites: ["NE-Title-296-11.001.02"]
+    threshold_provenance: "NRGC Title 296 §11.001.02 — UNIQUE 5-business-day patron complaint filing window"
+    condition_dsl: |
+      feature.business_days_since_patron_dispute_incident > 5
+    reads: [feature.business_days_since_patron_dispute_incident]
+    mutates: []
+
+  - id: R-NE-049
+    name: ne_48_hour_patron_dispute_unresolved_gaming_agent_notification
+    effect: alert
+    priority: 85
+    description: >
+      NRGC Title 296 §11.001.01: "An Authorized Gaming Operator
+      must immediately notify the Gaming Agent if the Authorized
+      Gaming Operator refuses to pay alleged winnings to a Patron
+      and the Authorized Gaming Operator and the Patron are
+      unable to resolve the dispute to the Patron's satisfaction
+      within forty-eight hours."  UNIQUE 48-hour-unresolved
+      trigger for refusal-to-pay disputes.
+    cites: ["NE-Title-296-11.001.01"]
+    threshold_provenance: "NRGC Title 296 §11.001.01 — UNIQUE 48-hour-unresolved-dispute Gaming Agent notification trigger"
+    condition_dsl: |
+      feature.hours_since_refusal_to_pay_unresolved_without_gaming_agent_notice > 48
+    reads: [feature.hours_since_refusal_to_pay_unresolved_without_gaming_agent_notice]
+    mutates: []
+
+  - id: R-NE-050
+    name: ne_5_year_patron_complaint_report_retention
+    effect: alert
+    priority: 70
+    description: >
+      NRGC Title 296 §11.001.04: "The Authorized Gaming Operator
+      shall maintain every complaint report for a minimum of five
+      (5) years, which shall be made available to the Commission
+      for inspection upon request."  Joins SD 5-year retention
+      cluster.
+    cites: ["NE-Title-296-11.001.04"]
+    threshold_provenance: "NRGC Title 296 §11.001.04 — 5-year patron-complaint-report retention"
+    condition_dsl: |
+      feature.complaint_report_retention_days < 1825
+    reads: [feature.complaint_report_retention_days]
+    mutates: []
+
+  - id: R-NE-051
+    name: ne_30_day_post_commencement_compulsive_gambling_plan_implementation
+    effect: alert
+    priority: 80
+    description: >
+      NRGC Title 296 §12.001.03A(x): "Timetable and procedures for
+      implementing the compulsive gambling assistance plan. A
+      plan must be implemented no later than thirty (30) days from
+      the date gaming commences on the licensed premises."
+      UNIQUE 30-day-post-commencement implementation cadence.
+    cites: ["NE-Title-296-12.001.03"]
+    threshold_provenance: "NRGC Title 296 §12.001.03A(x) — UNIQUE 30-day-post-commencement compulsive gambling plan implementation"
+    condition_dsl: |
+      feature.compulsive_gambling_plan_implemented_within_30_days_of_commencement == false
+    reads: [feature.compulsive_gambling_plan_implemented_within_30_days_of_commencement]
+    mutates: []
+
+  - id: R-NE-052
+    name: ne_compulsive_gambling_employee_training_at_hire
+    effect: alert
+    priority: 80
+    description: >
+      NRGC Title 296 §12.002.03: "Training must be conducted as
+      part of the Authorized Gaming Operator's employee hiring
+      process. Certification of such training must be submitted on
+      a form approved by the Commission."  Coverage required per
+      §12.002.02 (7 categories).
+    cites: ["NE-Title-296-12.002.02", "NE-Title-296-12.002.03"]
+    threshold_provenance: "NRGC Title 296 §12.002.02-03 — compulsive gambling training as part of hire process"
+    condition_dsl: |
+      feature.employee_compulsive_gambling_training_at_hire_certified == false
+    reads: [feature.employee_compulsive_gambling_training_at_hire_certified]
+    mutates: []
+
+  - id: R-NE-053
+    name: ne_human_trafficking_training_program_mandate
+    effect: alert
+    priority: 80
+    description: >
+      NRGC Title 296 §12.004.01: "The Commission will establish a
+      required training program for all employees of the gaming
+      industry. Training will take into account suggestions made
+      by the Nebraska Human Trafficking Task Force. Each Gaming
+      Facility will also display posters and other human
+      trafficking literature and assistance throughout the Gaming
+      Facility as directed by the Commission."  UNIQUE human-
+      trafficking-training-AND-posters mandate in dataset.
+    cites: ["NE-Title-296-12.004"]
+    threshold_provenance: "NRGC Title 296 §12.004 — UNIQUE human-trafficking training + facility-wide poster mandate"
+    condition_dsl: |
+      feature.human_trafficking_training_and_facility_posters_in_place == false
+    reads: [feature.human_trafficking_training_and_facility_posters_in_place]
+    mutates: []
+
+  - id: R-NE-054
+    name: ne_clean_indoor_air_act_compliance
+    effect: alert
+    priority: 75
+    description: >
+      NRGC Title 296 §12.005.01: "Gaming Facilities are subject to
+      the requirements of the Nebraska Clean Indoor Air Act, Neb.
+      Rev. Stat. §71-5716 and §71-5735."  UNIQUE statutory
+      smoking regulation incorporation in compact-equivalent
+      rules.
+    cites: ["NE-Title-296-12.005", "NE-Stat-71-5716", "NE-Stat-71-5735"]
+    threshold_provenance: "NRGC Title 296 §12.005 → Neb. Rev. Stat. §§ 71-5716 + 71-5735 — Clean Indoor Air Act incorporation"
+    condition_dsl: |
+      feature.facility_complies_with_clean_indoor_air_act == false
+    reads: [feature.facility_complies_with_clean_indoor_air_act]
+    mutates: []
+
+  - id: R-NE-055
+    name: ne_2_business_day_emergency_modification_commission_reporting
+    effect: alert
+    priority: 80
+    description: >
+      NRGC Title 296 §5.001.08: "Any modification to gaming
+      equipment may be authorized by the Executive Director on an
+      emergency basis to prevent cheating or malfunction. The
+      emergency request will be documented by the Authorized
+      Gaming Operator in accordance with the Commission-approved
+      Internal Control Standards and submitted to the Commission
+      in writing within 2 business days."  UNIQUE 2-BD emergency
+      modification reporting SLA.
+    cites: ["NE-Title-296-5.001.08"]
+    threshold_provenance: "NRGC Title 296 §5.001.08 — UNIQUE 2-business-day emergency modification commission reporting SLA"
+    condition_dsl: |
+      feature.business_days_since_emergency_modification_without_commission_filing > 2
+    reads: [feature.business_days_since_emergency_modification_without_commission_filing]
+    mutates: []
+
+  - id: R-NE-056
+    name: ne_10_day_advance_application_for_new_event_or_wager_type
+    effect: alert
+    priority: 75
+    description: >
+      NRGC Title 296 §13.003.04: "To offer an event category or
+      wager type not included on the Authorized Sports Wagering
+      Menu, an Authorized Gaming Operator or Sports Wagering
+      Services Provider must submit to the Commission a complete
+      application in the form and manner prescribed by the
+      commission at least ten (10) days in advance of the proposed
+      date of accepting wagers on such category of event category
+      or wager type."  UNIQUE 10-day pre-acceptance application
+      window.
+    cites: ["NE-Title-296-13.003.04"]
+    threshold_provenance: "NRGC Title 296 §13.003.04 — UNIQUE 10-day pre-acceptance application for new event/wager type"
+    condition_dsl: |
+      feature.days_to_proposed_new_event_wager_acceptance_with_pending_application < 10
+    reads: [feature.days_to_proposed_new_event_wager_acceptance_with_pending_application]
+    mutates: []
+
+  - id: R-NE-057
+    name: ne_operator_must_refund_all_accepted_bets_on_event_market_cancellation
+    effect: alert
+    priority: 90
+    description: >
+      NRGC Title 296 §13.002.12: "An Authorized Gaming Operator or
+      Sports Wagering Services Provider shall refund all accepted
+      sports bets in full as soon as reasonably possible if a
+      single event or market is cancelled for any reason."
+      UNIQUE operator-affirmative-refund duty on event/market
+      cancellation.
+    cites: ["NE-Title-296-13.002.12"]
+    threshold_provenance: "NRGC Title 296 §13.002.12 — UNIQUE operator-affirmative-refund duty on event/market cancellation"
+    condition_dsl: |
+      feature.event_or_market_cancelled_with_accepted_bets_unrefunded == true
+    reads: [feature.event_or_market_cancelled_with_accepted_bets_unrefunded]
+    mutates: []
+
+  - id: R-NE-058
+    name: ne_5m_one_time_authorized_gaming_operator_license_fee
+    effect: alert
+    priority: 85
+    description: >
+      Neb. Rev. Stat. § 9-1106(6): "Impose a one-time authorized
+      gaming operator license fee of five million dollars on each
+      authorized gaming operator for each licensed racetrack
+      enclosure payable to the commission. The license fee may be
+      paid over a period of five years with one million dollars
+      due at the time the license is issued."  UNIQUE $5M one-time
+      license fee with 5-year installment.
+    cites: ["NE-Stat-9-1106(6)"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1106(6) — UNIQUE $5M one-time authorized gaming operator license fee"
+    condition_dsl: |
+      feature.five_million_one_time_license_fee_paid_or_on_5_year_installment == false
+    reads: [feature.five_million_one_time_license_fee_paid_or_on_5_year_installment]
+    mutates: []
+
+  - id: R-NE-059
+    name: ne_50k_annual_review_fee_for_20_year_license
+    effect: alert
+    priority: 85
+    description: >
+      Neb. Rev. Stat. § 9-1106(8): "Grant or deny for cause
+      applications for authorized gaming operator licenses of not
+      less than twenty years in duration, subject to an annual
+      review by the commission and receipt by the commission of a
+      fifty-thousand-dollar annual review fee, with no more than
+      one such authorized gaming operator license granted for any
+      licensed racetrack enclosure within the state."  UNIQUE
+      20-year minimum license term.
+    cites: ["NE-Stat-9-1106(8)"]
+    threshold_provenance: "Neb. Rev. Stat. § 9-1106(8) — UNIQUE 20-year minimum license term + $50K annual review fee"
+    condition_dsl: |
+      feature.fifty_k_annual_license_review_fee_paid == false
+    reads: [feature.fifty_k_annual_license_review_fee_paid]
+    mutates: []
+
+  - id: R-NE-060
+    name: ne_19_year_minimum_age_for_occupational_license
+    effect: revoke
+    priority: 95
+    description: >
+      NRGC Title 296 §3.004.04: "A person under nineteen (19)
+      years of age will not hold an occupational license of any
+      level if said license requires presence on the gaming
+      floor. Applicants for Occupational License Level I must be
+      at least nineteen (19) years of age."  UNIQUE 19-year
+      occupational-license floor.
+    cites: ["NE-Title-296-3.004.04"]
+    threshold_provenance: "NRGC Title 296 §3.004.04 — UNIQUE 19-year occupational license minimum age"
+    condition_dsl: |
+      person.age < 19
+    reads: [person.age]
+    mutates: []

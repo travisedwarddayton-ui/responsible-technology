@@ -1,0 +1,160 @@
+references:
+
+  - id: ms_code_75_76
+    source: ms_code_75_76
+    title: Mississippi Code Annotated Title 75 Chapter 76 — Mississippi Gaming Control Act
+    publisher: State of Mississippi
+    jurisdiction: US-MS
+    parent_statute: Miss. Code Ann. § 75-76 (Mississippi Gaming Control Act, originally enacted 1990; § 75-76-89 sportsbook authorization activated by Murphy v. NCAA, 138 S. Ct. 1461, May 14, 2018)
+    url: https://law.justia.com/codes/mississippi/title-75/chapter-76/
+    summary: >
+      Statutory framework for gaming in Mississippi.  § 75-76-3
+      establishes the Mississippi Gaming Commission as an
+      independent agency.  § 75-76-5 contains gaming definitions.
+      § 75-76-7 establishes the Commission and Executive Director.
+      § 75-76-33 grants Commission rulemaking authority.  § 75-76-45
+      governs reserves and bankrolls.  § 75-76-49 governs gross
+      revenue.  § 75-76-55 governs payment of winning wagers.
+      § 75-76-89 authorizes race book and sports pool operations
+      (the SCOTUS Murphy decision in May 2018 unblocked
+      enforcement).  Mississippi was the first state in the South
+      and the fourth state in the US to authorize retail sports
+      wagering after Murphy (live August 1, 2018 at Beau Rivage
+      and Gold Strike).  No standalone statewide-mobile sports
+      wagering authorization as of April 2026 — § 75-76-89 + Title
+      13 Part 9 Rule 3.15 confine mobile to on-premises only.
+    sections_cited:
+      - Miss-Code-75-76-3       — Commission as independent agency
+      - Miss-Code-75-76-5       — Definitions
+      - Miss-Code-75-76-7       — Commission + Executive Director
+      - Miss-Code-75-76-21      — Investigation authority
+      - Miss-Code-75-76-29      — Subpoena authority
+      - Miss-Code-75-76-33      — Commission rulemaking authority
+      - Miss-Code-75-76-45      — Bankroll requirements
+      - Miss-Code-75-76-47      — Gaming taxes
+      - Miss-Code-75-76-49      — Gross gaming revenue
+      - Miss-Code-75-76-55      — Payment of winning wagers
+      - Miss-Code-75-76-63      — Licensing
+      - Miss-Code-75-76-89      — Race book and sports pool
+      - Miss-Code-75-76-103     — Internal controls
+      - Miss-Code-75-76-159     — Executive Director decisions
+      - Miss-Code-75-76-167     — Judicial review
+      - Miss-Code-75-76-173     — Judicial review (con't)
+      - Miss-Code-75-76-177     — Pari-mutuel taxes
+      - Miss-Code-75-76-275     — Approved jurisdictions
+      - Miss-Code-97-33-1       — Criminal gambling provisions
+      - Miss-Code-97-17-97      — Criminal trespass (SE breach)
+      - Miss-Code-41-60-33      — AED requirements
+      - Miss-Code-73-25-37      — AED Good Samaritan immunity
+
+  - id: ms_admin_code_title_13
+    source: ms_admin_code_title_13
+    title: Mississippi Administrative Code Title 13 — Gaming
+    publisher: Mississippi Gaming Commission
+    jurisdiction: US-MS
+    parent_statute: Miss. Code Ann. § 75-76-33 (Commission rulemaking authority)
+    url: https://www.msgamingcommission.com/index.php/laws-and-regulations/
+    summary: >
+      Comprehensive administrative code governing all aspects of
+      gaming in Mississippi, promulgated by the Mississippi Gaming
+      Commission under § 75-76-33 authority.  Multi-part code:
+      Part 1 (Organization), Part 2 (Licensing), Part 3
+      (Operations), Part 4 (Practice and Procedure), Part 5
+      (Tournaments and Bad Beat Jackpots), Part 6 (Cruise Vessel
+      Restrictions), Part 7 (Audits), Part 8 (Tax), Part 9
+      (Racebooks and Sports Pools), Part 10 (Wagering on Cruise
+      Vessels at Sea), Part 11 (Reserved), Part 12 (Charitable
+      Bingo), Part 13 (Mississippi Band of Choctaw Indian Compact),
+      Part 14 (Reserved), Part 15 (Fantasy Contests).  This
+      reference focuses on Part 3 (general operations applicable
+      to sports pool — minors, self-exclusion, security) and
+      Part 9 (the racebook-and-sports-pool-specific operations
+      framework activated August 2018).
+    sections_cited:
+      - MS-Part3-9.1               — Unsupervised minors definitions and prohibitions
+      - MS-Part3-9.1(a)(1)         — Minor = person younger than 21
+      - MS-Part3-9.1(c)            — Licensee shall not allow minor to play, wager, collect
+      - MS-Part3-9.1(g)            — 24-hour underage breach report + Commission winnings seizure
+      - MS-Part3-10.1              — Self-exclusion definitions
+      - MS-Part3-10.2              — Request for self-exclusion
+      - MS-Part3-10.2(c)(2)        — 5-year MINIMUM SE period (UNIQUE — joins LA cluster)
+      - MS-Part3-10.2(c)(4)        — Reciprocal sharing acknowledgment
+      - MS-Part3-10.3              — Self-exclusion list maintenance
+      - MS-Part3-10.3(c)           — 10-day update SLA after notice
+      - MS-Part3-10.4              — Duties of casino
+      - MS-Part3-10.4(c)(1)        — Procedures to identify SE persons in casino
+      - MS-Part3-10.4(c)(2)        — Use player tracking/electronic means + check winnings
+      - MS-Part3-10.4(c)(3)        — Deny credit/check cashing/player club to SE persons
+      - MS-Part3-10.4(c)(4)        — No promotional materials to SE persons
+      - MS-Part3-10.4(d)           — Signage at entrance/exit/cage/ATM
+      - MS-Part3-10.4(e)           — 5-working-day SE-breach report + winnings DONATED to Commission
+      - MS-Part3-10.4(f)           — 14-day pre-implementation SE procedure amendment notice
+      - MS-Part3-10.5              — Removal from SE list (auto upon expiration except lifetime)
+      - MS-Part3-10.6              — Annual SE training for patron-facing employees
+      - MS-Part3-10.8              — UNIQUE LA + Choctaw Gaming Commission reciprocal SE list
+      - MS-Part3-11.9              — Underage gaming (no person under 21)
+      - MS-Part9-1.1               — Definitions (book, sports pool, wagering account, communications technology)
+      - MS-Part9-2.1               — Licensing (gaming license + Executive Director permission required)
+      - MS-Part9-3.1               — Reserve requirements ($50K-or-formula minimum)
+      - MS-Part9-3.1(a)            — Greater of $50K OR (patron funds + open-contingency wagers + unpaid winnings)
+      - MS-Part9-3.2               — House rules + Executive Director pre-approval
+      - MS-Part9-3.2(a)            — Adopt comprehensive house rules + submit to Executive Director
+      - MS-Part9-3.4               — Acceptance of wagers
+      - MS-Part9-3.4(a)            — Funding sources + IN-PERSON account verification at premises
+      - MS-Part9-3.4(b)            — Wagers ONLY on licensed premises
+      - MS-Part9-3.4(c)            — No completed-event wagers
+      - MS-Part9-3.4(e)            — No proxy/messenger wagers for compensation
+      - MS-Part9-3.4(g)            — Proposition must be posted before accepting wager
+      - MS-Part9-3.4(h)            — No unilateral void without prior written Executive Director approval
+      - MS-Part9-3.5               — $10K identification + recordkeeping + Book Wagering Report
+      - MS-Part9-3.5(a)            — Pre-acceptance identification: name, SSN, address, ID credential
+      - MS-Part9-3.5(e)            — 15-day Book Wagering Report filing + 3-year retention
+      - MS-Part9-3.6               — Multiple wagers
+      - MS-Part9-3.6(b)            — $5K wagering multiple transaction log per 24-hour designated period
+      - MS-Part9-3.6(d)            — Aggregation rules
+      - MS-Part9-3.7               — UNIQUE explicit anti-structuring (BSA-aligned; joins AR)
+      - MS-Part9-3.7(a)            — No instructing or encouraging structuring
+      - MS-Part9-3.7(b)            — No knowingly assisting structuring
+      - MS-Part9-3.7(c)            — Definition of structured wagers
+      - MS-Part9-3.8               — Payment of winning wagers
+      - MS-Part9-3.8(a)            — No payment to known proxy collector
+      - MS-Part9-3.8(b)            — Affiliated-book payment (3-yr accounting + revenue inclusion)
+      - MS-Part9-3.8(c)            — 30-day winning ticket validity + 10-day mail SLA
+      - MS-Part9-3.10              — UNIQUE in-state-only layoff bets
+      - MS-Part9-3.11              — Prohibited wagers
+      - MS-Part9-3.11(a)(1)        — Amateur (except Olympic + collegiate)
+      - MS-Part9-3.11(a)(2)        — Coach/participant
+      - MS-Part9-3.11(a)(3)        — Election (UNIQUE — joins AR)
+      - MS-Part9-3.11(a)(4)        — Contrary to public policy
+      - MS-Part9-3.11(f)           — Sports governing body restriction notice
+      - MS-Part9-3.12              — Suspicious wager reports
+      - MS-Part9-3.12(a)           — Definition of suspicious wager (4 categories)
+      - MS-Part9-3.12(b)(1)        — $5K mandatory filing threshold
+      - MS-Part9-3.12(c)           — UNIQUE 5-calendar-day filing + 10-day max delay (vs LA/AR/MA 30-day)
+      - MS-Part9-3.12(d)           — 3-year retention
+      - MS-Part9-3.12(e)           — Anti-tipping-off + privileged disclosure
+      - MS-Part9-3.13              — Wagers; terms and conditions
+      - MS-Part9-3.13(a)           — Player loyalty points permitted but redemption per program rules
+      - MS-Part9-3.13(c)           — UNIQUE no specialized proposition to favor patron
+      - MS-Part9-3.13(d)           — UNIQUE no lines/odds/propositions designed to ensure patron win
+      - MS-Part9-3.14              — Communications technology
+      - MS-Part9-3.14(b)           — UNIQUE annual July 1 written-permission recertification
+      - MS-Part9-3.15              — UNIQUE on-premises-only mobile gaming
+      - MS-Part9-3.15(a)           — Executive Director may authorize within casino-hotel facility
+      - MS-Part9-3.15(b)(1)        — Account established at property + IN-PERSON verification
+      - MS-Part9-3.15(b)(2)        — Wagers placed only within approved facility
+      - MS-Part9-3.15(c)           — Approved facility = within property boundaries; EXCLUDES parking
+      - MS-Part9-3.15(d)           — Mobile gaming SHALL NOT extend outside casino-hotel boundaries
+      - MS-Part9-3.16              — Required personnel, records, forms
+      - MS-Part9-3.16(a)           — Sports wagering manager required
+      - MS-Part9-3.16(b)           — 3-year record retention floor
+      - MS-Part9-3.18              — Global risk management
+      - MS-Part9-3.18(b)           — Written agreement + Executive Director submission
+      - MS-Part9-3.18(c)           — UNIQUE 30-day pre-submission for MS-licensee GRM
+      - MS-Part9-3.19              — Sports integrity
+      - MS-Part9-3.19(a)           — Internal controls to identify cheating/manipulation/integrity
+      - MS-Part9-3.19(b)           — UNIQUE 12-hour integrity alert filing SLA
+      - MS-Part9-3.19(d)           — UNIQUE 12-hour acknowledgment of received alert
+      - MS-Part9-4.1               — Pari-mutuel policy
+      - MS-Part9-4.3               — Casino simulcasting
+      - MS-Part9-4.6               — Operation of pari-mutuel facilities

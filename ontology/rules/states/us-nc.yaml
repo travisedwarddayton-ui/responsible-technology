@@ -1,0 +1,993 @@
+# =====================================================================
+# North Carolina — Rules engine YAML
+# Jurisdiction: US-NC  (North Carolina State Lottery Commission, NCSLC)
+# Primary sources:
+#   - N.C.G.S. Chapter 18C Article 9 (Sports Wagering Act, SB 38 / H 347
+#     — Session Law 2023-42 enacted June 8, 2023; live March 11, 2024)
+#   - N.C.G.S. Chapter 18C Article 10 (Pari-Mutuel Wagering)
+#   - 24 NCAC 06A (General Wagering — applies to sports + pari-mutuel)
+#     - .0407, .0409 Information security + cyber-incident reporting
+#     - .0413 Reserve requirement (UNIQUE state-tax-inclusion)
+#     - .0416 BSA compliance (5-year retention)
+#     - .0417 AML monitoring (5-year audit log retention)
+#     - .0418 Integrity Monitoring + 72-hour suspicious-behavior SLA
+#     - .0419 Data security
+#     - .0420 Personal information security
+#     - .0422 Prohibition of Credit Extension (UNIQUE broadest scope)
+#     - .0423 Ineligible Persons (UNIQUE wager+funds confiscation)
+#     - .0424 Monthly Ineligible Person Report
+#     - .0501-.0503 Wagering rules / Promotional or Bonus
+#     - .0601-.0608 Voluntary Exclusion Program
+#     - .0701-.0717 Wagering Accounts
+#     - .0901-.0909 Advertising and Marketing
+#   - 24 NCAC 06B (Sports Wagering — sports-specific)
+#     - .0301 Prohibited Sporting Events / Wager Types
+#     - .0405 Geolocation Requirements (UNIQUE 90-day functionality
+#       review + Indian-Lands carve-out)
+#     - .0407 Server Location (in-NC, NOT on Indian Lands)
+#     - .0408 Integrity and Security Assessments (3+ year contractor)
+#     - .0409 Quarterly Vulnerability Scans (High/Critical threshold)
+# Authority: NC State Lottery Commission (rebranded "NC State Gaming
+#   Commission" externally — ncgaming.gov).  Rules adopted Eff. Jan 8,
+#   2024; readopted March 27, 2024; amended June 22, 2024 + Jan 17,
+#   2025; consolidated text current as of December 18, 2024.
+# Raw text reproduced under: ontology/regulations/us-nc/raw/
+# Notes:
+#   - NC has UNIQUE FOUR voluntary-exclusion durations: 1 year / 3
+#     years / 5 years / lifetime (.0602(b)(8)) — only state in dataset
+#     with 3-year option.
+#   - NC has UNIQUE multi-jurisdictional VEP sharing per .0602(c)(5):
+#     "Commission may securely share VEP list with other domestic
+#     Wagering jurisdictions resulting in placement on the lists of
+#     such other jurisdictions."
+#   - NC has UNIQUE 30-day post-petition reinstatement waiting period
+#     (.0603(c)) after reinstatement-session completion.
+#   - NC operators must pull SE list from Commission via SFTP every
+#     72 hours (.0606(a)) — UNIQUE 72-hour SE-list-refresh cadence.
+#   - NC has the dataset's BROADEST operator-credit prohibition
+#     (.0422): bans operator-extended credit + advertising of
+#     small-amount credit contracts/short-term cash loans/non-G.S.-53-
+#     173-compliant loans + credit-provider referrals + sharing of
+#     player PII with credit providers.  Joins PA/DE/TN/VA/MA/ME/now
+#     NC = 7 explicit-credit-prohibition states.
+#   - NC has UNIQUE Ineligible Person framework (.0423(c)): if Operator
+#     verifies an Ineligible Person, MUST cancel any Wager AND
+#     confiscate the wagered funds.
+#   - NC has UNIQUE explicit "treatment-funded escheat" (.0606(d)):
+#     winnings + amounts wagered/lost by excluded persons go to
+#     "support gambling addiction education and treatment programs"
+#     (vs LA/KS escheat to general state fund).
+#   - NC withdrawal SLA = "5 Days" (CALENDAR not Business) per .0710(d)
+#     — STRICTER than CO/TN/LA/KY/OH 5-business-day pattern.
+#   - NC during fraud-investigation withdrawal hold: patron updated in
+#     writing every 14 days (.0710(e)(2)) — UNIQUE patron-update SLA.
+#   - NC dormancy = 3 years + UNIQUE explicit 120-day final-contact
+#     attempt before treatment per Ch 116B unclaimed property statute.
+#   - NC reserve formula UNIQUELY includes "average monthly Sports
+#     Wagering taxes due to State for past 12 months" (.0413(c)(1)(E)).
+#   - NC reserve must be at FDIC-insured + NC-authorized institution
+#     (.0413(g)) — UNIQUE explicit federal-deposit-insurance mandate.
+#   - NC reserve floor = $500K for Sports Wagering (.0413(c)(1))
+#     (vs LA $100K, KS $500K, ME $500K-bond).
+#   - NC integrity-and-security assessment third-party contractor must
+#     have 3+ years experience on Sports Wagering Systems (.0408(3)(c))
+#     — UNIQUE experience requirement.
+#   - NC server location: in-NC + NOT on Indian Lands (.0407) — joins
+#     KS/KY in-state mandate, with UNIQUE explicit Indian-Lands
+#     carve-out.
+#   - NC geofence: 70 mph mobile-connection velocity (joins KY) +
+#     UNIQUE 90-day operator review of geofence functionality
+#     (.0405(5)).
+#   - NC vulnerability scan threshold: "High Risk" or "Critical"
+#     (.0409(b)) — different terminology from KY's CVSS 4.0+.
+#   - NC integrity monitoring: 72-hour discovery-to-Director SLA
+#     (.0418(b)) — explicit numeric vs OH "as soon as practically
+#     possible".
+#   - NC mass-media exception for college campuses (.0902(d)(4)) and
+#     25% under-21 audience threshold (.0902(d)(2)) joining MA pattern.
+#   - NC RG messaging cannot be obscured by font/size/color (.0905(b))
+#     — joins ME font-size mandate.
+#   - NC mandatory MFA for credential/registration/financial-account
+#     changes (.0701(g)) — joins ME/OH MFA-related patterns.
+#   - NC adjustment threshold = $500 (joins WV/PA/CT/IL/CO/TN/MA/MD/
+#     KY/OH).
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-NC]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-NC-001
+    name: nc_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      24 NCAC 06A .0701(d)(1) + .0702: "During the Wagering Account
+      registration process, the Player shall be denied the ability
+      to register for an Account if they submit a birth date which
+      indicates that they are an Underage Person."  N.C.G.S. 18C
+      Article 9 + .0902 establish 21 as legal sports-wagering age.
+      Underage registration must be denied.
+    cites: ["24-NCAC-06A-.0701", "24-NCAC-06A-.0702", "24-NCAC-06A-.0902", "NCGS-18C-Art-9"]
+    threshold_provenance: 24 NCAC 06A .0902 — minimum age 21
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-NC-002
+    name: nc_geofence_state_only
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      24 NCAC 06B .0405: "Sports Wagers shall be initiated, received,
+      and otherwise placed in the authorized geographic boundaries
+      within the State of North Carolina and may not be intentionally
+      placed or routed outside the State."  Authorized boundaries
+      EXCLUDE Indian Lands.  Joins LA/MD/KY/OH "initiated, received,
+      and otherwise placed" full-cycle framing (now 5 states).
+    cites: ["24-NCAC-06B-.0405"]
+    threshold_provenance: 24 NCAC 06B .0405 — NC-only physical presence (excludes Indian Lands)
+    condition_dsl: |
+      feature.geo_state != 'US-NC'
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-NC-003
+    name: nc_geofence_indian_lands_excluded
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      24 NCAC 06B .0405: "The authorized geographic boundaries shall
+      be made available by the Director and shall not include Indian
+      Lands."  Wagers from Indian Lands within NC physical boundaries
+      must be blocked even though latitude/longitude is in NC.  UNIQUE
+      explicit Indian-Lands carve-out in dataset.
+    cites: ["24-NCAC-06B-.0405", "24-NCAC-06B-.0407"]
+    threshold_provenance: 24 NCAC 06B .0405 — UNIQUE explicit Indian-Lands carve-out from authorized geofence
+    condition_dsl: |
+      feature.geo_on_indian_lands == true
+    reads: [feature.geo_on_indian_lands]
+    mutates: [feature.session_active]
+
+  - id: R-NC-004
+    name: nc_geofence_circumvention_block
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      24 NCAC 06B .0405(3): "Mechanisms shall be in place to detect
+      software, programs, virtualization, and other technology that
+      may obscure or falsify the Player's physical location to place
+      Sports Wagers."  Detected proxy/VPN/RDP/virtualization sessions
+      must be blocked.  Plus 24 NCAC 06A .0704(b)(9)(B): patron
+      prohibited from using VPN/obscuring tech.
+    cites: ["24-NCAC-06B-.0405(3)", "24-NCAC-06A-.0704(b)(9)(B)"]
+    threshold_provenance: 24 NCAC 06B .0405(3) — proxy/VPN/virtualization detection mandate
+    condition_dsl: |
+      feature.proxy_or_vpn_detected == true
+    reads: [feature.proxy_or_vpn_detected]
+    mutates: [feature.session_active]
+
+  - id: R-NC-005
+    name: nc_voluntary_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      24 NCAC 06A .0606(b)(2): Operator must "Identify and suspend
+      any Wagering Accounts of Voluntarily Excluded Persons and
+      Involuntarily Excluded Persons."  .0602(c)(1): VEP person is
+      "prohibited from participating in any form of legalized
+      Wagering in the State."  Operator's own copy of exclusion list
+      must be kept up to date via SFTP refresh from Commission.
+    cites: ["24-NCAC-06A-.0606(b)(2)", "24-NCAC-06A-.0602(c)(1)"]
+    threshold_provenance: 24 NCAC 06A .0606(b)(2) — VEP suspension mandate
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-NC-006
+    name: nc_se_winnings_seizure_to_treatment
+    tier: 1
+    effect: freeze
+    priority: 100
+    description: >
+      24 NCAC 06A .0606(b)(3): Operator must "Seize any Winnings
+      that accrue after an Individual's Exclusion."  .0606(d):
+      seized winnings + amounts wagered/lost are "conveyed to the
+      Commission to be used solely to support gambling addiction
+      education and treatment programs."  UNIQUE explicit treatment-
+      funded escheat (vs LA/KS general-fund escheat).
+    cites: ["24-NCAC-06A-.0606(b)(3)", "24-NCAC-06A-.0606(d)"]
+    threshold_provenance: 24 NCAC 06A .0606(d) — UNIQUE treatment-funded SE escheat
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-007
+    name: nc_no_promo_to_self_excluded
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      24 NCAC 06A .0606(b)(6) + .0903: VEP persons cannot receive
+      "targeted or personalized mailings, Advertisements, marketing
+      materials, promotions, Player club materials, reward materials,
+      or other promotional materials or incentives related to
+      Wagering via any channel" — U.S. Mail, email, text, push
+      notification, social media, phone.  No direct mail/text/
+      electronic messages to VEP persons (.0903(b)).
+    cites: ["24-NCAC-06A-.0606(b)(6)", "24-NCAC-06A-.0903"]
+    threshold_provenance: 24 NCAC 06A .0606(b)(6) + .0903 — no targeted promo to VEP
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.promo_eligible]
+
+  - id: R-NC-008
+    name: nc_involuntary_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      24 NCAC 06A .0604: Involuntarily Excluded Persons (adjudicated
+      as prohibited from wagering in NC) must be blocked from
+      establishing/maintaining a Wagering Account or placing wagers
+      for set period up to lifetime.  .0606 operator duties same as
+      voluntary exclusion (suspend account, seize winnings, refund
+      balance, no targeted promo).
+    cites: ["24-NCAC-06A-.0604", "24-NCAC-06A-.0606"]
+    threshold_provenance: 24 NCAC 06A .0604 — involuntary exclusion list block
+    condition_dsl: |
+      person.on_state_exclusion_list == true
+    reads: [person.on_state_exclusion_list]
+    mutates: [feature.session_active]
+
+  - id: R-NC-009
+    name: nc_credit_extension_prohibited
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      24 NCAC 06A .0422(a): "Internal Controls shall include controls
+      to prohibit the Operator from accepting a Wager or deposit of
+      funds into a Wagering Account that is derived from the
+      extension of credit to a Player by an Operator's Affiliates or
+      agents."  Joins PA, DE, TN, VA, MA, ME as 7th state with
+      explicit operator-credit prohibition.
+    cites: ["24-NCAC-06A-.0422(a)"]
+    threshold_provenance: 24 NCAC 06A .0422(a) — operator-credit-extension prohibition (NC = 7th state)
+    condition_dsl: |
+      drawdown.funding_source == 'operator_credit'
+    reads: [drawdown.funding_source]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-NC-010
+    name: nc_no_predatory_loan_marketing
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      24 NCAC 06A .0422(b): Operators + agents cannot advertise OR
+      market to Players "(i) small amount credit contracts; (ii)
+      short-term cash loans secured by a personal check held for
+      future deposit or electronic access to a Player's bank
+      account; or (iii) any loan or credit product that does not
+      comply with G.S. 53-173."  UNIQUE broadest predatory-loan
+      marketing ban in dataset.
+    cites: ["24-NCAC-06A-.0422(b)", "NCGS-53-173"]
+    threshold_provenance: 24 NCAC 06A .0422(b) — UNIQUE predatory-loan-marketing ban
+    condition_dsl: |
+      feature.advertising_promotes_predatory_loan == true
+    reads: [feature.advertising_promotes_predatory_loan]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-011
+    name: nc_no_credit_provider_referral
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      24 NCAC 06A .0422(c): "An Operator's Internal Controls shall
+      ensure that neither Operator nor its agents refer a Player to
+      a credit provider to finance Wagering Activity."  UNIQUE
+      explicit credit-provider-referral prohibition.
+    cites: ["24-NCAC-06A-.0422(c)"]
+    threshold_provenance: 24 NCAC 06A .0422(c) — UNIQUE no-credit-provider-referral
+    condition_dsl: |
+      feature.operator_referred_player_to_credit_provider == true
+    reads: [feature.operator_referred_player_to_credit_provider]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-012
+    name: nc_no_pii_to_credit_provider
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      24 NCAC 06A .0422(d): "Internal Controls shall prohibit an
+      Operator from providing Personal Information related to a
+      Player to a credit provider."  UNIQUE explicit PII-to-credit-
+      provider sharing prohibition.
+    cites: ["24-NCAC-06A-.0422(d)"]
+    threshold_provenance: 24 NCAC 06A .0422(d) — UNIQUE no-PII-to-credit-provider
+    condition_dsl: |
+      feature.operator_shared_pii_with_credit_provider == true
+    reads: [feature.operator_shared_pii_with_credit_provider]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-013
+    name: nc_no_entity_or_joint_accounts
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      24 NCAC 06A .0701(b): "A Wagering Account shall only be
+      established in the name of a Registered Player who is a
+      natural person and may not be in the name of a beneficiary,
+      custodian, joint trust, corporation, partnership, or another
+      entity."  Entity/joint registration must be blocked.
+    cites: ["24-NCAC-06A-.0701(b)"]
+    threshold_provenance: 24 NCAC 06A .0701(b) — natural-person-only accounts
+    condition_dsl: |
+      drawdown.bettor_type == 'entity'
+    reads: [drawdown.bettor_type]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-NC-014
+    name: nc_one_account_per_operator
+    tier: 1
+    effect: freeze
+    priority: 95
+    description: >
+      24 NCAC 06A .0703: "An Individual may not have more than one
+      Wagering Account with an Operator."  Operators must terminate
+      duplicate accounts (with good-faith retention exception if
+      not for competitive advantage).  Detected duplicates must be
+      frozen.
+    cites: ["24-NCAC-06A-.0703"]
+    threshold_provenance: 24 NCAC 06A .0703 — one-account-per-operator
+    condition_dsl: |
+      feature.duplicate_account_count >= 1
+    reads: [feature.duplicate_account_count]
+    mutates: [feature.session_active]
+
+  - id: R-NC-015
+    name: nc_ineligible_person_wager_confiscation
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      24 NCAC 06A .0423(c): "If the Operator establishes, by
+      reasonable measures, that the Individual is an Ineligible
+      Person, the Operator shall cancel any Wager and confiscate
+      the wagered funds."  UNIQUE wagered-funds confiscation
+      framework in dataset.
+    cites: ["24-NCAC-06A-.0423(c)"]
+    threshold_provenance: 24 NCAC 06A .0423(c) — UNIQUE wager cancel + funds confiscation for verified Ineligible Persons
+    condition_dsl: |
+      person.is_ineligible_person_verified == true
+    reads: [person.is_ineligible_person_verified]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-016
+    name: nc_no_high_school_or_youth_wagering
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      24 NCAC 06B .0301(c)(6): Operator shall NOT offer wagering on
+      "High School Sporting Events or other Youth Sports."  Joins
+      NH, IL, TN, MD high-school/youth wagering bans.
+    cites: ["24-NCAC-06B-.0301(c)(6)"]
+    threshold_provenance: 24 NCAC 06B .0301(c)(6) — high school + youth sports wagering ban
+    condition_dsl: |
+      drawdown.event_category == 'high_school_or_youth'
+    reads: [drawdown.event_category]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-NC-017
+    name: nc_no_injury_or_penalty_proposition
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      24 NCAC 06B .0301(c)(3): Operator shall NOT offer wagering on
+      "occurrences of injuries or penalties."  Joins TN/LA injury
+      ban; broader than TN since includes penalty propositions too.
+    cites: ["24-NCAC-06B-.0301(c)(3)"]
+    threshold_provenance: 24 NCAC 06B .0301(c)(3) — injury OR penalty proposition wagering ban
+    condition_dsl: |
+      drawdown.wager_subtype == 'injury_or_penalty_proposition'
+    reads: [drawdown.wager_subtype]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-NC-018
+    name: nc_no_replay_review_or_discipline_proposition
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      24 NCAC 06B .0301(c)(4),(5): Operator shall NOT offer wagering
+      on "(4) whether officiating decisions will be upheld or
+      reversed after replay review; (5) disciplinary proceedings
+      against a participant in a Sporting Event."  UNIQUE replay-
+      review + disciplinary-proceeding ban.
+    cites: ["24-NCAC-06B-.0301(c)(4)", "24-NCAC-06B-.0301(c)(5)"]
+    threshold_provenance: 24 NCAC 06B .0301(c)(4)-(5) — UNIQUE replay-review + discipline-proceeding ban
+    condition_dsl: |
+      drawdown.wager_subtype == 'replay_review_or_discipline'
+    reads: [drawdown.wager_subtype]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-NC-019
+    name: nc_no_completed_event_wager
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      24 NCAC 06B .0301(c)(8): Operator shall NOT offer wagering on
+      "Sporting Events or Wager Types in which the outcome has
+      already been determined and is publicly known."  Late-bet
+      attempts on settled events must be blocked.
+    cites: ["24-NCAC-06B-.0301(c)(8)"]
+    threshold_provenance: 24 NCAC 06B .0301(c)(8) — already-determined outcome wagering ban
+    condition_dsl: |
+      drawdown.event_status == 'completed'
+    reads: [drawdown.event_status]
+    mutates: [drawdown.is_allowed]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-NC-030
+    name: nc_supervisor_pre_auth_500
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      24 NCAC 06A .0711: "All adjustments to Wagering Accounts for
+      amounts of five hundred dollars ($500.00) or less shall be
+      periodically reviewed by supervisory personnel as set forth in
+      the Operator's Internal Controls.  Other adjustments shall be
+      authorized by supervisory personnel of the Operator before
+      being entered."  Joins WV/PA/CT/IL/CO/TN/MA/MD/KY/OH at $500
+      threshold.
+    cites: ["24-NCAC-06A-.0711"]
+    threshold_provenance: 24 NCAC 06A .0711 — $500 supervisor pre-auth threshold
+    condition_dsl: |
+      drawdown.adjustment_amount > 500
+    reads: [drawdown.adjustment_amount]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-NC-031
+    name: nc_withdrawal_5_calendar_day_sla
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      24 NCAC 06A .0710(d): "An Operator shall honor the Registered
+      Player's request to withdraw funds within five Days after the
+      request unless the conditions set forth in Paragraph (e) of
+      this Rule are met."  NC's "Days" = CALENDAR days (stricter
+      than CO/TN/LA/KY/OH 5-business-day SLA).  Pending withdrawals
+      beyond 5 calendar days trigger compliance escalation.
+    cites: ["24-NCAC-06A-.0710(d)"]
+    threshold_provenance: 24 NCAC 06A .0710(d) — STRICTER 5-CALENDAR-day withdrawal SLA
+    condition_dsl: |
+      drawdown.withdrawal_calendar_days_pending > 5
+    reads: [drawdown.withdrawal_calendar_days_pending]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-NC-032
+    name: nc_withdrawal_fraud_hold_14d_patron_update
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      24 NCAC 06A .0710(e)(2): if Operator declines withdrawal on
+      good-faith fraud/Event-Corruption suspicion, must "conduct
+      its investigation in a reasonable and expedient fashion,
+      providing the Registered Player additional written notice of
+      the status of the Wagering Account every fourteenth Day
+      starting from the Day the original notice was provided."
+      UNIQUE 14-day patron-update SLA during fraud investigation.
+    cites: ["24-NCAC-06A-.0710(e)(2)"]
+    threshold_provenance: 24 NCAC 06A .0710(e)(2) — UNIQUE 14-day patron-update SLA during withdrawal fraud hold
+    condition_dsl: |
+      feature.withdrawal_fraud_hold_days_since_last_patron_update > 14
+    reads: [feature.withdrawal_fraud_hold_days_since_last_patron_update]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-033
+    name: nc_self_imposed_limit_no_loosen_until_expiration
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      24 NCAC 06A .0713(b): "Decreases to these limits shall become
+      effective immediately upon being authorized by the Player or
+      at the point in time that was clearly stated to the Registered
+      Player.  Increases to these limits shall become effective only
+      after the expiration of the Player's previously authorized
+      time period limit."  Joins VA/OH no-loosen pattern.
+    cites: ["24-NCAC-06A-.0713(b)"]
+    threshold_provenance: 24 NCAC 06A .0713(b) — no loosen until expiration
+    condition_dsl: |
+      limit_change.direction == 'decrease_severity'
+    reads: [limit_change.direction]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-NC-034
+    name: nc_self_block_72h_minimum
+    tier: 2
+    effect: block_drawdown
+    priority: 80
+    description: >
+      24 NCAC 06A .0713(c): "An Operator shall allow a Registered
+      Player to block themselves from wagering on the Operator's
+      platform for a period not less than 72 hours and up to a
+      permanent exclusion."  Joins VA/MA/ME/KY/OH 72-hour minimum.
+      Requests for shorter blocks must be rejected.
+    cites: ["24-NCAC-06A-.0713(c)"]
+    threshold_provenance: 24 NCAC 06A .0713(c) — 72-hour minimum self-block
+    condition_dsl: |
+      limit_change.requested_self_exclusion_hours < 72
+    reads: [limit_change.requested_self_exclusion_hours]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-NC-035
+    name: nc_se_list_72h_sftp_refresh
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      24 NCAC 06A .0606(a): "The Operator shall obtain the lists
+      from the Commission in a secure and confidential manner, such
+      as via SFTP, at minimum every 72 hours."  UNIQUE 72-hour
+      SE-list-refresh cadence in dataset (vs KY weekly portal,
+      OH weekly system update).
+    cites: ["24-NCAC-06A-.0606(a)"]
+    threshold_provenance: 24 NCAC 06A .0606(a) — UNIQUE 72-hour operator SE-list-refresh cadence
+    condition_dsl: |
+      feature.se_list_local_snapshot_hours_since_refresh > 72
+    reads: [feature.se_list_local_snapshot_hours_since_refresh]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-036
+    name: nc_dormancy_3yr_then_120d_contact
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      24 NCAC 06A .0716: "Wagering Accounts with no Player initiated
+      activity for at least three years shall be closed.  Upon
+      closure of a dormant Account, the Operator shall make
+      reasonable efforts to contact the Registered Player to return
+      any unclaimed funds.  After 120 Days of attempting to contact
+      the Registered Player, the unclaimed funds in a dormant
+      Account shall be presumed abandoned and shall be treated in
+      accordance with Chapter 116B of the General Statutes."  Joins
+      IN/IA/CO/MA/AZ/KS 3-year cluster.
+    cites: ["24-NCAC-06A-.0716", "NCGS-Ch-116B"]
+    threshold_provenance: 24 NCAC 06A .0716 — 3-year dormancy + 120-day contact attempt
+    condition_dsl: |
+      feature.account_dormant_days >= 1095
+    reads: [feature.account_dormant_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-037
+    name: nc_geofence_recheck_cadence
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      24 NCAC 06B .0405(2)(b): "(i) for static connections, at
+      least every 20 minutes or 5 minutes if within 1 mile of the
+      border (joins TN/ME/KY); (ii) for mobile connections, at
+      intervals to be based on a Player's proximity to the border
+      with an assumed travel velocity of 70 miles per hour or a
+      demonstrated average velocity, not to exceed 20 minutes."
+      Joins KY 70 mph velocity assumption.
+    cites: ["24-NCAC-06B-.0405(2)(b)"]
+    threshold_provenance: 24 NCAC 06B .0405(2)(b) — 70 mph velocity-aware mobile-connection geofence cadence
+    condition_dsl: |
+      feature.geofence_recheck_overdue == true
+    reads: [feature.geofence_recheck_overdue]
+    mutates: [feature.session_active]
+
+  - id: R-NC-038
+    name: nc_geofence_functionality_90d_review
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      24 NCAC 06B .0405(5): "At least every 90 Days, an Operator
+      shall review the functionality of the geolocations services to
+      ensure the system detects and mitigates existing and emerging
+      location fraud risks."  UNIQUE 90-day geofence-functionality
+      operator self-review.
+    cites: ["24-NCAC-06B-.0405(5)"]
+    threshold_provenance: 24 NCAC 06B .0405(5) — UNIQUE 90-day geofence functionality review
+    condition_dsl: |
+      feature.geofence_functionality_review_days_since_last >= 90
+    reads: [feature.geofence_functionality_review_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-039
+    name: nc_in_state_primary_servers_excluding_indian_lands
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      24 NCAC 06B .0407: "Unless otherwise approved by the Director
+      in writing, an Operator shall place servers or other
+      information technology equipment directly related to the
+      placement or resolution of a Sports Wager, other than back-up
+      servers, in secure locations within the authorized geographic
+      boundaries of the State of North Carolina on land that is not
+      Indian Lands."  Joins KS/KY in-state primary-server mandate;
+      UNIQUE Indian-Lands carve-out.
+    cites: ["24-NCAC-06B-.0407"]
+    threshold_provenance: 24 NCAC 06B .0407 — in-NC primary servers, NOT on Indian Lands
+    condition_dsl: |
+      feature.servers_outside_authorized_nc == true
+    reads: [feature.servers_outside_authorized_nc]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-040
+    name: nc_integrity_security_assessment_90d_initial_then_annual
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      24 NCAC 06B .0408: "Operators shall, within 90 Days after
+      commencing operations in North Carolina, and annually
+      thereafter, have integrity and security assessments of the
+      Sports Wagering System conducted by a third-party contractor."
+      Coverage: network/application/website vulnerability, wireless
+      security, security policies, infrastructure, governance.
+      Standards include GLI-33 + ISO/IEC 27001/27017/27018, NIST
+      CSF, PCI-DSS or equivalent.  Full report to Director within
+      30 days.  Within-1-year prior-assessment reuse permitted
+      (Paragraph (5)).
+    cites: ["24-NCAC-06B-.0408"]
+    threshold_provenance: 24 NCAC 06B .0408 — 90-day initial + annual integrity/security assessment
+    condition_dsl: |
+      feature.integrity_security_assessment_days_since_last >= 365
+    reads: [feature.integrity_security_assessment_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-041
+    name: nc_integrity_security_assessor_3yr_experience
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      24 NCAC 06B .0408(3)(c): third-party integrity/security
+      contractor must have "three or more years' experience
+      performing integrity and security assessments on Sports
+      Wagering Systems."  UNIQUE explicit 3-year experience
+      requirement.  Use of less-experienced contractor fails
+      compliance.
+    cites: ["24-NCAC-06B-.0408(3)(c)"]
+    threshold_provenance: 24 NCAC 06B .0408(3)(c) — UNIQUE 3+ years contractor experience
+    condition_dsl: |
+      feature.integrity_security_contractor_years_experience < 3
+    reads: [feature.integrity_security_contractor_years_experience]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-042
+    name: nc_quarterly_vulnerability_scan_high_critical_threshold
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      24 NCAC 06B .0409: quarterly internal + external scans + after
+      significant change.  "Re-scans occurred until 'High Risk' or
+      'Critical' vulnerabilities were resolved or accepted via a
+      formal risk acceptance program."  Verification + remediation
+      plan to Director within 30 Days of running scan.
+    cites: ["24-NCAC-06B-.0409"]
+    threshold_provenance: 24 NCAC 06B .0409 — High/Critical vulnerability resolution threshold + 30-day SLA
+    condition_dsl: |
+      feature.unresolved_high_or_critical_vulnerability_count > 0
+    reads: [feature.unresolved_high_or_critical_vulnerability_count]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-043
+    name: nc_integrity_monitoring_72h_discovery_sla
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      24 NCAC 06A .0418(b): Operator/Integrity Monitoring Supplier
+      must report to Director "as soon as practicable, but in no
+      event longer than 72 hours after discovery" (1) Abnormal
+      Wagering Activity, (2) integrity-concern Wagering Event
+      patterns + Sports-Governing-Body breaches + Event Corruption,
+      (3) Suspicious or Illegal Wagering Activities (illegal-funds,
+      money-laundering, agent-placed wagers, false IDs).  Explicit
+      72-hour numeric SLA (vs OH "as soon as practically possible").
+    cites: ["24-NCAC-06A-.0418(b)"]
+    threshold_provenance: 24 NCAC 06A .0418(b) — 72-hour discovery-to-Director integrity-monitoring SLA
+    condition_dsl: |
+      feature.integrity_monitoring_unreported_hours_since_discovery > 72
+    reads: [feature.integrity_monitoring_unreported_hours_since_discovery]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-044
+    name: nc_reserve_minimum_500k_plus_state_tax
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      24 NCAC 06A .0413(c)(1): "For Sports Wagering, the reserve
+      shall be not less than the greater of five hundred thousand
+      dollars ($500,000), or the sum of the: (A) cashable amounts
+      held by the Operator on Wagering Accounts; (B) pending
+      withdrawals from Wagering Accounts; (C) amounts accepted by
+      the Operator on Sports Wagers whose outcomes have not been
+      determined; (D) amounts owed but unpaid on winning Sports
+      Wagers; and (E) average monthly amount of Sports Wagering
+      taxes due to the State of North Carolina for the past 12
+      months."  UNIQUE state-tax-inclusion in reserve formula.
+    cites: ["24-NCAC-06A-.0413(c)(1)"]
+    threshold_provenance: 24 NCAC 06A .0413(c)(1) — UNIQUE reserve formula with state-tax inclusion + $500K floor
+    condition_dsl: |
+      feature.operator_reserve_deficiency_dollars > 0
+    reads: [feature.operator_reserve_deficiency_dollars]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-045
+    name: nc_reserve_monthly_attestation
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      24 NCAC 06A .0413(e): "Unless otherwise directed by the
+      Commission or Director, an Operator shall file a monthly
+      attestation with the Director, in the form and manner
+      prescribed by the Commission, that funds have been
+      safeguarded under this Rule."  Monthly reserve attestation
+      required.
+    cites: ["24-NCAC-06A-.0413(e)"]
+    threshold_provenance: 24 NCAC 06A .0413(e) — monthly reserve attestation
+    condition_dsl: |
+      feature.reserve_attestation_days_since_last > 30
+    reads: [feature.reserve_attestation_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-046
+    name: nc_reserve_fdic_insured_nc_authorized_institution
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      24 NCAC 06A .0413(g): "An Operator shall deposit and maintain
+      reserve funds with a financial institution insured by the
+      Federal Deposit Insurance Corporation and authorized to
+      transact business in North Carolina."  UNIQUE explicit FDIC-
+      insured + NC-authorized financial institution mandate.
+    cites: ["24-NCAC-06A-.0413(g)"]
+    threshold_provenance: 24 NCAC 06A .0413(g) — UNIQUE FDIC + NC-authorized institution mandate
+    condition_dsl: |
+      feature.reserve_at_fdic_nc_authorized_institution == false
+    reads: [feature.reserve_at_fdic_nc_authorized_institution]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-047
+    name: nc_bsa_5yr_record_retention
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      24 NCAC 06A .0416(1): BSA records (CTRs, SARs, supporting
+      docs) "for five years or for a longer period required by
+      law."  Litigation/claim/audit started before 5-yr expiration
+      → retention until resolved.  Records to Director + law
+      enforcement on request per BSA authorization.
+    cites: ["24-NCAC-06A-.0416(1)"]
+    threshold_provenance: 24 NCAC 06A .0416(1) — 5-year BSA record retention
+    condition_dsl: |
+      feature.bsa_record_retention_years < 5
+    reads: [feature.bsa_record_retention_years]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-048
+    name: nc_aml_independent_test_log_5yr_retention
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      24 NCAC 06A .0417(5): AML "periodic independent tests for
+      compliance with a scope and frequency as required by the
+      Commission.  Logs of tests shall be maintained for five
+      years."
+    cites: ["24-NCAC-06A-.0417(5)"]
+    threshold_provenance: 24 NCAC 06A .0417(5) — 5-year AML independent-test log retention
+    condition_dsl: |
+      feature.aml_test_log_retention_years < 5
+    reads: [feature.aml_test_log_retention_years]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-049
+    name: nc_advertising_no_under21_targeting
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      24 NCAC 06A .0901(a)(5) + .0902: ads must not target Underage
+      Persons, Ineligible Persons, problem gamblers, vulnerable
+      individuals.  Cannot depict Underage Persons (except live
+      footage of professional athletes).  Cannot place at events
+      where 25%+ audience reasonably expected to be Underage
+      (.0902(d)(2) — joins MA 25% threshold).  Operator-owned
+      websites/profiles must include "21+" message (.0902(e)).
+    cites: ["24-NCAC-06A-.0901(a)(5)", "24-NCAC-06A-.0902"]
+    threshold_provenance: 24 NCAC 06A .0902 — under-21 + vulnerable-individual targeting prohibition (with 25% threshold)
+    condition_dsl: |
+      feature.advertising_targets_minors_or_vulnerable == true
+    reads: [feature.advertising_targets_minors_or_vulnerable]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-050
+    name: nc_advertising_no_school_or_college_campus
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      24 NCAC 06A .0902(d): ads must not be placed (3) "at any
+      elementary, middle, or high school, or at any sports venue
+      exclusively used for such schools" or (4) "on any college or
+      university campus, or in college or university news outlets
+      such as school newspapers and college or university radio or
+      television broadcasts; however, this prohibition shall not
+      apply to generally available advertising, including
+      television, radio, and digital advertising."  Joins ME, OH
+      pattern.  .0901(a)(3): cannot depict college students or
+      collegiate-affiliated apparel/settings.
+    cites: ["24-NCAC-06A-.0902(d)", "24-NCAC-06A-.0901(a)(3)"]
+    threshold_provenance: 24 NCAC 06A .0902(d) — no school/college campus advertising (mass-media exception)
+    condition_dsl: |
+      feature.advertising_at_school_or_college_campus == true
+    reads: [feature.advertising_at_school_or_college_campus]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-051
+    name: nc_advertising_helpline_required_not_obscured
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      24 NCAC 06A .0905: ads must include link + phone number for
+      "North Carolina Problem Gambling Helpline or other
+      Commission-approved" resource.  Cannot use "font, type size,
+      location, lighting, illustration, graphic depiction, or color
+      obscuring conditions or limiting factors associated with the
+      Advertisement of such Problem Gambling Helpline information."
+      Digital billboard: visible entire ad duration.  Joins ME font-
+      size mandate.
+    cites: ["24-NCAC-06A-.0905"]
+    threshold_provenance: 24 NCAC 06A .0905 — RG helpline mandatory + cannot be obscured
+    condition_dsl: |
+      feature.advertisement_missing_or_obscured_helpline == true
+    reads: [feature.advertisement_missing_or_obscured_helpline]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-052
+    name: nc_advertising_average_winnings_requires_net_disclosure
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      24 NCAC 06A .0906: representations about Winnings must be
+      "accurate, not misleading to a reasonable person, and capable
+      of substantiation at the time of the representation.  An
+      Advertisement is misleading to a reasonable person if it makes
+      representations about average Winnings without equally
+      prominently representing the average net Winnings of Players."
+      UNIQUE explicit "net Winnings" requirement when "average
+      Winnings" advertised.
+    cites: ["24-NCAC-06A-.0906"]
+    threshold_provenance: 24 NCAC 06A .0906 — UNIQUE average-net-Winnings disclosure requirement
+    condition_dsl: |
+      feature.advertising_average_winnings_without_net == true
+    reads: [feature.advertising_average_winnings_without_net]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-053
+    name: nc_mfa_required_credential_changes
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      24 NCAC 06A .0701(g): "An Operator may allow the Registered
+      Player to update authentication credentials, registration
+      information and the account used for financial transactions.
+      A Multi-Factor Authentication process shall be used for these
+      purposes."  MFA mandatory for credential/registration/financial-
+      account changes.
+    cites: ["24-NCAC-06A-.0701(g)"]
+    threshold_provenance: 24 NCAC 06A .0701(g) — MFA required for credential/registration/financial-account changes
+    condition_dsl: |
+      feature.credential_change_without_mfa == true
+    reads: [feature.credential_change_without_mfa]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NC-054
+    name: nc_se_lifetime_removal_30day_post_petition_wait
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      24 NCAC 06A .0603(c): "The Commission's designated agent shall
+      verify on the face of the petition that the Voluntarily
+      Excluded Person has completed a reinstatement session.
+      Thereafter, the Commission or the Director shall reinstate
+      the Voluntarily Excluded Person after the completion of a 30
+      Day waiting period."  Plus mandatory reinstatement session
+      with Commission designated agent (risks/responsibilities,
+      budget setting, problem-gambling resources unless declined).
+      UNIQUE 30-day post-petition reinstatement waiting period.
+    cites: ["24-NCAC-06A-.0603(c)"]
+    threshold_provenance: 24 NCAC 06A .0603(c) — UNIQUE 30-day post-petition reinstatement waiting period
+    condition_dsl: |
+      feature.se_reinstatement_petition_days_pending < 30
+    reads: [feature.se_reinstatement_petition_days_pending]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-NC-055
+    name: nc_se_no_automatic_reinstatement_without_petition
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      24 NCAC 06A .0602(c)(7): VEP person acknowledges "the
+      Individual will be removed from the Voluntary Exclusion
+      Program upon expiration of the period of exclusion set at
+      initial enrollment into the program."  But for early removal
+      petitions per .0603, must complete reinstatement session +
+      30-day wait.  Operator must rely on Commission's authoritative
+      list — independent reinstatement attempts must fail.
+    cites: ["24-NCAC-06A-.0602(c)(7)", "24-NCAC-06A-.0603"]
+    threshold_provenance: 24 NCAC 06A .0603 — early SE removal requires reinstatement session + 30-day wait
+    condition_dsl: |
+      feature.se_early_removal_attempted_without_session == true
+    reads: [feature.se_early_removal_attempted_without_session]
+    mutates: [feature.session_active]
+
+  - id: R-NC-056
+    name: nc_ineligible_person_monthly_report
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      24 NCAC 06A .0424: Operator submits monthly Ineligible Person
+      Report to Director with: (1) number of ineligible persons in
+      Wagering Facility; (2) number who made/attempted wager; (3)
+      number referred to law enforcement.  Affirmatively state if no
+      reportable activity.  UNIQUE monthly Ineligible Person report
+      cadence (vs OH monthly involuntary-exclusion report).
+    cites: ["24-NCAC-06A-.0424"]
+    threshold_provenance: 24 NCAC 06A .0424 — monthly Ineligible Person report
+    condition_dsl: |
+      feature.ineligible_person_report_days_overdue > 0
+    reads: [feature.ineligible_person_report_days_overdue]
+    mutates: [feature.requires_compliance_review]

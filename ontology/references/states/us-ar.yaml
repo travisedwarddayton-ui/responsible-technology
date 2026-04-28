@@ -1,0 +1,125 @@
+references:
+
+  - id: ar_const_amend_100_2018
+    source: ar_const_amend_100_2018
+    title: Arkansas Constitution Amendment 100 of 2018 — Casino Gaming Amendment (Issue 4)
+    publisher: State of Arkansas (voter-enacted constitutional amendment)
+    jurisdiction: US-AR
+    parent_statute: Arkansas Constitution, Amendment 100 (Casino Gaming Amendment, Issue 4 of 2018)
+    url: https://www.arkleg.state.ar.us/Amendments/Constitution/Amendments
+    summary: >
+      Voter-approved November 6, 2018 constitutional amendment
+      authorizing casino gaming at four specifically identified
+      facilities in Arkansas (Pope, Jefferson, Crittenden, and
+      Garland counties).  Vests the Arkansas Racing Commission
+      with rulemaking and licensing authority for casino gaming,
+      including sports wagering operated as a casino-gaming
+      offering.  Foundation for the Arkansas Casino Gaming Rules
+      (CGR) Rules 1-25 promulgated 2019 with material amendments
+      including February 2022 mobile sports wagering authorization.
+    sections_cited:
+      - AR-Const-Amend-100   — Casino Gaming Amendment authorizing four facilities + Commission rulemaking
+
+  - id: ar_code_23_110_111
+    source: ar_code_23_110_111
+    title: Ark. Code Ann. Title 23 (Public Utilities and Regulated Industries) — Subtitle 6 (Gaming)
+    publisher: Arkansas Code Annotated
+    jurisdiction: US-AR
+    parent_statute: Ark. Code Ann. § 23-110 (Casino Gaming) + § 23-111 (Greyhound Racing) + § 23-114 (Related)
+    url: https://advance.lexis.com/container?config=00JAA1NTRkZDBkNi0yMzQ4LTQ4ZTQtOTBkMy1lN2M5OTQ4ODM2YzkKAFBvZENhdGFsb2dXTAfFV2A0BxhKbqxlUR8B&crid=arkcode
+    summary: >
+      Statutory framework implementing Amendment 100.  § 23-110
+      establishes the Casino Gaming Division within DFA and the
+      authority of the Arkansas Racing Commission to license casino
+      operators, regulate operations, impose taxes, and approve
+      house rules.  § 23-111 governs greyhound racing (preserves
+      historical pari-mutuel framework that pre-dated casino gaming
+      and was incorporated into the casino licensee operations at
+      Southland and Oaklawn).
+    sections_cited:
+      - Ark-Code-23-110-101    — Definitions
+      - Ark-Code-23-110-102    — Casino Gaming Division
+      - Ark-Code-23-110-103    — Commission rulemaking authority
+      - Ark-Code-23-110-201    — Licensing
+      - Ark-Code-23-111         — Greyhound Racing (incorporated in casino licensee operations)
+
+  - id: ar_cgr_2022
+    source: ar_cgr_2022
+    title: Arkansas Casino Gaming Rules (CGR) — Rules 1-25 (March 5, 2022 revision)
+    publisher: Arkansas Racing Commission (within Arkansas Department of Finance and Administration)
+    jurisdiction: US-AR
+    parent_statute: Arkansas Constitution Amendment 100 of 2018 + Ark. Code Ann. § 23-110
+    url: https://www.dfa.arkansas.gov/racing-commission/casino-gaming/
+    summary: >
+      Comprehensive 25-chapter rulebook governing casino gaming
+      and sports wagering in Arkansas, promulgated by the Arkansas
+      Racing Commission under Amendment 100 authority.  March 2022
+      revision authorized mobile sports wagering (effective
+      March 2022 after February 2022 ARC approval), making AR the
+      sixth state in the South to authorize mobile sports wagering.
+      Rules 4 and 5 establish wagering account framework, mobile
+      gaming systems, interactive gaming registration, account
+      verification, deposit caps pre-verification ($5K with NO
+      withdrawals), 30-day verification deadline (winnings retained
+      if failed), explicit operator credit prohibition, 25%
+      player-funds reserve formula for interactive gaming, 30-day
+      MINIMUM self-exclusion period, and 6-component RG limits
+      catalogue.  Rule 20 (Race Books and Sports Pools) is the
+      operational core: minimum age 21, AR-only geofence (UIGEA-
+      aligned), 2-platform-per-licensee cap (UNIQUE), majority-
+      revenue-must-stay-with-licensee (UNIQUE), in-state physical
+      sports pool prerequisite (UNIQUE), $25K-or-formula sports
+      book reserve, $10K identification + Book Wagering Report
+      (15-day filing), $5K multi-transaction log, suspicious
+      transaction $5K + 30-day filing + 5-year retention, 30-day
+      winning ticket validity, prohibited wager catalogue (no
+      completed events, no amateur except Olympic + collegiate,
+      no collegiate coach/participant, NO ELECTION WAGERS — UNIQUE,
+      NO virtual/simulated/past/rebroadcast events — UNIQUE live-
+      human-only requirement, NO anti-structuring wagers — UNIQUE
+      explicit BSA-aligned), 72-hour kiosk-variance ≥$500
+      reporting (UNIQUE), 60-day wagering communication retention
+      (UNIQUE), no-self-void without Commission written approval
+      (joins OH/WY), $20K mobile-gaming compliance revolving fund
+      (UNIQUE).
+    sections_cited:
+      - AR-CGR-4.220             — Mobile gaming system + revolving fund $20K
+      - AR-CGR-4.220(3)(d)       — Mobile gaming compliance revolving fund $20,000 minimum
+      - AR-CGR-4.225             — Wagering accounts
+      - AR-CGR-4.225(5)(a)       — Verified ID showing patron is at least 21 before account
+      - AR-CGR-5.110             — Interactive gaming registration
+      - AR-CGR-5.110(2)(b)       — Date of birth verification, age 21+
+      - AR-CGR-5.110(5)          — 30-day account verification deadline
+      - AR-CGR-5.110(6)          — Winnings retained if verification fails; deposits returned
+      - AR-CGR-5.120             — Interactive gaming patron protections
+      - AR-CGR-5.120(3)          — EXPLICIT OPERATOR CREDIT PROHIBITION (AR = 9th state)
+      - AR-CGR-5.120(4)          — UNIQUE 6-component RG limits catalogue (loss/deposit/tournament/buy-in/play-time/time-based exclusion)
+      - AR-CGR-5.125             — UNIQUE 25%-of-player-funds reserve for interactive gaming
+      - AR-CGR-5.130             — Self-exclusion
+      - AR-CGR-5.130(1)(d)       — UNIQUE 30-day MINIMUM self-exclusion period
+      - AR-CGR-5.140             — No promotional contact with self-excluded persons
+      - AR-CGR-20.010            — Sports pool definitions
+      - AR-CGR-20.010(13)        — UNIQUE in-state physical sports pool prerequisite + UNIQUE majority-revenue-must-stay-with-licensee
+      - AR-CGR-20.010(21)        — UNIQUE live-human-only sports event requirement
+      - AR-CGR-20.020            — Sports pool licensing
+      - AR-CGR-20.020(4)         — UNIQUE 2-platform-per-licensee cap on individually branded online sports platforms
+      - AR-CGR-20.040            — Sports pool reserve $25,000-or-formula minimum
+      - AR-CGR-20.055            — Sports pool kiosk operations
+      - AR-CGR-20.060            — Sports pool kiosk reporting
+      - AR-CGR-20.060(1)         — UNIQUE 72-hour kiosk-variance ≥$500 reporting SLA
+      - AR-CGR-20.061            — $10K wager/payout identification + Book Wagering Report 15-day filing
+      - AR-CGR-20.062            — $5K multi-transaction aggregation log
+      - AR-CGR-20.063            — UNIQUE explicit anti-structuring wagers prohibition (BSA-aligned)
+      - AR-CGR-20.080            — Winning ticket validity
+      - AR-CGR-20.080(3)         — 30-day winning ticket validity + 10-day mail payment SLA
+      - AR-CGR-20.115            — No unilateral wager rescission without Commission written approval (joins OH/WY)
+      - AR-CGR-20.120            — Prohibited wagers
+      - AR-CGR-20.120(1)(b)      — Collegiate coach/participant prop prohibition (joins TN/NC/VT)
+      - AR-CGR-20.120(1)(c)      — UNIQUE explicit election wagering ban
+      - AR-CGR-20.121            — Prohibited persons
+      - AR-CGR-20.140            — Account wagering systems
+      - AR-CGR-20.140(5)(b)      — Verified ID showing patron is at least 21
+      - AR-CGR-20.140(7)         — UNIQUE 60-day wagering communication electronic retention
+      - AR-CGR-20.145            — Suspicious transactions
+      - AR-CGR-20.145(5)         — AR-only geofence + UIGEA 2006 carve-out + intermediate-routing language
+      - AR-CGR-20.150            — Internal controls (suspicious transactions $5K + 30-day filing + 5-year retention)

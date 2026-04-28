@@ -1,0 +1,39 @@
+# PA-specific :Reference nodes for state rules.
+
+references:
+
+  - id: pa_pgcb_812a
+    source: pa_pgcb_812a
+    title: >
+      58 Pa. Code Chapter 812a — Interactive Gaming Player Accounts
+    publisher: Pennsylvania Gaming Control Board
+    jurisdiction: US-PA
+    published_at: 2024-12-28        # 54 Pa.B. 8622 (effective-through date)
+    url: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/058/chapter812a/chap812atoc.html
+    summary: >
+      Permanent regulations governing interactive gaming player accounts
+      in Pennsylvania. 14 sections: definitions, registration, account
+      security, single-account requirement, T&C disclosures, self-
+      exclusion list, player funding (including the credit-extension
+      prohibition at §812a.7(b)), loyalty programs, account controls
+      (deposit/spend/wager/time limits, suspension), withdrawals,
+      statements, suspended accounts, dormant accounts, use of player
+      data. Local copies of fetched sections live under
+      ontology/regulations/us-pa/raw/.
+    sections_cited:
+      - 812a.2(b) — required registration fields
+      - 812a.2(e) — identity verification via gov-issued credential
+      - 812a.2(f) — minimum age 21
+      - 812a.7(b) — operator credit-extension prohibition
+      - 812a.7(c) — no negative balance
+      - 812a.7(e)(1) — unapproved-game wager prohibition
+      - 812a.7(e)(3) — temp-suspended player wager prohibition
+      - 812a.7(e)(4) — self-excluded player wager prohibition
+      - 812a.7(e)(6) — licensed-individual wager prohibition
+      - 812a.7(f) — over-$500 adjustment supervisory review
+      - 812a.9(c)(1) — 15-minute session inactivity timeout
+      - 812a.9(g)(1) — limit-decrease immediate / limit-increase deferred
+      - 812a.9(g)(2) — daily/weekly/monthly deposit limits
+      - 812a.9(g)(3) — daily/weekly/monthly spend limits
+      - 812a.9(g)(4) — single wager limit + 24h cooldown
+      - 812a.9(i)(2)(iii) — indefinite suspension closes account

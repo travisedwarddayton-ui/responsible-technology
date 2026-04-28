@@ -1,0 +1,454 @@
+# =====================================================================
+# New Jersey — Virtual Marker rules engine bundle
+# Jurisdiction: US-NJ
+# Legal status: full_igaming + sports_online (Atlantic City casino-licensee
+#               framework; multi-operator competitive market; MSIGA
+#               poker liquidity pooling with DE + NV + MI)
+# Generated: 2026-04-28 (NJ revalidation iteration; supersedes 2026-04-27
+#             v1 baseline 41-rule generic framework)
+# Source-grounded: N.J.A.C. Title 13 Chapter 69O — Internet and Mobile
+#                  Gaming §§ 13:69O-1.1 to 13:69O-2.1 (PDF text-extracted
+#                  via pdftotext from nj.gov/lps/ge/docs/Regulations/
+#                  CHAPTER69O.pdf, 2,285 lines extracted) + N.J.S.A.
+#                  Title 5 Ch. 12 (Casino Control Act §§ 5:12-71, 5:12-71.2,
+#                  5:12-119(a)) + 2025 RGTF Final Report to Governor +
+#                  NJ DGE 2024-2025 AML Best Practices + Federal Wire Act
+#                  18 U.S.C. § 1084 + UIEGA 31 U.S.C. §§ 3163-3167
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 2  # superseded v1 generic 41-rule baseline (replaced with NJ-specific rules)
+  shadow_until: "2026-12-31"
+  jurisdiction_scope: ["US-NJ"]
+
+rules:
+
+  # =========================================================
+  # TIER 1 — HARD PROHIBITION RULES
+  # =========================================================
+
+  - id: R-NJ-001
+    name: NJ § 13:69O-1.3(b)5 — block under-21 iGaming drawdowns
+    tier: 1
+    effect: block_drawdown
+    priority: 1100
+    condition_dsl: "person.age < 21"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.3(b)5: 'Verify that the patron is of the legal age of 21, not self-excluded, on the exclusion list, or otherwise prohibited from participation in gaming.' § 13:69O-1.4(o)1: 'An Internet or mobile gaming system shall implement automated procedures to identify and prevent the following persons from placing a wager: 1. Persons under the age of 21.' Underage gambling explicitly classified as criminal offense per § 13:69O-1.2(l)14ix."
+    description: "Block all iGaming drawdowns by patrons under age 21; explicit criminal-offense classification per Patron Protection Page mandate."
+    cites: ["NJAC-13:69O-1.3", "NJAC-13:69O-1.4"]
+    reads: ["person.age"]
+    mutates: ["drawdown.status"]
+
+  - id: R-NJ-002
+    name: NJ § 13:69O-1.4(o)2-4 — block self-excluded / Internet-self-excluded / exclusion-list patrons
+    tier: 1
+    effect: block_drawdown
+    priority: 1099
+    condition_dsl: "feature.is_nj_self_excluded_or_exclusion_list == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.4(o)2-4: '(2) Persons on the self-exclusion list; (3) Persons on the Internet self-exclusion list; (4) Persons on the exclusion list.' Cross-references N.J.S.A. 5:12-71 + 5:12-71.2 + 5:12-119(a). UNIQUE 3-tier-exclusion-list framework: standard self-exclusion + UNIQUE Internet-specific self-exclusion + state exclusion list."
+    description: "Block iGaming drawdowns for patrons on any of NJ's 3-tier exclusion lists: self-exclusion + Internet-self-exclusion + state exclusion list."
+    cites: ["NJAC-13:69O-1.4", "NJSA-5:12-71", "NJSA-5:12-71.2", "NJSA-5:12-119"]
+    reads: ["feature.is_nj_self_excluded_or_exclusion_list"]
+    mutates: ["drawdown.status"]
+
+  - id: R-NJ-003
+    name: NJ § 13:69O-1.2(e)2 — block iGaming wagers from outside NJ state boundaries (geofence)
+    tier: 1
+    effect: block_drawdown
+    priority: 1098
+    condition_dsl: "feature.is_nj_internet_gaming_outside_nj == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(e)2: 'Internet gaming shall only occur within the State of New Jersey, unless the conduct of such gaming is not inconsistent with Federal law, law of the jurisdiction, including any foreign nation, in which the participating patron is located, or such gaming activity is conducted pursuant to a reciprocal agreement to which this State is a party that is not inconsistent with Federal law.' Cross-references 18 U.S.C. §§ 1084 et seq. (Wire Act) + 31 U.S.C. §§ 3163-3167 (UIEGA)."
+    description: "Block iGaming drawdowns when patron geolocation is outside NJ state boundaries; geolocation re-check required; MSIGA reciprocal-agreement exception applies for poker pooling with DE/NV/MI."
+    cites: ["NJAC-13:69O-1.2", "Federal-18-USC-1084", "Federal-31-USC-3163"]
+    reads: ["feature.is_nj_internet_gaming_outside_nj"]
+    mutates: ["drawdown.status"]
+
+  - id: R-NJ-004
+    name: NJ § 13:69O-1.2(e)1 — block mobile gaming outside Atlantic City casino hotel property boundaries
+    tier: 1
+    effect: block_drawdown
+    priority: 1097
+    condition_dsl: "feature.is_nj_mobile_gaming_outside_property_boundaries == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(e)1: 'Mobile gaming shall only occur within the property boundaries of an approved casino hotel facility ... including any area located within the property boundaries of the casino hotel facility, including any recreation area or swimming pool, where mobile gaming devices may be used by patrons, but excluding parking garages or parking areas. A mobile gaming system shall disable all gaming activity on a client terminal whenever it is removed from the property boundaries.' UNIQUE recreation-area-and-swimming-pool-included framework + UNIQUE parking-area-excluded framework in U.S. dataset."
+    description: "Block mobile gaming drawdowns when client terminal is outside approved Atlantic City casino hotel property boundaries; UNIQUE recreation-area + swimming-pool inclusion + parking-area exclusion in dataset."
+    cites: ["NJAC-13:69O-1.2"]
+    reads: ["feature.is_nj_mobile_gaming_outside_property_boundaries"]
+    mutates: ["drawdown.status"]
+
+  - id: R-NJ-005
+    name: NJ § 13:69O-1.4(s) — block wagering at $2,500 lifetime deposit threshold pre-acknowledgement
+    tier: 1
+    effect: block_drawdown
+    priority: 1096
+    condition_dsl: "feature.is_nj_2500_lifetime_deposit_pre_acknowledgement == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.4(s): 'When a patron's lifetime deposits exceed $ 2,500, the Internet or mobile gaming system shall immediately prevent any wagering until the patron acknowledges the following: 1. The patron has met the Division's gaming deposit threshold of $ 2,500; 2. The patron has the capability to establish responsible gaming limits or close his or her account; and 3. The availability of 1-800-GAMBLER.' § 13:69O-1.4(t): 'The acknowledgement prescribed in (s)2 and 3 above shall be required on an annual basis thereafter.' UNIQUE in U.S. iGaming dataset for $2,500 lifetime-deposit-trigger RG-acknowledgement framework with annual re-acknowledgement."
+    description: "Block iGaming wagers for patrons crossing $2,500 lifetime deposit threshold until 3-element acknowledgement (threshold-met + RG-limit-capability + 1-800-GAMBLER); UNIQUE in dataset; annual re-acknowledgement mandate."
+    cites: ["NJAC-13:69O-1.4"]
+    reads: ["feature.is_nj_2500_lifetime_deposit_pre_acknowledgement"]
+    mutates: ["drawdown.status"]
+
+  - id: R-NJ-006
+    name: NJ § 13:69O-1.4(o)5-7 — block closed / suspended / spend-or-time-limit-exceeded account wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 1095
+    condition_dsl: "feature.is_nj_closed_suspended_or_limit_exceeded == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.4(o)5-7: '(5) Patrons who have had their account closed; (6) Patrons who have had their account suspended; and (7) Patrons who have exceeded their spend or time-based limit.'"
+    description: "Block iGaming wagers from accounts that are closed OR suspended OR have exceeded patron-set spend/time-based limits; automated-prevention mandate."
+    cites: ["NJAC-13:69O-1.4"]
+    reads: ["feature.is_nj_closed_suspended_or_limit_exceeded"]
+    mutates: ["drawdown.status"]
+
+  - id: R-NJ-007
+    name: NJ § 13:69O-1.4(h) — block transactions causing negative iGaming account balance
+    tier: 1
+    effect: block_drawdown
+    priority: 1094
+    condition_dsl: "feature.is_nj_negative_balance_attempt == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.4(h): 'Internet and mobile gaming systems shall employ a mechanism that can detect and prevent any patron initiated wagering or withdrawal activity that would result in a negative balance of an Internet and mobile gaming account.'"
+    description: "Block patron-initiated wagering or withdrawal activity that would result in negative iGaming account balance; mandatory detection-and-prevention mechanism."
+    cites: ["NJAC-13:69O-1.4"]
+    reads: ["feature.is_nj_negative_balance_attempt"]
+    mutates: ["drawdown.status"]
+
+  - id: R-NJ-008
+    name: NJ § 13:69O-1.3(g) — block patron-to-patron iGaming account fund transfer
+    tier: 1
+    effect: block_drawdown
+    priority: 1093
+    condition_dsl: "feature.is_nj_patron_to_patron_transfer == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.3(g): 'A casino licensee shall not permit a patron to transfer funds to another patron.' UNIQUE explicit no-P2P-transfer prohibition in NJ DGE rules (joins RI § 20.50(B) cluster)."
+    description: "Block patron-to-patron iGaming account fund transfer; prevents money-mule + structuring + laundering channel."
+    cites: ["NJAC-13:69O-1.3"]
+    reads: ["feature.is_nj_patron_to_patron_transfer"]
+    mutates: ["drawdown.status"]
+
+  - id: R-NJ-009
+    name: NJ § 13:69O-1.3(c) — block second iGaming account creation per Internet gaming intermediary
+    tier: 1
+    effect: block_drawdown
+    priority: 1092
+    condition_dsl: "feature.is_nj_second_account_creation_per_intermediary == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.3(c): 'A patron shall have only one Internet or mobile gaming account for each Internet gaming intermediary. Each Internet or mobile gaming account shall be: 1. Non-transferable; 2. Unique to the patron who establishes the account; and 3. Distinct from any other account number that the patron may have established with the casino licensee.' UNIQUE one-per-intermediary framework allows multi-operator competitive market."
+    description: "Block creation of more than one iGaming account per natural person per Internet gaming intermediary; UNIQUE one-per-intermediary framework permits NJ multi-operator market while preventing within-operator account-multiplication."
+    cites: ["NJAC-13:69O-1.3"]
+    reads: ["feature.is_nj_second_account_creation_per_intermediary"]
+    mutates: ["facility.status"]
+
+  - id: R-NJ-010
+    name: NJ § 13:69O-1.3(b)3 — block iGaming wagers on KYC-failed accounts pre-verification
+    tier: 1
+    effect: block_drawdown
+    priority: 1091
+    condition_dsl: "feature.is_nj_kyc_pre_verification == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.3(b)3: 'Verify the patron's identity in accordance with: i. N.J.A.C. 13:69D-1.5A and, in addition, record the document number of the government issued credential examined; or ii. Other methodology for remote multi-sourced authentication, which may include third-party and governmental databases, as approved by the Division.' UNIQUE government-credential-document-number-recording mandate + UNIQUE multi-sourced authentication including third-party + governmental databases framework."
+    description: "Block iGaming wagers on accounts pending KYC verification per N.J.A.C. 13:69D-1.5A government-credential examination + document-number recording OR Division-approved remote multi-sourced authentication."
+    cites: ["NJAC-13:69O-1.3", "NJAC-13:69D-1.5A"]
+    reads: ["feature.is_nj_kyc_pre_verification"]
+    mutates: ["drawdown.status"]
+
+  - id: R-NJ-011
+    name: NJ § 13:69O-1.4(i) — disable iGaming account after 3 failed log-in attempts (require strong-auth recovery)
+    tier: 1
+    effect: freeze
+    priority: 1090
+    condition_dsl: "feature.is_nj_3_failed_login_attempts == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.4(i): 'Internet and mobile gaming systems shall disable a patron's account after three failed log in attempts and require strong authentication to recover or reset a password or username.' UNIQUE 3-failed-log-in-attempt account-disabling mandate — STRICTEST credential-stuffing protection in U.S. iGaming dataset."
+    description: "Disable iGaming account after 3 failed log-in attempts; recovery requires strong authentication; UNIQUE strictest-in-dataset credential-stuffing protection."
+    cites: ["NJAC-13:69O-1.4"]
+    reads: ["feature.is_nj_3_failed_login_attempts"]
+    mutates: ["facility.status"]
+
+  - id: R-NJ-012
+    name: NJ § 13:69O-1.2(o) — terminate iGaming session after 15-minute inactivity (STRICTEST in dataset)
+    tier: 1
+    effect: freeze
+    priority: 1089
+    condition_dsl: "feature.is_nj_15_minute_inactivity_timeout_breach == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(o): 'Internet or mobile gaming systems shall require a patron after 15 minutes of user inactivity, as measured by the Internet or mobile gaming system, to re-enter his or her username and password.' UNIQUE STRICTEST inactivity timeout in U.S. iGaming dataset (joins ME 15-minute timeout cluster)."
+    description: "Force re-authentication after 15 minutes of patron inactivity; UNIQUE STRICTEST inactivity-timeout cluster (NJ + ME) in U.S. iGaming dataset."
+    cites: ["NJAC-13:69O-1.2"]
+    reads: ["feature.is_nj_15_minute_inactivity_timeout_breach"]
+    mutates: ["facility.status"]
+
+  - id: R-NJ-013
+    name: NJ § 13:69O-1.4(n) — block patron-set RG limit increase before previous-period-expiration + reaffirmation
+    tier: 1
+    effect: block_drawdown
+    priority: 1088
+    condition_dsl: "feature.is_nj_rg_limit_increase_pre_expiration == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.4(n): 'Any decrease to these limits shall be effective no later than the patron's next log in. Any increase to these limits shall become effective only after the time period of the previous limit has expired and the patron reaffirms the requested increase.' UNIQUE 2-element-limit-increase framework: previous-period-expiration + patron-reaffirmation."
+    description: "Block patron-set RG limit increase (deposit / spend / time-based) before previous-period-expiration AND patron reaffirmation; UNIQUE 2-element-limit-increase framework in dataset; covers daily/weekly/monthly deposit + daily/weekly/monthly spend + daily time-based limits."
+    cites: ["NJAC-13:69O-1.4"]
+    reads: ["feature.is_nj_rg_limit_increase_pre_expiration"]
+    mutates: ["facility.status"]
+
+  - id: R-NJ-014
+    name: NJ § 13:69O-1.3(j) — flag segregated NJ bank account daily-ending-balance shortfall for Division attestation
+    tier: 1
+    effect: alert
+    priority: 1087
+    condition_dsl: "feature.is_nj_segregated_account_balance_shortfall == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.3(j): 'A casino licensee shall maintain a New Jersey bank account separate from all other operating accounts to ensure the security of funds held in patron Internet gaming accounts. The balance maintained in this account shall be greater than or equal to the sum of the daily ending cashable balance of all patron Internet gaming accounts, funds on game, and pending withdrawals. A casino licensee shall have unfettered access to all patron Internet gaming account and transaction data to ensure the amount held in its independent account is sufficient. The casino controller or above shall file a monthly attestation with the Division that the funds have been safeguarded pursuant to this subsection.' UNIQUE NJ-bank-account-segregation + daily-ending-balance ≥ patron-funds + monthly controller-or-above attestation framework in dataset."
+    description: "Alert on segregated NJ bank account daily-ending-balance shortfall (must be ≥ patron-account-balances + funds-on-game + pending-withdrawals); STRICTEST patron-fund-segregation framework in dataset (joins ME daily-attestation cluster); monthly controller-or-above Division attestation mandate."
+    cites: ["NJAC-13:69O-1.3"]
+    reads: ["feature.is_nj_segregated_account_balance_shortfall"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-015
+    name: NJ § 13:69O-1.2(p) — flag federal AML / SAR / W2-G reporting compliance gap
+    tier: 1
+    effect: alert
+    priority: 1086
+    condition_dsl: "feature.is_nj_federal_aml_sar_w2g_reporting_gap == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(p): 'A casino licensee offering Internet or mobile gaming shall comply with all Federal requirements including, but not limited to, suspicious activity reporting and W2-G reporting.' Cross-references 31 USC § 5311 et seq. (BSA) + FinCEN 31 CFR Pt. 1021 Casino BSA Program + 26 USC § 6041 (W-2G)."
+    description: "Alert on federal AML / SAR / CTR / W2-G reporting compliance gap; explicit federal-requirement incorporation in iGaming Rules."
+    cites: ["NJAC-13:69O-1.2", "Federal-31-USC-5311", "Federal-FinCEN-31-CFR-1021"]
+    reads: ["feature.is_nj_federal_aml_sar_w2g_reporting_gap"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-016
+    name: NJ § 13:69O-1.2(n) — block primary or backup iGaming server location outside Atlantic City restricted area
+    tier: 1
+    effect: block_drawdown
+    priority: 1085
+    condition_dsl: "feature.is_nj_server_outside_atlantic_city_restricted_area == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(n)1: 'Primary gaming equipment shall be located: i. In a restricted area on the premises of the casino hotel within the territorial limits of Atlantic City, New Jersey; or ii. In another facility owned or leased by the casino licensee that is secure, inaccessible to the public, and specifically designed to house that equipment, and where the equipment shall be under the complete control of the casino licensee or its Internet gaming affiliate, within the territorial limits of Atlantic City, New Jersey.' UNIQUE Atlantic City restricted-area server-location mandate (vs broader state-server-location KS/KY/NC/VT/WY/SD cluster which allow anywhere-in-state) — STRICTEST in-state physical-location-restriction in U.S. iGaming dataset."
+    description: "Block iGaming operations with primary or backup gaming equipment located outside Atlantic City restricted area (casino hotel premises OR licensee-owned/leased secure Atlantic City facility); UNIQUE strictest-in-dataset Atlantic-City-only server-location framework; backup-data-restoration servers may be anywhere within State of NJ."
+    cites: ["NJAC-13:69O-1.2"]
+    reads: ["feature.is_nj_server_outside_atlantic_city_restricted_area"]
+    mutates: ["drawdown.status"]
+
+  - id: R-NJ-017
+    name: NJ § 13:69O-1.2(w) — alert on iGaming employee (accounting/KYC/RG/AML/fraud) outside NJ physical presence
+    tier: 1
+    effect: alert
+    priority: 1084
+    condition_dsl: "feature.is_nj_critical_employee_outside_nj == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(w): 'Employees of an Internet gaming operator who perform activities such as Internet casino accounting, patron identification and verification, problem gaming detection, anti-money laundering detection, fraud prevention, or other similar functions and that require access to confidential patron account information shall be physically present in New Jersey.' UNIQUE state-physical-presence employee mandate in U.S. iGaming dataset."
+    description: "Alert on critical iGaming employees (accounting / KYC / problem gaming detection / AML detection / fraud prevention) NOT physically present in New Jersey; UNIQUE state-physical-presence employee mandate in dataset."
+    cites: ["NJAC-13:69O-1.2"]
+    reads: ["feature.is_nj_critical_employee_outside_nj"]
+    mutates: ["alert.severity"]
+
+  # =========================================================
+  # TIER 2 — ENFORCEMENT / DETECTION ALERTS
+  # =========================================================
+
+  - id: R-NJ-018
+    name: NJ § 13:69O-1.2(u) — alert on 24-hour Division notification SLA on patron prohibition + suspension
+    tier: 2
+    effect: alert
+    priority: 800
+    condition_dsl: "feature.is_nj_patron_prohibition_pending_24h_notification == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(u): 'If a patron is prohibited by the permit holder or the Internet gaming intermediary from engaging in Internet wagering for reasons other than those enumerated in (i) above, the casino licensee shall notify the Division within 24 hours of the patron's prohibited status and suspend the Internet gaming account of that patron and prohibit such patron from creating an Internet gaming account. If an account suspended pursuant to this section is reinstated, the casino licensee shall notify the Division within 24 hours of the reinstatement.' UNIQUE 24-hour bidirectional Division-notification SLA on patron prohibition + reinstatement."
+    description: "Alert on 24-hour Division notification SLA for: (1) patron prohibition by permit holder or intermediary + (2) account suspension + (3) account-creation prohibition + (4) account reinstatement; UNIQUE bidirectional 24-hour SLA framework."
+    cites: ["NJAC-13:69O-1.2"]
+    reads: ["feature.is_nj_patron_prohibition_pending_24h_notification"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-019
+    name: NJ § 13:69O-1.2(r) — alert on iGaming patron complaint approaching 5-calendar-day response SLA
+    tier: 2
+    effect: alert
+    priority: 750
+    condition_dsl: "feature.is_nj_complaint_approaching_5_day_sla == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(r): 'A casino licensee shall investigate each patron complaint related to Internet gaming and provide a response to the patron within five calendar days. For complaints that cannot be resolved to the satisfaction of the patron, related to patron accounts, game outcomes, and/or illegal activity, a copy of the complaint and licensee's response including all relevant documentation shall be provided to the Division.' UNIQUE 5-calendar-day complaint-response SLA — STRICTER than 14-calendar-day cluster (KY + NE)."
+    description: "Alert on iGaming patron complaint approaching 5-calendar-day response SLA; UNIQUE STRICTEST 5-calendar-day complaint-response framework in U.S. iGaming dataset; unresolved complaints copied to Division."
+    cites: ["NJAC-13:69O-1.2"]
+    reads: ["feature.is_nj_complaint_approaching_5_day_sla"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-020
+    name: NJ § 13:69O-1.2(t) — alert on no-induce-continue-wagering prohibition pattern (dark-pattern detection)
+    tier: 2
+    effect: alert
+    priority: 720
+    condition_dsl: "feature.is_nj_induce_continue_wagering_pattern == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(t): 'An Internet or mobile gaming system shall not induce a patron to continue placing wagers when play is in session, when the patron attempts to end a session, or when the patron wins or loses a bet.' UNIQUE explicit dark-pattern prohibition with 3 enumerated triggers (during play / at end-session attempt / on win or loss) in U.S. iGaming dataset."
+    description: "Alert on no-induce-continue-wagering prohibition pattern with 3 enumerated triggers: (1) during play in session + (2) at patron attempt to end session + (3) on patron win or loss; UNIQUE explicit dark-pattern prohibition in dataset."
+    cites: ["NJAC-13:69O-1.2"]
+    reads: ["feature.is_nj_induce_continue_wagering_pattern"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-021
+    name: NJ § 13:69O-1.4(j) — alert on 72-hour minimum patron-requested account suspension below floor
+    tier: 2
+    effect: alert
+    priority: 700
+    condition_dsl: "feature.is_nj_account_suspension_below_72hr_floor == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.4(j)1: 'When requested by the patron for a specified period of time, which shall not be less than 72 hours.' Joins 72-hour-minimum account-suspension cluster (VA + MA + ME + KY + OH + NC + VT + WY)."
+    description: "Alert on patron-requested account suspension less than 72-hour minimum; joins 72-hour-floor self-suspension cluster in U.S. iGaming dataset."
+    cites: ["NJAC-13:69O-1.4"]
+    reads: ["feature.is_nj_account_suspension_below_72hr_floor"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-022
+    name: NJ § 13:69O-1.3(h) — alert on $500+ patron account adjustment requiring supervisor pre-authorization
+    tier: 2
+    effect: require_review
+    priority: 680
+    condition_dsl: "feature.is_nj_500_dollar_adjustment_threshold == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.3(h): 'All adjustments to patron accounts for amounts of $ 500.00 or under shall be periodically reviewed by supervisory personnel as set forth in the licensee's internal controls. All other adjustments shall be authorized by supervisory personnel prior to being entered.' UNIQUE $500 supervisor-pre-auth threshold for patron account adjustments — joins ME $250 supervisor-pre-auth lowest-in-dataset framework cluster."
+    description: "Alert on $500+ patron account adjustments requiring pre-entry supervisor authorization (≤$500 = periodic review per internal controls; >$500 = mandatory pre-entry supervisor authorization); joins ME $250 supervisor-pre-auth cluster."
+    cites: ["NJAC-13:69O-1.3"]
+    reads: ["feature.is_nj_500_dollar_adjustment_threshold"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-023
+    name: NJ § 13:69O-1.1 + § 13:69O-1.2(l)8 — alert on iGaming account approaching 1-year dormancy forfeiture
+    tier: 2
+    effect: alert
+    priority: 660
+    condition_dsl: "feature.is_nj_approaching_1_year_dormancy_forfeiture == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.1 'Dormant account': 'an Internet gaming account, which has had no patron initiated activity for a period of one year.' § 13:69O-1.2(l)8: 'Notification that if the patron's Internet gaming account remains dormant for a period of one year any funds remaining on deposit and any pending wagers shall be forfeited.' UNIQUE 1-year-dormancy forfeiture framework with explicit funds + pending-wagers forfeiture (joins RI 3-year-dormancy with NJ-stricter 1-year framework)."
+    description: "Alert on iGaming account approaching 1-year dormancy threshold; UNIQUE 1-year forfeiture framework — funds remaining on deposit + pending wagers shall be forfeited; STRICTER than RI's 3-year framework."
+    cites: ["NJAC-13:69O-1.1", "NJAC-13:69O-1.2"]
+    reads: ["feature.is_nj_approaching_1_year_dormancy_forfeiture"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-024
+    name: NJ § 13:69O-1.4(c) — alert on system-detected suspicious behavior or excluded-person attempted access
+    tier: 2
+    effect: alert
+    priority: 640
+    condition_dsl: "feature.is_nj_suspicious_behavior_or_excluded_attempt == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.4(c): 'An Internet or mobile gaming system shall be designed to detect and report: 1. Suspicious behavior, such as cheating, theft, embezzlement, collusion, money laundering, or any other illegal activities; and 2. Excluded persons pursuant to N.J.S.A. 5:12-71, 5:12-71.2, or any person who is prohibited from entering a casino or a casino simulcasting facility pursuant to N.J.S.A. 5:12-119(a).' § 13:69O-1.2(i): Internet/mobile gaming manager 'shall immediately notify the Division upon detecting' such persons."
+    description: "Alert on system-detected suspicious behavior (cheating / theft / embezzlement / collusion / money laundering / illegal activity) OR excluded-person attempted access per N.J.S.A. 5:12-71/71.2/119(a); IMMEDIATE Division notification by Internet/mobile gaming manager."
+    cites: ["NJAC-13:69O-1.4", "NJAC-13:69O-1.2", "NJSA-5:12-71", "NJSA-5:12-71.2", "NJSA-5:12-119"]
+    reads: ["feature.is_nj_suspicious_behavior_or_excluded_attempt"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-025
+    name: NJ § 13:69O-1.4(b) — alert on iGaming system without Division-approved secure communications methodology
+    tier: 2
+    effect: alert
+    priority: 620
+    condition_dsl: "feature.is_nj_system_without_secure_communications == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.4(b): 'An Internet or mobile gaming system shall be designed with a methodology approved by the Division to ensure secure communications between a client terminal and the Internet or mobile gaming system.' § 13:69O-1.5(b): GAT (Gaming Authentication Tool) or Division-approved alternate validation method mandate."
+    description: "Alert on iGaming system operating without Division-approved secure-communications methodology between client terminal + system; cross-references GAT validation framework."
+    cites: ["NJAC-13:69O-1.4", "NJAC-13:69O-1.5"]
+    reads: ["feature.is_nj_system_without_secure_communications"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-026
+    name: NJ § 13:69O-1.5(c) — alert on server-based gaming system authentication-process gap (24-hour cadence)
+    tier: 2
+    effect: alert
+    priority: 600
+    condition_dsl: "feature.is_nj_server_authentication_24h_gap == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.5(c): 'A server-based gaming system shall perform an authentication process on all control programs on demand and at least once every 24 hours.' § 13:69O-1.5(d): operator notification on authentication failure + immediate cease + immediate Division notification. UNIQUE 24-hour authentication-process cadence framework with 128-bit-complexity output digest mandate."
+    description: "Alert on server-based gaming system authentication-process gap (≥24-hour cadence required); UNIQUE 128-bit-complexity output digest authentication-process framework in dataset; operator must immediately cease + immediately notify Division on authentication failure."
+    cites: ["NJAC-13:69O-1.5"]
+    reads: ["feature.is_nj_server_authentication_24h_gap"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-027
+    name: NJ § 13:69O-1.2(q) — flag annual independent system integrity + security assessment 6-element report
+    tier: 2
+    effect: alert
+    priority: 580
+    condition_dsl: "feature.is_nj_annual_assessment_compliance_check == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(q): 'Each casino licensee offering Internet gaming shall perform an annual system integrity and security assessment conducted by an independent professional selected by the licensee, subject to the approval of the Division. The independent professional's report on the assessment shall be submitted to the Division annually and shall include: 1. Scope of review; 2. Name and company affiliation of the individual(s) who conducted the assessment; 3. Date of the assessment; 4. Findings; 5. Recommended corrective action, if applicable; and 6. Casino licensee's response to the findings and recommended corrective action.' UNIQUE annual-assessment-cadence with 6-element-report framework in dataset."
+    description: "Alert on annual independent system integrity + security assessment compliance with 6-element report (scope + assessor identity + date + findings + corrective action + licensee response); UNIQUE annual-cadence framework in dataset (vs. AZ 15-month + WA pre-launch+annual frameworks)."
+    cites: ["NJAC-13:69O-1.2"]
+    reads: ["feature.is_nj_annual_assessment_compliance_check"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-028
+    name: NJ § 13:69O-1.3(l) — alert on patron identity reverification trigger (reasonable-suspicion-of-compromise)
+    tier: 2
+    effect: alert
+    priority: 560
+    condition_dsl: "feature.is_nj_identity_reverification_trigger == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.3(l): 'A casino licensee shall periodically reverify a patron's identification upon reasonable suspicion that the patron's identification has been compromised.'"
+    description: "Alert on patron-identity reverification trigger pattern; periodic reverification mandate upon reasonable suspicion of compromised identification."
+    cites: ["NJAC-13:69O-1.3"]
+    reads: ["feature.is_nj_identity_reverification_trigger"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-029
+    name: NJ § 13:69O-1.5(l) — alert on auto-play feature offering without Division authorization
+    tier: 2
+    effect: alert
+    priority: 540
+    condition_dsl: "feature.is_nj_unauthorized_auto_play_feature == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.5(l): 'Game play shall be initiated only after a patron has affirmatively placed a wager and activated play. No auto play feature shall be permitted in game software unless authorized by the Division.' UNIQUE explicit no-auto-play-without-Division-authorization framework in dataset (joins OR no-bot prohibition cluster)."
+    description: "Alert on auto-play feature offering without explicit Division authorization; affirmative wager + activated play required for game initiation."
+    cites: ["NJAC-13:69O-1.5"]
+    reads: ["feature.is_nj_unauthorized_auto_play_feature"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-030
+    name: NJ § 13:69O-1.2(d) — alert on marketing email sent to suspended iGaming account
+    tier: 2
+    effect: alert
+    priority: 520
+    condition_dsl: "feature.is_nj_marketing_email_to_suspended_account == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(d): 'If a patron has suspended his or her account, a casino licensee shall not send gaming-related electronic mail to such patron while the account is suspended.' UNIQUE no-marketing-email-to-suspended-account prohibition in U.S. iGaming dataset."
+    description: "Alert on gaming-related electronic mail sent to patron with suspended account; UNIQUE no-marketing-email-to-suspended-account prohibition in dataset."
+    cites: ["NJAC-13:69O-1.2"]
+    reads: ["feature.is_nj_marketing_email_to_suspended_account"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-031
+    name: NJ § 13:69O-1.2(b)+(l)14i — alert on missing 1-800-Gambler log-on / log-off / patron-protection-page display
+    tier: 2
+    effect: alert
+    priority: 500
+    condition_dsl: "feature.is_nj_missing_gambler_help_message_display == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(b): 'The message If you or someone you know has a gambling problem and wants help, call 1-800-Gambler shall be displayed prominently within the Internet or mobile gaming log on screen and a command to display this message on the log off screen shall be transmitted whenever the system detects a log off.' § 13:69O-1.2(l)14i: 'A prominent message, which states If you or someone you know has a gambling problem and wants help, call 1-800-Gambler.' UNIQUE 1-800-Gambler log-on AND log-off display mandate in dataset."
+    description: "Alert on missing prominent 1-800-Gambler message display at iGaming log-on screen OR log-off screen OR patron protection page; UNIQUE log-on AND log-off + patron-protection-page display mandate framework in dataset."
+    cites: ["NJAC-13:69O-1.2"]
+    reads: ["feature.is_nj_missing_gambler_help_message_display"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-032
+    name: NJ § 13:69O-1.2(c) — alert on missing previous-log-on date+time display (fraud-detection feature)
+    tier: 2
+    effect: alert
+    priority: 480
+    condition_dsl: "feature.is_nj_missing_previous_login_display == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(c): 'When a patron logs on to an Internet or mobile gaming system, the system shall display the date and time of the patron's previous log on.' UNIQUE previous-log-on date+time display mandate in U.S. iGaming dataset; serves as fraud-detection feature for patrons (account-takeover indicator)."
+    description: "Alert on iGaming log-on without prior-log-on date+time display; UNIQUE in dataset; serves as fraud-detection feature allowing patron to identify unauthorized account access."
+    cites: ["NJAC-13:69O-1.2"]
+    reads: ["feature.is_nj_missing_previous_login_display"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-033
+    name: NJ § 13:69O-1.2(h) — alert on missing time-elapsed display (continuous OR ≥ every-half-hour pop-up)
+    tier: 2
+    effect: alert
+    priority: 460
+    condition_dsl: "feature.is_nj_missing_time_elapsed_display == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-1.2(h): 'Software utilized for Internet or mobile gaming shall either: 1. Continuously display the current time in the time zone where the game server is physically located and the time elapsed while in the current patron session; or 2. Cause a pop-up notification, at least every half-hour, to be prominently displayed on the client terminal advising the patron of the current time and the amount of time elapsed since his or her log on.'"
+    description: "Alert on missing time-elapsed display in iGaming session; either continuous current-time + session-elapsed-time display OR pop-up at least every half-hour required."
+    cites: ["NJAC-13:69O-1.2"]
+    reads: ["feature.is_nj_missing_time_elapsed_display"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-034
+    name: NJ MSIGA — alert on Multi-State Internet Gaming Agreement reciprocal-pooling cross-state poker activity
+    tier: 2
+    effect: alert
+    priority: 440
+    condition_dsl: "feature.is_nj_msiga_cross_state_poker_activity == true"
+    threshold_provenance: "N.J.A.C. § 13:69O-2.1: Reciprocal agreements framework. Multi-State Internet Gaming Agreement (MSIGA) — NJ + DE + NV + MI participate in poker liquidity pooling. UNIQUE 4-state MSIGA reciprocal-pooling framework in U.S. iGaming dataset."
+    description: "Alert on MSIGA cross-state poker activity (NJ + DE + NV + MI poker liquidity pooling); UNIQUE 4-state MSIGA reciprocal-pooling framework in U.S. iGaming dataset."
+    cites: ["NJAC-13:69O-2.1"]
+    reads: ["feature.is_nj_msiga_cross_state_poker_activity"]
+    mutates: ["alert.severity"]
+
+  - id: R-NJ-035
+    name: NJ 2025 RGTF Progressive Intervention — alert on level 1/2/3 RG intervention escalation pattern
+    tier: 2
+    effect: alert
+    priority: 420
+    condition_dsl: "feature.is_nj_progressive_rg_intervention_required == true"
+    threshold_provenance: "2025 State of New Jersey Report to the Governor on Responsible Gaming (RGTF Final Report, March 31, 2025): 'Progressive Interventions: Gamblers exhibiting warning signs are now approached using various circumstance-dependent interventions, including progressive responses if the indications of a potential disorder keep recurring after attempts are made to assist. At level one, a patron receives automated outreach regarding responsible gaming resources. If the warning signals continue, the patron is shown a video tutorial explaining responsible gaming and available resources before being allowed to continue gambling. At the third level, the operator's responsible gaming lead or team will directly contact and address the issue with the patron.' DGE Data-Driven Identification framework — 151,000+ patrons contacted in 2024."
+    description: "Alert on progressive RG intervention escalation pattern: Level 1 (automated outreach) → Level 2 (video tutorial pre-continuation) → Level 3 (RG lead/team direct contact); UNIQUE 3-level progressive-intervention framework in dataset; data-driven identification using automated triggers + statistical data."
+    cites: ["NJ-2025-RGTF-Final-Report", "NJ-DGE-2024-Data-Driven-RG-Identification"]
+    reads: ["feature.is_nj_progressive_rg_intervention_required"]
+    mutates: ["alert.severity"]

@@ -1,0 +1,320 @@
+# =====================================================================
+# South Carolina — Virtual Marker rules engine bundle
+# Jurisdiction: US-SC
+# Legal status: prohibitive (constitutional + statutory) with narrow
+#               state-lottery + bingo + raffle carve-outs
+# Generated: 2026-04-28
+# Source-grounded: SC Const. Art. XVII § 7 + SC Code Title 16 Ch. 19
+#                  (Gambling and Lotteries §§ 16-19-10 to 16-19-160)
+#                  + SC Code § 12-21-2710 (slot/video poker prohibition)
+#                  + SC Code Title 27 Ch. 16 § 27-16-110 (Catawba Indian
+#                  Claims Settlement Act gambling restriction)
+#                  + Federal Catawba Indian Tribe of SC Land Claims
+#                  Settlement Act of 1993 (Pub. L. 103-116, 25 USC § 941
+#                  et seq.) — UNIQUE federal IGRA-INAPPLICABILITY framework
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: "2026-12-31"
+  jurisdiction_scope: ["US-SC"]
+
+rules:
+
+  # =========================================================
+  # TIER 1 — HARD PROHIBITION RULES (constitutional + statutory)
+  # =========================================================
+
+  - id: R-SC-001
+    name: SC absolute prohibition — block all commercial gambling drawdowns absent constitutional carve-out
+    tier: 1
+    effect: block_drawdown
+    priority: 1100
+    condition_dsl: "jurisdiction.is_sc_resident == true"
+    threshold_provenance: "SC Const. Art. XVII § 7 — 'Only the State may conduct lotteries' + general gambling prohibition; SC Code §§ 16-19-10 + 16-19-30 + 16-19-40 + 16-19-50 + 16-19-130 + 12-21-2710 — comprehensive criminal prohibition on lotteries / gaming tables / slot machines / video poker / pool selling / bookmaking; 2018 Murphy v. NCAA repeal of PASPA does not authorize SC sports wagering — every 2018-2026 sports-wagering bill has FAILED."
+    description: "Constitutional + statutory prohibition; bookmaking + pool-selling + lotteries + slot machines + video poker forbidden; commercial drawdowns blocked unless within SC Education Lottery / charitable bingo / nonprofit raffle carve-out."
+    cites: ["SC-Const-Art-XVII-Sec-7", "SC-Code-16-19-10", "SC-Code-16-19-30", "SC-Code-16-19-40", "SC-Code-16-19-50", "SC-Code-16-19-130", "SC-Code-12-21-2710"]
+    reads: ["jurisdiction.is_sc_resident"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-002
+    name: SC § 16-19-10 — block lottery setup / promotion drawdowns (misdemeanor; $1K fine + 1 year imprisonment)
+    tier: 1
+    effect: block_drawdown
+    priority: 1095
+    condition_dsl: "feature.is_sc_lottery_setup_or_promotion == true"
+    threshold_provenance: "SC Code § 16-19-10: 'Whoever shall publicly or privately erect, set up or expose to be played or drawn at, or shall cause or procure to be erected, set up or exposed to be played, drawn or thrown at any lottery ... is guilty of a misdemeanor and, upon conviction, must be fined one thousand dollars and imprisoned for one year. One-third of the fine imposed shall be paid to the person, if any, who informed law enforcement officials.' UNIQUE informer-share statutory framework in dataset."
+    description: "Block any drawdown supporting lottery setup, exposing for play/drawing, or scheme/proposal making/writing/printing/publishing in SC; misdemeanor with $1,000 mandatory fine + 1-year imprisonment + UNIQUE 1/3-informer-share."
+    cites: ["SC-Code-16-19-10"]
+    reads: ["feature.is_sc_lottery_setup_or_promotion"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-003
+    name: SC § 16-19-30 — block lottery ticket sale drawdowns ($10K fine ceiling)
+    tier: 1
+    effect: block_drawdown
+    priority: 1094
+    condition_dsl: "feature.is_sc_lottery_ticket_sale == true"
+    threshold_provenance: "SC Code § 16-19-30: 'It shall be unlawful to offer for sale any lottery tickets or to open or keep any office for the sale of lottery tickets, and if any person shall offend against any of the provisions of this section he shall, on conviction thereof, forfeit and pay to the State a sum not exceeding ten thousand dollars.'"
+    description: "Block any drawdown supporting lottery ticket sale or office-keeping for lottery ticket sale in SC outside the SC Education Lottery state-monopoly carve-out; $10,000 fine ceiling per offense."
+    cites: ["SC-Code-16-19-30"]
+    reads: ["feature.is_sc_lottery_ticket_sale"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-004
+    name: SC § 16-19-40 — block unlawful gaming venue drawdowns (cards/dice/A-B-C/E-O/roley-poley/rouge et noir/faro bank)
+    tier: 1
+    effect: block_drawdown
+    priority: 1093
+    condition_dsl: "feature.is_sc_unlawful_gaming_venue_play == true"
+    threshold_provenance: "SC Code § 16-19-40: 'If any person shall play at any tavern, inn, store for the retailing of spirituous liquors or in any house used as a place of gaming, barn, kitchen, stable or other outhouse, street, highway, open wood, race field or open place at (a) any game with cards or dice, (b) any gaming table, commonly called A, B, C, or E, O ... (c) any roley-poley table, (d) rouge et noir, (e) any faro bank ... or (g) any machine or device licensed pursuant to Section 12-21-2720 and used for gambling purposes, except the games of billiards, bowls, backgammon, chess, draughts, or whist when there is no betting ... shall be imprisoned for a period of not over thirty days.' UNIQUE explicit historical-game-name enumeration (A-B-C, E-O, roley-poley, rouge et noir, faro bank) in dataset."
+    description: "Block drawdowns supporting unlawful gaming venue play (tavern/inn/spirituous liquor store/gaming house/barn/street/highway/open wood/race field/open place) with cards/dice/historical-game-table-types/§ 12-21-2720 licensed machines; explicit no-betting carve-out for billiards/bowls/backgammon/chess/draughts/whist."
+    cites: ["SC-Code-16-19-40"]
+    reads: ["feature.is_sc_unlawful_gaming_venue_play"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-005
+    name: SC § 16-19-50 — block keeping unlawful gaming tables drawdowns ($500-$2,000 fine)
+    tier: 1
+    effect: block_drawdown
+    priority: 1092
+    condition_dsl: "feature.is_sc_keeping_unlawful_gaming_table == true"
+    threshold_provenance: "SC Code § 16-19-50: 'Any person who shall set up, keep, or use any (a) gaming table, commonly called A, B, C, or E, O ... (b) roley-poley table, (c) table to play at rouge et noir, (d) faro bank (e) any other gaming table or bank of the like kind or of any other kind for the purpose of gaming, or (f) any machine or device licensed pursuant to Section 12-21-2720 and used for gambling purposes ... shall, on being convicted thereof, upon indictment, forfeit a sum not exceeding two thousand dollars and not less than five hundred dollars.'"
+    description: "Block drawdowns supporting setting up / keeping / using unlawful gaming tables (A-B-C / E-O / roley-poley / rouge et noir / faro bank / § 12-21-2720 machines); $500-$2,000 indictment-forfeiture range; STRICTER penalty than § 16-19-40 player-side play."
+    cites: ["SC-Code-16-19-50"]
+    reads: ["feature.is_sc_keeping_unlawful_gaming_table"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-006
+    name: SC § 16-19-130(1) — block sports wagering / pool selling / bookmaking drawdowns (DIRECTLY captures sports betting)
+    tier: 1
+    effect: block_drawdown
+    priority: 1091
+    condition_dsl: "feature.is_sc_sports_wagering_or_bookmaking == true"
+    threshold_provenance: "SC Code § 16-19-130(1): 'It is unlawful for any person within this State to: (1) bet at any race track, pool selling or bookmaking, with or without writing, at any time or place'. § 16-19-130(3): 'record or register bets or wagers or sell pools or make books upon the result of any trial or contest of skill, speed or power of endurance of man or beast, political nomination, appointment or election, or lot, chance, casualty, unknown or contingent event whatsoever' — DIRECTLY captures contest-of-skill (sports) wagering. § 16-19-150 punishment: $200-$5,000 fine + 30 days to 1 year imprisonment."
+    description: "Block drawdowns supporting bet at race track / pool selling / bookmaking / contest-of-skill or speed wagering / political-event wagering; SC Code § 16-19-130 DIRECTLY captures sports wagering via 'trial or contest of skill, speed or power of endurance' framing."
+    cites: ["SC-Code-16-19-130", "SC-Code-16-19-150"]
+    reads: ["feature.is_sc_sports_wagering_or_bookmaking"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-007
+    name: SC § 16-19-130(2) — block bet-recording premises operation drawdowns (room/shed/booth/building/float/vessel)
+    tier: 1
+    effect: block_drawdown
+    priority: 1090
+    condition_dsl: "feature.is_sc_bet_recording_premises_operation == true"
+    threshold_provenance: "SC Code § 16-19-130(2): 'keep or occupy any room, shed, tenement, booth, building, float or vessel, or any part thereof, or any place with books, papers, apparatus or paraphernalia for the purpose of recording or registering bets or wagers or of selling pools' + premises-owner/lessee/occupant knowingly-permits liability + custodian-or-depository-for-hire liability for staked/wagered/pledged value."
+    description: "Block drawdowns supporting bet-recording premises operation; UNIQUE explicit float/vessel inclusion in premises-recording-prohibition dataset; § 16-19-140 deems all such places common nuisances."
+    cites: ["SC-Code-16-19-130", "SC-Code-16-19-140"]
+    reads: ["feature.is_sc_bet_recording_premises_operation"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-008
+    name: SC § 16-19-130(4) — block money-or-thing-of-value receiving / forwarding for wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 1089
+    condition_dsl: "feature.is_sc_wager_money_receiving_or_forwarding == true"
+    threshold_provenance: "SC Code § 16-19-130(4): 'receive, register, record or forward any money, thing or consideration of value bet or wagered or offered for the purpose of being bet or wagered by or for any other person or sell pools upon any such result.' UNIQUE explicit 'forward' element captures payment-processor + money-mule liability."
+    description: "Block drawdowns supporting receiving / registering / recording / forwarding any money or thing of value bet or wagered or offered for wagering by or for any other person in SC; captures payment-processor + agent + money-mule + crypto-bridge liability."
+    cites: ["SC-Code-16-19-130"]
+    reads: ["feature.is_sc_wager_money_receiving_or_forwarding"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-009
+    name: SC § 12-21-2710 — block slot machine / video poker / vending gambling device drawdowns
+    tier: 1
+    effect: block_drawdown
+    priority: 1088
+    condition_dsl: "feature.is_sc_slot_or_video_poker_or_gambling_device == true"
+    threshold_provenance: "SC Code § 12-21-2710: 'It is unlawful for any person to keep on his premises or operate or permit to be kept on his premises or operated within this State any vending or slot machine, or any video game machine with a free play feature operated by a slot in which is deposited a coin or thing of value, or other device operated by a slot in which is deposited a coin or thing of value for the play of poker, blackjack, keno, lotto, bingo, or craps, or any machine or device licensed pursuant to Section 12-21-2720 and used for gambling or any punch board, pull board, or other device pertaining to games of chance ... Any video game machine and a video poker machine are prohibited.' UNIQUE total-state-prohibition with STATUTORY 'video poker machine prohibited' clause stemming from 1999 voter-referendum + 2000-effective ban."
+    description: "Block drawdowns supporting slot machines / video poker / vending machines with free-play / poker-blackjack-keno-lotto-bingo-craps slot devices / § 12-21-2720 licensed machines / punch boards / pull boards / games-of-chance devices in SC; misdemeanor; $500 fine ceiling + 1-year imprisonment."
+    cites: ["SC-Code-12-21-2710"]
+    reads: ["feature.is_sc_slot_or_video_poker_or_gambling_device"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-010
+    name: SC § 27-16-110(B) — block Catawba electronic gambling device / slot / video poker drawdowns
+    tier: 1
+    effect: block_drawdown
+    priority: 1087
+    condition_dsl: "feature.is_sc_catawba_electronic_gambling_device == true"
+    threshold_provenance: "SC Code § 27-16-110(B): 'Nothing in this chapter may be construed to allow electronic gambling devices or machines of any types, slot machines, video poker or similar electronic play devices, or to change or alter in any manner the prohibitions regarding video poker or similar electronic play devices.' Federal Catawba Indian Tribe of SC Land Claims Settlement Act of 1993 (Pub. L. 103-116, 25 U.S.C. § 941 et seq.) makes IGRA INAPPLICABLE to Catawba within SC."
+    description: "Block drawdowns supporting Catawba electronic gambling devices / slot machines / video poker / similar electronic play devices; UNIQUE federal IGRA-INAPPLICABILITY framework precludes Class II + Class III tribal gaming for Catawba within SC; Catawba bound to SC state law within South Carolina."
+    cites: ["SC-Code-27-16-110", "Federal-25-USC-941-et-seq", "Federal-Pub-L-103-116-1993"]
+    reads: ["feature.is_sc_catawba_electronic_gambling_device"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-011
+    name: SC sports wagering — block all sports-wagering drawdowns (no current statutory authorization 2018-2026)
+    tier: 1
+    effect: block_drawdown
+    priority: 1086
+    condition_dsl: "feature.is_sc_sports_wagering_drawdown == true"
+    threshold_provenance: "Every SC sports-wagering bill 2018-2026 has FAILED: 2025-2026 H 3625 + H 444 + H 4176 + H 3353 PENDING (not enacted); 2023-2024 H 3749 + H 68 + H 3095 FAILED; 2021-2022 H 5277 + H 3395 + S 67 FAILED; 2019-2020 H 3409 + S 57 FAILED. Constitutional amendment requirement (per Art. XVII § 7 narrow lottery-only carve-out) raises legalization bar above mere statutory amendment. Combined with SC Code § 16-19-130(1)+(3) bookmaking + contest-of-skill prohibition + § 16-19-150 $200-$5,000 fine + 30 days-1 year imprisonment penalty, SC sports wagering remains UNLAWFUL."
+    description: "Block all sports-wagering drawdowns in SC; LOW legalization probability (constitutional-amendment requirement + repeated 2018-2026 legislative failures); existing § 16-19-130 prohibition + criminal penalty framework remains in force."
+    cites: ["SC-Code-16-19-130", "SC-Code-16-19-150", "SC-Const-Art-XVII-Sec-7", "SC-Pending-2025-2026-H3625-H3353-H4176", "SC-Failed-2018-2024-Sports-Wagering-Bills"]
+    reads: ["feature.is_sc_sports_wagering_drawdown"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-012
+    name: SC casino gambling — block all casino-style drawdowns (no constitutional or statutory authorization)
+    tier: 1
+    effect: block_drawdown
+    priority: 1085
+    condition_dsl: "feature.is_sc_casino_drawdown == true"
+    threshold_provenance: "SC Const. Art. XVII § 7 narrow state-lottery + bingo + raffle carve-outs DO NOT authorize casino gambling; SC Code §§ 16-19-40 + 16-19-50 + 12-21-2710 prohibit gaming tables + slot machines + video poker; § 27-16-110(B) prohibits Catawba electronic gambling devices within SC; 2025-2026 H 3353 constitutional amendment for casino activities + games of chance is PENDING (not enacted)."
+    description: "Block all casino drawdowns in SC; no constitutional carve-out exists (state lottery + bingo + raffle only); commercial casino + tribal Class III gaming both unavailable; would require constitutional amendment via voter referendum."
+    cites: ["SC-Const-Art-XVII-Sec-7", "SC-Code-16-19-40", "SC-Code-16-19-50", "SC-Code-12-21-2710", "SC-Code-27-16-110"]
+    reads: ["feature.is_sc_casino_drawdown"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-013
+    name: SC pari-mutuel — block all pari-mutuel race wagering drawdowns
+    tier: 1
+    effect: block_drawdown
+    priority: 1084
+    condition_dsl: "feature.is_sc_pari_mutuel_drawdown == true"
+    threshold_provenance: "SC Code § 16-19-130(1) explicitly prohibits 'bet at any race track, pool selling or bookmaking, with or without writing, at any time or place' — DIRECTLY captures pari-mutuel race wagering; SC Const. Art. XVII § 7 narrow lottery + bingo + raffle carve-outs do not authorize pari-mutuel wagering; 2025-2026 S 344 SC Equine Advancement Act PENDING (not enacted); 2023-2024 H 3749 Sports and Equine Wagering FAILED."
+    description: "Block all pari-mutuel race wagering drawdowns in SC; no constitutional or statutory authorization; SC § 16-19-130(1) directly captures race-track betting + pool selling."
+    cites: ["SC-Code-16-19-130", "SC-Const-Art-XVII-Sec-7"]
+    reads: ["feature.is_sc_pari_mutuel_drawdown"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-014
+    name: SC § 16-19-160 — flag $50+ gambling-loss recovery exposure within 3-month statute of limitations
+    tier: 1
+    effect: alert
+    priority: 1080
+    condition_dsl: "feature.is_sc_50_dollar_gambling_loss_exposure == true"
+    threshold_provenance: "SC Code § 16-19-160: 'Any person who, by playing at cards, dice or any other game, or by betting on the sides or hands of such as do play at any of the games described in this article, shall lose to any person so playing or betting at any one time the sum or value of fifty dollars, and shall pay or deliver such sum or value, or any part thereof, to the winner, may, within three months next following such loss, sue for and recover such money, goods, chattels or other valuable thing so lost and paid or delivered or any part thereof from the winner thereof.' UNIQUE $50-loss-trigger + 3-month-loser-recovery + post-3-month-informer-recovery framework in dataset."
+    description: "Alert on $50+ gambling-loss exposure within SC; statutory civil recovery action available to loser within 3 months of loss + UNIQUE post-3-month informer-recovery; civil exposure beyond criminal-statute enforcement; UNIQUE in dataset."
+    cites: ["SC-Code-16-19-160"]
+    reads: ["feature.is_sc_50_dollar_gambling_loss_exposure"]
+    mutates: ["alert.severity"]
+
+  - id: R-SC-015
+    name: SC bingo regulation — flag charitable bingo without 501(c)(3) status / Title 12 Ch 21 Art 24 license
+    tier: 1
+    effect: block_drawdown
+    priority: 1078
+    condition_dsl: "feature.is_sc_unauthorized_bingo == true"
+    threshold_provenance: "SC Const. Art. XVII § 7: 'The game of bingo, when conducted by charitable, religious, or fraternal organizations exempt from federal income taxation or when conducted at recognized annual state and county fairs, is not considered a lottery prohibited by this section.' SC Code Title 12 Ch 21 Art 24: SC Department of Revenue Bingo Tax Section licensing authority + tiered Class AA/B/C/D/E/F/G/L licenses; SC Code § 27-16-110(A): Catawba Tribe deemed nonprofit organization for bingo purposes."
+    description: "Block bingo drawdowns absent IRS-501(c)(3)-or-equivalent organization status + SC DOR Bingo Tax Section license OR recognized annual state/county fair OR Catawba Tribe per § 27-16-110(A)."
+    cites: ["SC-Const-Art-XVII-Sec-7", "SC-Code-12-21-Art-24-Bingo", "SC-Code-27-16-110"]
+    reads: ["feature.is_sc_unauthorized_bingo"]
+    mutates: ["drawdown.status"]
+
+  - id: R-SC-016
+    name: SC raffle regulation — flag charitable raffle without nonprofit status / Title 33 Ch 57 license
+    tier: 1
+    effect: block_drawdown
+    priority: 1077
+    condition_dsl: "feature.is_sc_unauthorized_raffle == true"
+    threshold_provenance: "SC Const. Art. XVII § 7: 'A raffle, if provided for by general law and conducted by a nonprofit organization for charitable, religious, fraternal, educational, or other eleemosynary purposes is not a lottery prohibited by this section.' SC Code Title 33 Ch 57 (Nonprofit Raffles For Charitable Purposes): § 33-57-100 'Lotteries or raffles unlawful unless authorized'; SC Secretary of State licensing authority + tiered annual prize value caps."
+    description: "Block raffle drawdowns absent nonprofit organization status + SC Secretary of State license per Title 33 Ch 57; § 33-57-100 explicit unlawful-unless-authorized framework."
+    cites: ["SC-Const-Art-XVII-Sec-7", "SC-Code-33-57-100"]
+    reads: ["feature.is_sc_unauthorized_raffle"]
+    mutates: ["drawdown.status"]
+
+  # =========================================================
+  # TIER 2 — ENFORCEMENT / DETECTION ALERTS
+  # =========================================================
+
+  - id: R-SC-017
+    name: SC § 16-19-130 — alert on contest-of-skill / political-nomination wagering pattern
+    tier: 2
+    effect: alert
+    priority: 750
+    condition_dsl: "feature.is_sc_contest_of_skill_or_political_wager == true"
+    threshold_provenance: "SC Code § 16-19-130(3) explicit enumeration: 'result of any trial or contest of skill, speed or power of endurance of man or beast, political nomination, appointment or election, or lot, chance, casualty, unknown or contingent event whatsoever.' UNIQUE explicit political-event wagering prohibition + UNIQUE 'man or beast' speed/endurance contest framing in dataset."
+    description: "Alert on contest-of-skill / contest-of-speed / contest-of-endurance / political-nomination / political-appointment / political-election / lot / chance / casualty / unknown / contingent-event wagering pattern in SC; broadest-net unlawful-event-wagering catchment in U.S. dataset."
+    cites: ["SC-Code-16-19-130"]
+    reads: ["feature.is_sc_contest_of_skill_or_political_wager"]
+    mutates: ["alert.severity"]
+
+  - id: R-SC-018
+    name: SC § 16-19-140 — alert on common-nuisance premises designation
+    tier: 2
+    effect: alert
+    priority: 720
+    condition_dsl: "feature.is_sc_common_nuisance_premises == true"
+    threshold_provenance: "SC Code § 16-19-140: 'All places where any of the acts forbidden by § 16-19-130 are done, permitted, suffered or carried on are common nuisances and shall be proceeded against, abated and removed as such by any court of competent jurisdiction.' UNIQUE explicit common-nuisance designation framework with abate-and-remove court authority in dataset."
+    description: "Alert on premises identified as common nuisance under § 16-19-140; abate-and-remove court authority + property forfeiture exposure beyond criminal penalty."
+    cites: ["SC-Code-16-19-140"]
+    reads: ["feature.is_sc_common_nuisance_premises"]
+    mutates: ["alert.severity"]
+
+  - id: R-SC-019
+    name: SC § 16-19-150 — alert on $200-$5,000 fine + 30 days-1 year imprisonment exposure
+    tier: 2
+    effect: alert
+    priority: 700
+    condition_dsl: "feature.is_sc_section_130_violation_pattern == true"
+    threshold_provenance: "SC Code § 16-19-150: 'Any person violating any of the provisions of § 16-19-130 shall, upon conviction thereof, be punished by a fine of not less than two hundred dollars or more than five thousand dollars or by imprisonment of not less than thirty days nor more than one year, or by both such fine and imprisonment, in the discretion of the court.' MEDIUM-strength criminal exposure (misdemeanor; below felony threshold)."
+    description: "Alert on § 16-19-130 violation pattern; $200-$5,000 fine range + 30 days to 1 year imprisonment exposure; below-felony criminal-penalty exposure."
+    cites: ["SC-Code-16-19-150"]
+    reads: ["feature.is_sc_section_130_violation_pattern"]
+    mutates: ["alert.severity"]
+
+  - id: R-SC-020
+    name: SC video poker prohibition — alert on video-poker-equivalent online product offering
+    tier: 2
+    effect: alert
+    priority: 680
+    condition_dsl: "feature.is_sc_video_poker_equivalent_offering == true"
+    threshold_provenance: "SC Code § 12-21-2710 closing clause: 'Any video game machine and a video poker machine are prohibited.' SC Supreme Court Joytime Distribs. & Amusement Co. v. SC, 338 S.C. 634, 528 S.E.2d 647 (1999) + Mims Amusement Co. v. SC Law Enforcement Div., 366 S.C. 141, 621 S.E.2d 344 (2005) upheld total state video poker ban effective July 1, 2000. UNIQUE in dataset for ABRUPT-AND-COMPLETE-VIDEO-POKER-PROHIBITION precedent (35,000+ machines + $610M industry shut down overnight via 1999 voter referendum)."
+    description: "Alert on video-poker-equivalent online product offering targeting SC residents; UNIQUE total-state-prohibition framework with judicial-precedent-driven enforcement; SC SLED gambling-investigation authority."
+    cites: ["SC-Code-12-21-2710", "SC-Joytime-1999", "SC-Mims-2005"]
+    reads: ["feature.is_sc_video_poker_equivalent_offering"]
+    mutates: ["alert.severity"]
+
+  - id: R-SC-021
+    name: SC Catawba — alert on Catawba Indian Tribe gambling activity within SC outside bingo carve-out
+    tier: 2
+    effect: alert
+    priority: 670
+    condition_dsl: "feature.is_sc_catawba_non_bingo_gambling == true"
+    threshold_provenance: "SC Code § 27-16-110(C): 'Except as specifically provided in the federal implementing legislation and this chapter, all laws, ordinances, and regulations of the State and its political subdivisions govern the conduct of gambling or wager by the Tribe on and off the Reservation.' Federal Pub. L. 103-116 (25 U.S.C. § 941 et seq.) makes IGRA INAPPLICABLE to Catawba within SC. § 27-16-110(A) authorizes ONLY bingo on and off Reservation. § 27-16-110(B) explicitly prohibits electronic gambling devices / slot machines / video poker."
+    description: "Alert on Catawba Indian Tribe gambling activity within SC outside the § 27-16-110(A) bingo carve-out; UNIQUE federal-IGRA-inapplicability statutory framework in U.S. dataset; Catawba activity within SC bound to SC state law."
+    cites: ["SC-Code-27-16-110", "Federal-25-USC-941-et-seq"]
+    reads: ["feature.is_sc_catawba_non_bingo_gambling"]
+    mutates: ["alert.severity"]
+
+  - id: R-SC-022
+    name: SC Two Kings Casino — alert on cross-border NC casino activity by Catawba (NC IGRA Class III, not SC)
+    tier: 2
+    effect: alert
+    priority: 660
+    condition_dsl: "feature.is_sc_resident_at_nc_two_kings_casino == true"
+    threshold_provenance: "Catawba Two Kings Casino operates in Kings Mountain, North Carolina (16-acre parcel placed into federal trust by U.S. Department of the Interior in 2020) under NC IGRA Class III compact framework, NOT under SC law. SC residents physically present at Two Kings Casino are subject to NC tribal-state Class III gaming framework (1,000 slot machines + electronic table games + retail sportsbook + restaurant). Cross-border cross-jurisdictional product distribution requires NC-IGRA-Class-III geofence enforcement."
+    description: "Alert on SC-resident wagering activity at Catawba Two Kings Casino (Kings Mountain, NC); cross-border product distribution under NC IGRA Class III framework, not SC law; geofence + jurisdiction-mapping verification required."
+    cites: ["Catawba-Two-Kings-Casino-2020-DOI-Trust", "Federal-25-USC-941-et-seq"]
+    reads: ["feature.is_sc_resident_at_nc_two_kings_casino"]
+    mutates: ["alert.severity"]
+
+  - id: R-SC-023
+    name: SC § 16-19-60 — alert on private-dwelling social-game pattern (verify rake-free + invited-guest-only)
+    tier: 2
+    effect: alert
+    priority: 640
+    condition_dsl: "feature.is_sc_private_dwelling_social_game == true"
+    threshold_provenance: "SC Code § 16-19-60: 'It shall not be unlawful to play the games of tiles, cards, dice, or dominoes for any pleasurable diversion within a private dwelling or residence between persons who are members of the same household or invited social guests of the host or hostess of the residence; provided, that the games are played without rake or other charge for the play and provided further that no person involved in the playing of any of the above games shall be unlawfully present in the residence.' UNIQUE 4-element social-game safe harbor: (1) tiles/cards/dice/dominoes only + (2) private dwelling/residence + (3) household members or invited social guests + (4) no rake or other charge for play + (5) no unlawfully-present participant."
+    description: "Alert on private-dwelling social-game pattern; verify safe harbor elements: tiles/cards/dice/dominoes + private dwelling + household-or-invited-guest + no-rake + no-unlawful-presence; UNIQUE 5-element narrow social-game defense in dataset."
+    cites: ["SC-Code-16-19-60"]
+    reads: ["feature.is_sc_private_dwelling_social_game"]
+    mutates: ["alert.severity"]
+
+  - id: R-SC-024
+    name: SC § 16-19-10 informer-share — alert on potential 1/3-share informer-incentivized prosecution
+    tier: 2
+    effect: alert
+    priority: 620
+    condition_dsl: "feature.is_sc_section_10_informer_incentivized == true"
+    threshold_provenance: "SC Code § 16-19-10 second sentence: 'One-third of the fine imposed shall be paid to the person, if any, who informed law enforcement officials or other appropriate authorities about the violation which led to the conviction.' UNIQUE statutory informer-share framework in dataset; § 16-19-160 second sentence: 'it shall be lawful to and for any person to sue for and recover the same, with costs of suit, against such winner aforesaid' UNIQUE informer-recovery action."
+    description: "Alert on informer-incentivized prosecution exposure under § 16-19-10 (1/3-share of $1,000 fine = $333.33 informer reward) + § 16-19-160 (post-3-month informer-recovery action); UNIQUE statutory informer-share + informer-recovery framework in U.S. dataset."
+    cites: ["SC-Code-16-19-10", "SC-Code-16-19-160"]
+    reads: ["feature.is_sc_section_10_informer_incentivized"]
+    mutates: ["alert.severity"]

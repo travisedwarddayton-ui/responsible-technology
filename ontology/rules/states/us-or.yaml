@@ -1,0 +1,1002 @@
+# =====================================================================
+# Oregon — Rules engine YAML
+# Jurisdiction: US-OR  (Lottery-monopoly model; mobile-only sports
+#                       wagering authorized by Oregon State Lottery
+#                       Commission; live since October 2019;
+#                       DraftKings-as-Official-Provider since
+#                       January 2022 (replaced SBTech as platform
+#                       provider); ZERO retail sportsbook locations;
+#                       ALL sports wagering digital via DraftKings
+#                       mobile app or oregonlottery.org Sportsbook
+#                       site.)
+# Primary sources:
+#   - OAR Chapter 177 Division 93 (DraftKings Sportsbook;
+#     §§ 177-093-0000 through 177-093-0055; temporarily adopted
+#     Dec 17, 2021; formally adopted June 3, 2022; effective
+#     June 15, 2022)
+#   - OAR Chapter 177 Division 46 (Digital Lottery Player Account
+#     framework; §§ 177-046-0015 Definitions, 177-046-0022 Player
+#     Account, 177-046-0027 Funds Flow, 177-046-0110 Payment of
+#     Prizes, 177-046-0155 Responsible Gaming)
+#   - ORS Chapter 461 (Oregon State Lottery statutes;
+#     specifically ORS 461.820 Promotion of responsible gambling)
+#   - Or. Const. Art. XV § 4 (creates State Lottery + Lottery
+#     Commission with full operational authority)
+#   - Federal IGRA (25 U.S.C. § 2703(4)) — incorporated by OAR
+#     177-093-0020(4)(b) tribal-lands geolocation prohibition
+# Authority: Oregon State Lottery Commission per Or. Const. Art.
+#   XV § 4 + ORS Ch. 461.  Director of the Oregon State Lottery
+#   exercises sole-discretion dispute-resolution authority per
+#   OAR 177-093-0020(8).  DraftKings (Crown OR Gaming LLC) is the
+#   contracted Official Provider per OAR 177-093-0005.
+# Live operations: Oregon Lottery Sportsbook live since Oct 16,
+#   2019 (originally on SBTech platform); replatformed to
+#   DraftKings on January 18, 2022.  Oregon's bookmaking statute
+#   was originally pre-PASPA (1989-era) so no court ruling
+#   required.  ZERO retail sportsbook locations.
+# Raw text reproduced under: ontology/regulations/us-or/raw/
+# Notes:
+#   - OR LOTTERY-MONOPOLY MODEL — joins DE/NH/NY/MT lottery-
+#     monopoly cluster as 5th state.  Single contracted Official
+#     Provider (DraftKings as Crown OR Gaming LLC).
+#   - OR MIN AGE 21 (OAR 177-093-0015(1) + OAR 177-046-0022) —
+#     joins commercial-casino standard (vs sub-21 NH/KY/WY/MT/
+#     MN/ND/WA cluster).
+#   - OR MOBILE-ONLY SPORTS WAGERING — NO retail sportsbook
+#     locations; ZERO physical sportsbooks.  All wagering digital
+#     via DraftKings mobile app OR oregonlottery.org Sportsbook
+#     site.  3rd MOBILE-ONLY state (joins VT mobile-only-3-
+#     contracted-operators framework + WY mobile-only).
+#   - OR UNIQUE TRIBAL-LANDS GEOFENCE EXCLUSION (OAR 177-093-
+#     0020(4) + (4)(b)) — Lottery uses official, publicly-
+#     available data sources to geolocate tribal lands and
+#     prohibit mobile gaming therein.  "Tribal lands" = federal
+#     Indian reservations + lands held in trust by federal
+#     government for benefit of federally-recognized tribes +
+#     lands held in fee by federally-recognized tribes.  UNIQUE
+#     statewide explicit tribal-lands geofence prohibition (vs
+#     NC/WY tribal-lands carve-out cluster which CARVE OUT for
+#     allowance, not against).
+#   - OR UNIQUE BOTH-SIDES IMMEDIATE-FAMILY PROHIBITION (OAR
+#     177-093-0015(3)) — Lottery commissioners + ALL Lottery
+#     staff (Director, Assistant Directors) AND DraftKings
+#     employees, PLUS immediate family members (spouse, child,
+#     sibling, or parent) of all the above.  UNIQUE both-sides
+#     immediate-family taxonomy with explicit relationship
+#     enumeration in dataset.
+#   - OR NO LOTTERY CREDIT (OAR 177-046-0027) — "under no
+#     circumstances will the Lottery extend credit to a player."
+#     Joins 14-state explicit-credit-prohibition cluster (PA/DE/
+#     TN/VA/MA/ME/NC/VT/AR/MT/SD/ND/WI/MN) as 15th state +
+#     mirrors NE Title 296 §7.006.01.
+#   - OR 30-DAY IDENTITY VERIFICATION DEADLINE (OAR 177-046-0022)
+#     — Lottery must verify identity within 30 days of initial
+#     registration.  Joins NJ/MA/CO 30-day cluster.
+#   - OR 12-MONTH INACTIVITY-BASED ACCOUNT CLOSURE (OAR 177-046-
+#     0022) — Lottery may close accounts after 12 months of
+#     inactivity.  Joins 12-month dormancy cluster (vs MT 18-
+#     month auto-close + KY 24-month).
+#   - OR UNIQUE SOLO-NAME ACCOUNT REQUIREMENT (OAR 177-046-0022)
+#     — accounts created "only in the individual's own legal
+#     name, for their sole benefit."  UNIQUE explicit sole-
+#     benefit framing.
+#   - OR UNIQUE MANDATORY PERSONAL DEPOSIT LIMIT AT ACCOUNT
+#     CREATION (OAR 177-046-0155(2)) — "When a person creates a
+#     player account, they must establish a personal deposit
+#     limit."  UNIQUE statutory mandate to require deposit limit
+#     at account creation in dataset.
+#   - OR UNIQUE NEITHER-PLAYER-NOR-LOTTERY-CAN-OVERRIDE SE/LIMIT
+#     FRAMEWORK (OAR 177-046-0155(2)) — "When such limits are
+#     effective, neither the player nor the Lottery can override
+#     them."  UNIQUE explicit neither-side override prohibition.
+#   - OR UNIQUE DECIMAL-ODDS-AS-CANONICAL-FORMAT REQUIREMENT
+#     (OAR 177-093-0040(2)(a)) — "The Lottery calculates the
+#     payout using decimal odds even if the player has selected
+#     to display odds in an alternative format."  UNIQUE explicit
+#     decimal-odds canonical-format requirement.
+#   - OR PRE-CONFIRMATION PAYOUT DISPLAY MANDATE (OAR 177-093-
+#     0040(2) + OAR 177-093-0020(2)) — Lottery must digitally
+#     display possible payout amount on bet slip BEFORE bet is
+#     confirmed.  Joins typical pattern.
+#   - OR NO PLAYER-INITIATED CANCEL OF CONFIRMED BET (OAR 177-
+#     093-0020(7)) — once confirmed, cannot be cancelled or
+#     changed by the player; player bears sole responsibility.
+#   - OR UNIQUE ACCEPTED-AFTER-START OR OUTCOME-KNOWN REFUND
+#     TRIGGER (OAR 177-093-0045) — "Bet accepted after advertised
+#     start time or outcome became known" triggers Lottery
+#     refund.
+#   - OR UNIQUE EVENT-INTEGRITY-IN-QUESTION VOID FRAMEWORK (OAR
+#     177-093-0045) — Lottery may void if "underlying integrity
+#     of the sporting event is in question" including fixed
+#     events or unfair advantages, or suspected cheating,
+#     performance-enhancing drugs.
+#   - OR UNIQUE OFFICIAL-RESULTS-FINAL-NO-CHANGES FRAMEWORK
+#     (OAR 177-093-0045) — once Lottery accepts governing-body
+#     results as official, no subsequent changes recognized.
+#     UNIQUE Lottery-acceptance-finality framework.
+#   - OR UNIQUE CASH-OUT/BET-BACK FEATURE EXPLICITLY AT LOTTERY
+#     SOLE DISCRETION (OAR 177-093-0040(2)(c)) — early-settlement-
+#     of-confirmed-bet for portion of original payout.  UNIQUE
+#     compact-level Cash-Out/Bet-Back framework.
+#   - OR PRIZE FORFEITURE ON VOID/REFUND/RESETTLE (OAR 177-093-
+#     0040(4) + OAR 177-093-0045).
+#   - OR LOTTERY SOLE-DISCRETION REFUSE-BET (OAR 177-093-0020(6))
+#     — "may refuse a bet at any time for any reason."  UNIQUE
+#     unconditional refuse-bet authority.
+#   - OR UNIQUE EXPLICIT BOT/AUTOMATED-MANIPULATION PROHIBITION
+#     (OAR 177-093-0050(5)) — UNIQUE explicit software/bot/
+#     automatic-manipulation prohibition in dataset.
+#   - OR UNIQUE EXPLICIT UNFAIR-EXTERNAL-FACTOR PROHIBITION (OAR
+#     177-093-0050(4)) — UNIQUE unfair-external-factor/influence
+#     prohibition.
+#   - OR UNIQUE DIRECTOR-OR-DESIGNEE SOLE-DISCRETION DISPUTE
+#     RESOLUTION (OAR 177-093-0020(8)) — UNIQUE sole-discretion-
+#     of-Director dispute-resolution authority.  All disputes
+#     regarding eligibility/bet amounts/timing/odds/validity/
+#     winning status/prize amounts.
+#   - OR UNIQUE OPERATOR-ERROR-PRIZES-RECOVERABLE (OAR 177-093-
+#     0045) — operator-paid-in-error prizes recoverable by
+#     Lottery.
+#   - OR 1-YEAR PRIZE CLAIM DEADLINE (OAR 177-046-0110) — "within
+#     one-year after the drawing results become official (for
+#     draw games) or one year after the end of the lottery game"
+#     — joins WY 1-year cluster.
+#   - OR UNIQUE $50,000 NEXT-LOTTERY-BUSINESS-DAY HOLD (OAR
+#     177-046-0110) — UNIQUE $50K next-business-day-after-issuance
+#     hold for draw game tickets.
+#   - OR $600 W-2G TAX REPORTING THRESHOLD (OAR 177-046-0110) —
+#     federal IRS Form W-2G alignment; SSN/ITIN required.
+#   - OR UNIQUE $50 PER PERSON DAILY CASH PAYMENT LIMIT AT
+#     HEADQUARTERS (OAR 177-046-0110) — UNIQUE explicit cash-
+#     payment cap.
+#   - OR UNIQUE $20K SECURE-PAYMENT-METHOD-DETERMINATION
+#     THRESHOLD (OAR 177-046-0110) — Lottery determines most
+#     secure payment method for prizes over $20,000.
+#   - OR DIGITAL GAMES PAID TO PLAYER ACCOUNT ONLY (OAR 177-046-
+#     0110) — UNIQUE digital-games-account-only payment.
+#   - OR UNIQUE POWER-OF-ATTORNEY NO-CASH + IN-PERSON-AT-
+#     HEADQUARTERS (OAR 177-046-0110) — UNIQUE POA-no-cash + in-
+#     person-claim mandate.
+#   - OR GOVERNING-BODY-RECOGNIZED EVENT REQUIREMENT (OAR 177-
+#     093-0020(6)) — bets only on sporting events associated with
+#     a recognized governing body.
+#   - OR UNIQUE DUPLICATIVE/IDENTICAL BET DEFINITION (OAR 177-
+#     093-0005(8)) — UNIQUE explicit definition: same outcome +
+#     event + odds as previously placed wagers.
+#   - OR UNIQUE BONUS DIGITAL-CREDITS-ONLY-NO-CASH-VALUE
+#     FRAMEWORK (OAR 177-093-0020(5)) — UNIQUE explicit no-cash-
+#     value bonus framework with deadlines + full-amount-or-
+#     forfeit rules.
+#   - OR UNIQUE ESCHEAT/ABANDONED-PROPERTY APPLICABILITY (OAR
+#     177-046-0027) — UNIQUE explicit escheat reference for
+#     dormant funding accounts.
+#   - OR UNIQUE STATUTORY 9-COMPONENT RG PROMOTION DUTY FRAMEWORK
+#     (ORS 461.820(2)(a)-(i)) — annual evaluation + dynamic
+#     approach + independent research funding + stakeholder
+#     engagement + retailer education + employee training +
+#     evidence-based player features + RG messaging integration
+#     + non-targeting-vulnerable-groups + accurate-odds-reporting.
+#   - OR UNIQUE STATUTORY VULNERABLE-GROUP NON-TARGETING (ORS
+#     461.820(2)(i)) — UNIQUE statutory non-targeting-of-
+#     vulnerable-groups marketing mandate.
+#   - OR UNIQUE STATUTORY ACCURATE-WINNING-ODDS-REPORTING (ORS
+#     461.820(2)(i)) — UNIQUE statutory accurate-odds-reporting
+#     requirement.
+#   - OR LOTTERY-SUSPEND-OR-CLOSE-WITHOUT-NOTICE FRAMEWORK (OAR
+#     177-046-0022) — accounts suspended/closed at any time
+#     without prior notice for inability-to-verify, rule
+#     violations, security, multiple accounts, or 12-month
+#     inactivity.
+#   - OR NO STATUTORY MIN RESERVE FORMULA (Lottery-monopoly
+#     framework — Lottery treasury responsible for prize payouts).
+#   - OR NO PROHIBITED-PARTICIPANT TAXONOMY beyond Lottery
+#     commissioners/staff/DraftKings employees + immediate
+#     families (OAR 177-093-0015(3)).
+#   - OR NO COLLEGIATE BAN in OAR 177-093 (silent — but NCAA in-
+#     state collegiate-prop ban implemented operationally by
+#     Lottery, not in compact rule).
+#   - OR NO INJURY-PROPOSITION BAN in OAR 177-093 (silent).
+#   - OR NO IN-STATE TEAM RESTRICTION in OAR 177-093 (silent).
+#   - OR NO STATUTORY MAX BET in OAR 177-093 (silent — Lottery
+#     refuse-bet-at-any-time-for-any-reason authority covers).
+#   - OR NO ANONYMOUS WAGER FLOOR in OAR 177-093 (silent — all
+#     wagering requires Player Account per §7.1.1.a).
+#   - OR NO SE-DURATION ENUMERATION in OAR 177-046-0155 (silent
+#     — temporary OR permanent SE per OAR 177-046-0155(2)).
+#   - OR NO EXPLICIT 2FA MANDATE in OAR 177-046-0022 (silent —
+#     standard photo-ID + KYC framework).
+#   - OR NO ADVERTISING CHAPTER beyond ORS 461.820(2)(h)+(i)
+#     statutory RG-messaging-integration + non-targeting-
+#     vulnerable-groups duty.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-OR]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-OR-001
+    name: or_minimum_age_21_for_sports_betting
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      OAR 177-093-0015(1): "An individual must be 21 years of
+      age or older."  Reinforced by OAR 177-046-0022: players
+      must be "at least 21 years of age."
+    cites: ["OR-OAR-177-093-0015(1)", "OR-OAR-177-046-0022"]
+    threshold_provenance: "OAR 177-093-0015(1) + OAR 177-046-0022 — minimum age 21 for sports betting"
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: []
+
+  - id: R-OR-002
+    name: or_player_account_solo_name_sole_benefit_only
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      OAR 177-046-0022: accounts created "only in the
+      individual's own legal name, for their sole benefit."
+      UNIQUE explicit sole-benefit framing.
+    cites: ["OR-OAR-177-046-0022"]
+    threshold_provenance: "OAR 177-046-0022 — UNIQUE solo-legal-name + sole-benefit account requirement"
+    condition_dsl: |
+      person.player_account_in_legal_name_for_sole_benefit == false
+    reads: [person.player_account_in_legal_name_for_sole_benefit]
+    mutates: []
+
+  - id: R-OR-003
+    name: or_lottery_commissioner_or_staff_or_immediate_family_prohibited
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      OAR 177-093-0015(3): excludes Lottery commissioners + all
+      Lottery staff (Director, Assistant Directors) + their
+      immediate family members (spouse, child, sibling, or
+      parent).  UNIQUE both-sides immediate-family taxonomy.
+    cites: ["OR-OAR-177-093-0015(3)"]
+    threshold_provenance: "OAR 177-093-0015(3) — Lottery commissioners + staff + immediate family (spouse/child/sibling/parent) prohibited"
+    condition_dsl: |
+      person.is_lottery_commissioner_staff_or_immediate_family == true
+    reads: [person.is_lottery_commissioner_staff_or_immediate_family]
+    mutates: []
+
+  - id: R-OR-004
+    name: or_draftkings_employee_or_immediate_family_prohibited
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      OAR 177-093-0015(3): excludes DraftKings employees and
+      their immediate family members (spouse, child, sibling, or
+      parent).  UNIQUE explicit Official-Provider-and-immediate-
+      family taxonomy.
+    cites: ["OR-OAR-177-093-0015(3)"]
+    threshold_provenance: "OAR 177-093-0015(3) — DraftKings employees + immediate family (spouse/child/sibling/parent) prohibited"
+    condition_dsl: |
+      person.is_draftkings_employee_or_immediate_family == true
+    reads: [person.is_draftkings_employee_or_immediate_family]
+    mutates: []
+
+  - id: R-OR-005
+    name: or_no_lottery_credit_extension
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      OAR 177-046-0027: "A player may only purchase tickets or
+      shares up to the player balance; under no circumstances
+      will the Lottery extend credit to a player."  15th state
+      in explicit-credit-prohibition cluster (joins PA/DE/TN/VA/
+      MA/ME/NC/VT/AR/MT/SD/ND/WI/MN/NE).
+    cites: ["OR-OAR-177-046-0027"]
+    threshold_provenance: "OAR 177-046-0027 — explicit Lottery no-credit-extension prohibition"
+    condition_dsl: |
+      drawdown.funding_source == 'lottery_credit'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-OR-006
+    name: or_player_balance_only_no_overdraft
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      OAR 177-046-0027: "A player may only purchase tickets or
+      shares up to the player balance."  Combined with
+      no-credit-extension framework — share/ticket purchase
+      capped at current player balance.
+    cites: ["OR-OAR-177-046-0027"]
+    threshold_provenance: "OAR 177-046-0027 — share purchase capped at player balance"
+    condition_dsl: |
+      feature.share_purchase_amount_dollars > feature.player_balance_dollars
+    reads: [feature.share_purchase_amount_dollars, feature.player_balance_dollars]
+    mutates: []
+
+  - id: R-OR-007
+    name: or_geofence_within_oregon_only
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      OAR 177-093-0020(4): "A bet may only be placed when the
+      player is physically located within the geographic boundary
+      of the state of Oregon and not on tribal lands."
+    cites: ["OR-OAR-177-093-0020(4)"]
+    threshold_provenance: "OAR 177-093-0020(4) — geofence within Oregon state boundary"
+    condition_dsl: |
+      feature.player_within_oregon_geofence == false
+    reads: [feature.player_within_oregon_geofence]
+    mutates: []
+
+  - id: R-OR-008
+    name: or_no_wager_on_tribal_lands
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      OAR 177-093-0020(4): "A bet may only be placed when the
+      player is physically located within the geographic boundary
+      of the state of Oregon and not on tribal lands."  Per
+      §0020(4)(b), Lottery uses official, publicly-available
+      data sources to geolocate tribal lands and prohibit mobile
+      gaming therein.  "Tribal lands" = federal Indian
+      reservations + lands held in trust by federal government
+      for benefit of federally-recognized tribes + lands held in
+      fee by federally-recognized tribes.  UNIQUE statewide
+      explicit tribal-lands geofence prohibition in dataset.
+    cites: ["OR-OAR-177-093-0020(4)", "OR-OAR-177-093-0020(4)(b)"]
+    threshold_provenance: "OAR 177-093-0020(4) + (4)(b) — UNIQUE explicit tribal-lands geofence prohibition (federal Indian reservations + trust lands + fee-held lands of federally-recognized tribes)"
+    condition_dsl: |
+      feature.player_on_tribal_lands == true
+    reads: [feature.player_on_tribal_lands]
+    mutates: []
+
+  - id: R-OR-009
+    name: or_geolocation_consent_required_for_player_account
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      OAR 177-093-0020(4)(a): "The Lottery must be able to verify
+      the physical location of the player when the bet is placed.
+      Players must consent to the Lottery's use of geolocation
+      technologies as described in OAR 177-046-0022."
+    cites: ["OR-OAR-177-093-0020(4)(a)", "OR-OAR-177-046-0022"]
+    threshold_provenance: "OAR 177-093-0020(4)(a) + OAR 177-046-0022 — geolocation consent required for player account"
+    condition_dsl: |
+      person.geolocation_consent_provided == false
+    reads: [person.geolocation_consent_provided]
+    mutates: []
+
+  - id: R-OR-010
+    name: or_digital_only_bet_acceptance
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      OAR 177-093-0020(3): "The Lottery only accepts bets placed
+      digitally."  Combined with §0020(1) requiring digital
+      deposit into player account first.
+    cites: ["OR-OAR-177-093-0020(3)", "OR-OAR-177-093-0020(1)"]
+    threshold_provenance: "OAR 177-093-0020(3) — Lottery only accepts bets placed digitally (no retail)"
+    condition_dsl: |
+      feature.bet_placed_via_digital_player_account == false
+    reads: [feature.bet_placed_via_digital_player_account]
+    mutates: []
+
+  - id: R-OR-011
+    name: or_bet_must_be_on_governing_body_recognized_event
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      OAR 177-093-0020(6): "Bets may only be placed on sporting
+      events associated with a recognized governing body."
+      Combined with Lottery sole discretion to determine
+      available bets.
+    cites: ["OR-OAR-177-093-0020(6)"]
+    threshold_provenance: "OAR 177-093-0020(6) — bets only on governing-body-recognized sporting events"
+    condition_dsl: |
+      feature.event_associated_with_recognized_governing_body == false
+    reads: [feature.event_associated_with_recognized_governing_body]
+    mutates: []
+
+  - id: R-OR-012
+    name: or_no_bot_or_automated_manipulation_software
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      OAR 177-093-0050(5): UNIQUE explicit prohibition on "Using
+      software, bots, or other automatic software to manipulate
+      game results or the mobile app or site."  UNIQUE explicit
+      bot-manipulation prohibition in dataset.
+    cites: ["OR-OAR-177-093-0050(5)"]
+    threshold_provenance: "OAR 177-093-0050(5) — UNIQUE explicit bot/automated-manipulation prohibition"
+    condition_dsl: |
+      feature.bot_or_automated_software_manipulation_detected == true
+    reads: [feature.bot_or_automated_software_manipulation_detected]
+    mutates: []
+
+  - id: R-OR-013
+    name: or_no_unfair_external_factor_or_influence
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      OAR 177-093-0050(4): UNIQUE explicit prohibition on "Using
+      unfair external factors or influences on the game outcome."
+      UNIQUE unfair-external-factor prohibition in dataset.
+    cites: ["OR-OAR-177-093-0050(4)"]
+    threshold_provenance: "OAR 177-093-0050(4) — UNIQUE explicit unfair-external-factor/influence prohibition"
+    condition_dsl: |
+      feature.unfair_external_factor_or_influence_used == true
+    reads: [feature.unfair_external_factor_or_influence_used]
+    mutates: []
+
+  - id: R-OR-014
+    name: or_self_imposed_limit_or_se_in_effect_neither_override
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      OAR 177-046-0155(2) second sentence: "When such limits are
+      effective, neither the player nor the Lottery can override
+      them."  UNIQUE explicit neither-side override prohibition
+      in dataset.  Applies to self-imposed limits and temporary
+      or permanent self-exclusion.
+    cites: ["OR-OAR-177-046-0155(2)"]
+    threshold_provenance: "OAR 177-046-0155(2) — UNIQUE neither-player-nor-Lottery-override of self-imposed limits or self-exclusion"
+    condition_dsl: |
+      person.self_imposed_limit_or_se_active == true
+    reads: [person.self_imposed_limit_or_se_active]
+    mutates: []
+
+  - id: R-OR-015
+    name: or_no_player_initiated_cancel_of_confirmed_bet
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      OAR 177-093-0020(7): "A bet is not valid until confirmed.
+      Once confirmed, a bet cannot be cancelled or changed by the
+      player. Players bear sole responsibility for verifying bet
+      accuracy before confirmation. The Lottery assumes no
+      responsibility for bets placed in error."
+    cites: ["OR-OAR-177-093-0020(7)"]
+    threshold_provenance: "OAR 177-093-0020(7) — no player-initiated cancel or change of confirmed bet"
+    condition_dsl: |
+      feature.player_attempted_cancel_or_change_of_confirmed_bet == true
+    reads: [feature.player_attempted_cancel_or_change_of_confirmed_bet]
+    mutates: []
+
+  - id: R-OR-016
+    name: or_player_account_required_for_all_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      OAR 177-093-0020(1): "To purchase a share, an eligible
+      player must first deposit money into a valid player
+      account on the mobile app or site. The funds in the player
+      account can then be used (in addition to bonus funds, when
+      applicable) to purchase shares by placing a bet on a
+      sporting event through the mobile app or site."  All
+      wagering requires Player Account.
+    cites: ["OR-OAR-177-093-0020(1)"]
+    threshold_provenance: "OAR 177-093-0020(1) — all wagering requires valid Player Account"
+    condition_dsl: |
+      person.has_active_or_player_account == false
+    reads: [person.has_active_or_player_account]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Enforcement / operational SLAs
+  # -------------------------------------------------------------------
+
+  - id: R-OR-017
+    name: or_30_day_identity_verification_post_registration
+    effect: alert
+    priority: 90
+    description: >
+      OAR 177-046-0022: "Within 30 days of an individual's
+      initial registration with the Lottery to create a player
+      account, the Lottery must be able to verify the
+      individual's identity."  Joins NJ/MA/CO 30-day identity-
+      verification cluster.
+    cites: ["OR-OAR-177-046-0022"]
+    threshold_provenance: "OAR 177-046-0022 — 30-day identity-verification deadline post-registration"
+    condition_dsl: |
+      feature.days_since_player_account_registration_without_identity_verification > 30
+    reads: [feature.days_since_player_account_registration_without_identity_verification]
+    mutates: []
+
+  - id: R-OR-018
+    name: or_12_month_inactivity_account_closure_eligibility
+    effect: alert
+    priority: 75
+    description: >
+      OAR 177-046-0022: Lottery may suspend or close accounts
+      "at any time and without prior notice" for 12 months of
+      inactivity (among other reasons).  Joins 12-month-dormancy
+      cluster (vs MT 18-month auto-close + KY 24-month).
+    cites: ["OR-OAR-177-046-0022"]
+    threshold_provenance: "OAR 177-046-0022 — 12-month inactivity-based account closure eligibility"
+    condition_dsl: |
+      feature.days_since_last_player_account_activity > 365
+    reads: [feature.days_since_last_player_account_activity]
+    mutates: []
+
+  - id: R-OR-019
+    name: or_mandatory_personal_deposit_limit_at_account_creation
+    effect: revoke
+    priority: 95
+    description: >
+      OAR 177-046-0155(2) first sentence: "When a person creates
+      a player account, they must establish a personal deposit
+      limit."  UNIQUE statutory mandate to require deposit limit
+      at account creation in dataset.
+    cites: ["OR-OAR-177-046-0155(2)"]
+    threshold_provenance: "OAR 177-046-0155(2) — UNIQUE mandatory personal deposit limit at account creation"
+    condition_dsl: |
+      person.personal_deposit_limit_established_at_account_creation == false
+    reads: [person.personal_deposit_limit_established_at_account_creation]
+    mutates: []
+
+  - id: R-OR-020
+    name: or_decimal_odds_canonical_payout_calculation
+    effect: alert
+    priority: 75
+    description: >
+      OAR 177-093-0040(2)(a): "The Lottery calculates the payout
+      using decimal odds even if the player has selected to
+      display odds in an alternative format."  UNIQUE explicit
+      decimal-odds canonical-format requirement.
+    cites: ["OR-OAR-177-093-0040(2)(a)"]
+    threshold_provenance: "OAR 177-093-0040(2)(a) — UNIQUE decimal-odds-as-canonical-format payout calculation"
+    condition_dsl: |
+      feature.payout_calculated_using_decimal_odds == false
+    reads: [feature.payout_calculated_using_decimal_odds]
+    mutates: []
+
+  - id: R-OR-021
+    name: or_pre_confirmation_payout_display_on_bet_slip
+    effect: alert
+    priority: 85
+    description: >
+      OAR 177-093-0040(2) + OAR 177-093-0020(2): "The Lottery
+      shall digitally display the possible payout amount for any
+      winning bet to the player on the bet slip before the bet
+      is confirmed."
+    cites: ["OR-OAR-177-093-0040(2)", "OR-OAR-177-093-0020(2)"]
+    threshold_provenance: "OAR 177-093-0040(2) + 177-093-0020(2) — pre-confirmation payout display on bet slip"
+    condition_dsl: |
+      feature.payout_displayed_on_bet_slip_before_confirmation == false
+    reads: [feature.payout_displayed_on_bet_slip_before_confirmation]
+    mutates: []
+
+  - id: R-OR-022
+    name: or_void_bet_for_event_integrity_in_question
+    effect: alert
+    priority: 95
+    description: >
+      OAR 177-093-0045: Lottery may void if "underlying integrity
+      of the sporting event is in question" including fixed
+      events or unfair advantages.  Refund triggers include
+      suspected cheating + performance-enhancing drugs.
+    cites: ["OR-OAR-177-093-0045"]
+    threshold_provenance: "OAR 177-093-0045 — void/refund for event-integrity-in-question (fixing/unfair advantages/cheating/PEDs)"
+    condition_dsl: |
+      feature.event_integrity_in_question_or_compromised == true
+    reads: [feature.event_integrity_in_question_or_compromised]
+    mutates: []
+
+  - id: R-OR-023
+    name: or_refund_for_post_advertised_start_time_or_outcome_known_acceptance
+    effect: alert
+    priority: 90
+    description: >
+      OAR 177-093-0045: Refund triggered when "Bet accepted after
+      advertised start time or outcome became known."  UNIQUE
+      explicit post-start-time/post-outcome-known refund trigger.
+    cites: ["OR-OAR-177-093-0045"]
+    threshold_provenance: "OAR 177-093-0045 — UNIQUE refund trigger for bet accepted after advertised start time or after outcome became known"
+    condition_dsl: |
+      feature.bet_accepted_after_advertised_start_or_outcome_known == true
+    reads: [feature.bet_accepted_after_advertised_start_or_outcome_known]
+    mutates: []
+
+  - id: R-OR-024
+    name: or_void_bet_for_insufficient_funds_at_acceptance
+    effect: block_drawdown
+    priority: 95
+    description: >
+      OAR 177-093-0045: Lottery may void if "Account lacked
+      sufficient funds at acceptance."  Joins typical pattern
+      with explicit codification.
+    cites: ["OR-OAR-177-093-0045"]
+    threshold_provenance: "OAR 177-093-0045 — void for insufficient funds at acceptance"
+    condition_dsl: |
+      feature.player_account_insufficient_funds_at_bet_acceptance == true
+    reads: [feature.player_account_insufficient_funds_at_bet_acceptance]
+    mutates: []
+
+  - id: R-OR-025
+    name: or_void_bet_for_eligibility_or_account_verification_failure
+    effect: revoke
+    priority: 99
+    description: >
+      OAR 177-093-0045: Lottery may void if "Player fails
+      eligibility requirements or account verification."
+    cites: ["OR-OAR-177-093-0045"]
+    threshold_provenance: "OAR 177-093-0045 — void for eligibility or account verification failure"
+    condition_dsl: |
+      feature.player_eligibility_or_account_verification_failed == true
+    reads: [feature.player_eligibility_or_account_verification_failed]
+    mutates: []
+
+  - id: R-OR-026
+    name: or_void_bet_for_prohibited_conduct
+    effect: revoke
+    priority: 99
+    description: >
+      OAR 177-093-0045: Lottery may void if "Player engaged in
+      prohibited conduct per OAR 177-046-0022 or 177-093-0050."
+      Combined with the 5-category §0050 prohibited conduct
+      framework.
+    cites: ["OR-OAR-177-093-0045", "OR-OAR-177-046-0022", "OR-OAR-177-093-0050"]
+    threshold_provenance: "OAR 177-093-0045 — void for prohibited conduct per §0022 + §0050"
+    condition_dsl: |
+      feature.player_engaged_in_prohibited_conduct == true
+    reads: [feature.player_engaged_in_prohibited_conduct]
+    mutates: []
+
+  - id: R-OR-027
+    name: or_official_results_acceptance_no_subsequent_changes_recognized
+    effect: alert
+    priority: 80
+    description: >
+      OAR 177-093-0045: "Once the governing body makes final
+      results official and the Lottery accepts them as the
+      official event results, the Lottery shall not recognize
+      any changes."  UNIQUE Lottery-acceptance-finality framework.
+    cites: ["OR-OAR-177-093-0045"]
+    threshold_provenance: "OAR 177-093-0045 — UNIQUE official-results-acceptance-no-subsequent-changes framework"
+    condition_dsl: |
+      feature.results_changed_after_lottery_official_acceptance == true
+    reads: [feature.results_changed_after_lottery_official_acceptance]
+    mutates: []
+
+  - id: R-OR-028
+    name: or_operator_paid_in_error_prizes_recoverable
+    effect: alert
+    priority: 90
+    description: >
+      OAR 177-093-0045: "Operator errors: prizes paid in error
+      are recoverable."  UNIQUE explicit operator-error
+      recoverability framework.
+    cites: ["OR-OAR-177-093-0045"]
+    threshold_provenance: "OAR 177-093-0045 — operator-error-paid-prizes recoverable by Lottery"
+    condition_dsl: |
+      feature.operator_error_paid_prize_subject_to_recovery == true
+    reads: [feature.operator_error_paid_prize_subject_to_recovery]
+    mutates: []
+
+  - id: R-OR-029
+    name: or_director_sole_discretion_dispute_resolution
+    effect: alert
+    priority: 80
+    description: >
+      OAR 177-093-0020(8): "Disputes regarding player
+      eligibility, bet amounts, placement timing, odds, bet
+      validity, winning status, and prize amounts are resolved
+      at the sole discretion of the Director of the Oregon State
+      Lottery or the Director's designee."  UNIQUE sole-
+      discretion-of-Director dispute-resolution authority.
+    cites: ["OR-OAR-177-093-0020(8)"]
+    threshold_provenance: "OAR 177-093-0020(8) — UNIQUE Director-sole-discretion dispute resolution"
+    condition_dsl: |
+      feature.dispute_resolution_routed_to_director_sole_discretion == false
+    reads: [feature.dispute_resolution_routed_to_director_sole_discretion]
+    mutates: []
+
+  - id: R-OR-030
+    name: or_one_year_prize_claim_deadline
+    effect: alert
+    priority: 85
+    description: >
+      OAR 177-046-0110: Winners must submit claims "within
+      one-year after the drawing results become official (for
+      draw games) or one year after the end of the lottery game"
+      in which the prize was won.  Joins WY 1-year cluster.
+    cites: ["OR-OAR-177-046-0110"]
+    threshold_provenance: "OAR 177-046-0110 — 1-year prize claim deadline post-game-end"
+    condition_dsl: |
+      feature.days_since_game_end_or_official_results_without_prize_claim > 365
+    reads: [feature.days_since_game_end_or_official_results_without_prize_claim]
+    mutates: []
+
+  - id: R-OR-031
+    name: or_50000_dollar_next_lottery_business_day_hold_for_draw_tickets
+    effect: alert
+    priority: 80
+    description: >
+      OAR 177-046-0110: "Winning draw game tickets of $50,000
+      and over cannot be paid until the next Lottery business
+      day after it is issued."  UNIQUE $50K next-business-day-
+      after-issuance hold for draw game tickets in dataset.
+    cites: ["OR-OAR-177-046-0110"]
+    threshold_provenance: "OAR 177-046-0110 — UNIQUE $50K next-Lottery-business-day-after-issuance hold for draw game tickets"
+    condition_dsl: |
+      feature.draw_ticket_50k_paid_before_next_lottery_business_day == true
+    reads: [feature.draw_ticket_50k_paid_before_next_lottery_business_day]
+    mutates: []
+
+  - id: R-OR-032
+    name: or_w2g_600_dollar_tax_reporting_threshold
+    effect: alert
+    priority: 80
+    description: >
+      OAR 177-046-0110: "Winners earning over $600 must provide
+      Social Security numbers or ITINs on IRS Form W-2G. The
+      Lottery withholds taxes, garnishments, child support
+      obligations, and other state-required amounts before
+      distributing winnings."
+    cites: ["OR-OAR-177-046-0110"]
+    threshold_provenance: "OAR 177-046-0110 — $600 W-2G tax reporting threshold + SSN/ITIN required"
+    condition_dsl: |
+      feature.prize_amount_dollars >= 600
+    reads: [feature.prize_amount_dollars]
+    mutates: []
+
+  - id: R-OR-033
+    name: or_50_dollar_per_person_daily_cash_payment_limit_at_headquarters
+    effect: alert
+    priority: 75
+    description: >
+      OAR 177-046-0110: "$50 cash limit: Cash payments capped at
+      $50 per person daily at headquarters."  UNIQUE explicit
+      cash-payment cap.
+    cites: ["OR-OAR-177-046-0110"]
+    threshold_provenance: "OAR 177-046-0110 — UNIQUE $50 per-person daily cash payment limit at headquarters"
+    condition_dsl: |
+      feature.cash_payment_amount_dollars > 50
+    reads: [feature.cash_payment_amount_dollars]
+    mutates: []
+
+  - id: R-OR-034
+    name: or_20000_dollar_lottery_secure_payment_method_determination
+    effect: alert
+    priority: 75
+    description: >
+      OAR 177-046-0110: "Over $20,000: The Lottery determines
+      the most secure payment method."  UNIQUE $20K secure-
+      payment-method-determination threshold.
+    cites: ["OR-OAR-177-046-0110"]
+    threshold_provenance: "OAR 177-046-0110 — UNIQUE $20K Lottery-determines-secure-payment-method threshold"
+    condition_dsl: |
+      feature.prize_amount_dollars > 20000
+    reads: [feature.prize_amount_dollars]
+    mutates: []
+
+  - id: R-OR-035
+    name: or_digital_games_paid_to_player_account_only
+    effect: alert
+    priority: 85
+    description: >
+      OAR 177-046-0110: "Digital games: Prizes credited to
+      player accounts only."  UNIQUE digital-games-account-only
+      payment in dataset.
+    cites: ["OR-OAR-177-046-0110"]
+    threshold_provenance: "OAR 177-046-0110 — UNIQUE digital-games-prizes-to-player-account-only payment"
+    condition_dsl: |
+      feature.digital_game_prize_paid_to_player_account == false
+    reads: [feature.digital_game_prize_paid_to_player_account]
+    mutates: []
+
+  - id: R-OR-036
+    name: or_power_of_attorney_no_cash_in_person_at_headquarters
+    effect: alert
+    priority: 75
+    description: >
+      OAR 177-046-0110: "Agents may claim prizes only with
+      written, notarized authorization; cash cannot be disbursed
+      to agents, and the agent must present claims in person at
+      headquarters."  UNIQUE POA-no-cash + in-person-claim
+      mandate.
+    cites: ["OR-OAR-177-046-0110"]
+    threshold_provenance: "OAR 177-046-0110 — UNIQUE POA-no-cash + in-person-at-headquarters claim mandate"
+    condition_dsl: |
+      feature.power_of_attorney_cash_disbursement_attempted == true
+    reads: [feature.power_of_attorney_cash_disbursement_attempted]
+    mutates: []
+
+  - id: R-OR-037
+    name: or_bonus_no_cash_value_no_withdrawal
+    effect: alert
+    priority: 75
+    description: >
+      OAR 177-093-0020(5): "The Lottery may offer bonuses
+      including free bets, credits, and promotional incentives.
+      These appear in the player balance and may be used to
+      place bets but have no cash value and are not eligible for
+      withdrawal."  UNIQUE explicit no-cash-value bonus
+      framework.
+    cites: ["OR-OAR-177-093-0020(5)", "OR-OAR-177-046-0027"]
+    threshold_provenance: "OAR 177-093-0020(5) + OAR 177-046-0027 — bonus has no cash value + not eligible for withdrawal"
+    condition_dsl: |
+      feature.bonus_credit_withdrawal_attempted == true
+    reads: [feature.bonus_credit_withdrawal_attempted]
+    mutates: []
+
+  - id: R-OR-038
+    name: or_bonus_terms_with_deadlines_or_full_amount_or_forfeit
+    effect: alert
+    priority: 75
+    description: >
+      OAR 177-093-0020(5): "Each bonus is subject to terms,
+      conditions, or limitations disclosed to players, such as
+      deadlines for use and requirements to use the full amount
+      in a single transaction or forfeit unused portions."
+      UNIQUE full-amount-or-forfeit bonus framework.
+    cites: ["OR-OAR-177-093-0020(5)"]
+    threshold_provenance: "OAR 177-093-0020(5) — UNIQUE bonus deadlines + full-amount-or-forfeit terms"
+    condition_dsl: |
+      feature.bonus_terms_deadlines_and_forfeit_disclosed_to_player == false
+    reads: [feature.bonus_terms_deadlines_and_forfeit_disclosed_to_player]
+    mutates: []
+
+  - id: R-OR-039
+    name: or_dormant_funds_subject_to_escheat
+    effect: alert
+    priority: 75
+    description: >
+      OAR 177-046-0027: "Any abandoned funds in the funding
+      account may be subject to escheat or similar laws
+      regarding dormant bank accounts or abandoned property."
+      UNIQUE explicit escheat reference for dormant funding
+      accounts.
+    cites: ["OR-OAR-177-046-0027"]
+    threshold_provenance: "OAR 177-046-0027 — UNIQUE escheat / abandoned-property applicability for dormant funding accounts"
+    condition_dsl: |
+      feature.dormant_funding_account_funds_subject_to_escheat == false
+    reads: [feature.dormant_funding_account_funds_subject_to_escheat]
+    mutates: []
+
+  - id: R-OR-040
+    name: or_responsible_gambling_code_of_practice_compliance_mandate
+    effect: alert
+    priority: 90
+    description: >
+      ORS 461.820(1) + OAR 177-046-0155(1): Lottery shall comply
+      with the Responsible Gambling Code of Practice, by (a)
+      creating environments that encourage responsible gambling
+      and discourage problem gambling, and (b) operating in a
+      manner that empowers informed decisions and minimizes harm.
+    cites: ["OR-Stat-461.820(1)", "OR-OAR-177-046-0155(1)"]
+    threshold_provenance: "ORS 461.820(1) + OAR 177-046-0155(1) — Responsible Gambling Code of Practice compliance mandate"
+    condition_dsl: |
+      feature.responsible_gambling_code_of_practice_compliance_demonstrated == false
+    reads: [feature.responsible_gambling_code_of_practice_compliance_demonstrated]
+    mutates: []
+
+  - id: R-OR-041
+    name: or_annual_rg_evaluation_using_stakeholders_research_best_practices
+    effect: alert
+    priority: 80
+    description: >
+      ORS 461.820(2)(a): Lottery shall conduct annual evaluations
+      using stakeholder interviews, research, and best practices
+      analysis.  UNIQUE statutory annual-evaluation requirement
+      with 3-pronged methodology (stakeholders + research + best
+      practices).
+    cites: ["OR-Stat-461.820(2)(a)"]
+    threshold_provenance: "ORS 461.820(2)(a) — UNIQUE annual RG evaluation via stakeholder/research/best-practices methodology"
+    condition_dsl: |
+      feature.days_since_last_annual_rg_evaluation > 365
+    reads: [feature.days_since_last_annual_rg_evaluation]
+    mutates: []
+
+  - id: R-OR-042
+    name: or_independent_rg_problem_gambling_research_funding_mandate
+    effect: alert
+    priority: 80
+    description: >
+      ORS 461.820(2)(c): Lottery shall fund "independent, high-
+      quality research by researchers in responsible/problem
+      gambling fields."  UNIQUE statutory independent-research-
+      funding mandate.
+    cites: ["OR-Stat-461.820(2)(c)"]
+    threshold_provenance: "ORS 461.820(2)(c) — UNIQUE independent RG/problem gambling research funding mandate"
+    condition_dsl: |
+      feature.independent_rg_research_funding_active == false
+    reads: [feature.independent_rg_research_funding_active]
+    mutates: []
+
+  - id: R-OR-043
+    name: or_evidence_based_player_features_for_informed_play
+    effect: alert
+    priority: 85
+    description: >
+      ORS 461.820(2)(g): Lottery shall apply evidence-based
+      features informing players about games, gambling status,
+      break opportunities, and assistance resources.
+    cites: ["OR-Stat-461.820(2)(g)"]
+    threshold_provenance: "ORS 461.820(2)(g) — evidence-based player features for informed play"
+    condition_dsl: |
+      feature.evidence_based_player_features_for_informed_play_active == false
+    reads: [feature.evidence_based_player_features_for_informed_play_active]
+    mutates: []
+
+  - id: R-OR-044
+    name: or_no_targeting_vulnerable_groups_in_advertising
+    effect: alert
+    priority: 90
+    description: >
+      ORS 461.820(2)(i): Lottery shall use "communications that
+      do not target vulnerable groups and accurately report
+      winning odds."  UNIQUE statutory non-targeting-of-
+      vulnerable-groups marketing mandate.
+    cites: ["OR-Stat-461.820(2)(i)"]
+    threshold_provenance: "ORS 461.820(2)(i) — UNIQUE statutory non-targeting-of-vulnerable-groups marketing mandate"
+    condition_dsl: |
+      feature.advertising_targets_vulnerable_groups == true
+    reads: [feature.advertising_targets_vulnerable_groups]
+    mutates: []
+
+  - id: R-OR-045
+    name: or_accurate_winning_odds_reporting_in_communications
+    effect: alert
+    priority: 80
+    description: >
+      ORS 461.820(2)(i): Lottery shall use "communications that
+      do not target vulnerable groups and accurately report
+      winning odds."  UNIQUE statutory accurate-odds-reporting
+      requirement in advertising.
+    cites: ["OR-Stat-461.820(2)(i)"]
+    threshold_provenance: "ORS 461.820(2)(i) — UNIQUE statutory accurate-winning-odds-reporting requirement"
+    condition_dsl: |
+      feature.advertising_accurately_reports_winning_odds == false
+    reads: [feature.advertising_accurately_reports_winning_odds]
+    mutates: []
+
+  - id: R-OR-046
+    name: or_employee_rg_problem_gambling_resource_training_mandate
+    effect: alert
+    priority: 80
+    description: >
+      ORS 461.820(2)(f): Lottery shall train state lottery
+      employees on responsible gambling and problem gambling
+      resources.
+    cites: ["OR-Stat-461.820(2)(f)"]
+    threshold_provenance: "ORS 461.820(2)(f) — Lottery employee RG + problem gambling resource training mandate"
+    condition_dsl: |
+      feature.lottery_employee_rg_training_completed == false
+    reads: [feature.lottery_employee_rg_training_completed]
+    mutates: []
+
+  - id: R-OR-047
+    name: or_retailer_rg_education_mandate
+    effect: alert
+    priority: 75
+    description: >
+      ORS 461.820(2)(e): Lottery shall educate retailers and
+      employees to facilitate responsible gambling environments.
+    cites: ["OR-Stat-461.820(2)(e)"]
+    threshold_provenance: "ORS 461.820(2)(e) — Lottery retailer RG education mandate"
+    condition_dsl: |
+      feature.retailer_rg_education_program_active == false
+    reads: [feature.retailer_rg_education_program_active]
+    mutates: []

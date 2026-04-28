@@ -1,0 +1,215 @@
+# =====================================================================
+# Federal (US-FED) — Cross-cutting citation reference catalog
+# Jurisdiction: US-FED
+# Purpose: Authoritative citation anchors for every federal cross-cutting
+#          rule in ontology/rules/federal/us-fed.yaml.
+# Generated: 2026-04-28 (Federal cross-cutting layer initial build)
+# =====================================================================
+
+reference_sets:
+
+  bsa_31_usc_5311_5336_bank_secrecy_act:
+    instrument: "Bank Secrecy Act (BSA) — 31 U.S.C. §§ 5311-5336"
+    short_name: "31 USC § 5311 et seq."
+    raw_text: "ontology/regulations/us-fed/raw/us_fed_consolidated_cross_cutting_sources.md (consolidated)"
+    publisher: "U.S. Treasury / FinCEN"
+    canonical_url: "https://www.law.cornell.edu/uscode/text/31/subtitle-IV/chapter-53/subchapter-II"
+    fetched_status: "fetched_via_websearch_2026-04-28"
+    sections_cited:
+      - id: "31-USC-5311"
+        topic: "Declaration of purpose — BSA congressional findings (paper trail for criminal/tax/regulatory investigations)"
+      - id: "31-USC-5313"
+        topic: "Reports on domestic coins and currency transactions — CTR statutory basis"
+      - id: "31-USC-5318(g)"
+        topic: "Suspicious activity report (SAR) statutory basis — including 31 USC 5318(g)(2) safe harbor + tipping-off prohibition"
+      - id: "31-USC-5318(h)"
+        topic: "Anti-money-laundering programs — 5-pillar AML program statutory mandate (internal controls + designated officer + training + independent audit + CDD-beneficial-ownership added by FinCEN 2018)"
+      - id: "31-USC-5324"
+        topic: "Structuring transactions to evade reporting requirement — anti-structuring criminal prohibition"
+      - id: "31-USC-5321"
+        topic: "Civil penalties for BSA violations"
+      - id: "31-USC-5322"
+        topic: "Criminal penalties for BSA violations (5-year/10-year felony tiers)"
+
+  fincen_31_cfr_pt_1010_general:
+    instrument: "FinCEN General Provisions — 31 C.F.R. Part 1010"
+    short_name: "31 CFR Pt. 1010"
+    publisher: "FinCEN (Financial Crimes Enforcement Network), U.S. Treasury"
+    canonical_url: "https://www.ecfr.gov/current/title-31/subtitle-B/chapter-X/part-1010"
+    sections_cited:
+      - id: "31-CFR-1010.311"
+        topic: "Filing obligations for reports of currency transactions — $10,000 threshold for CTR (Currency Transaction Report)"
+      - id: "31-CFR-1010.313"
+        topic: "Aggregation — multiple transactions by/for same person aggregated within single business day"
+      - id: "31-CFR-1010.314"
+        topic: "Structuring transactions prohibition — implementing 31 USC 5324"
+      - id: "31-CFR-1010.430"
+        topic: "Records retention — 5-year retention for BSA records including SARs"
+      - id: "31-CFR-1010.520"
+        topic: "Information sharing between federal law enforcement and financial institutions (Section 314(a))"
+
+  fincen_31_cfr_pt_1021_casino:
+    instrument: "FinCEN Casino BSA Program — 31 C.F.R. Part 1021"
+    short_name: "31 CFR Pt. 1021"
+    publisher: "FinCEN (Financial Crimes Enforcement Network), U.S. Treasury"
+    canonical_url: "https://www.ecfr.gov/current/title-31/subtitle-B/chapter-X/part-1021"
+    sections_cited:
+      - id: "31-CFR-1021.210"
+        topic: "Anti-money laundering program requirements for casinos and card clubs — 5-pillar AML program (internal controls + designated compliance officer + training + independent testing + procedures for using all available information)"
+      - id: "31-CFR-1021.311"
+        topic: "Reports of transactions in currency — Casino CTR (CTRC/Form 8362) for cash-in or cash-out > $10,000 in single gaming day"
+      - id: "31-CFR-1021.313"
+        topic: "Aggregation rule for casinos — multiple currency transactions by/for same person within single gaming day must be aggregated"
+      - id: "31-CFR-1021.320"
+        topic: "Reports of suspicious transactions — Casino SAR (SAR-C/Form 8852) for transactions ≥ $5,000 conducted/attempted by/at/through casino with knowledge/reason to suspect ML/SAR triggers; 30-day filing deadline (60 days if no suspect identified)"
+      - id: "31-CFR-1021.410"
+        topic: "Additional records to be made and retained by casinos — 5-year retention"
+
+  ecoa_15_usc_1691_and_reg_b_12_cfr_1002:
+    instrument: "Equal Credit Opportunity Act (ECOA) + Regulation B"
+    short_name: "15 USC § 1691 + 12 CFR Pt. 1002"
+    publisher: "Consumer Financial Protection Bureau (CFPB)"
+    canonical_url: "https://www.law.cornell.edu/uscode/text/15/1691 + https://www.ecfr.gov/current/title-12/chapter-X/part-1002"
+    sections_cited:
+      - id: "15-USC-1691(a)"
+        topic: "ECOA prohibited bases of discrimination — race, color, religion, national origin, sex, marital status, age, public assistance income, exercise of consumer credit protection right (9 prohibited bases)"
+      - id: "15-USC-1691(d)"
+        topic: "Adverse action notification — creditor must notify applicant of adverse action within 30 days of receipt of completed application"
+      - id: "12-CFR-1002.4"
+        topic: "Reg B general rules — non-discrimination + discouragement prohibition"
+      - id: "12-CFR-1002.6"
+        topic: "Rules concerning evaluation of applications — empirically derived demonstrably and statistically sound (EDDSS) credit scoring system requirements"
+      - id: "12-CFR-1002.9"
+        topic: "Notifications — adverse action notice content (statement of action + ECOA notice + creditor name/address + statement of specific reasons or right to request reasons)"
+      - id: "12-CFR-1002.12"
+        topic: "Record retention — 25 months for consumer credit (12 months for business credit)"
+
+  fcra_15_usc_1681:
+    instrument: "Fair Credit Reporting Act (FCRA) — 15 U.S.C. § 1681 et seq."
+    short_name: "15 USC § 1681 et seq."
+    publisher: "Consumer Financial Protection Bureau (CFPB) + Federal Trade Commission (FTC)"
+    canonical_url: "https://www.law.cornell.edu/uscode/text/15/chapter-41/subchapter-III"
+    sections_cited:
+      - id: "15-USC-1681b"
+        topic: "Permissible purposes of consumer reports — exclusive list including written instructions of consumer, court order, credit transaction, employment (with consent), insurance, government benefit, legitimate business need"
+      - id: "15-USC-1681i"
+        topic: "Procedure in case of disputed accuracy — 30-day reinvestigation deadline (extended to 45 days if consumer provides additional information during initial 30 days)"
+      - id: "15-USC-1681m"
+        topic: "Requirements on users of consumer reports — adverse action notice (CRA name+address+toll-free number + statement that CRA did not make decision + free disclosure right + dispute right)"
+      - id: "15-USC-1681n"
+        topic: "Civil liability for willful noncompliance — actual damages or $100-$1,000 statutory damages per violation"
+      - id: "15-USC-1681o"
+        topic: "Civil liability for negligent noncompliance — actual damages"
+      - id: "15-USC-1681q"
+        topic: "Obtaining information under false pretenses — criminal penalty"
+
+  efta_15_usc_1693_and_reg_e_12_cfr_1005:
+    instrument: "Electronic Fund Transfer Act (EFTA) + Regulation E"
+    short_name: "15 USC § 1693 + 12 CFR Pt. 1005"
+    publisher: "Consumer Financial Protection Bureau (CFPB)"
+    canonical_url: "https://www.law.cornell.edu/uscode/text/15/chapter-41/subchapter-VI + https://www.ecfr.gov/current/title-12/chapter-X/part-1005"
+    sections_cited:
+      - id: "15-USC-1693g"
+        topic: "Consumer liability for unauthorized electronic fund transfers — tiered liability cap based on notification timing"
+      - id: "12-CFR-1005.6"
+        topic: "Liability of consumer for unauthorized transfers — tiered limits: $50 (notice within 2 business days), $500 (notice within 60 days but after 2 days), unlimited (notice after 60 days)"
+      - id: "12-CFR-1005.7"
+        topic: "Initial disclosures — 14-element initial disclosure required at account opening"
+      - id: "12-CFR-1005.8"
+        topic: "Change-in-terms notice + error resolution notice — 21-day advance notice for adverse changes"
+      - id: "12-CFR-1005.11"
+        topic: "Procedures for resolving errors — 60-day notice window from consumer + 10 business days for investigation (extendable to 45 days with provisional credit) + 90 days for new accounts/POS/foreign-initiated"
+
+  glba_15_usc_6801_6809_and_safeguards_rule_16_cfr_314:
+    instrument: "Gramm-Leach-Bliley Act (GLBA) + FTC Safeguards Rule"
+    short_name: "15 USC §§ 6801-6809 + 16 CFR Pt. 314"
+    publisher: "Federal Trade Commission (FTC) + federal banking agencies"
+    canonical_url: "https://www.law.cornell.edu/uscode/text/15/chapter-94 + https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-314"
+    sections_cited:
+      - id: "15-USC-6802"
+        topic: "Obligations with respect to disclosures of personal information — opt-out for nonpublic personal information (NPI) shared with nonaffiliated third parties"
+      - id: "15-USC-6803"
+        topic: "Disclosure of institution privacy policy — initial + annual privacy notice mandate"
+      - id: "16-CFR-314.4"
+        topic: "FTC Safeguards Rule — 9 elements: (a) qualified individual + (b) written risk assessment + (c) information safeguards including (1) access controls (2) data inventory (3) encryption at-rest+in-transit (4) secure development (5) MFA (6) data disposal (7) change management (8) monitoring + (d) regular testing + (e) workforce training + (f) service-provider oversight + (g) periodic adjustment + (h) written incident response plan + (i) annual board report by qualified individual"
+      - id: "16-CFR-314.5"
+        topic: "Effective dates — full compliance deadline December 9, 2022 (delayed from December 9, 2021) + amendment effective May 13, 2024 for breach notification requirement (≥ 500 consumers within 30 days)"
+
+  ofac_31_cfr_pt_501_501_999:
+    instrument: "OFAC Reporting, Procedures and Penalties Regulations — 31 C.F.R. Part 501 + IEEPA / TWEA-based sanctions programs"
+    short_name: "31 CFR Pt. 501 + 50 USC § 1701 (IEEPA)"
+    publisher: "Office of Foreign Assets Control (OFAC), U.S. Treasury"
+    canonical_url: "https://www.ecfr.gov/current/title-31/subtitle-B/chapter-V/part-501 + https://ofac.treasury.gov/specially-designated-nationals-and-blocked-persons-list-sdn-human-readable-lists"
+    sections_cited:
+      - id: "31-CFR-501.603"
+        topic: "Reports on blocked property — initial report within 10 business days of blocking; annual report by September 30 each year for property held as of June 30"
+      - id: "31-CFR-501.604"
+        topic: "Reports on rejected transactions — 10-business-day reporting requirement"
+      - id: "31-CFR-501-Appendix-A"
+        topic: "Economic sanctions enforcement guidelines — substantial cooperation factor, base penalty calculation"
+      - id: "OFAC-SDN-List"
+        topic: "Specially Designated Nationals and Blocked Persons List — strict-liability screening obligation for U.S. persons"
+
+  igra_25_usc_2701_2721:
+    instrument: "Indian Gaming Regulatory Act (IGRA) — 25 U.S.C. §§ 2701-2721"
+    short_name: "25 USC § 2701 et seq."
+    publisher: "National Indian Gaming Commission (NIGC) + Bureau of Indian Affairs (BIA)"
+    canonical_url: "https://www.law.cornell.edu/uscode/text/25/chapter-29"
+    sections_cited:
+      - id: "25-USC-2703"
+        topic: "Definitions — Class I (traditional/social), Class II (bingo + non-banked card games), Class III (all other gaming = casino/slots/banked card games)"
+      - id: "25-USC-2710(b)"
+        topic: "Class II tribal regulation — tribal ordinance approved by NIGC chairman; tribe regulates Class II directly"
+      - id: "25-USC-2710(d)"
+        topic: "Class III gaming requirements — (1) tribal ordinance + (2) gaming located in state permitting such gaming + (3) tribal-state compact in effect under § 2710(d)(3)"
+      - id: "25-USC-2710(d)(3)"
+        topic: "Tribal-state compact — state must negotiate in good faith; Secretary of Interior approval required"
+      - id: "25-USC-2717"
+        topic: "Commission funding — annual fee on Class II/III gross gaming revenues; statutory cap not exceeding 0.080% of GGR"
+      - id: "25-USC-2719"
+        topic: "Gaming on lands acquired after October 17, 1988 — general prohibition with narrow exceptions (settlement of land claim, initial reservation, restored lands, Secretarial two-part determination)"
+
+  wire_act_18_usc_1084:
+    instrument: "Wire Act — 18 U.S.C. § 1084"
+    short_name: "18 USC § 1084"
+    publisher: "U.S. Department of Justice (Criminal Division)"
+    canonical_url: "https://www.law.cornell.edu/uscode/text/18/1084"
+    sections_cited:
+      - id: "18-USC-1084(a)"
+        topic: "Use of wire communication facility for transmission of bets/wagers on any sporting event or contest in interstate or foreign commerce — criminal prohibition (≤ 2 years imprisonment + fine)"
+      - id: "18-USC-1084(b)"
+        topic: "Safe harbor — transmission for news reporting of sporting events; transmission of information assisting bets between states where such betting is legal"
+      - id: "18-USC-1084(d)"
+        topic: "Common carrier obligation — discontinue/refuse leased line service upon notification by federal/state law enforcement of illegal use"
+      - id: "DOJ-OLC-2018-Reinterpretation"
+        topic: "DOJ Office of Legal Counsel 2018 reinterpretation — Wire Act applies to ALL forms of betting, not just sports betting (vacated by 1st Circuit in NH Lottery v. Rosen 983 F.3d 28 (1st Cir. 2021))"
+
+  uigea_31_usc_5361_5367_and_reg_gg_12_cfr_233:
+    instrument: "Unlawful Internet Gambling Enforcement Act (UIGEA) + Regulation GG"
+    short_name: "31 USC §§ 5361-5367 + 12 CFR Pt. 233"
+    publisher: "U.S. Treasury + Federal Reserve Board"
+    canonical_url: "https://www.law.cornell.edu/uscode/text/31/subtitle-IV/chapter-53/subchapter-IV + https://www.ecfr.gov/current/title-12/chapter-II/subchapter-A/part-233"
+    sections_cited:
+      - id: "31-USC-5362(10)"
+        topic: "Definition of unlawful Internet gambling — placement/receipt of bet/wager via Internet where such bet/wager is unlawful under federal/state law in jurisdiction"
+      - id: "31-USC-5363"
+        topic: "Prohibition on acceptance of any payment instrument for unlawful Internet gambling — applies to gambling business knowingly accepting credit/EFT/check/proceeds"
+      - id: "31-USC-5364"
+        topic: "Policies and procedures to identify and prevent restricted transactions — designated payment systems must establish policies"
+      - id: "12-CFR-233.3"
+        topic: "Reg GG definitions — restricted transaction; designated payment system (5 systems: ACH + card systems + check collection + money transmitting + wire transfer)"
+      - id: "12-CFR-233.6"
+        topic: "Exemptions — narrow safe harbor for participants who cannot reasonably identify/block restricted transactions in regular course"
+
+  w2g_26_usc_6041_and_treas_reg_31_3402:
+    instrument: "W-2G Reporting & Withholding — 26 U.S.C. § 6041 + Treas. Reg. § 31.3402(q)"
+    short_name: "26 USC § 6041 + Treas. Reg. § 31.3402(q) + Form W-2G Instructions"
+    publisher: "Internal Revenue Service (IRS), U.S. Treasury"
+    canonical_url: "https://www.law.cornell.edu/uscode/text/26/6041 + https://www.irs.gov/forms-pubs/about-form-w-2-g"
+    sections_cited:
+      - id: "26-USC-6041"
+        topic: "Information at source — payments of $600 or more aggregated by payer for trade/business"
+      - id: "Treas-Reg-31.3402(q)"
+        topic: "Withholding from gambling winnings — 24% federal income tax withholding on winnings ≥ $5,000 (less wager) for sweepstakes/wagering pools/lotteries; 24% backup withholding when payee fails to furnish TIN"
+      - id: "IRS-Form-W-2G-Instructions"
+        topic: "W-2G tiered reporting thresholds — bingo/slot ≥ $1,200; keno ≥ $1,500 (winnings less wager); poker tournament ≥ $5,000 (less buy-in); other gambling ≥ $600 AND ≥ 300x wager"

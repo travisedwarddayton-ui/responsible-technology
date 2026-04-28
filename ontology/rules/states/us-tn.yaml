@@ -1,0 +1,464 @@
+# =====================================================================
+# Tennessee — Rules engine YAML
+# Jurisdiction: US-TN  (Sports Wagering Council, mobile-only sports wagering)
+# Primary sources:
+#   - Tenn. Code Ann. §§ 4-49-101 to 4-49-133 (Tennessee Sports Gaming Act,
+#     Title 4 / Chapter 49 / Part 1)
+#   - Tenn. Comp. R. & Regs. Chapter 1350-01 (Sports Gaming License
+#     Standards, revised June 30, 2025)
+#   - Tenn. Comp. R. & Regs. Chapter 1350-03 (Minimum Internal Controls
+#     Standards, effective Dec 14, 2023)
+# Authority: Tennessee Sports Wagering Council (SWC; formerly Sports
+#   Wagering Advisory Council). Council = Executive Director (T.C.A.
+#   § 4-49-105). Regulator landing page: https://www.tn.gov/swac.html
+# Raw text reproduced under: ontology/regulations/us-tn/raw/
+# Notes:
+#   - TN authorises ONLY mobile/online sports wagering (no retail
+#     sportsbooks; no iGaming).
+#   - TN is a credit-card-prohibition state for sports wagering deposits
+#     (1350-01-.08(9) — credit-card funds in any global wallet must be
+#     segregated and prevented from TN use).  This is structurally
+#     adverse to the Virtual Marker credit product when scoped to
+#     US-TN: no operator-extended credit can fund a TN sports gaming
+#     account.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-TN]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants (statute / explicit prohibition)
+  # -------------------------------------------------------------------
+
+  - id: R-TN-001
+    name: tn_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Bettors must be 21 or older.  Underage Players are prohibited from
+      establishing a Sports Gaming Account, depositing, wagering, or
+      collecting winnings (Tenn. Code Ann. § 4-49-104; 1350-03-.11(1),(4)).
+      Verification uses recognised national database service with name +
+      DOB + last-four SSN/TIN (1350-03-.11(2)(b)).
+    cites: ["TCA-4-49-104", "1350-03-.11(1)", "1350-03-.11(4)", "1350-03-.11(2)(b)"]
+    threshold_provenance: TCA-4-49-104; 1350-03-.11(1)
+    condition_dsl: "person.age < 21"
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-TN-002
+    name: tn_geofence_state_only
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Wagers may only be placed when the Player is physically located
+      within Tennessee.  Geolocation must dynamically monitor location
+      throughout the wagering session and block unauthorised access
+      attempts (1350-01-.06(8); 1350-01-.07(17); 1350-03-.12(19)).
+      Re-check every twenty (20) minutes, or every five (5) minutes
+      when within one (1) mile of the state border.  IP-only checks are
+      prohibited; system must detect remote-desktop, rootkit, and
+      virtualisation circumvention (1350-01-.07(17)(a)).
+    cites: ["1350-01-.06(8)", "1350-01-.07(17)", "1350-03-.12(19)"]
+    threshold_provenance: 1350-01-.06(8) ("twenty minutes / five minutes if within one mile of state border")
+    condition_dsl: "feature.geo_state != 'US-TN'"
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-TN-003
+    name: tn_self_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Each Licensee must maintain a self-exclusion system; restrictions
+      may apply to a single Licensee or to all Tennessee Licensees.
+      Lists are provided to the Council weekly (1350-01-.07(13)(a)).
+      Self-excluded Players cannot collect winnings except account
+      balances from pre-exclusion settled wagers (1350-01-.07(13)(c)).
+      Sufficient notice must inform Players that PERMANENT exclusion
+      may result regardless of the duration the Player requested
+      (1350-01-.07(13)(e)).
+    cites: ["1350-01-.07(13)(a)", "1350-01-.07(13)(c)", "1350-01-.07(13)(e)", "1350-01-.06(9)"]
+    threshold_provenance: 1350-01-.07(13)(a),(c),(e)
+    condition_dsl: "person.is_self_excluded == true"
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-TN-004
+    name: tn_no_promo_to_excluded
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      Self-excluded Players cannot be targeted through direct messaging,
+      text, or email; advertising in youth-oriented or majority-under-21
+      audiences is prohibited (1350-01-.07(12)(j),(h),(i)).  Promotional
+      outreach (bonuses, freeplay, etc.) to anyone on the SE list is
+      prohibited.
+    cites: ["1350-01-.07(12)(h)", "1350-01-.07(12)(i)", "1350-01-.07(12)(j)"]
+    threshold_provenance: 1350-01-.07(12)(j)
+    condition_dsl: "person.is_self_excluded == true"
+    reads: [person.is_self_excluded]
+    mutates: [feature.promo_eligible]
+
+  - id: R-TN-005
+    name: tn_prohibited_participant_block
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Each Licensee must verify the Player is not a Prohibited Participant
+      using commercially reasonable means BEFORE establishing the account
+      (1350-01-.08(4)(a)).  Prohibited Participants cannot wager and
+      cannot collect winnings; any wager placed by a Prohibited
+      Participant must be cancelled and account suspended pending
+      determination (1350-01-.07(9); 1350-03-.07; T.C.A. § 4-49-112).
+    cites: ["TCA-4-49-112", "1350-01-.07(9)", "1350-01-.08(4)", "1350-03-.07"]
+    threshold_provenance: TCA-4-49-112
+    condition_dsl: "person.is_prohibited_participant == true"
+    reads: [person.is_prohibited_participant]
+    mutates: [person.is_active]
+
+  - id: R-TN-006
+    name: tn_single_account_per_licensee
+    tier: 1
+    effect: freeze
+    priority: 95
+    description: >
+      "A Player shall have only one (1) Sports Gaming Account for each
+      Licensee" (1350-01-.08(8); 1350-03-.12(16) re. account-management
+      controls).  Detected duplicate accounts (including via shared
+      device/IP) must be frozen; suspicious-IP-shared multi-account
+      activity is also a reportable Suspicious Wagering pattern under
+      1350-03-.06(3)(e).
+    cites: ["1350-01-.08(8)", "1350-03-.12(16)", "1350-03-.06(3)(e)"]
+    threshold_provenance: 1350-01-.08(8)
+    condition_dsl: "feature.duplicate_account_count >= 1"
+    reads: [feature.duplicate_account_count]
+    mutates: [feature.session_active]
+
+  - id: R-TN-007
+    name: tn_patron_to_patron_transfer_block
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      "Licensees shall not allow the transfer of funds or credits between
+      Players" (1350-01-.08(13)).
+    cites: ["1350-01-.08(13)"]
+    threshold_provenance: 1350-01-.08(13)
+    condition_dsl: "deposit.source == 'patron_transfer'"
+    reads: [deposit.source]
+    mutates: [deposit.is_allowed]
+
+  - id: R-TN-008
+    name: tn_credit_card_funds_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Tennessee uniquely prohibits funding a Sports Gaming Account with
+      credit cards.  Permitted funding methods are debit cards, EFT
+      (incl. third-party), online/mobile money-transfer systems,
+      winnings, and Council-approved cash-initiated methods
+      (1350-01-.08(9)(a)-(e)).  Closing sentence of (9): "Credit card
+      funds must be segregated and prevented from Tennessee use in
+      global wallets."  Operator-extended credit (Virtual Marker) is
+      not in the enumerated permitted methods; therefore it is not
+      a permissible funding mechanism for a TN Sports Gaming Account
+      and must be blocked when jurisdiction = US-TN.
+    cites: ["1350-01-.08(9)"]
+    threshold_provenance: 1350-01-.08(9) — credit-card prohibition (TN unique)
+    condition_dsl: |
+      deposit.method == 'credit_card'
+    reads: [deposit.method]
+    mutates: [deposit.is_allowed]
+
+  - id: R-TN-008b
+    name: tn_operator_credit_funding_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Companion to R-TN-008.  The enumeration in 1350-01-.08(9) does
+      NOT include operator-extended credit (Virtual Marker) as a
+      permitted Sports Gaming Account funding method.  Combined with
+      the credit-card-funds segregation requirement, operator-credit
+      drawdowns must be blocked when the wallet is scoped to TN.
+    cites: ["1350-01-.08(9)"]
+    threshold_provenance: 1350-01-.08(9) — operator credit not enumerated as permitted funding
+    condition_dsl: |
+      deposit.method == 'operator_credit'
+    reads: [deposit.method]
+    mutates: [deposit.is_allowed]
+
+  - id: R-TN-009
+    name: tn_no_negative_balance
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      Gaming systems must employ mechanisms to detect and prevent
+      activities resulting in a negative account balance
+      (1350-01-.08(17)).  Five failed ACH deposits within twenty-four
+      (24) hours is also a suspension trigger (1350-01-.08(19)(d)(3)).
+    cites: ["1350-01-.08(17)", "1350-01-.08(19)(d)(3)"]
+    threshold_provenance: 1350-01-.08(17)
+    condition_dsl: "feature.account_balance + drawdown.amount < 0"
+    reads: [feature.account_balance, drawdown.amount]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-TN-010
+    name: tn_no_collegiate_proposition_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      "Wagers on individual actions, events, statistics, occurrences,
+      or non-occurrences to be determined during a collegiate Sporting
+      Event are prohibited" and "In-game Proposition Wagers on the
+      performance or non-performance of a collegiate team are
+      prohibited" (1350-01-.09(2)(a),(b)).
+    cites: ["1350-01-.09(2)(a)", "1350-01-.09(2)(b)"]
+    threshold_provenance: 1350-01-.09(2)(a),(b)
+    condition_dsl: "drawdown.event_type == 'collegiate_proposition'"
+    reads: [drawdown.event_type]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-TN-011
+    name: tn_no_injury_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      "Proposition Wagers cannot be placed on any type of possible
+      injury" (1350-01-.09(2)(d)).
+    cites: ["1350-01-.09(2)(d)"]
+    threshold_provenance: 1350-01-.09(2)(d)
+    condition_dsl: "drawdown.event_type == 'injury_proposition'"
+    reads: [drawdown.event_type]
+    mutates: [drawdown.is_allowed]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement (limits, holds, monitoring)
+  # -------------------------------------------------------------------
+
+  - id: R-TN-020
+    name: tn_self_imposed_limits_framework
+    tier: 2
+    effect: block_drawdown
+    priority: 80
+    description: >
+      Each Licensee's Responsible Gaming Plan must allow Players to
+      self-impose money and time limits (deposit, wager, session)
+      (1350-01-.06(9); 1350-01-.07(13) — list shared with Council
+      weekly).  Self-imposed limits must be honoured immediately when
+      tightened; loosening requires the Licensee's RG Plan rules to
+      apply (no statutory minimum cooling-off period in TN regs, but
+      operator's RG Plan governs).  More restrictive operator limits
+      are not overridden by Player limits.
+    cites: ["1350-01-.06(9)", "1350-01-.07(13)"]
+    threshold_provenance: 1350-01-.06(9) (self-limitation options for money/time)
+    condition_dsl: |
+      limit_change.direction == 'decrease_severity'
+    reads: [limit_change.direction]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-TN-021
+    name: tn_ach_24h_5fail_suspend
+    tier: 2
+    effect: freeze
+    priority: 85
+    description: >
+      Account suspends when Licensee has knowledge or reason to know of
+      "Five failed ACH deposits within 24 hours" (1350-01-.08(19)(d)(3)).
+      Distinct from CO/WV's 5-fail-in-10-minutes pattern: TN window is
+      24 HOURS.
+    cites: ["1350-01-.08(19)(d)(3)"]
+    threshold_provenance: 1350-01-.08(19)(d)(3) — 5 failed ACH within 24 hours
+    condition_dsl: "feature.failed_ach_attempts_24h >= 5"
+    reads: [feature.failed_ach_attempts_24h]
+    mutates: [feature.session_active]
+
+  - id: R-TN-022
+    name: tn_supervisor_pre_auth_500
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      "Account adjustments of $500 or less receive periodic review by
+      Key Personnel or designee.  Larger adjustments require prior
+      authorization" (1350-01-.08(12)).  Supervisor pre-auth threshold
+      is $500 (matches PA, WV, CT, IL, CO).
+    cites: ["1350-01-.08(12)"]
+    threshold_provenance: 1350-01-.08(12) ($500 supervisor pre-auth threshold)
+    condition_dsl: "drawdown.adjustment_amount > 500"
+    reads: [drawdown.adjustment_amount]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-TN-023
+    name: tn_daily_10k_wager_review
+    tier: 2
+    effect: require_review
+    priority: 70
+    description: >
+      Daily reports must be generated covering "wagers exceeding $10,000"
+      (1350-03-.12(15)).  Wagers crossing $10K trigger a supervisory
+      review batch and integrity-monitoring scrutiny.
+    cites: ["1350-03-.12(15)"]
+    threshold_provenance: 1350-03-.12(15) ($10,000 daily-report wager threshold)
+    condition_dsl: "drawdown.amount > 10000"
+    reads: [drawdown.amount]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-TN-024
+    name: tn_suspicious_wagering_monitoring
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Integrity-monitoring procedures must surface suspicious patterns:
+      attempts to evade gaming/AML law, unusual player patterns,
+      geographic concentration, **wagers from different accounts but
+      same IP address**, abnormal favourite/underdog proportions,
+      unusual betting volumes (1350-03-.06(3)(a)-(g)).  Triggering
+      events must be reported to the Council immediately if rising
+      from Unusual to Suspicious (1350-03-.06(2)).  House Rules must
+      include "anti-structuring provisions" (1350-01-.07(15)(b)).
+    cites: ["1350-03-.06(2)", "1350-03-.06(3)", "1350-01-.07(15)(b)"]
+    threshold_provenance: 1350-03-.06(3) (suspicious-pattern enumeration)
+    condition_dsl: |
+      feature.same_ip_multiple_accounts == true
+    reads: [feature.same_ip_multiple_accounts]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-TN-024b
+    name: tn_structuring_pattern_alert
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Companion to R-TN-024.  House-rules-mandated anti-structuring
+      detection (1350-01-.07(15)(b)) escalates when patron-level
+      structuring score crosses 0.7 (operator-internal threshold;
+      TN regs do not set a numeric threshold but require
+      identification + reporting under 1350-03-.06(3)(c) "unusual or
+      suspicious behavior or patterns of Wagers").
+    cites: ["1350-01-.07(15)(b)", "1350-03-.06(3)(c)"]
+    threshold_provenance: 1350-03-.06(3)(c) (operator-set threshold; 0.7 is shadow default)
+    condition_dsl: |
+      feature.structuring_score >= 0.7
+    reads: [feature.structuring_score]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-TN-025
+    name: tn_identity_compromise_reverify
+    tier: 2
+    effect: freeze
+    priority: 85
+    description: >
+      "Upon reasonable suspicion of compromised identification or
+      account, licensees must suspend Wagers from being made and
+      Immediately re-verify a Player's identification" (1350-01-.08(15);
+      reinforced in 1350-03-.12(16) — immediate suspension upon
+      suspected compromise).
+    cites: ["1350-01-.08(15)", "1350-03-.12(16)"]
+    threshold_provenance: 1350-01-.08(15)
+    condition_dsl: "feature.identity_compromise_suspected == true"
+    reads: [feature.identity_compromise_suspected]
+    mutates: [feature.session_active]
+
+  - id: R-TN-026
+    name: tn_three_failed_login_mfa
+    tier: 2
+    effect: freeze
+    priority: 70
+    description: >
+      Accounts must be disabled "after three (3) failed log-in attempts
+      and require Multi-Factor Authentication" for password/username
+      recovery (1350-01-.08(18); 1350-03-.12(16)).  This is a stronger
+      lock-out posture than most other states (typical 5-fail) and
+      MUST be applied to TN accounts.
+    cites: ["1350-01-.08(18)", "1350-03-.12(16)"]
+    threshold_provenance: 1350-01-.08(18) — 3-fail lockout (TN-strict)
+    condition_dsl: "feature.failed_login_attempts_24h >= 3"
+    reads: [feature.failed_login_attempts_24h]
+    mutates: [feature.session_active]
+
+  - id: R-TN-027
+    name: tn_mfa_required_for_sensitive_actions
+    tier: 2
+    effect: require_review
+    priority: 70
+    description: >
+      Multi-Factor Authentication is required for password resets, PII
+      updates, fund withdrawals, and account unlocks (1350-03-.12(16)).
+      Withdrawal requests without MFA challenge MUST NOT be authorised.
+    cites: ["1350-03-.12(16)"]
+    threshold_provenance: 1350-03-.12(16) — MFA-gated sensitive actions
+    condition_dsl: "drawdown.mfa_verified == false"
+    reads: [drawdown.mfa_verified]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-TN-028
+    name: tn_session_inactivity_30min
+    tier: 2
+    effect: freeze
+    priority: 60
+    description: >
+      Player sessions "shall terminate...after a prescribed period of
+      inactivity by the Player not to exceed thirty (30) minutes"
+      (1350-03-.12(9)).  After timeout the session must end and
+      re-authentication required.
+    cites: ["1350-03-.12(9)"]
+    threshold_provenance: 1350-03-.12(9) — 30-minute max inactivity
+    condition_dsl: "feature.session_inactive_minutes > 30"
+    reads: [feature.session_inactive_minutes]
+    mutates: [feature.session_active]
+
+  - id: R-TN-029
+    name: tn_withdrawal_5_business_day_sla
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Player withdrawal requests must complete "within five (5) business
+      days, unless another time is explicitly stated in house rules" or
+      pending unresolved disputes (1350-01-.08(11)).  Same SLA as
+      Colorado.  Refunds on account closure also within 5 business
+      days (1350-01-.08(16)).
+    cites: ["1350-01-.08(11)", "1350-01-.08(16)"]
+    threshold_provenance: 1350-01-.08(11) — 5-business-day withdrawal SLA
+    condition_dsl: |
+      drawdown.withdrawal_business_days_pending > 5
+    reads: [drawdown.withdrawal_business_days_pending]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-TN-030
+    name: tn_advertising_redline_helpline_required
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      All advertising and promotional materials must include responsible
+      gaming messages with Council-approved helpline (Tennessee REDLINE
+      or another Council-approved number) and 21+ legal-age statement
+      across all mediums (1350-01-.07(12)(c),(d)).  Materials must be
+      submitted to the Council within five (5) business days of
+      publication (1350-01-.07(12)(a)).  Non-compliance is grounds for
+      discipline (1350-01-.07(12)(m)).
+    cites: ["1350-01-.07(12)(a)", "1350-01-.07(12)(c)", "1350-01-.07(12)(d)", "1350-01-.07(12)(m)"]
+    threshold_provenance: 1350-01-.07(12)(c) — TN REDLINE / Council-approved helpline mandatory
+    condition_dsl: |
+      feature.tn_advertising_helpline_or_age_missing == true
+    reads: [feature.tn_advertising_helpline_or_age_missing]
+    mutates: [feature.requires_compliance_review]

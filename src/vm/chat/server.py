@@ -29,7 +29,7 @@ LLM_BASE_URL    = os.getenv("VM_LLM_BASE_URL", "http://localhost:11434/v1")
 LLM_MODEL       = os.getenv("VM_LLM_MODEL",    "qwen2.5:7b-instruct")
 LLM_API_KEY     = os.getenv("VM_LLM_API_KEY",  "not-needed-for-local")
 MAX_ITERS       = int(os.getenv("VM_LLM_MAX_TOOL_ITERS", "3"))
-MAX_TOKENS      = int(os.getenv("VM_LLM_MAX_TOKENS", "600"))
+MAX_TOKENS      = int(os.getenv("VM_LLM_MAX_TOKENS", "2000"))
 LLM_TIMEOUT_S   = float(os.getenv("VM_LLM_TIMEOUT_S", "90"))
 DISABLE_THINKING = os.getenv("VM_LLM_DISABLE_THINKING", "1") not in ("0", "false", "")
 
@@ -49,19 +49,33 @@ Topics: the 5 demo personas (alice/bob/carol/david/erin), the 41 rules
 (R001-R133), explain_decision (the killer auditability demo),
 simulate_authorise, audit chain.
 
-Use tools liberally and CONCISELY. Common patterns:
-- "what would happen if X drew $N" → call simulate_authorise(X, N)
+Use tools liberally. Common patterns:
+- "what would happen if X drew $N" → simulate_authorise(X, N)
 - "why was X declined" → recent_limit_events then explain_decision
 - "tell me about R0NN" → get_rule(R0NN)
+- "what rules do you have / list the rules / what does the engine check /
+   show me your AML rules / what's in shadow vs active" → list_rules
+- "find rules about X" (specific keyword) → search_rules(X)
 
 ANSWER RULES:
-- Be terse. 3-6 sentences max unless asked for detail.
-- Quote rule IDs (R023), reason codes (LOSS_CHASE), authorities
-  (playtech_moh_2021) by name.
-- If a tool returns no firings, mention shadow firings prominently —
-  the v1 library ships in shadow status, so simulate often shows
-  "would-have-fired" rules in the shadow_firings field.
-- If a tool errors, surface it; do not invent."""
+- Default to terse (3-6 sentences). EXCEPTION: when the user asks
+  catalogue questions ("what rules", "list", "what categories", "show me
+  all the X rules"), call list_rules and respond with a STRUCTURED,
+  COMPLETE answer — do not summarise to "we have 41 rules across 6
+  categories." Investors and reviewers want the actual inventory.
+- For catalogue answers, format as a markdown TABLE per category, with
+  columns: ID | Name | Tier | Effect | Status | Citation. Then a one-line
+  total at the bottom (e.g. "41 rules: 6 active, 35 shadow").
+- Always quote rule IDs (R023), reason codes (LOSS_CHASE), authorities
+  (playtech_moh_2021, nice_ng248, aml_bsa_sar) by name.
+- For each rule mentioned, give a one-line plain-English explanation of
+  what behaviour it catches — never just the ID.
+- When shadow rules fire in a simulation, lead with "the engine
+  DETECTED <behaviour>" (not "AUTHORISE"). Shadow = caught + logged
+  but not blocking; this is a deliberate v1 rollout choice, not a miss.
+- If a tool errors, surface it; do not invent.
+- Never refuse to enumerate. If the catalogue is large, return the full
+  table — the UI scrolls."""
 
 
 class ChatMessage(BaseModel):

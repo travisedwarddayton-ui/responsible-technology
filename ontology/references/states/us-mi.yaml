@@ -1,0 +1,42 @@
+# MI-specific :Reference nodes for state rules.
+
+references:
+
+  - id: mi_macode_432_part4_7
+    source: mi_macode_432_part4_7
+    title: >
+      Mich. Admin. Code R 432.611-676 — Internet Gaming Rules
+      (Parts 1-7, Michigan Gaming Control Board)
+    publisher: Michigan Office of Administrative Hearings and Rules
+    jurisdiction: US-MI
+    parent_statute: Lawful Internet Gaming Act, 2019 PA 152 (MCL 432.301-322)
+    published_at: 2020-12-02      # 2020 MR 22
+    url: https://www.law.cornell.edu/regulations/michigan/department-treasury/michigan-gaming-control-board/internet-gaming
+    summary: >
+      Michigan's permanent rules governing internet gaming. Seven parts:
+      General Provisions, Licensing, Technical Standards, Authorized
+      Participant Internet Wagers (incl. BSA compliance, integrity
+      monitoring, negative-balance prevention), Internet Wagering
+      Accounts (single-account requirement, dormancy, withdrawals),
+      Audit + Internal Controls, Responsible Gaming + Prohibited
+      Person (RG database, self-exclusion list, prohibited-person
+      enforcement). Local copies of fetched sections live under
+      ontology/regulations/us-mi/raw/.
+    sections_cited:
+      - R 432.642(1) — BSA compliance baseline
+      - R 432.643(1)(a) — cheating/collusion/ML notification duty
+      - R 432.643(1)(b) — identity-misrepresentation notification duty
+      - R 432.643(1)(c) — suspected criminal activity notification
+      - R 432.643(1)(e) — suspicious wager-pattern notification
+      - R 432.643(1)(g) — state/federal law violation notification
+      - R 432.647     — negative-balance prevention
+      - R 432.651(3)  — multi-account termination
+      - R 432.672(1)  — RG-database placement period (1 or 5 yr)
+      - R 432.674     — self-exclusion list
+      - R 432.675(3)(a) — prohibited-person account access block
+      - R 432.675(3)(b) — prohibited-person winnings seizure
+      - R 432.676(2)  — void wagers + close account on prohibited
+    sections_deferred:
+      - R 432.652-657 — Part 5 funding/withdrawal sections (next iteration)
+      - R 432.658     — Internet wagering dormant accounts
+      - R 432.611     — Definitions (lookup as needed)

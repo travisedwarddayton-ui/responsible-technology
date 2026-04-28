@@ -1,0 +1,990 @@
+# =====================================================================
+# Vermont — Rules engine YAML
+# Jurisdiction: US-VT  (Vermont Department of Liquor and Lottery, DLL)
+# Primary sources:
+#   - 31 V.S.A. Chapter 25 (Sports Wagering — Act 63 of 2023, H.127,
+#     enacted June 14, 2023)
+#   - Vermont Sports Wagering Procedures, July 19, 2023 (DLL Board
+#     adopted under 3 V.S.A. § 835 + 31 V.S.A. § 1303)
+#     - Part I   General Provisions (definitions; Underage = under 21;
+#       Ineligible Person catalogue)
+#     - Part II  Standards for Sports Wagering (prohibited events,
+#       wager voids, promo, exchange wagering)
+#     - Part III Technical Requirements (geolocation, in-state servers,
+#       system security testing, vulnerability scans)
+#     - Part IV  Sports Wagering Accounts (registration, age/identity,
+#       MFA, financial transactions, RG limits, self-restriction,
+#       suspension, dormancy, AML, PII)
+#     - Part V   Audit and Internal Controls (BSA, AML, integrity
+#       monitoring, credit prohibition, ineligible persons, layoffs)
+#     - Part VI  Responsible Gaming (RG Plan, Statewide Voluntary SE
+#       Program, Involuntary Exclusion List, Operator Responsibilities)
+#     - Part VII Advertising and Marketing
+#     - Part VIII Revenue Share and Payments
+#     - Part IX  Contract Sanctions
+# Authority: Vermont Department of Liquor and Lottery (DLL); Board of
+#   Liquor and Lottery.  Regulator landing: liquorandlottery.vermont.gov
+# Live operations: January 11, 2024 (mobile-only)
+# Authorized operators (3-bid contract): DraftKings, FanDuel, Fanatics
+# Raw text reproduced under: ontology/regulations/us-vt/raw/
+# Notes:
+#   - VT is mobile-ONLY sports wagering — no retail/lottery agents.
+#     Statute caps operators at limited number selected by competitive
+#     bid; minimum 20% revenue share (31 V.S.A. § 1320).
+#   - VT has UNIQUE $2,500 lifetime-deposit RG-acknowledgment
+#     intervention threshold (Part IV §7.3): when lifetime deposits
+#     exceed $2,500, Sportsbook must PREVENT any wagering until
+#     player acknowledges threshold + reviews RG limits/closure +
+#     receives problem-gambling disclosures.  Repeats every year
+#     thereafter.  No other dataset state has this lifetime-deposit
+#     escalation pattern.
+#   - VT has UNIQUE 2-tier EFT failure model (Part IV §7.4): 5
+#     consecutive failed EFT in 10 min = TEMP BLOCK; 5 ADDITIONAL
+#     consecutive failed EFT in 10 min = FULL ACCOUNT SUSPENSION
+#     (vs CO/WV/MA/KY single-tier 5/10-min block).
+#   - VT has UNIQUE 7-CALENDAR-day withdrawal SLA (Part IV §7.5(c))
+#     — between NC's 5-calendar-day and AZ's 7-post-verification.
+#   - VT has UNIQUE explicit credit-card-funding ban (Part IV §7.2(b)
+#     — joins TN, MA = 3rd state with explicit no-credit-card rule).
+#   - VT has BROADEST operator-credit framework (Part V §14):
+#     extension ban + UNIQUE explicit "payday lending" identification
+#     (§14.1) + credit-provider referral ban (§14.2) + PII-to-credit-
+#     provider ban (§14.3).  Joins PA/DE/TN/VA/MA/ME/NC/now VT = 8
+#     explicit-credit-prohibition states.
+#   - VT has UNIQUE joint-bank-account holder co-enrollment in SE
+#     List (Part VI §2.2) — co-account holder may request other holder
+#     placed on SE List with documentary evidence.
+#   - VT has UNIQUE 45-calendar-day SE/IE losses + winnings remit-to-
+#     Department SLA (Part VI §4.5(d),(e)) — most states use immediate
+#     escheat or unspecified cadence; VT uses explicit 45-day.
+#   - VT has UNIQUE Department-set promotional inducement value cap
+#     (Part VII §6.2) — most states have qualitative restrictions.
+#   - VT has UNIQUE dual-agency RG plan filing (Part VI §1.0) — RG plan
+#     submitted to BOTH DLL AND Department of Mental Health.
+#   - VT has UNIQUE 30-minute time-on-site pop-up cadence (Part IV
+#     §6.5(b)) — alternative to continuous time display.
+#   - VT joins KY/NC with 70 mph mobile-connection geofence velocity
+#     assumption.  VT joins KS/KY/NC as 4th in-state primary-server
+#     state.  VT joins KY with explicit CVSS 4.0+ vulnerability
+#     resolution threshold.  VT joins TN with 3-failed-access-attempt
+#     account lock pattern.  VT joins NC with 14-day patron-update
+#     SLA during withdrawal fraud hold.  VT joins NC with 3+ years
+#     contractor experience requirement.  VT joins KY with 5-year
+#     independent RG plan review cadence.
+#   - VT has Ineligible Person framework with explicit wager
+#     cancellation + funds confiscation (joins NC .0423).
+#   - VT operator must update internal SE/IE management system at
+#     least every 72 hours (joins NC .0606(a) and OH 7-day update).
+#   - VT prohibits ALL pari-mutuel wagering on dog/horse races
+#     (Part II §1.2(j)) — UNIQUE explicit pari-mutuel cross-vertical
+#     prohibition for sports wagering platforms.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-VT]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-VT-001
+    name: vt_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      31 V.S.A. § 1301(9) defines "Prohibited Sports Bettor" to
+      include "any person under 21 years of age."  VT DLL Sports
+      Wagering Procedures Part I §1.58: "Underage Person" = "any
+      person under twenty-one (21) years of age."  Part IV §1.3(a):
+      registration must be denied if birth date indicates Underage
+      Person.
+    cites: ["31-VSA-1301(9)", "VT-SW-Proc-I-§1.58", "VT-SW-Proc-IV-§1.3(a)"]
+    threshold_provenance: 31 V.S.A. § 1301(9) — minimum age 21
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-VT-002
+    name: vt_geofence_state_only
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      VT DLL Sports Wagering Procedures Part III §5.0: "Mobile
+      Sports Wagers must be initiated, received, and otherwise
+      placed in the authorized geographic boundaries within the
+      State of Vermont and may not be intentionally routed outside
+      the State."  31 V.S.A. § 1321 also prohibits operators from
+      accepting wagers from "persons who are physically outside the
+      State."  Joins LA/MD/KY/OH/NC full-cycle framing (now 6).
+    cites: ["VT-SW-Proc-III-§5.0", "31-VSA-1321"]
+    threshold_provenance: VT-SW-Procedures Part III §5.0 — VT-only physical presence required
+    condition_dsl: |
+      feature.geo_state != 'US-VT'
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-VT-003
+    name: vt_geofence_circumvention_block
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Part III §5.3: "Mechanisms must be in place to detect software,
+      programs, virtualization, and other technology that may obscure
+      or falsify the player's physical location for the purpose of
+      placing Sports Wagers."  Part IV §4.1(i)(2): patron prohibited
+      from "Using any technology that may obscure or falsify their
+      physical location."
+    cites: ["VT-SW-Proc-III-§5.3", "VT-SW-Proc-IV-§4.1(i)(2)"]
+    threshold_provenance: VT-SW-Procedures Part III §5.3 — proxy/VPN/virtualization detection mandate
+    condition_dsl: |
+      feature.proxy_or_vpn_detected == true
+    reads: [feature.proxy_or_vpn_detected]
+    mutates: [feature.session_active]
+
+  - id: R-VT-004
+    name: vt_voluntary_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      VT DLL Sports Wagering Procedures Part VI §2.1(a): SE patron
+      must "Refrain from participating in Sports Wagering and other
+      gambling activities for the period specified."  Part VI
+      §4.5(b): Operator must "Identify and suspend any Sports
+      Wagering Accounts of an individual on the Self-Exclusion List
+      or Involuntary Exclusion List to prevent further participation
+      in Sports Wagering."
+    cites: ["VT-SW-Proc-VI-§2.1(a)", "VT-SW-Proc-VI-§4.5(b)"]
+    threshold_provenance: VT-SW-Procedures Part VI §4.5(b) — SE list account suspension mandate
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-VT-005
+    name: vt_se_winnings_deny_remit_to_department
+    tier: 1
+    effect: freeze
+    priority: 100
+    description: >
+      Part VI §4.5(e): "Deny an individual identified to be on the
+      Self-Exclusion List or Involuntary Exclusion List from any
+      winnings derived from wagering while on the Self-Exclusion
+      List or Involuntary Exclusion List.  The monetary value of
+      the withheld winnings shall be paid to the Department within
+      forty-five (45) calendar days."  Joins LA/KS/OH/NC SE-winnings-
+      surrender pattern; UNIQUE 45-calendar-day remit deadline.
+    cites: ["VT-SW-Proc-VI-§4.5(e)"]
+    threshold_provenance: VT-SW-Procedures Part VI §4.5(e) — UNIQUE 45-day SE winnings remit-to-Department SLA
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-006
+    name: vt_no_promo_to_self_excluded
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Part VI §2.5 + §4.5(h): "Operators will ensure that
+      individuals on the Self-Exclusion List do not receive direct
+      marketing, telemarketing promotions, player club materials,
+      or other targeted promotional materials relating to Sports
+      Wagering."  Same applies to Involuntary Exclusion List.
+    cites: ["VT-SW-Proc-VI-§2.5", "VT-SW-Proc-VI-§4.5(h)"]
+    threshold_provenance: VT-SW-Procedures Part VI §2.5 + §4.5(h) — no targeted promo to SE/IE
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.promo_eligible]
+
+  - id: R-VT-007
+    name: vt_involuntary_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Part VI §3.0: Commissioner-maintained Involuntary Exclusion
+      List for collusion/cheating, public-safety threats, threats
+      to themselves, disruption history, on another jurisdiction's
+      exclusion list, court-ordered, gambling felons, unfair-
+      practice risk.  Operator must suspend IE accounts (§4.5(b)).
+    cites: ["VT-SW-Proc-VI-§3.0", "VT-SW-Proc-VI-§4.5(b)"]
+    threshold_provenance: VT-SW-Procedures Part VI §3.0 — Involuntary Exclusion List
+    condition_dsl: |
+      person.on_state_exclusion_list == true
+    reads: [person.on_state_exclusion_list]
+    mutates: [feature.session_active]
+
+  - id: R-VT-008
+    name: vt_credit_extension_prohibited
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Part V §14.0: "An Internal Control System shall include
+      controls relating to not allowing the acceptance of a Sports
+      Wager or deposit of funds into a Sports Wagering Account that
+      is derived from the extension of credit by affiliates or
+      agents of the Sportsbook."  Joins PA, DE, TN, VA, MA, ME, NC
+      = 8th explicit-credit-prohibition state.
+    cites: ["VT-SW-Proc-V-§14.0"]
+    threshold_provenance: VT-SW-Procedures Part V §14.0 — operator credit prohibition (VT = 8th state)
+    condition_dsl: |
+      drawdown.funding_source == 'operator_credit'
+    reads: [drawdown.funding_source]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-VT-009
+    name: vt_no_credit_card_funding
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Part IV §7.2(b): "The Sports Wagering Account shall not be
+      funded using a credit card."  Explicit credit-card funding
+      ban — joins TN, MA = 3rd state with explicit no-credit-card
+      rule.
+    cites: ["VT-SW-Proc-IV-§7.2(b)"]
+    threshold_provenance: VT-SW-Procedures Part IV §7.2(b) — explicit credit-card funding ban (VT = 3rd state)
+    condition_dsl: |
+      drawdown.funding_source == 'credit_card'
+    reads: [drawdown.funding_source]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-VT-010
+    name: vt_no_payday_loan_marketing
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Part V §14.1: "Credit providers such as small amount credit
+      contracts (PAYDAY LENDING) must not be advertised or marketed
+      to players."  VT explicitly identifies "payday lending" by
+      name — most explicit predatory-loan-marketing ban in dataset
+      (vs NC's general "small amount credit contracts" framing).
+    cites: ["VT-SW-Proc-V-§14.1"]
+    threshold_provenance: VT-SW-Procedures Part V §14.1 — UNIQUE explicit "payday lending" marketing ban
+    condition_dsl: |
+      feature.advertising_promotes_payday_loan == true
+    reads: [feature.advertising_promotes_payday_loan]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-011
+    name: vt_no_credit_provider_referral
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Part V §14.2: "A player must not be referred to a credit
+      provider to finance their Sports Wagering activity."  Joins
+      NC .0422(c).
+    cites: ["VT-SW-Proc-V-§14.2"]
+    threshold_provenance: VT-SW-Procedures Part V §14.2 — no credit-provider referral
+    condition_dsl: |
+      feature.operator_referred_player_to_credit_provider == true
+    reads: [feature.operator_referred_player_to_credit_provider]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-012
+    name: vt_no_pii_to_credit_provider
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Part V §14.3: "Personally Identifiable Information related to
+      a player must not be provided to any credit provider."  Joins
+      NC .0422(d).
+    cites: ["VT-SW-Proc-V-§14.3"]
+    threshold_provenance: VT-SW-Procedures Part V §14.3 — no PII to credit provider
+    condition_dsl: |
+      feature.operator_shared_pii_with_credit_provider == true
+    reads: [feature.operator_shared_pii_with_credit_provider]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-013
+    name: vt_no_entity_or_joint_accounts
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Part IV §1.1: "An account shall only be established in the
+      name of a player who is a natural person and may not be in
+      the name of any beneficiary, custodian, joint trust,
+      corporation, partnership, or any other entity."
+    cites: ["VT-SW-Proc-IV-§1.1"]
+    threshold_provenance: VT-SW-Procedures Part IV §1.1 — natural-person-only accounts
+    condition_dsl: |
+      drawdown.bettor_type == 'entity'
+    reads: [drawdown.bettor_type]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-VT-014
+    name: vt_one_account_per_sportsbook
+    tier: 1
+    effect: freeze
+    priority: 95
+    description: >
+      Part IV §3.0: "An individual may not have more than one (1)
+      Sports Wagering Account with each Sportsbook.  A Sportsbook
+      shall implement procedures to terminate all accounts of any
+      player that establishes or seeks to establish more than one
+      (1) username or more than one (1) account, whether directly
+      or by use of another person as proxy."
+    cites: ["VT-SW-Proc-IV-§3.0"]
+    threshold_provenance: VT-SW-Procedures Part IV §3.0 — one account per Sportsbook
+    condition_dsl: |
+      feature.duplicate_account_count >= 1
+    reads: [feature.duplicate_account_count]
+    mutates: [feature.session_active]
+
+  - id: R-VT-015
+    name: vt_ineligible_person_wager_funds_confiscation
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Part V §15.2: "If the Sportsbook is able to establish, by
+      reasonable measures, that the individual is prohibited, the
+      Sportsbook must cancel a Sports Wager and confiscate the
+      funds."  Joins NC .0423(c) wager + funds confiscation.
+    cites: ["VT-SW-Proc-V-§15.2"]
+    threshold_provenance: VT-SW-Procedures Part V §15.2 — wager cancel + funds confiscation for verified Ineligible Persons
+    condition_dsl: |
+      person.is_ineligible_person_verified == true
+    reads: [person.is_ineligible_person_verified]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-016
+    name: vt_no_high_school_or_youth_wagering
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Part II §1.2(f): "A Sportsbook shall not offer wagering on...
+      Any High School Sports Events or other Youth Sports."  Joins
+      NH/IL/TN/MD/NC ban.
+    cites: ["VT-SW-Proc-II-§1.2(f)"]
+    threshold_provenance: VT-SW-Procedures Part II §1.2(f) — high school + youth sports wagering ban
+    condition_dsl: |
+      drawdown.event_category == 'high_school_or_youth'
+    reads: [drawdown.event_category]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-VT-017
+    name: vt_no_injury_or_penalty_proposition
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Part II §1.2(c): "A Sportsbook shall not offer wagering on...
+      Any occurrence of injuries or penalties."  Joins TN/LA/NC
+      injury-or-penalty proposition ban.
+    cites: ["VT-SW-Proc-II-§1.2(c)"]
+    threshold_provenance: VT-SW-Procedures Part II §1.2(c) — injury OR penalty proposition wagering ban
+    condition_dsl: |
+      drawdown.wager_subtype == 'injury_or_penalty_proposition'
+    reads: [drawdown.wager_subtype]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-VT-018
+    name: vt_no_replay_review_or_discipline_proposition
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Part II §1.2(d),(e): "A Sportsbook shall not offer wagering
+      on... (d) Whether officiating decisions will be upheld or
+      reversed after replay review; (e) Any disciplinary
+      proceedings against a participant in a Sports Event."  Joins
+      NC replay-review + disciplinary-proceeding ban.
+    cites: ["VT-SW-Proc-II-§1.2(d)", "VT-SW-Proc-II-§1.2(e)"]
+    threshold_provenance: VT-SW-Procedures Part II §1.2(d)-(e) — replay-review + discipline-proceeding ban
+    condition_dsl: |
+      drawdown.wager_subtype == 'replay_review_or_discipline'
+    reads: [drawdown.wager_subtype]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-VT-019
+    name: vt_no_completed_event_wager
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Part II §1.2(h): "A Sportsbook shall not offer wagering on...
+      Any Sports Event or Type of Wager in which the outcome has
+      already been determined and is publicly known."  Late-bet
+      attempts must be blocked.
+    cites: ["VT-SW-Proc-II-§1.2(h)"]
+    threshold_provenance: VT-SW-Procedures Part II §1.2(h) — already-determined outcome wagering ban
+    condition_dsl: |
+      drawdown.event_status == 'completed'
+    reads: [drawdown.event_status]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-VT-020
+    name: vt_no_pari_mutuel_dog_or_horse
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Part II §1.2(j): "A Sportsbook shall not offer wagering on...
+      Any pari-mutuel wagering on dog or horse races."  UNIQUE
+      explicit cross-vertical prohibition for sports wagering
+      platforms in dataset.
+    cites: ["VT-SW-Proc-II-§1.2(j)"]
+    threshold_provenance: VT-SW-Procedures Part II §1.2(j) — UNIQUE explicit pari-mutuel cross-vertical prohibition
+    condition_dsl: |
+      drawdown.event_category == 'pari_mutuel_dog_or_horse'
+    reads: [drawdown.event_category]
+    mutates: [drawdown.is_allowed]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-VT-030
+    name: vt_supervisor_pre_auth_500
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      Part IV §7.6: "All adjustments to Sports Wagering Accounts
+      for amounts of five hundred dollars ($500.00) or less must
+      be periodically reviewed by supervisory personnel as set
+      forth in the Sportsbook's Internal Control System.  All other
+      adjustments must be authorized by supervisory personnel of
+      the Sportsbook before being entered."
+    cites: ["VT-SW-Proc-IV-§7.6"]
+    threshold_provenance: VT-SW-Procedures Part IV §7.6 — $500 supervisor pre-auth threshold
+    condition_dsl: |
+      drawdown.adjustment_amount > 500
+    reads: [drawdown.adjustment_amount]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-VT-031
+    name: vt_withdrawal_7_calendar_day_sla
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Part IV §7.5(c): "A Sportsbook must honor the player's
+      request to withdraw funds within seven (7) calendar days
+      after the request, unless the conditions set forth in
+      subsection 7.5(d) are met."  UNIQUE 7-CALENDAR-day SLA —
+      between NC's 5-calendar-day and AZ's 7-day-post-verification.
+    cites: ["VT-SW-Proc-IV-§7.5(c)"]
+    threshold_provenance: VT-SW-Procedures Part IV §7.5(c) — UNIQUE 7-CALENDAR-day withdrawal SLA
+    condition_dsl: |
+      drawdown.withdrawal_calendar_days_pending > 7
+    reads: [drawdown.withdrawal_calendar_days_pending]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-VT-032
+    name: vt_withdrawal_fraud_hold_14d_patron_update
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Part IV §7.5(d)(2): if Sportsbook declines withdrawal on
+      good-faith fraud-conduct belief, must "Conduct its
+      investigation in a reasonable and expedient fashion,
+      providing the player additional written notice of the status
+      of the Sports Wagering Account every fourteenth (14)
+      calendar day starting from the day the original notice was
+      provided."  Joins NC .0710(e)(2).
+    cites: ["VT-SW-Proc-IV-§7.5(d)(2)"]
+    threshold_provenance: VT-SW-Procedures Part IV §7.5(d)(2) — 14-day patron-update SLA during withdrawal fraud hold
+    condition_dsl: |
+      feature.withdrawal_fraud_hold_days_since_last_patron_update > 14
+    reads: [feature.withdrawal_fraud_hold_days_since_last_patron_update]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-033
+    name: vt_eft_5_in_10min_temp_block_then_suspend
+    tier: 2
+    effect: freeze
+    priority: 85
+    description: >
+      Part IV §7.4: "(a) Temporarily block the player's Sports
+      Wagering Account for investigation of fraud after five (5)
+      consecutive failed EFT attempts within a 10-minute period.
+      If there is no evidence of fraud, the block may be vacated;
+      and (b) Suspend the player's Sports Wagering Account after
+      five (5) ADDITIONAL consecutive failed EFT attempts within a
+      10-minute period."  UNIQUE 2-tier EFT block-then-suspend
+      escalation in dataset.
+    cites: ["VT-SW-Proc-IV-§7.4(a)", "VT-SW-Proc-IV-§7.4(b)"]
+    threshold_provenance: VT-SW-Procedures Part IV §7.4 — UNIQUE 2-tier EFT block (5/10-min temp + 5-additional/10-min full suspend)
+    condition_dsl: |
+      feature.eft_failed_attempts_10min_total >= 10
+    reads: [feature.eft_failed_attempts_10min_total]
+    mutates: [feature.session_active]
+
+  - id: R-VT-034
+    name: vt_self_imposed_limit_no_loosen_until_expiration
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Part IV §9.3: "Any decrease to these limits shall be
+      effective immediately or at the point in time (e.g., next
+      login, next day) that was clearly indicated to the player.
+      Any increase to these limits shall become effective only
+      after the time period of the previous limit (e.g., day, week,
+      month, etc.) has expired."  Joins VA/OH/NC pattern.
+    cites: ["VT-SW-Proc-IV-§9.3"]
+    threshold_provenance: VT-SW-Procedures Part IV §9.3 — no loosen until expiration
+    condition_dsl: |
+      limit_change.direction == 'decrease_severity'
+    reads: [limit_change.direction]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-VT-035
+    name: vt_self_restriction_72h_minimum
+    tier: 2
+    effect: block_drawdown
+    priority: 80
+    description: >
+      Part IV §10.1: "A Sportsbook shall enable a player to restrict
+      themselves from Sports Wagering for a period of time the
+      player specifies, which must not be less than seventy-two
+      (72) hours."  Joins VA/MA/ME/KY/OH/NC.
+    cites: ["VT-SW-Proc-IV-§10.1"]
+    threshold_provenance: VT-SW-Procedures Part IV §10.1 — 72-hour minimum self-restriction
+    condition_dsl: |
+      limit_change.requested_self_exclusion_hours < 72
+    reads: [limit_change.requested_self_exclusion_hours]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-VT-036
+    name: vt_lifetime_deposit_2500_acknowledgment
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      Part IV §7.3: "When a Sports Wagering Account's lifetime
+      deposits exceed $2,500, and every year thereafter, the
+      Sportsbook shall prevent any wagering until the player
+      immediately acknowledges that the player has met the deposit
+      threshold and may elect to establish responsible gaming
+      limits or close the account, and the player has received
+      disclosures from the Sportsbook concerning problem gambling
+      resources."  UNIQUE $2,500 lifetime-deposit RG-acknowledgment
+      intervention threshold in dataset.
+    cites: ["VT-SW-Proc-IV-§7.3"]
+    threshold_provenance: VT-SW-Procedures Part IV §7.3 — UNIQUE $2,500 lifetime-deposit RG-acknowledgment intervention
+    condition_dsl: |
+      feature.lifetime_deposits_dollars > 2500
+    reads: [feature.lifetime_deposits_dollars]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-037
+    name: vt_account_lock_3_failed_logins_30min_mfa_unlock
+    tier: 2
+    effect: freeze
+    priority: 75
+    description: >
+      Part IV §6.6: "The Mobile Sports Wagering Platform shall
+      support a mechanism that allows for an account to be locked
+      in the event that suspicious activity is detected, such as
+      three consecutive failed access attempts in a 30-minute
+      period.  A Multi-Factor Authentication process shall be
+      employed for the account to be unlocked."  Joins TN's 3-fail
+      pattern.
+    cites: ["VT-SW-Proc-IV-§6.6"]
+    threshold_provenance: VT-SW-Procedures Part IV §6.6 — 3 failed logins in 30-min = lock + MFA to unlock
+    condition_dsl: |
+      feature.failed_login_attempts_30min >= 3
+    reads: [feature.failed_login_attempts_30min]
+    mutates: [feature.session_active]
+
+  - id: R-VT-038
+    name: vt_30_minute_time_on_site_pop_up
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Part IV §6.5: "The Mobile Sports Wagering Platform shall
+      either: (a) Continuously and prominently display the current
+      time in the state of Vermont and the amount of time that the
+      player has spent on the Sportsbook's Internet Website or
+      Mobile Application, or (b) Cause a pop-up notification, at
+      least every once every thirty (30) minutes if a player has
+      not logged out of their account during such 30-minute
+      period."  UNIQUE 30-minute time-on-site cadence in dataset.
+    cites: ["VT-SW-Proc-IV-§6.5"]
+    threshold_provenance: VT-SW-Procedures Part IV §6.5 — UNIQUE 30-min time-on-site pop-up alternative
+    condition_dsl: |
+      feature.time_on_site_pop_up_minutes_since_last > 30
+    reads: [feature.time_on_site_pop_up_minutes_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-039
+    name: vt_se_ie_list_72hr_internal_refresh
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Part VI §4.4: "If the Operator utilizes an internal management
+      system to track individuals on the Self Exclusion List and
+      Involuntary Exclusion List, they shall update that system at
+      least every seventy-two (72) hours with names of individuals
+      being added or removed from the Self Exclusion List and
+      Involuntary Exclusion List."  Joins NC .0606(a) 72-hour
+      pattern.
+    cites: ["VT-SW-Proc-VI-§4.4"]
+    threshold_provenance: VT-SW-Procedures Part VI §4.4 — 72-hour SE/IE list internal-refresh cadence
+    condition_dsl: |
+      feature.se_list_local_snapshot_hours_since_refresh > 72
+    reads: [feature.se_list_local_snapshot_hours_since_refresh]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-040
+    name: vt_se_loss_remit_to_dept_45d
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Part VI §4.5(d): "Determine the amount wagered and lost by
+      an individual identified to be on the Self-Exclusion List or
+      Involuntary Exclusion List.  The monetary value of the
+      losses shall be paid to the Department within forty-five
+      (45) calendar days."  UNIQUE 45-day SE-loss remit-to-
+      Department SLA.
+    cites: ["VT-SW-Proc-VI-§4.5(d)"]
+    threshold_provenance: VT-SW-Procedures Part VI §4.5(d) — UNIQUE 45-day SE-loss remit-to-Department SLA
+    condition_dsl: |
+      feature.se_loss_remit_days_pending > 45
+    reads: [feature.se_loss_remit_days_pending]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-041
+    name: vt_dormancy_3yr_close
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Part IV §13.0: "Any Sports Wagering Account with no player-
+      initiated activity for at least three (3) years shall be
+      closed.  When a Sports Wagering Account is closed the
+      Sportsbook shall issue any funds, less processing fees, to
+      the player."  Joins IN/IA/CO/MA/AZ/KS/NC 3-year cluster.
+    cites: ["VT-SW-Proc-IV-§13.0"]
+    threshold_provenance: VT-SW-Procedures Part IV §13.0 — 3-year dormancy with auto-close
+    condition_dsl: |
+      feature.account_dormant_days >= 1095
+    reads: [feature.account_dormant_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-042
+    name: vt_geofence_recheck_velocity_aware
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      Part III §5.2(b): "(1) For static connections, at least every
+      twenty (20) minutes or five (5) minutes if within one (1)
+      mile of the border (joins TN/ME/KY/NC); and (2) For mobile
+      connections, at intervals to be based on a patron's proximity
+      to the border with an assumed travel velocity of seventy (70)
+      miles per hour or a demonstrated average velocity of a
+      roadway/path.  This interval shall not exceed twenty (20)
+      minutes."  Joins KY/NC 70 mph velocity assumption.
+    cites: ["VT-SW-Proc-III-§5.2(b)"]
+    threshold_provenance: VT-SW-Procedures Part III §5.2(b) — 70 mph velocity-aware mobile-connection geofence cadence
+    condition_dsl: |
+      feature.geofence_recheck_overdue == true
+    reads: [feature.geofence_recheck_overdue]
+    mutates: [feature.session_active]
+
+  - id: R-VT-043
+    name: vt_in_state_primary_servers_required
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Part III §7.0: "Unless otherwise approved by the Department
+      in writing, a Sportsbook must place its primary server
+      responsible for the acceptance and storage of Sports Wagers
+      in secure locations in the state of Vermont and which, upon
+      request, shall be accessible by the Department."  Joins KS/
+      KY/NC = 4th in-state primary server state.  Cloud/internet
+      hosting only for duplicate or non-transactional data with
+      written approval.
+    cites: ["VT-SW-Proc-III-§7.0"]
+    threshold_provenance: VT-SW-Procedures Part III §7.0 — VT in-state primary server mandate
+    condition_dsl: |
+      feature.servers_outside_vermont == true
+    reads: [feature.servers_outside_vermont]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-044
+    name: vt_system_security_testing_90d_initial_then_annual
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Part III §8.0: "Each Sportsbook shall, within ninety (90)
+      calendar days after commencing operations in Vermont, and
+      annually thereafter, have system security testing of the
+      Mobile Sports Wagering Platform conducted by a third-party
+      contractor."  Coverage includes network/application/code
+      review/wireless/policy/governance + GLI-33 + ISO/IEC + NIST
+      CSF + PCI-DSS frameworks.  30-day report SLA.  Within-1-year
+      reuse permitted.  Joins KY/OH/NC 90-day pattern.
+    cites: ["VT-SW-Proc-III-§8.0"]
+    threshold_provenance: VT-SW-Procedures Part III §8.0 — 90-day initial + annual system security testing
+    condition_dsl: |
+      feature.system_security_test_days_since_last >= 365
+    reads: [feature.system_security_test_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-045
+    name: vt_security_assessor_3yr_experience
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      Part III §8.3(c): "Have at least three (3) years' experience
+      performing system security testing on Mobile Sports Wagering
+      Platforms."  Joins NC .0408(3)(c).
+    cites: ["VT-SW-Proc-III-§8.3(c)"]
+    threshold_provenance: VT-SW-Procedures Part III §8.3(c) — 3+ years contractor experience
+    condition_dsl: |
+      feature.security_test_contractor_years_experience < 3
+    reads: [feature.security_test_contractor_years_experience]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-046
+    name: vt_quarterly_vulnerability_scan_cvss_4_threshold
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Part III §9.1: "Re-scans occurred until all 'Medium Risk'
+      (CVSS 4.0 or Higher) vulnerabilities were resolved and/or
+      accepted via a formal risk acceptance program."  Joins KY's
+      explicit CVSS 4.0+ threshold (vs NC's High/Critical
+      terminology).
+    cites: ["VT-SW-Proc-III-§9.1"]
+    threshold_provenance: VT-SW-Procedures Part III §9.1 — CVSS 4.0+ vulnerability resolution threshold
+    condition_dsl: |
+      feature.unresolved_cvss_4_plus_vulnerability_count > 0
+    reads: [feature.unresolved_cvss_4_plus_vulnerability_count]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-047
+    name: vt_mfa_required_credential_changes
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      Part IV §1.6: "A Sportsbook may allow the player to update
+      authentication credentials, registration information and the
+      account used for financial transactions.  A Multi-Factor
+      Authentication process shall be employed for these purposes."
+      Plus §6.3 MFA mandatory for credential reset/forgotten-
+      credential retrieval.  Joins NC .0701(g).
+    cites: ["VT-SW-Proc-IV-§1.6", "VT-SW-Proc-IV-§6.3"]
+    threshold_provenance: VT-SW-Procedures Part IV §1.6 + §6.3 — MFA required for credential changes + reset
+    condition_dsl: |
+      feature.credential_change_without_mfa == true
+    reads: [feature.credential_change_without_mfa]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-048
+    name: vt_advertising_no_under21_or_school_targeting
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Part VII §1.1(c)-(e): ads cannot include/depict (1) Underage
+      Persons (except live footage of pro athletes), (2) Students,
+      (3) Schools or colleges, (4) School or college settings; and
+      cannot target Underage Persons, Ineligible Persons, problem
+      gamblers, or vulnerable individuals.  §1.3: prohibited use of
+      brands/logos on products primarily for Underage Persons.
+    cites: ["VT-SW-Proc-VII-§1.1(c)", "VT-SW-Proc-VII-§1.1(e)", "VT-SW-Proc-VII-§1.3"]
+    threshold_provenance: VT-SW-Procedures Part VII §1.1 — under-21 + vulnerable + school/college targeting prohibition
+    condition_dsl: |
+      feature.advertising_targets_minors_or_vulnerable == true
+    reads: [feature.advertising_targets_minors_or_vulnerable]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-049
+    name: vt_advertising_no_postsecondary_school_targeting
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Part VII §4.1: "A postsecondary school located in the State
+      shall not permit Sports Wagering to be advertised on property
+      belonging to the postsecondary school, except for generally
+      available advertising, including television, radio, and
+      digital advertising."  §4.2: Operator shall not advertise in
+      a manner that targets the area of a college or university
+      campus (mass-media exception).  Joins ME/OH/NC pattern with
+      UNIQUE explicit school-side compliance obligation.
+    cites: ["VT-SW-Proc-VII-§4.1", "VT-SW-Proc-VII-§4.2"]
+    threshold_provenance: VT-SW-Procedures Part VII §4.0 — no postsecondary school / campus targeting
+    condition_dsl: |
+      feature.advertising_at_school_or_college_campus == true
+    reads: [feature.advertising_at_school_or_college_campus]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-050
+    name: vt_advertising_average_winnings_requires_net_disclosure
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Part VII §3.0: "An advertisement is misleading if it makes
+      representations about average winnings without equally
+      prominently representing the average net winnings of all
+      players."  Joins NC .0906.
+    cites: ["VT-SW-Proc-VII-§3.0"]
+    threshold_provenance: VT-SW-Procedures Part VII §3.0 — average net winnings disclosure required
+    condition_dsl: |
+      feature.advertising_average_winnings_without_net == true
+    reads: [feature.advertising_average_winnings_without_net]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-051
+    name: vt_promo_no_risk_free_if_patron_funds_at_risk
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Part VII §6.1(c): "Not be described as risk-free if the
+      player needs to incur any loss or risk their own money to
+      use or withdraw winnings from the risk-free bet."  §6.1(b):
+      cannot describe as "free" unless free.  Joins ME/MA/OH/NC
+      risk-free ban.
+    cites: ["VT-SW-Proc-VII-§6.1(b)", "VT-SW-Proc-VII-§6.1(c)"]
+    threshold_provenance: VT-SW-Procedures Part VII §6.1 — no risk-free / free claims if patron money at risk
+    condition_dsl: |
+      feature.promo_labeled_risk_free_with_patron_money_at_risk == true
+    reads: [feature.promo_labeled_risk_free_with_patron_money_at_risk]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-052
+    name: vt_promo_value_cap_set_by_dept
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Part VII §6.2: "No promotional inducement, bonus or credit
+      shall exceed a value set by the Department."  UNIQUE
+      Department-set promo value cap mechanism in dataset (most
+      states use qualitative restrictions only).
+    cites: ["VT-SW-Proc-VII-§6.2"]
+    threshold_provenance: VT-SW-Procedures Part VII §6.2 — UNIQUE Department-set promotional inducement value cap
+    condition_dsl: |
+      feature.promotional_inducement_dollars > feature.dept_set_promo_cap_dollars
+    reads: [feature.promotional_inducement_dollars, feature.dept_set_promo_cap_dollars]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-053
+    name: vt_rg_plan_dual_agency_filing
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Part VI §1.0: "Prior to conducting a Sportsbook in Vermont,
+      each operator must submit a Responsible Gaming Plan to the
+      Department AND the Department of Mental Health that shall
+      include information related to the posting of materials
+      related to problem gambling, resources... player-determined
+      individual limits, house-imposed player limits, and voluntary
+      self-exclusion programs."  UNIQUE dual-agency RG plan filing.
+      Annual update required.
+    cites: ["VT-SW-Proc-VI-§1.0", "31-VSA-1340"]
+    threshold_provenance: VT-SW-Procedures Part VI §1.0 — UNIQUE dual-agency (DLL + DMH) RG plan filing; annual updates
+    condition_dsl: |
+      feature.rg_plan_dual_agency_days_since_last_filing > 365
+    reads: [feature.rg_plan_dual_agency_days_since_last_filing]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-054
+    name: vt_rg_plan_independent_5yr_review
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Part VI §1.2: "At least every five (5) years, each Operator
+      shall be subject to an independent review of the Operator's
+      Responsible Gaming Plan, as assessed by industry standards
+      and performed by a third party approved by the Department."
+      Operator may be required to pay.  Joins KY's 5-year RG
+      audit cadence.
+    cites: ["VT-SW-Proc-VI-§1.2"]
+    threshold_provenance: VT-SW-Procedures Part VI §1.2 — 5-year independent RG plan review
+    condition_dsl: |
+      feature.rg_plan_independent_review_days_since_last >= 1825
+    reads: [feature.rg_plan_independent_review_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-055
+    name: vt_se_no_petition_during_period
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Part VI §2.1(b): SE patron must agree to "Not petition the
+      Department for removal from the program for the period
+      specified in the exclusion registration agreement."  Removal
+      petitions filed during exclusion period must be denied.
+    cites: ["VT-SW-Proc-VI-§2.1(b)"]
+    threshold_provenance: VT-SW-Procedures Part VI §2.1(b) — no petition during SE period
+    condition_dsl: |
+      feature.se_removal_petition_during_period == true
+    reads: [feature.se_removal_petition_during_period]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-VT-056
+    name: vt_se_joint_account_co_enrollment
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Part VI §2.2: "A holder of a joint bank account may also
+      request to have the name of someone whom they share the
+      joint account placed on the Self-Exclusion List when the
+      requestor provides documentary evidence to the Department
+      of sharing the joint bank account."  UNIQUE joint-account
+      co-enrollment provision.
+    cites: ["VT-SW-Proc-VI-§2.2"]
+    threshold_provenance: VT-SW-Procedures Part VI §2.2 — UNIQUE SE joint-bank-account co-enrollment
+    condition_dsl: |
+      feature.se_joint_account_co_enrollment_request_pending == true
+    reads: [feature.se_joint_account_co_enrollment_request_pending]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-VT-057
+    name: vt_layoff_wager_reporting_required
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Part V §16.3: "Layoff Wagers must be reported to the
+      Department."  §16.1: layoff Sportsbook must disclose its
+      identity to accepting Sportsbook.  Layoff wager reporting
+      gap = compliance violation.
+    cites: ["VT-SW-Proc-V-§16.1", "VT-SW-Proc-V-§16.3"]
+    threshold_provenance: VT-SW-Procedures Part V §16.3 — layoff wager reporting to Department mandatory
+    condition_dsl: |
+      feature.layoff_wager_unreported == true
+    reads: [feature.layoff_wager_unreported]
+    mutates: [feature.requires_compliance_review]

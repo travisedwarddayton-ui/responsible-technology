@@ -1,0 +1,575 @@
+# =====================================================================
+# Louisiana — Rules engine YAML
+# Jurisdiction: US-LA  (Louisiana Gaming Control Board, mobile + retail
+#   sports wagering — parish-by-parish opt-in, currently legal in
+#   55 of 64 parishes)
+# Primary sources:
+#   - La. R.S. 27:601-622 (Sports Wagering Act, 2021)
+#   - La. R.S. 27:1 et seq. (Louisiana Gaming Control Law)
+#   - La. R.S. 27:27.1 (voluntary self-exclusion)
+#   - LAC Title 42 Part VI (Sports Wagering rules; effective Jan 1, 2022)
+#   - LAC Title 42 Part III §301 (Problem Gambling Programs)
+#   - LAC Title 42 Part III §304 (Self-Exclusion — cross-cutting)
+#   - LAC Title 42 Part III §2729 (Credit; cross-referenced by Part VI)
+# Authority: Louisiana Gaming Control Board (LGCB) + Louisiana State
+#   Police, Casino Gaming Division.  Regulator landing page:
+#   https://lgcb.dps.louisiana.gov
+# Raw text reproduced under: ontology/regulations/us-la/raw/
+# Notes:
+#   - LA is FAVORABLE to operator-extended credit ("Virtual Marker"):
+#     §VI-511 explicitly references §III-2729 which provides a full
+#     marker / credit-issuance framework.  Engine treats LA as a
+#     credit-permitted state subject to §III-2729 marker compliance.
+#   - LA has the dataset's STRICTEST self-exclusion regime: MANDATORY
+#     5-year minimum (no choice of 1/3/5 — every SE is 5-year);
+#     removal requires hearing + qualified mental-health professional
+#     letter; SE-failure carries $25,000 sanction per occurrence.
+#   - LA uses parish-by-parish opt-in (§VI-505(A)) — 9 parishes
+#     opted out; geofence must enforce parish-level prohibition,
+#     not just state border.
+#   - LA EXPLICITLY BARS entity wagering (§VI-507(D)): only individual
+#     persons may register.
+#   - Wager transfers must initiate AND complete within Louisiana
+#     (§VI-505(F)) — not just place-of-bet but full-cycle.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-LA]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-LA-001
+    name: la_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      LAC 42:VI-507(B): operators must verify age "minimum 21" at
+      registration.  Underage attempts must be prevented at account
+      creation.  Reinforced by §VI-501(F) (age verification listed
+      in required procedures) and §VI-507(C) (registrant
+      acknowledgment "no one under 21").
+    cites: ["LAC-42-VI-507(B)", "LAC-42-VI-501(F)", "LAC-42-VI-507(C)"]
+    threshold_provenance: LAC 42:VI-507(B) — minimum age 21
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-LA-002
+    name: la_geofence_state_only
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Wagers may only be placed by players physically within
+      Louisiana.  §VI-505(F): "Electronic sports wager transfers
+      must initiate, receive, AND complete within Louisiana, with
+      only incidental intermediate routing outside the state
+      permitted unless otherwise approved by the board."  Stronger
+      than other states' "place-of-bet" framing — full transfer
+      cycle must be in LA.
+    cites: ["LAC-42-VI-505(F)"]
+    threshold_provenance: LAC 42:VI-505(F) — full-cycle in-state requirement
+    condition_dsl: |
+      feature.geo_state != 'US-LA'
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-LA-003
+    name: la_prohibited_parish_block
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "No operator nor any operator's employee shall allow a player
+      to place a sports wager while located in a prohibited parish"
+      (§VI-505(A)).  LA uses parish-by-parish opt-in: legal in 55
+      of 64 parishes; geofence must enforce parish-level granularity
+      (not just state border).  Detected wagers from prohibited
+      parishes must be immediately reported to division
+      (§VI-505(E)).  UNIQUE IN DATASET.
+    cites: ["LAC-42-VI-505(A)", "LAC-42-VI-505(E)"]
+    threshold_provenance: LAC 42:VI-505(A) — UNIQUE parish-level geofence enforcement
+    condition_dsl: |
+      feature.geo_la_parish_prohibited == true
+    reads: [feature.geo_la_parish_prohibited]
+    mutates: [feature.session_active]
+
+  - id: R-LA-004
+    name: la_proxy_or_disguise_wager_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "Operators shall prohibit the placing of a sports wager if a
+      player is utilizing any means to disguise his identity or
+      physical location or his computer or device's physical
+      location or attempting to act as a proxy for another player"
+      (§VI-505(C)).  Captures VPN/proxy/Tor/RDP/virtualization +
+      proxy-wagering.  §VI-505(B) requires minimum protocols:
+      geolocation/geo-fencing + commercially reasonable detection.
+    cites: ["LAC-42-VI-505(B)", "LAC-42-VI-505(C)"]
+    threshold_provenance: LAC 42:VI-505(C)
+    condition_dsl: |
+      feature.proxy_or_vpn_detected == true
+    reads: [feature.proxy_or_vpn_detected]
+    mutates: [feature.session_active]
+
+  - id: R-LA-005
+    name: la_self_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Self-excluded persons cannot wager on any LA sports wagering
+      platform.  Per LAC 42:III-304(E)(1)(b): operator must
+      "refuse wagers from and deny any gaming privileges to any
+      self-excluded person."  Per §III-304(E)(4)(b): "If a
+      self-excluded person gains access to a sports wagering
+      platform, the licensee shall immediately exclude the person
+      from the platform and promptly notify the division."  Per
+      §III-304(C)(3): MANDATORY 5-year minimum exclusion (UNIQUE
+      — every other completed state allows shorter).
+    cites: ["LAC-42-III-304(C)(3)", "LAC-42-III-304(E)(1)(b)", "LAC-42-III-304(E)(4)(b)"]
+    threshold_provenance: LAC 42:III-304(C)(3) — UNIQUE mandatory 5-year minimum
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-LA-006
+    name: la_no_promo_or_credit_to_self_excluded
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      LAC 42:III-304(E)(1)(c): operator must "deny **casino credit,
+      check cashing privileges, player club membership, direct mail
+      and marketing services, complimentary goods and services,
+      junket participation and other similar privileges and
+      benefits** to any self-excluded person."  ALL operator-credit
+      lines, promos, marketing, comps must be revoked for
+      SE-listed patrons.
+    cites: ["LAC-42-III-304(E)(1)(c)"]
+    threshold_provenance: LAC 42:III-304(E)(1)(c) — explicit credit/promo/comp ban for SE
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.promo_eligible]
+
+  - id: R-LA-007
+    name: la_se_winnings_forfeiture_to_state
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Per LAC 42:III-304(C)(4)(c) acknowledgement: SE patron's
+      winnings or "money or thing of value obtained by me from, or
+      owed to me by, the sports wagering licensee, sports wagering
+      platform provider...as a result of wagers made by me while on
+      the Self-Exclusion List shall be **withheld and remitted to
+      the state of Louisiana**."  §VI-501(G) routes withheld
+      winnings to LA Problem Gambling Fund.  §III-304(E)(7) bars
+      payment of SE-period winnings.  Stronger than CO (which
+      retains for operator) — LA escheats to state.
+    cites: ["LAC-42-III-304(C)(4)(c)", "LAC-42-III-304(E)(7)", "LAC-42-VI-501(G)"]
+    threshold_provenance: LAC 42:III-304(C)(4)(c) — UNIQUE state-escheat for SE-period winnings
+    condition_dsl: |
+      drawdown.is_self_excluded_patron_winnings == true
+    reads: [drawdown.is_self_excluded_patron_winnings]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-LA-008
+    name: la_prohibited_player_block
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      §VI-501(D): operators cannot accept wagers from prohibited
+      players: (1) gaming employees at their workplace; (2) persons
+      with suitability findings at any retail sportsbook;
+      (3) platform-provider employees on their employer's platform;
+      (4) licensee employees directly involved in operations.
+    cites: ["LAC-42-VI-501(D)"]
+    threshold_provenance: LAC 42:VI-501(D)
+    condition_dsl: |
+      person.is_prohibited_participant == true
+    reads: [person.is_prohibited_participant]
+    mutates: [person.is_active]
+
+  - id: R-LA-009
+    name: la_single_account_per_operator
+    tier: 1
+    effect: freeze
+    priority: 95
+    description: >
+      §VI-509(A)(1): operator must "limit each authorized player to
+      one active and continuously used account and username."
+      §VI-509(A)(2): operator must suspend all accounts of
+      duplicate-account violators (incl. via proxy person).
+    cites: ["LAC-42-VI-509(A)(1)", "LAC-42-VI-509(A)(2)"]
+    threshold_provenance: LAC 42:VI-509(A)(1)
+    condition_dsl: |
+      feature.duplicate_account_count >= 1
+    reads: [feature.duplicate_account_count]
+    mutates: [feature.session_active]
+
+  - id: R-LA-010
+    name: la_no_entity_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      §VI-507(D): "Only individual persons may register and place
+      wagers — no business entity or any entity other than an
+      individual person may participate."  Entity-on-behalf-of
+      attempts must be blocked.  Matches CO 7.6(15), NH
+      Lot 3003.01(e).
+    cites: ["LAC-42-VI-507(D)"]
+    threshold_provenance: LAC 42:VI-507(D)
+    condition_dsl: |
+      drawdown.bettor_type == 'entity'
+    reads: [drawdown.bettor_type]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-LA-011
+    name: la_patron_to_patron_transfer_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      §VI-509(A)(7): operator shall "not allow a player to transfer
+      funds from a sports wagering account to another player's
+      sports wagering account."
+    cites: ["LAC-42-VI-509(A)(7)"]
+    threshold_provenance: LAC 42:VI-509(A)(7)
+    condition_dsl: |
+      deposit.source == 'patron_transfer'
+    reads: [deposit.source]
+    mutates: [deposit.is_allowed]
+
+  - id: R-LA-012
+    name: la_no_negative_balance
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      §VI-509(A)(8): operator shall "employ a mechanism that can
+      detect and prevent any sports wagering or withdrawal activity
+      initiated by a player that would result in a negative balance
+      of a sports wagering account."
+    cites: ["LAC-42-VI-509(A)(8)"]
+    threshold_provenance: LAC 42:VI-509(A)(8)
+    condition_dsl: |
+      feature.account_balance + drawdown.amount < 0
+    reads: [feature.account_balance, drawdown.amount]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-LA-013
+    name: la_no_injury_or_discipline_proposition_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      §VI-523(D): "Proposition bets cannot be accepted on injuries,
+      penalties, or disciplinary outcomes."  Broader than TN's
+      injury-only ban (1350-01-.09(2)(d)) — LA also bans penalty
+      and discipline-based prop bets.
+    cites: ["LAC-42-VI-523(D)"]
+    threshold_provenance: LAC 42:VI-523(D)
+    condition_dsl: |
+      drawdown.event_type == 'injury_penalty_or_discipline_proposition'
+    reads: [drawdown.event_type]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-LA-014
+    name: la_no_intoxicated_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      §VI-523(B) requires operators to "prohibit intoxicated persons
+      from wagering."  Detected intoxication (retail observation,
+      operator-flagged) must block wager acceptance.
+    cites: ["LAC-42-VI-523(B)"]
+    threshold_provenance: LAC 42:VI-523(B)
+    condition_dsl: |
+      feature.intoxicated_patron_flagged == true
+    reads: [feature.intoxicated_patron_flagged]
+    mutates: [drawdown.is_allowed]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-LA-020
+    name: la_anti_structuring_required
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      §VI-523(B): operators must "prevent structuring (circumventing
+      reporting thresholds)."  Patron structuring patterns
+      (multiple sub-threshold deposits/wagers within short windows)
+      must be detected and reported.
+    cites: ["LAC-42-VI-523(B)"]
+    threshold_provenance: LAC 42:VI-523(B)
+    condition_dsl: |
+      feature.structuring_score >= 0.7
+    reads: [feature.structuring_score]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-LA-021
+    name: la_10k_wager_record_required
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      §VI-523(B): operators must "maintain records for wagers
+      exceeding $10,000."  Wagers crossing $10K trigger record-
+      generation + supervisory review batch.  Matches WV/CO/TN
+      $10K threshold.
+    cites: ["LAC-42-VI-523(B)"]
+    threshold_provenance: LAC 42:VI-523(B) — $10,000 wager record threshold
+    condition_dsl: |
+      drawdown.amount > 10000
+    reads: [drawdown.amount]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-LA-022
+    name: la_credit_extension_marker_compliance_required
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      §VI-511(A): operators offering credit shall comply with
+      §III-2729 (riverboat-cage credit rules) which require:
+      credit-availability verification; valid ID; credit-history
+      verification through credit agencies / prior creditors /
+      financial institutions / transaction records; marker system
+      with triplicate pre-numbered forms; 10-day notification of
+      lost markers; quarterly independent audits.  Operator-
+      extended credit (Virtual Marker) is PERMITTED in LA but
+      every issuance must be flagged for §III-2729 compliance
+      checks.
+    cites: ["LAC-42-VI-511(A)", "LAC-42-III-2729"]
+    threshold_provenance: LAC 42:VI-511(A) → §III-2729 — credit PERMITTED with marker compliance
+    condition_dsl: |
+      deposit.method == 'operator_credit'
+    reads: [deposit.method]
+    mutates: [deposit.requires_supervisor_approval]
+
+  - id: R-LA-023
+    name: la_self_imposed_limits_required
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      §VI-501(F) requires operator procedures to include
+      "responsible gaming access" and "self-restriction options."
+      §III-301(E)(3) requires patron self-limitation features for
+      credit, check cashing, and marketing access.  Engine flags
+      decrease attempts pending operator-IC-defined cooling-off
+      period (no statutory minimum cooling-off in LA regs).
+    cites: ["LAC-42-VI-501(F)", "LAC-42-III-301(E)(3)"]
+    threshold_provenance: LAC 42:VI-501(F); LAC 42:III-301(E)(3)
+    condition_dsl: |
+      limit_change.direction == 'decrease_severity'
+    reads: [limit_change.direction]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-LA-024
+    name: la_withdrawal_5_business_day_sla
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      §VI-509(A)(9): operator shall "allow a player to withdraw the
+      funds maintained in his sports wagering account within five
+      business days of the request being made," with payment-
+      processor delay exceptions.  Operator may decline only on
+      good-faith fraud belief (§VI-509(A)(9)(a)).  Matches CO/TN
+      5-business-day SLA.
+    cites: ["LAC-42-VI-509(A)(9)", "LAC-42-VI-509(A)(9)(a)"]
+    threshold_provenance: LAC 42:VI-509(A)(9) — 5-business-day withdrawal SLA
+    condition_dsl: |
+      drawdown.withdrawal_business_days_pending > 5
+    reads: [drawdown.withdrawal_business_days_pending]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-LA-025
+    name: la_no_inactive_account_fees
+    tier: 2
+    effect: revoke
+    priority: 75
+    description: >
+      §VI-513(A): "An operator shall not charge a player for an
+      inactive sports wagering account."
+      §VI-513(B): "No player shall be charged for failure to deposit
+      certain amounts of cash or cash equivalent into a sports
+      wagering account."  Joins IA, NH as third state with explicit
+      inactivity-fee ban.
+    cites: ["LAC-42-VI-513(A)", "LAC-42-VI-513(B)"]
+    threshold_provenance: LAC 42:VI-513(A),(B) — inactivity & no-deposit fees prohibited
+    condition_dsl: |
+      drawdown.is_inactivity_or_no_deposit_fee == true
+    reads: [drawdown.is_inactivity_or_no_deposit_fee]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-LA-026
+    name: la_180_day_ticket_redemption
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      §VI-523(E): players receive unalterable records, "redeemable
+      within 180 days."  Tickets unredeemed beyond 180 days
+      may be voided per operator IC and unclaimed-property law
+      (§VI-513(C)).
+    cites: ["LAC-42-VI-523(E)"]
+    threshold_provenance: LAC 42:VI-523(E) — 180-day ticket redemption window
+    condition_dsl: |
+      feature.winning_ticket_unredeemed_days > 180
+    reads: [feature.winning_ticket_unredeemed_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-LA-027
+    name: la_suspicious_wagering_integrity_monitoring
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      §VI-525(A): operators must employ a system to identify
+      irregularities in volume or odds and swings signaling
+      suspicious wagering activities.  §VI-525(B): internal
+      controls to identify unusual wagering activity reported to
+      independent integrity monitoring provider OR division.
+      §VI-525(D): unusual rising to suspicious triggers immediate
+      cross-provider notification + division.  §VI-525(F):
+      operator may cancel related wagers after board/division
+      approval.
+    cites: ["LAC-42-VI-525(A)", "LAC-42-VI-525(B)", "LAC-42-VI-525(D)", "LAC-42-VI-525(F)"]
+    threshold_provenance: LAC 42:VI-525(A),(B),(D)
+    condition_dsl: |
+      feature.suspicious_wagering_signal == true
+    reads: [feature.suspicious_wagering_signal]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-LA-028
+    name: la_se_failure_25k_sanction_alert
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      LAC 42:III-304(F)(2): "The penalty for violation of LAC
+      42:III.304.F.1 [wilful failure to exclude SE person] shall
+      be $25,000 or administrative action including but not
+      limited to suspension or revocation."  Operator's
+      compliance department must surface SE-failure incidents
+      immediately for board reporting.
+    cites: ["LAC-42-III-304(F)(1)", "LAC-42-III-304(F)(2)"]
+    threshold_provenance: LAC 42:III-304(F)(2) — $25,000 SE-failure sanction
+    condition_dsl: |
+      feature.self_exclusion_breach_detected == true
+    reads: [feature.self_exclusion_breach_detected]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-LA-029
+    name: la_se_list_update_sla_5_business_days
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      LAC 42:III-304(D)(4): each licensee must maintain a copy of
+      the SE list and "establish procedures to ensure that the
+      self-exclusion list is updated and that all appropriate
+      members, employees and agents of each licensee are notified
+      of any addition to or deletion from the list **within five
+      business days** after receipt of the notice from the
+      division."  Division publishes additions/removals within
+      2 business days (D(3)).
+    cites: ["LAC-42-III-304(D)(3)", "LAC-42-III-304(D)(4)"]
+    threshold_provenance: LAC 42:III-304(D)(4) — 5-BD SE-list propagation SLA
+    condition_dsl: |
+      feature.se_list_update_business_days_pending > 5
+    reads: [feature.se_list_update_business_days_pending]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-LA-030
+    name: la_session_inactivity_reauth
+    tier: 2
+    effect: freeze
+    priority: 65
+    description: >
+      §VI-503(G): "Terminated sessions require new authentication
+      before resuming play."  Session-timeout reactivation must
+      challenge for re-authentication.  No statutory inactivity
+      threshold in LA regs — operator IC defines.
+    cites: ["LAC-42-VI-503(G)"]
+    threshold_provenance: LAC 42:VI-503(G)
+    condition_dsl: |
+      feature.session_terminated_resume_attempt == true
+    reads: [feature.session_terminated_resume_attempt]
+    mutates: [feature.session_active]
+
+  - id: R-LA-031
+    name: la_pii_secure_erasure_on_decommission
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      §VI-503(C): "Player information shall be securely erased from
+      hard disks, magnetic tapes, solid state memory, and other
+      devices before the device is decommissioned."  UNIQUE
+      explicit secure-erasure mandate at storage-medium level.
+      Hardware decommission events without verified secure-erase
+      attestation must be flagged.
+    cites: ["LAC-42-VI-503(C)"]
+    threshold_provenance: LAC 42:VI-503(C) — UNIQUE secure-erasure mandate at media level
+    condition_dsl: |
+      feature.device_decommission_without_secure_erase == true
+    reads: [feature.device_decommission_without_secure_erase]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-LA-032
+    name: la_minimum_reserve_100k
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      §VI-501(F): operator must maintain "reserve funds (minimum
+      $100,000)."  Reserve below $100K triggers compliance
+      escalation.
+    cites: ["LAC-42-VI-501(F)"]
+    threshold_provenance: LAC 42:VI-501(F) — $100,000 minimum reserve
+    condition_dsl: |
+      feature.operator_reserve_below_100k == true
+    reads: [feature.operator_reserve_below_100k]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-LA-033
+    name: la_yearly_integrity_monitoring_report
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      §VI-525(E): operator must submit a yearly report to the
+      division detailing its integrity monitoring system and
+      summarizing any unusual wagering activity or other
+      suspicious wagering activity notifications issued during
+      that period.
+    cites: ["LAC-42-VI-525(E)"]
+    threshold_provenance: LAC 42:VI-525(E) — annual integrity-monitoring report
+    condition_dsl: |
+      feature.integrity_monitoring_report_days_since_last >= 365
+    reads: [feature.integrity_monitoring_report_days_since_last]
+    mutates: [feature.requires_compliance_review]

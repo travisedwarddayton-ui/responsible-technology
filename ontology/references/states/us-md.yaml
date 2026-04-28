@@ -1,0 +1,79 @@
+references:
+
+  - id: md_mlgcc_comar_36_10
+    source: md_mlgcc_comar_36_10
+    title: COMAR Title 36 Subtitle 10 — Sports Wagering Provisions
+    publisher: Maryland Lottery and Gaming Control Commission (MLGCC)
+    jurisdiction: US-MD
+    parent_statute: Md. Code, State Gov. Art. § 9-1E et seq. (Maryland Sports Wagering Act, 2021); Md. Code, Bus. Reg. § 11-A
+    url: https://regulations.justia.com/states/maryland/title-36/subtitle-10/
+    summary: >
+      Maryland's sports-wagering rule subtitle, fully promulgated
+      January 13, 2022 (49:1 Md. R.16) with amendments through
+      July 25, 2022 (49:15 Md. R.740).  Major operational
+      chapters: 36.10.01 (Definitions); 36.10.10 (Responsible
+      Gaming Plan + advertising); 36.10.11 (Mandatory Exclusion
+      List); 36.10.13 (Internal Controls Review); 36.10.18
+      (Technical Standards — Platform, Geolocation, Bettor
+      Accounts, Information Security).  UNIQUE features:
+      12-hour validation-failure notification (.18.03(O));
+      12-hour SE-list-unauthorized-access notification
+      (.10.02(A)(4)); 24-hour minimum self-suspension floor
+      (.18.05(T) — lowest in dataset); 90-day vulnerability
+      remediation SLA (.18.06(E)); full-cycle in-state wager
+      flow ("initiated, received, and otherwise made within the
+      State", .18.03(A)).
+    sections_cited:
+      - COMAR-36-10-01-02       — definitions (Bettor, Excluded individual, Sports Wagering Account)
+      - COMAR-36-10-10-02(A)(4) — UNIQUE 12-hour SE-list unauthorized-access notification
+      - COMAR-36-10-10-02(A)(11)— excluded individuals cannot wager or claim winnings
+      - COMAR-36-10-10-02(A)(14)— 7-day fund-return SLA on closure
+      - COMAR-36-10-10-02(B)    — RG plan submitted 60 days before commencement
+      - COMAR-36-10-10-02(D)    — annual RG plan resubmission
+      - COMAR-36-10-10-03(A)(2)(f)— UNIQUE underage warning message wording: "No bettor under the age of 21..."
+      - COMAR-36-10-10-03(B)(1) — signage at every customer entrance
+      - COMAR-36-10-10-03(B)(3) — gambling assistance message on all advertisements
+      - COMAR-36-10-10-03(B)(7) — message on branded paper products
+      - COMAR-36-10-10-03(B)(8) — message on tickets/vouchers
+      - COMAR-36-10-10-03(B)(11)— ads cannot suggest guaranteed outcomes or risk-free play
+      - COMAR-36-10-13-04(A)    — 60-day pre-commencement IC submission
+      - COMAR-36-10-13-04(C)    — no operations until ICs approved in writing
+      - COMAR-36-10-18-03(A)    — UNIQUE full-cycle in-state wager flow ("initiated, received, and otherwise made within")
+      - COMAR-36-10-18-03(E)    — 5-year transactional retention
+      - COMAR-36-10-18-03(K)    — no post-acceptance odds/material alteration without Commission approval
+      - COMAR-36-10-18-03(L)    — no data modification facilitating cheating, past-posting, post-outcome voiding
+      - COMAR-36-10-18-03(M)    — pending wagers may settle when bettor self-excludes (return per ICs)
+      - COMAR-36-10-18-03(N)    — 24-hour + on-demand software validation with 128-bit hash
+      - COMAR-36-10-18-03(O)    — UNIQUE 12-hour validation-failure notification SLA
+      - COMAR-36-10-18-03(P)    — 180-day validation record retention
+      - COMAR-36-10-18-03(Q)    — 2-year communication error log retention
+      - COMAR-36-10-18-04(A)    — explicit RDP/rootkit/virtualization circumvention detection
+      - COMAR-36-10-18-04(C)    — block when not in MD
+      - COMAR-36-10-18-04(D)    — dynamic location monitoring + block out-of-state attempts
+      - COMAR-36-10-18-05(A)    — only registered bettor may place online wager
+      - COMAR-36-10-18-05(B)    — 5-year bettor account info retention
+      - COMAR-36-10-18-05(E)(2) — 24-hour additional verification info request
+      - COMAR-36-10-18-05(E)(3) — winnings to problem gambling fund on verification failure
+      - COMAR-36-10-18-05(G)    — single account per licensee
+      - COMAR-36-10-18-05(H)    — credit cards EXPLICITLY ALLOWED as funding method
+      - COMAR-36-10-18-05(J)    — 7-day withdrawal SLA
+      - COMAR-36-10-18-05(L)    — $500 supervisor pre-auth threshold
+      - COMAR-36-10-18-05(M)    — no patron-to-patron transfers
+      - COMAR-36-10-18-05(O)    — 6-month detail / 24-month summary account statements
+      - COMAR-36-10-18-05(P)    — re-verify on suspected compromise
+      - COMAR-36-10-18-05(Q)    — 7-day account-closure refund
+      - COMAR-36-10-18-05(R)    — automated negative-balance prevention
+      - COMAR-36-10-18-05(S)    — 3-failed-login lockout requires MFA reset
+      - COMAR-36-10-18-05(T)    — UNIQUE 24-hour minimum self-suspension floor (lowest in dataset)
+      - COMAR-36-10-18-06(B)    — 90-day initial + annual third-party pentest; quarterly internal scan
+      - COMAR-36-10-18-06(E)    — 90-day vulnerability remediation SLA
+    cross_references:
+      - COMAR-36-01-03          — Voluntary Exclusion list (cross-cutting; referenced by 36.10.10)
+      - COMAR-36-10-11          — Mandatory Exclusion List
+    extraction_note: >
+      MD ALLOWS credit-card funding (36.10.18.05(H)) — joins AZ
+      as second state explicitly permitting; opposite of TN/MA
+      bans.  No explicit operator-credit prohibition in COMAR
+      36.10; Virtual Marker compatibility depends on operator's
+      ICs (which require Commission written approval per
+      36.10.13.04).

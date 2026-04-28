@@ -1,0 +1,645 @@
+# =====================================================================
+# Georgia — Rules engine YAML
+# Jurisdiction: US-GA  (PROHIBITIVE-WITH-STATE-LOTTERY-AND-CHARITABLE-
+#                       BINGO-RAFFLE-AND-COAM-CARVE-OUTS — constitutional
+#                       ban on lotteries + pari-mutuel + casino gambling
+#                       per Art. I § II ¶ VIII (1992 amendment).  State
+#                       lottery operated by Georgia Lottery Corporation
+#                       per O.C.G.A. Title 50 Ch 27.  Charitable raffles
+#                       sheriff-licensed per O.C.G.A. § 16-12-22.1.
+#                       Charitable bingo Secretary-of-State licensed.
+#                       UNIQUE Coin Operated Amusement Machine (COAM)
+#                       exception per O.C.G.A. § 16-12-35 + Title 50 Ch
+#                       27 Art 3 — skill-based-amusement-only with cash-
+#                       payout prohibition.  Commercial gambling = FELONY
+#                       per O.C.G.A. § 16-12-22 (1-5 years + $20K fine).
+#                       NO commercial casino framework.  NO statutory
+#                       sports wagering authorization.  NO tribal-state
+#                       Class III gaming compact (no federally-recognized
+#                       tribes in GA — Cherokee + Muscogee Creek
+#                       forcibly removed via 1830 Indian Removal Act +
+#                       Trail of Tears).)
+# Primary sources:
+#   - Georgia Constitution Article I § II ¶ VIII (Lottery for
+#     Education amendment, ratified November 3, 1992): "Except as
+#     herein specifically provided in this Paragraph VIII, all
+#     lotteries, and the sale of lottery tickets, and all forms
+#     of pari-mutuel betting and casino gambling are hereby
+#     prohibited; and this prohibition shall be enforced by penal
+#     laws."
+#   - O.C.G.A. Title 16 Chapter 12 Article 2 — Gambling and
+#     Related Offenses (§§ 16-12-20 to 16-12-63):
+#       § 16-12-20 Definitions ("Bet" = agreement that, dependent
+#                  upon chance even though accompanied by some
+#                  skill, one stands to win or lose something of
+#                  value)
+#       § 16-12-21 Gambling — misdemeanor; covers (1) bet on game
+#                  or contest including sports + (2) political
+#                  outcomes + (3) cards/dice/balls
+#       § 16-12-22 Commercial Gambling — FELONY 1-5 years + $20K
+#                  fine; covers operating gambling place,
+#                  recording bets, custodian of bets, futures-as-
+#                  gambling
+#       § 16-12-22.1 Raffles by Nonprofit Tax-Exempt Organizations
+#                  — sheriff license required ($100 annual fee,
+#                  waivable); penalty for unlicensed raffle =
+#                  commercial gambling felony + $10K fine
+#       § 16-12-23 Keeping a Gambling Place — misdemeanor of high
+#                  and aggravated nature
+#       § 16-12-24 Possession of Gambling Device — misdemeanor
+#       § 16-12-32 Forfeiture of Property Used in Gambling
+#       § 16-12-35 Coin Operated Amusement Machines — UNIQUE COAM
+#                  exception with cash-payout prohibition
+#       § 16-12-37 Charitable Bingo (Part 2)
+#   - O.C.G.A. Title 50 Chapter 27 — Lottery for Education
+#     (§§ 50-27-1 to 50-27-104):
+#       § 50-27-1 et seq. Georgia Lottery Corporation enabling
+#                  statute; HOPE Scholarship + Pre-K proceeds
+#                  dedication
+#       § 50-27-70 et seq. Bona Fide Coin Operated Amusement
+#                  Machines (Article 3) — GLC regulatory authority
+#       § 50-27-78 Annual permit fee + permit sticker
+#       § 50-27-86 UNIQUE local-government menu-based ordinance
+#                  authority for COAM operation
+#   - 2025-2026 Georgia HB 910 (pending; would authorize online
+#     sports betting via Georgia Lottery Corporation amendment
+#     without constitutional amendment; up to 18 operators)
+#   - 2023-2024 Georgia SB 386 (failed; constitutional-amendment
+#     approach with sports betting)
+#   - Federal Indian Removal Act of 1830 — historical context;
+#     precluded any IGRA tribal framework in GA
+# Authority:
+#   - Georgia Lottery Corporation (GLC) — state lottery + COAM
+#     regulation
+#   - County sheriffs — raffle licensing per § 16-12-22.1
+#   - Georgia Secretary of State — charitable bingo licensing
+#   - Georgia Bureau of Investigation (GBI) + county district
+#     attorneys + county sheriffs — criminal-statute enforcement
+#   - Georgia Attorney General — civil + criminal enforcement
+#   - NO Georgia Gaming Commission (no statewide commercial-
+#     gaming regulator)
+# Live operations:
+#   - State lottery: Georgia Lottery Corporation operates draw +
+#     scratch + Powerball + Mega Millions (no iLottery for online
+#     sales; Georgia Lottery Players Club for digital engagement)
+#   - Commercial casino: NONE
+#   - Tribal gaming: NONE (no federally-recognized tribes in GA)
+#   - Charitable raffles: sheriff-licensed nonprofit operations
+#   - Charitable bingo: Secretary-of-State licensed nonprofit
+#     operations
+#   - COAMs: GLC-regulated skill-based amusement machines with
+#     cash-payout prohibition
+#   - Sports wagering: NONE (constitutionally + statutorily
+#     prohibited; multiple legislative failures 2018-2026)
+#   - Pari-mutuel betting: NONE (constitutionally prohibited)
+# Raw text reproduced under: ontology/regulations/us-ga/raw/
+# Notes:
+#   - GA PROHIBITIVE-WITH-STATE-LOTTERY-AND-CHARITABLE-AND-COAM-
+#     CARVE-OUTS — distinguished from UT/HI (no carve-outs at
+#     all) + AL (no state lottery; LCA framework instead) + ID
+#     (3 carve-outs but no commercial COAM exception) + AK
+#     (extensive charitable-gaming + no state lottery).  GA has
+#     state lottery (HOPE/Pre-K dedication) + charitable raffles
+#     (sheriff-licensed) + charitable bingo (SOS-licensed) + COAM
+#     (GLC-regulated skill-based amusement).
+#   - GA CONSTITUTIONAL EXPLICIT PARI-MUTUEL PROHIBITION (Art. I
+#     § II ¶ VIII: "all forms of pari-mutuel betting") — UNIQUE
+#     explicit constitutional pari-mutuel prohibition (joins HI/
+#     UT in no-pari-mutuel cluster but with explicit
+#     constitutional-text bar; vs ID/AL pari-mutuel-permitted
+#     framework via constitutional carve-out or LCA).
+#   - GA CONSTITUTIONAL EXPLICIT CASINO GAMBLING PROHIBITION (Art.
+#     I § II ¶ VIII: "all forms of ... casino gambling") — joins
+#     UT/HI/ID/AL/AK no-commercial-casino cluster.
+#   - GA UNIQUE COIN OPERATED AMUSEMENT MACHINE (COAM) EXCEPTION
+#     FRAMEWORK (O.C.G.A. § 16-12-35 + Title 50 Ch 27 Art 3) —
+#     UNIQUE in U.S. dataset for explicit statutory authorization
+#     framework for skill-based amusement machines with cash-
+#     payout prohibition + Georgia Lottery Corporation regulatory
+#     authority + UNIQUE local-government menu-based ordinance
+#     authority (§ 50-27-86) + UNIQUE Class A vs Class B COAM
+#     classification by reward type (non-cash-equivalent vs cash-
+#     equivalent or store credit).
+#   - GA COMMERCIAL GAMBLING FELONY (O.C.G.A. § 16-12-22) — 1-5
+#     years imprisonment AND/OR fine up to $20,000.  STRONG
+#     operator-side criminal exposure in commercial-gambling-
+#     prohibition cluster.  Joins UT § 76-9-1404 + AK § 11.66.210
+#     felony cluster (vs ID/AL misdemeanor-only frameworks).
+#   - GA SHERIFF-LICENSED RAFFLE FRAMEWORK (O.C.G.A. § 16-12-22.1)
+#     — UNIQUE in U.S. dataset for explicit county-sheriff raffle
+#     licensing authority with $100 annual fee + waivability;
+#     penalty for unlicensed raffle = commercial gambling felony
+#     + $10K fine.
+#   - GA SECRETARY-OF-STATE BINGO LICENSING (O.C.G.A. § 16-12-37)
+#     — bingo administration shifted to GA SOS office (RARE
+#     dual-regulator framework — sheriff for raffles + SOS for
+#     bingo — in U.S. dataset).
+#   - GA STATE LOTTERY HOPE+PREK DEDICATION (Art. I § II ¶ VIII +
+#     O.C.G.A. § 50-27-1 et seq.) — proceeds dedicated to HOPE
+#     Scholarship Program + Pre-K Program; supplement-not-
+#     supplant constitutional clause.
+#   - GA NO IGRA TRIBAL GAMING FRAMEWORK (federally-recognized
+#     tribes forcibly removed per 1830 Indian Removal Act +
+#     1838-1839 Trail of Tears) — UNIQUE in dataset for forced-
+#     tribal-removal historical context precluding IGRA framework.
+#     Cherokee Nation + United Keetoowah Band Cherokee Indians +
+#     Eastern Band Cherokee Indians + Muscogee (Creek) Nation now
+#     reside in OK + NC.
+#   - GA CONSTITUTIONAL QUESTION ON SPORTS BETTING (HB 910 2025-
+#     2026 PENDING) — would authorize online sports betting via
+#     Georgia Lottery Corporation amendment WITHOUT constitutional
+#     amendment (theory: sports betting falls within existing
+#     state-lottery carve-out under Art. I § II ¶ VIII).  Up to
+#     18 operators (5 GA professional sports teams = Atlanta
+#     Hawks + Atlanta Falcons + Atlanta Braves + Atlanta United
+#     FC + Atlanta Dream + 13 GLC-procured).  UNIQUE in dataset
+#     for "sports-betting-as-state-lottery-form" statutory-only
+#     legalization theory + UNIQUE 18-operator-cap framework.
+#     Status: no progress in 2025; awaiting 2026 session.
+#   - GA DFS LEGALLY UNCERTAIN — no statutory authorization, no
+#     AG prohibition opinion (distinguished from ID 2016 AG
+#     Wasden framework); DFS operators (DraftKings, FanDuel)
+#     operate in legally-uncertain status.
+#   - GA PRODUCT IMPACT FOR VIRTUAL MARKER: structurally adverse
+#     for commercial sports wagering products + commercial casino
+#     products + pari-mutuel products; permissive for state-
+#     lottery products via Georgia Lottery Corporation; permissive
+#     for charitable bingo products via SOS licensing; permissive
+#     for charitable raffle products via county-sheriff licensing;
+#     permissive for COAM products via GLC regulation with cash-
+#     payout prohibition.  No commercial sports wagering market
+#     exists.  Path to legalization could potentially proceed via
+#     statute alone if HB 910 theory accepted, OR via constitutional
+#     amendment.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-GA]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants (block any GA-jurisdictional sports
+  #                          wagering or unauthorized gambling flow)
+  # -------------------------------------------------------------------
+
+  - id: R-GA-001
+    name: ga_constitutional_lottery_pari_mutuel_casino_prohibition_blocks_unauthorized_gambling
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Georgia Const. Art. I § II ¶ VIII (1992 amendment): "Except
+      as herein specifically provided in this Paragraph VIII, all
+      lotteries, and the sale of lottery tickets, and all forms
+      of pari-mutuel betting and casino gambling are hereby
+      prohibited; and this prohibition shall be enforced by penal
+      laws."  UNIQUE explicit constitutional triple-prohibition
+      (lotteries + pari-mutuel + casino gambling) with affirmative
+      penal-enforcement mandate.  Operator may not establish any
+      lottery, pari-mutuel, or casino gambling product in or
+      directed at Georgia outside the constitutional carve-out
+      (state lottery operated by Georgia Lottery Corporation).
+    cites: ["GA-Const-Art-I-Sec-II-Para-VIII"]
+    threshold_provenance: "Georgia Const. Art. I § II ¶ VIII — UNIQUE constitutional triple-prohibition (lotteries + pari-mutuel + casino gambling) with penal-enforcement mandate"
+    condition_dsl: |
+      jurisdiction.is_ga == true
+    reads: [jurisdiction.is_ga]
+    mutates: []
+
+  - id: R-GA-002
+    name: ga_commercial_gambling_felony_blocks_operator_offered_unauthorized_gambling
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      O.C.G.A. § 16-12-22 (Commercial Gambling): operator that
+      intentionally (1) operates or participates in earnings of
+      gambling place, (2) receives/records/forwards a bet, (3)
+      becomes custodian of value bet/offered-to-be-bet for gain,
+      or (4) engages in commodity-futures-as-gambling commits
+      commercial gambling — FELONY 1-5 years imprisonment AND/OR
+      fine up to $20,000.  STRONG operator-side criminal exposure.
+    cites: ["GA-Code-16-12-22"]
+    threshold_provenance: "O.C.G.A. § 16-12-22 — FELONY 1-5 years + $20K fine for commercial gambling; STRONG operator-side criminal exposure"
+    condition_dsl: |
+      facility.unauthorized_commercial_gambling_offered_to_ga_person == true
+    reads: [facility.unauthorized_commercial_gambling_offered_to_ga_person]
+    mutates: []
+
+  - id: R-GA-003
+    name: ga_residency_blocks_unauthorized_sports_wagering_account_creation
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Derived from Const. Art. I § II ¶ VIII + O.C.G.A. §§
+      16-12-21 + 16-12-22: GA-resident individual is
+      constitutionally and statutorily barred from participating
+      in any unauthorized gambling, including sports wagering.
+      O.C.G.A. § 16-12-21(1) explicitly prohibits "bet upon the
+      partial or final result of any game or contest or upon the
+      performance of any participant in such game or contest" —
+      directly captures sports wagering.
+    cites: ["GA-Const-Art-I-Sec-II-Para-VIII", "GA-Code-16-12-21", "GA-Code-16-12-22"]
+    threshold_provenance: "Const. Art. I § II ¶ VIII + O.C.G.A. §§ 16-12-21(1) + 16-12-22 — GA-resident constitutional + statutory bar on sports wagering ('bet upon the partial or final result of any game or contest')"
+    condition_dsl: |
+      person.is_ga_resident == true
+    reads: [person.is_ga_resident]
+    mutates: []
+
+  - id: R-GA-004
+    name: ga_geolocated_session_blocks_sports_wagering_or_unauthorized_gambling
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Operator must geofence-block any sports wagering or
+      unauthorized gambling session originating from a GA-
+      geolocated IP, device GPS, or other locational signal.
+      Per O.C.G.A. § 16-12-22, operator commercial gambling
+      felony exposure attaches regardless of operator's home
+      jurisdiction.
+    cites: ["GA-Code-16-12-22"]
+    threshold_provenance: "O.C.G.A. § 16-12-22 — geolocation-based offer-to-GA-located-person commercial gambling FELONY exposure"
+    condition_dsl: |
+      person.session_geolocated_in_ga == true
+    reads: [person.session_geolocated_in_ga]
+    mutates: []
+
+  - id: R-GA-005
+    name: ga_funding_from_ga_located_source_blocked_for_sports_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Derived from O.C.G.A. § 16-12-22: any sports-wagering or
+      unauthorized gambling deposit originating from a GA-located
+      source (GA bank, GA-billing-address payment card, GA-issued
+      state ID-validated funding instrument, or GA-residential-
+      address ACH) constitutes operator-side commercial gambling
+      felony exposure.
+    cites: ["GA-Code-16-12-22"]
+    threshold_provenance: "O.C.G.A. § 16-12-22 — GA-located funding source operator-side commercial gambling FELONY exposure"
+    condition_dsl: |
+      deposit.is_from_ga_located_source == true
+    reads: [deposit.is_from_ga_located_source]
+    mutates: []
+
+  - id: R-GA-006
+    name: ga_state_issued_government_id_kyc_blocks_sports_wagering_account_creation
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Operator KYC framework that accepts GA-issued state
+      government photo ID (driver license, state ID card) as
+      identity-verification document creates rebuttable
+      presumption of GA residency requiring sports-wagering
+      account-creation block.
+    cites: ["GA-Code-16-12-22"]
+    threshold_provenance: "O.C.G.A. § 16-12-22 — GA-state-ID detection at KYC requires sports-wagering account creation block absent rebuttal evidence"
+    condition_dsl: |
+      person.kyc_id_is_ga_state_issued_without_non_ga_rebuttal == true
+    reads: [person.kyc_id_is_ga_state_issued_without_non_ga_rebuttal]
+    mutates: []
+
+  - id: R-GA-007
+    name: ga_residential_address_blocks_sports_wagering_account_creation
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Derived from O.C.G.A. § 16-12-22 + Const. Art. I § II ¶
+      VIII: operator must block sports-wagering account creation
+      when patron's claimed residential address is in Georgia.
+    cites: ["GA-Code-16-12-22", "GA-Const-Art-I-Sec-II-Para-VIII"]
+    threshold_provenance: "O.C.G.A. § 16-12-22 — GA residential address operator-prohibition for sports wagering"
+    condition_dsl: |
+      person.residential_address_state == 'GA'
+    reads: [person.residential_address_state]
+    mutates: []
+
+  - id: R-GA-008
+    name: ga_pari_mutuel_betting_constitutionally_prohibited
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Georgia Const. Art. I § II ¶ VIII explicitly prohibits "all
+      forms of pari-mutuel betting" alongside lotteries and
+      casino gambling.  UNIQUE explicit constitutional pari-
+      mutuel prohibition (joins HI/UT in no-pari-mutuel cluster
+      but with explicit constitutional-text bar; vs ID/AL pari-
+      mutuel-permitted framework via constitutional carve-out).
+      Operator may not offer horse racing, dog racing, or any
+      other pari-mutuel wagering to GA-located persons.
+    cites: ["GA-Const-Art-I-Sec-II-Para-VIII"]
+    threshold_provenance: "GA Const. Art. I § II ¶ VIII — UNIQUE explicit constitutional pari-mutuel prohibition"
+    condition_dsl: |
+      facility.pari_mutuel_betting_offered_to_ga_person == true
+    reads: [facility.pari_mutuel_betting_offered_to_ga_person]
+    mutates: []
+
+  - id: R-GA-009
+    name: ga_casino_gambling_constitutionally_prohibited
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Georgia Const. Art. I § II ¶ VIII explicitly prohibits "all
+      forms of ... casino gambling."  Joins UT/HI/ID/AL/AK no-
+      commercial-casino cluster.  Operator may not offer casino
+      games (blackjack, craps, roulette, poker, baccarat, keno,
+      slot machines) to GA-located persons.
+    cites: ["GA-Const-Art-I-Sec-II-Para-VIII"]
+    threshold_provenance: "GA Const. Art. I § II ¶ VIII — explicit constitutional casino gambling prohibition"
+    condition_dsl: |
+      facility.casino_gambling_offered_to_ga_person == true
+    reads: [facility.casino_gambling_offered_to_ga_person]
+    mutates: []
+
+  - id: R-GA-010
+    name: ga_state_lottery_carve_out_only_for_georgia_lottery_corporation_authorized_products
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Georgia Const. Art. I § II ¶ VIII state-lottery carve-out
+      applies ONLY to Georgia Lottery Corporation-operated state
+      lottery (HOPE Scholarship + Pre-K dedication).  O.C.G.A.
+      Title 50 Ch 27 Art 1 establishes GLC as exclusive state-
+      lottery operator.  Non-GLC lottery products (third-party
+      online lottery services, lottery-courier services
+      structured as lottery, sweepstakes-as-lottery schemes) are
+      not constitutionally authorized and trigger commercial
+      gambling felony exposure under § 16-12-22.
+    cites: ["GA-Const-Art-I-Sec-II-Para-VIII", "GA-Code-50-27-1", "GA-Code-16-12-22"]
+    threshold_provenance: "Const. Art. I § II ¶ VIII + O.C.G.A. § 50-27-1 — state lottery carve-out exclusively for Georgia Lottery Corporation-authorized products"
+    condition_dsl: |
+      facility.non_glc_lottery_or_lottery_courier_product_offered_to_ga_person == true
+    reads: [facility.non_glc_lottery_or_lottery_courier_product_offered_to_ga_person]
+    mutates: []
+
+  - id: R-GA-011
+    name: ga_charitable_raffle_requires_county_sheriff_license
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      O.C.G.A. § 16-12-22.1: "No nonprofit, tax-exempt
+      organization shall be permitted to operate a raffle until
+      the sheriff issues a license to the organization
+      authorizing it to do so."  Application + $100 annual fee
+      (waivable upon request).  Eligible operators: nonprofit
+      tax-exempt churches/schools/civic organizations + 501(c)
+      organizations + bona fide nonprofit organizations approved
+      by sheriff.  Penalty for unlicensed raffle = commercial
+      gambling felony + $10K fine for second offense.  UNIQUE
+      county-sheriff raffle licensing authority in U.S. dataset.
+    cites: ["GA-Code-16-12-22.1"]
+    threshold_provenance: "O.C.G.A. § 16-12-22.1 — UNIQUE county-sheriff raffle licensing with $100 annual fee + waivability + nonprofit-tax-exempt eligibility"
+    condition_dsl: |
+      facility.raffle_in_ga_without_county_sheriff_license == true
+    reads: [facility.raffle_in_ga_without_county_sheriff_license]
+    mutates: []
+
+  - id: R-GA-012
+    name: ga_charitable_bingo_requires_secretary_of_state_license
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      O.C.G.A. § 16-12-37 + Georgia Secretary of State charitable
+      bingo licensing framework: charitable bingo in Georgia
+      requires SOS license + qualifying nonprofit organization
+      status.  RARE dual-regulator framework in U.S. dataset
+      (sheriff for raffles + SOS for bingo).
+    cites: ["GA-Code-16-12-37"]
+    threshold_provenance: "O.C.G.A. § 16-12-37 + GA Secretary of State charitable bingo licensing — RARE dual-regulator framework (sheriff for raffles + SOS for bingo)"
+    condition_dsl: |
+      facility.bingo_in_ga_without_sos_license == true
+    reads: [facility.bingo_in_ga_without_sos_license]
+    mutates: []
+
+  - id: R-GA-013
+    name: ga_coam_cash_payout_prohibition_triggers_commercial_gambling_felony
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      O.C.G.A. § 16-12-35(g) + Title 50 Ch 27 Art 3: bona fide
+      Coin Operated Amusement Machines (COAMs) are legal in
+      Georgia ONLY if operating as skill-based amusement with
+      non-cash rewards (free play, replay, redemption
+      merchandise).  CARDINAL PROHIBITION: paying CASH as a
+      reward for successful COAM play triggers commercial
+      gambling FELONY (§ 16-12-22) + keeping a gambling place
+      (§ 16-12-23) + possession of gambling device (§ 16-12-24).
+      UNIQUE in dataset for explicit COAM cash-payout-prohibition
+      framework.  Operator must verify GLC permit + operate
+      strictly within COAM exception parameters.
+    cites: ["GA-Code-16-12-35", "GA-Code-50-27-70", "GA-Code-16-12-22"]
+    threshold_provenance: "O.C.G.A. § 16-12-35(g) + Title 50 Ch 27 Art 3 — UNIQUE COAM cash-payout prohibition triggering commercial gambling FELONY"
+    condition_dsl: |
+      facility.coam_in_ga_with_cash_payout_or_without_glc_permit == true
+    reads: [facility.coam_in_ga_with_cash_payout_or_without_glc_permit]
+    mutates: []
+
+  - id: R-GA-014
+    name: ga_no_state_authorized_sports_wagering_framework
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Georgia has NO state-authorized sports wagering framework
+      (state, tribal, online, or retail).  Per Const. Art. I § II
+      ¶ VIII (no sports-wagering carve-out) + O.C.G.A. §
+      16-12-21(1) (statutorily prohibits "bet upon the partial or
+      final result of any game or contest") + no tribal-state
+      Class III compact (no federally-recognized tribes in GA) +
+      multiple legislative failures 2018-2026 (HB910 2025 + SB386
+      2024 + others all failed/pending): operator may not offer
+      any sports wagering product (online, mobile, retail, kiosk,
+      or otherwise) to GA-located persons.
+    cites: ["GA-Const-Art-I-Sec-II-Para-VIII", "GA-Code-16-12-21", "GA-Code-16-12-22", "GA-2025-HB910-Pending"]
+    threshold_provenance: "GA Const. Art. I § II ¶ VIII + O.C.G.A. §§ 16-12-21/22 + 2018-2026 legislative failures — no state-authorized sports wagering framework"
+    condition_dsl: |
+      facility.sports_wagering_offered_to_ga_person == true
+    reads: [facility.sports_wagering_offered_to_ga_person]
+    mutates: []
+
+  - id: R-GA-015
+    name: ga_no_tribal_class_iii_gaming_framework_due_to_no_federally_recognized_tribes
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Georgia has NO federally-recognized tribes within its
+      borders due to historical forced removal via 1830 Indian
+      Removal Act + 1838-1839 Cherokee Trail of Tears.
+      Cherokee Nation + United Keetoowah Band Cherokee Indians +
+      Eastern Band Cherokee Indians + Muscogee (Creek) Nation now
+      reside in OK + NC.  No federal IGRA tribal-state Class III
+      gaming compact framework applies to Georgia.  Operator may
+      not invoke tribal-lands carve-out to offer Class III gaming
+      or sports wagering anywhere in Georgia.  UNIQUE in dataset
+      for forced-tribal-removal historical context precluding
+      IGRA framework.
+    cites: ["Federal-Indian-Removal-Act-1830", "Federal-Trail-of-Tears-1838"]
+    threshold_provenance: "Federal Indian Removal Act of 1830 + 1838-1839 Trail of Tears — UNIQUE in dataset for forced-tribal-removal historical context precluding IGRA framework"
+    condition_dsl: |
+      facility.is_on_ga_tribal_lands_with_class_iii_or_sports_wagering_offered == true
+    reads: [facility.is_on_ga_tribal_lands_with_class_iii_or_sports_wagering_offered]
+    mutates: []
+
+  - id: R-GA-016
+    name: ga_marketing_targeting_ga_residents_for_sports_wagering_blocked
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      Derived from O.C.G.A. § 16-12-22: marketing/advertising
+      specifically targeting GA residents for sports wagering or
+      unauthorized commercial gambling (geo-targeted ads, GA-zip-
+      code direct mail, GA-market broadcast spots) creates
+      commercial-gambling felony exposure for operator +
+      affiliates.
+    cites: ["GA-Code-16-12-22"]
+    threshold_provenance: "O.C.G.A. § 16-12-22 — marketing-targeting GA residents for sports wagering creates commercial gambling FELONY exposure"
+    condition_dsl: |
+      facility.marketing_campaign_targets_ga_residents_for_sports_wagering == true
+    reads: [facility.marketing_campaign_targets_ga_residents_for_sports_wagering]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational thresholds + GA-touch detection alerts
+  # -------------------------------------------------------------------
+
+  - id: R-GA-017
+    name: ga_geolocation_change_to_ga_triggers_immediate_session_termination
+    tier: 2
+    effect: freeze
+    priority: 95
+    description: >
+      Operational implementation of R-GA-004: any in-flight
+      sports wagering session whose geolocation signal
+      transitions to Georgia must be terminated immediately.
+      Per O.C.G.A. § 16-12-22, continued operator service to GA-
+      located person creates commercial gambling FELONY exposure.
+      Recommend velocity-aware geofence recheck on sessions
+      originating near GA borders (FL/AL/TN/NC/SC border-state
+      proximity).
+    cites: ["GA-Code-16-12-22"]
+    threshold_provenance: "O.C.G.A. § 16-12-22 — operational geofence-recheck SLA derived from commercial gambling FELONY exposure for any GA-located service moment"
+    condition_dsl: |
+      person.session_geolocation_changed_to_ga_mid_session == true
+    reads: [person.session_geolocation_changed_to_ga_mid_session]
+    mutates: []
+
+  - id: R-GA-018
+    name: ga_county_sheriff_raffle_license_100_dollar_annual_fee_threshold_alert
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      O.C.G.A. § 16-12-22.1 — annual raffle license fee of $100
+      payable to county sheriff (waivable upon request).
+      License application processed on county-sheriff-prescribed
+      forms.  Operator/permittee should track per-county license
+      expiration and renewal cadence + fee-waiver eligibility.
+    cites: ["GA-Code-16-12-22.1"]
+    threshold_provenance: "O.C.G.A. § 16-12-22.1 — $100 annual county-sheriff raffle license fee with waivability"
+    condition_dsl: |
+      feature.days_until_ga_county_sheriff_raffle_license_expiration < 30
+    reads: [feature.days_until_ga_county_sheriff_raffle_license_expiration]
+    mutates: []
+
+  - id: R-GA-019
+    name: ga_coam_local_government_menu_based_ordinance_authority
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      O.C.G.A. § 50-27-86: Local government to adopt any
+      combination of a list of ordinance provisions for COAM
+      operation within municipal/county boundaries.  UNIQUE
+      local-government menu-based ordinance authority in
+      dataset.  Operator must verify host-municipality COAM
+      ordinance status before deploying COAMs.
+    cites: ["GA-Code-50-27-86"]
+    threshold_provenance: "O.C.G.A. § 50-27-86 — UNIQUE local-government menu-based ordinance authority for COAM operation"
+    condition_dsl: |
+      facility.coam_deployment_in_ga_municipality_without_local_ordinance_compliance == true
+    reads: [facility.coam_deployment_in_ga_municipality_without_local_ordinance_compliance]
+    mutates: []
+
+  - id: R-GA-020
+    name: ga_2025_2026_hb910_constitutional_question_legislative_tracking_alert
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      2025-2026 Georgia HB 910 (PENDING) — would authorize online
+      sports betting via Georgia Lottery Corporation amendment
+      WITHOUT constitutional amendment (theory: sports betting
+      falls within existing state-lottery carve-out under Art. I
+      § II ¶ VIII).  Up to 18 operators (5 GA professional sports
+      teams = Atlanta Hawks + Falcons + Braves + United FC +
+      Dream + 13 GLC-procured).  UNIQUE in dataset for "sports-
+      betting-as-state-lottery-form" statutory-only legalization
+      theory + UNIQUE 18-operator-cap framework.  Status: no
+      progress in 2025; awaiting 2026 session.  Tracking-alert
+      for early-warning of potential state-authorized sports
+      wagering framework emergence.
+    cites: ["GA-2025-HB910-Pending", "GA-Const-Art-I-Sec-II-Para-VIII"]
+    threshold_provenance: "2025-2026 GA HB 910 + Const. Art. I § II ¶ VIII — UNIQUE 'sports-betting-as-state-lottery-form' statutory-only legalization theory tracking-alert"
+    condition_dsl: |
+      facility.assumes_ga_sports_wagering_legalization_within_24_months == true
+    reads: [facility.assumes_ga_sports_wagering_legalization_within_24_months]
+    mutates: []
+
+  - id: R-GA-021
+    name: ga_dfs_legally_uncertain_no_explicit_authorization_or_prohibition
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      Georgia has NOT statutorily authorized DFS.  Unlike Idaho
+      (2016 AG Wasden DFS prohibition opinion), Georgia has not
+      issued an AG opinion explicitly classifying paid DFS as
+      gambling under O.C.G.A. § 16-12-21.  DFS operators
+      (DraftKings, FanDuel) operate in GA in legally-uncertain
+      status pending legislative or AG-opinion clarification.
+      Operator-side compliance review required before offering
+      paid DFS contests with entry fee + prize structure to GA-
+      located persons.
+    cites: ["GA-Code-16-12-21"]
+    threshold_provenance: "O.C.G.A. § 16-12-21 — DFS legally-uncertain status; no statutory authorization, no AG prohibition opinion (distinguished from ID 2016 AG Wasden framework)"
+    condition_dsl: |
+      facility.dfs_contest_with_entry_fee_offered_to_ga_person == true
+    reads: [facility.dfs_contest_with_entry_fee_offered_to_ga_person]
+    mutates: []
+
+  - id: R-GA-022
+    name: ga_civil_forfeiture_of_property_used_in_gambling_exposure
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      O.C.G.A. § 16-12-32: state-initiated civil forfeiture of
+      property (typically money) used or intended to be used to
+      facilitate illegal gambling.  Operator (or operator's GA-
+      premises lessee) faces device-seizure + gambling-proceeds
+      asset-forfeiture exposure for any commercial gambling
+      activity in Georgia.
+    cites: ["GA-Code-16-12-32"]
+    threshold_provenance: "O.C.G.A. § 16-12-32 — civil forfeiture of property used or intended to facilitate illegal gambling"
+    condition_dsl: |
+      facility.has_ga_property_subject_to_gambling_forfeiture == true
+    reads: [facility.has_ga_property_subject_to_gambling_forfeiture]
+    mutates: []

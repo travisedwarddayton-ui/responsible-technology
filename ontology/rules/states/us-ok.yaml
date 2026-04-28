@@ -1,0 +1,1279 @@
+# =====================================================================
+# Oklahoma — Rules engine YAML
+# Jurisdiction: US-OK  (Tribal-compact-only Class III gaming;
+#                       NO statewide commercial sports wagering law;
+#                       NO sports wagering in any current Oklahoma
+#                       Model Tribal Gaming Compact authorization
+#                       set; sports wagering NOT operational as of
+#                       April 2026 — HB 1027 / SB 585 of 2025
+#                       statewide commercial sports betting bills
+#                       failed.  Per Cherokee 2005 Compact §11.A
+#                       exclusivity-loss-triggers-renegotiation
+#                       framework, sports wagering authorization for
+#                       organization licensees would trigger State
+#                       loss of fee covenants and tribal renegotiation
+#                       rights.)
+# Primary sources:
+#   - Cherokee Nation 2005 State-Tribal Gaming Compact (federally
+#     approved by Secretary of the Interior; representative
+#     embodiment of the Oklahoma Model Tribal Gaming Compact
+#     offered by the State to all federally-recognized Oklahoma
+#     gaming tribes by operation of Title 3A § 281)
+#   - Choctaw Nation of Oklahoma 2018 Non-House-Banked Table Games
+#     Supplement (federally approved August 6, 2018; representative
+#     addendum mechanism for Section 280.1 covered-game offers)
+#   - Substantively identical compacts in force with all Oklahoma
+#     gaming tribes (Choctaw, Chickasaw, Muscogee (Creek), Citizen
+#     Potawatomi, Comanche, Osage, Quapaw, Otoe-Missouria, Kiowa,
+#     Wyandotte, Seminole, etc.)
+#   - Oklahoma State-Tribal Gaming Act (Title 3A §§ 261–282 et seq.,
+#     enacted by State Question 712 of November 2, 2004)
+#   - Oklahoma Statutes Title 3A § 280.1 (additional covered game
+#     offer — non-house-banked table games)
+#   - Oklahoma Statutes Title 3A § 208.4(B) (pari-mutuel patron
+#     eligibility — cross-referenced age framework)
+#   - Oklahoma Statutes Title 68 § 346 et seq. (Tobacco Compact
+#     compliance — termination trigger)
+#   - Federal Indian Gaming Regulatory Act (IGRA, 25 U.S.C. § 2701
+#     et seq. + 18 U.S.C. §§ 1166–1168)
+#   - 25 C.F.R. Part 533 (Federal management contract approvals)
+#   - 25 C.F.R. Part 542 (NIGC Minimum Internal Control Standards —
+#     meet-or-exceed mandate per Cherokee 2005 Compact §5.B)
+#   - 25 C.F.R. Parts 556 + 558 (Federal background investigation
+#     framework for Key Employees and Primary Management Officials
+#     — incorporated per Cherokee 2005 Compact §10.A.1)
+#   - 25 C.F.R. § 571.12 (Federal independent CPA audit standards
+#     — incorporated per Cherokee 2005 Compact §5.F.1)
+#   - 25 U.S.C. §§ 1302–1303 (Indian Civil Rights Act —
+#     incorporated per Cherokee 2005 Compact §7.A.2)
+# Authority: Office of State Finance (OMES successor) is the State
+#   Compliance Agency (SCA) per Cherokee 2005 Compact §3 (25).
+#   Each Tribal Compliance Agency (TCA — typically the Tribe's
+#   Gaming Commission) regulates ON Indian Lands per §5.L.
+#   Oklahoma Horse Racing Commission (OHRC) and the Oklahoma Tax
+#   Commission have NO regulatory or oversight role over tribal
+#   gaming under §3 (25).
+# Live operations: NO sports wagering operational in Oklahoma as
+#   of April 2026.  All Oklahoma gaming tribes operate covered
+#   games (electronic bonanza-style bingo, electronic amusement,
+#   electronic instant bingo, nonhouse-banked card games, and —
+#   post-2018 — non-house-banked table games) per their
+#   respective Compacts and any §280.1 supplements.
+# Raw text reproduced under: ontology/regulations/us-ok/raw/
+# Notes:
+#   - OK TRIBAL-COMPACT-ONLY model — NO statewide commercial sports
+#     wagering law (joins NM/ND/WI/CA/MN = 6th state).  Title 3A
+#     §§ 261–282 restrict Class III gaming to compacted tribes.
+#   - OK STATE-OFFER-ACCEPTANCE COMPACT MODEL: per Title 3A § 281,
+#     Compact text is statutorily fixed as the OFFER from the
+#     State; Tribes accept by execution + DOI approval.  Cherokee
+#     2005 Compact is REPRESENTATIVE of all Oklahoma tribal
+#     compacts.  UNIQUE STATE-OFFER-ACCEPTANCE FRAMEWORK in dataset
+#     (vs negotiated NM/ND/WI/CA/MN compacts).
+#   - OK §280.1 ADDITIONAL-COVERED-GAME OFFER FRAMEWORK (Choctaw
+#     2018 Supplement Part 2.A) — Tribes may accept additional
+#     covered-game offers codified by State legislation (e.g. non-
+#     house-banked table games).  UNIQUE statutory-offer-of-
+#     additional-game framework — would be the mechanism for sports
+#     wagering authorization if added to State-Tribal Gaming Act.
+#   - OK 4%/5%/6% TIERED EXCLUSIVITY FEE on AGR from electronic
+#     bonanza-style/amusement/instant-bingo games (Cherokee 2005
+#     §11.A.2(a)-(c)) + 10% net win on nonhouse-banked card games
+#     (§11.A.2(d)) + 10% net win on non-house-banked table games
+#     (Choctaw 2018 Supplement §2.B).  20th-of-month payment
+#     deadline (§11.A.1).  UNIQUE TIERED-AGR FEE STRUCTURE in
+#     dataset.
+#   - OK $35,000 ANNUAL OVERSIGHT ASSESSMENT (Cherokee 2005 §11.B)
+#     paid in advance fiscal-year basis (July 1 – June 30) — joins
+#     ND $25K/year + MN $13,636.36/year fixed-dollar State
+#     assessment cluster.
+#   - OK $50,000 ONE-TIME START-UP ASSESSMENT (Cherokee 2005
+#     §11.C).
+#   - OK 50% LIQUIDATED-DAMAGES STATE-EXCLUSIVITY-BREACH REMEDY
+#     (Cherokee 2005 §11.E) — if State authorizes nontribal
+#     covered-game devices in excess of authorized number / outside
+#     designated locations, "eligible tribes" (those operating
+#     within 45-mile radius) receive pro-rata 50% of resulting
+#     nontribal AGR increase.  UNIQUE 45-MILE RADIUS COMPETITIVE-
+#     IMPACT TEST + UNIQUE DEPRIVATION REMEDY in dataset.
+#   - OK INDEPENDENT TESTING LABORATORY MANDATE (Cherokee 2005
+#     §4.B) — every electronic bonanza-style bingo / electronic
+#     instant bingo / electronic amusement game must be CERTIFIED
+#     by an independent testing laboratory AND the TCA before
+#     operation.  UNIQUE DUAL CERTIFICATION (NIGC-relied lab +
+#     TCA) requirement.  Tribe may rely on Oklahoma Horse Racing
+#     Commission certification of the same game obtained by an
+#     organizational licensee.
+#   - OK NIGC MICS § 542 MEET-OR-EXCEED MANDATE (Cherokee 2005
+#     §5.B) — joins NM/ND/WI/CA/FL = 6th state in explicit
+#     federal-MICS incorporation cluster.
+#   - OK 3-YEAR GENERAL RECORD RETENTION FLOOR (Cherokee 2005
+#     §5.C + §5.K.3) — joins MS/AR/ND 3-year cluster.
+#   - OK 1-YEAR-BEYOND-TORT-CLAIM RETENTION + 180-DAY-BEYOND-
+#     PRIZE-CLAIM RETENTION (Cherokee 2005 §5.K.1 + §5.K.2) —
+#     UNIQUE granular post-claim retention bracketing.
+#   - OK PARI-MUTUEL-AGE-CROSS-REFERENCE (Cherokee 2005 §5.J →
+#     Title 3A § 208.4(B)) — UNIQUE statutory-cross-reference
+#     age framework in dataset (vs NM/ND/WI/CA/FL/MN which set age
+#     directly).  Title 3A § 208.4(B) generally bars persons under
+#     18 from pari-mutuel wagering, with on-premises minor-
+#     accompanying-adult permissive carve-outs.
+#   - OK TCA MAINTAINED BAR LIST + PATRON-INITIATED COMPULSIVE-
+#     GAMBLING LIST (Cherokee 2005 §5.E.2 + §5.E.4) — Patron self-
+#     placement on compulsive list + employee training on
+#     identification + signage to counseling agencies + best-
+#     efforts exclusion.  UNIQUE NO-LIABILITY-FOR-FAILURE-OF-BAR-
+#     ENFORCEMENT carve-out (§5.E.3) — barred patron who gains
+#     access has NO claim against State / Tribe / Enterprise for
+#     failure to enforce the bar.
+#   - OK ANNUAL INDEPENDENT CPA AUDIT per 25 C.F.R. § 571.12
+#     (Cherokee 2005 §5.F.1) + 5-MONTH POST-CALENDAR-YEAR-CLOSE
+#     COMPLETION SLA (§5.F.3) + 30-DAY POST-AUDIT SCA SUBMISSION
+#     SLA (§5.F.7).  UNIQUE 5-MONTH POST-CY AUDIT WINDOW (vs CA/
+#     MN annual + NM/ND 120-day cluster).
+#   - OK QUARTERLY COVERED-GAMES TCA-TO-SCA REPORTING (Cherokee
+#     2005 §5.M) — number/name/identifying-number of every covered
+#     game in every facility.  UNIQUE QUARTERLY GAME-INVENTORY
+#     CADENCE (vs NM monthly TGA-to-State + ND quarterly
+#     regulatory-reports).
+#   - OK INDIAN-LANDS-ONLY OPERATION (Cherokee 2005 §5.L) — joins
+#     NM/ND/WI/CA/FL/MN territorial-restriction cluster.
+#   - OK ALCOHOL-PER-STATE/FEDERAL/TRIBAL-LAW (Cherokee 2005
+#     §5.I) — unlike NM (no alcohol in gaming area) / WI (broader
+#     intoxicant prohibition), OK delegates alcohol regulation to
+#     existing licensing law without broader compact-level
+#     restriction.
+#   - OK §10.A.6 DISQUALIFYING CONDUCT for covered-game-employee
+#     licensing: (a) any felony OR offense related to covered
+#     games / gaming activity; (b) knowingly+willfully false
+#     application material; (c) prior activities/criminal record/
+#     reputation/habits/associations posing threat to public
+#     interest or effective regulation, or creating/enhancing
+#     dangers of unsuitable/unfair/illegal practices.  Tribe SHALL
+#     NOT employ AND SHALL TERMINATE; TCA SHALL NOT license AND
+#     SHALL REVOKE.  No felony lookback window — STRONGER than MN
+#     5-year + ND 10-year frameworks (effectively LIFETIME ban for
+#     ANY felony OR gaming-related offense).
+#   - OK 2-YEAR LICENSE TERM with renewal review (Cherokee 2005
+#     §10.A.2) + 90-DAY TEMPORARY LICENSE for probationary
+#     employment (§10.A.5) — joins WI/CA 2-year cluster.
+#   - OK 4-DIGIT IDENTIFICATION CARD MANDATE in plain view
+#     (Cherokee 2005 §10.A.9) — UNIQUE 4-DIGIT-UNIQUE-NUMBER
+#     identification card requirement in dataset.
+#   - OK $25,000 VENDOR/SUPPLIER LICENSING THRESHOLD (Cherokee
+#     2005 §10.B.1) — annual goods/services trigger PLUS any-
+#     amount covered-games-equipment supplier trigger.  UNIQUE
+#     COMBINED-DOLLAR-AND-CATEGORY LICENSING THRESHOLD.
+#     Attorneys / CPAs licensed by their professional licenses are
+#     EXEMPT for in-scope professional services.
+#   - OK §10.B.7 25 C.F.R. PART 533 MANAGEMENT CONTRACT FEDERAL
+#     APPROVAL incorporation + SCA notification SLA.
+#   - OK $50,000 FINANCING LICENSING THRESHOLD (Cherokee 2005
+#     §10.C.1) + $50K-FINANCING-DOCUMENT-REVIEW-RIGHT FOR SCA
+#     (§10.C.2).  EXEMPTIONS: federally/state-regulated banks,
+#     savings/loans/trusts, government agencies, institutional
+#     investors lending via publicly/commercially traded bonds,
+#     publicly-traded underwriters with $100M+ assets.
+#   - OK §6.A TORT CLAIM FRAMEWORK: $250,000 PER PERSON / $2M
+#     PER OCCURRENCE PERSONAL-INJURY + $1M PER OCCURRENCE
+#     PROPERTY-DAMAGE limits OR Governmental Tort Claims Act
+#     limits (whichever greater) PUBLIC-LIABILITY-INSURANCE
+#     mandate.  1-YEAR FILING WINDOW (§6.A.4) with 90-DAY-OR-
+#     LATER-WITH-10%-AWARD-REDUCTION grace period.  48-HOUR
+#     INTRA-AGENCY NOTICE FORWARDING (§6.A.5).  90-DAY
+#     ENTERPRISE-RESPONSE-OR-DEEMED-DENIED SLA (§6.A.8).
+#     180-DAY POST-DENIAL JUDICIAL-PROCEEDING WINDOW (§6.A.9.c).
+#     30-DAY-WRITTEN-NOTICE INTERVIEW/DEPOSITION SLA (§6.A.7).
+#   - OK §6.B PRIZE CLAIM FRAMEWORK: 10-DAY FILING WINDOW
+#     (§6.B.3) — UNIQUE SHORTEST PRIZE-CLAIM FILING WINDOW in
+#     dataset.  48-HOUR INTRA-AGENCY NOTICE FORWARDING (§6.B.4).
+#     72-HOUR-UNRESOLVED-PRIZE-CLAIM TCA-TO-SCA NOTIFICATION SLA
+#     (§6.B.8) — UNIQUE 72-hour escalation cadence.  30-DAY
+#     ENTERPRISE-RESPONSE-OR-DEEMED-DENIED SLA (§6.B.10).
+#     180-DAY POST-DENIAL JUDICIAL-PROCEEDING WINDOW (§6.B.11.c).
+#   - OK §6.D NO-OR-INADEQUATE-INSURANCE ESCROW REMEDY: 10-DAY
+#     SCA/CLAIMANT DEMAND TRIGGER + irrevocable escrow at non-
+#     tribe-owned-or-controlled state/federally-chartered bank +
+#     amount sufficient to cover §6.A.1 limits.  UNIQUE 10-DAY
+#     ESCROW-POSTING SLA in dataset.
+#   - OK §7.A ENTERPRISE ENFORCEMENT RESPONSIBILITIES include
+#     INDIAN CIVIL RIGHTS ACT (25 U.S.C. §§ 1302–1303) PATRON
+#     RIGHTS PROTECTION (§7.A.2).  UNIQUE EXPLICIT INDIAN-CIVIL-
+#     RIGHTS-ACT INCORPORATION in dataset.
+#   - OK §7.B TCA COMPLIANCE OFFICER INDEPENDENCE (independent of
+#     enterprise; supervised + accountable only to TCA) +
+#     IMMEDIATE FACILITY ACCESS during all operating hours upon
+#     reasonable notice + 15-DAY POST-FILING SCA-REPORT-FORWARDING
+#     SLA.  UNIQUE 15-DAY INVESTIGATION-REPORT-FORWARDING SLA in
+#     dataset.
+#   - OK §7.C ANNUAL TCA-SCA REVIEW MEETING — UNIQUE STATUTORY
+#     ANNUAL-MEETING REQUIREMENT in dataset (vs ND informal
+#     consultation patterns).
+#   - OK §8.A SCA INSPECTION FRAMEWORK: NO-NOTICE INSPECTION OF
+#     PUBLIC-ACCESSIBLE AREAS during normal operating hours +
+#     1-HOUR NOTICE for nonpublic-area access + TCA-AGENT-
+#     ACCOMPANIMENT in nonpublic areas + PROPER PHOTOGRAPHIC
+#     IDENTIFICATION before nonpublic entry.  Joins MN no-notice
+#     inspection cluster + UNIQUE 1-HOUR-NONPUBLIC-AREA-NOTICE in
+#     dataset (vs FL 1-hour with 16-hr/2-day caps).
+#   - OK §8.B PROPRIETARY-INFORMATION-COPY-PROHIBITION: SCA may
+#     review but NOT copy customer lists / business plans /
+#     advertising programs / marketing studies / customer
+#     demographics or profiles.  Public-records-release
+#     prohibition for any covered-games documents.  UNIQUE EXPLICIT
+#     COPY-EXCLUSION TAXONOMY in dataset.
+#   - OK §8.D STATE-CANNOT-REGULATE-TCA framework + INDEPENDENT
+#     FIRM JOINT-EMPLOYMENT carve-out (Tribe pays).  UNIQUE STATE-
+#     TCA-NON-REGULATION INSULATION + INDEPENDENT-FIRM-CARVE-OUT.
+#   - OK §9 NO-ALTERATION-OF-CIVIL-OR-CRIMINAL-JURISDICTION
+#     framework — most permissive jurisdictional non-alteration in
+#     dataset.
+#   - OK §12 DISPUTE RESOLUTION: 30-DAY MEET-AND-CONFER WINDOW +
+#     AAA ARBITRATION (single arbitrator; expenses split equally;
+#     enforcement-only remedies) + FEDERAL-DISTRICT-COURT DE NOVO
+#     REVIEW (with appeal rights).  UNIQUE EQUAL-EXPENSE-SPLIT
+#     ARBITRATION + UNIQUE GOOD-FAITH-CERTIFICATION + SANCTIONS-
+#     FOR-IMPROPER-PURPOSE framework (§12.2).
+#   - OK §13.D GAMING-STANDARDS-INCORPORATION: standards from
+#     2004 State-Tribal Gaming Act (Sections 11–18) and OPTIONAL
+#     Oklahoma Horse Racing Commission Section 9(B) standards are
+#     INCORPORATED INTO COMPACT and SURVIVE any repeal of the
+#     State-Tribal Gaming Act.  UNIQUE COMPACT-INCORPORATED-AND-
+#     SURVIVING STANDARDS framework.
+#   - OK §15.B AUTO-RENEWING-15-YEAR COMPACT TERM: original term
+#     expired Jan 1, 2020; auto-renewed for 15-year term to Jan 1,
+#     2035 unless either party requests renegotiation of §11.A
+#     (fees) or §11.E (state exclusivity covenant) within 180 days
+#     before expiration.  Auto-renewal contingent on continued
+#     authorization of organization-licensee electronic gaming
+#     other than pari-mutuel on live horse racing.  UNIQUE AUTO-
+#     RENEWING-15-YEAR-WITH-PARTIAL-RENEGOTIATION-RIGHT framework.
+#   - OK §15.D TOBACCO-COMPACT-OR-TITLE-68-§346-COMPLIANCE STATE
+#     TERMINATION TRIGGER: 30-day notice + cure window.  UNIQUE
+#     CROSS-COMPACT-DEFAULT TERMINATION TRIGGER in dataset.
+#   - OK CHOCTAW 2018 SUPPLEMENT: §280.1 NON-HOUSE-BANKED TABLE
+#     GAMES additional-covered-game offer + 10% MONTHLY NET WIN
+#     PAYMENT + EXCLUSIVITY-AND-FEE-PAYMENT TREATMENT under
+#     Cherokee 2005 §11.A.2.
+#   - OK NO STATEWIDE SELF-EXCLUSION PROGRAM in compact (silent;
+#     each TCA maintains its own exclusion + compulsive-gambling
+#     framework).
+#   - OK NO GEOFENCE RULES (no internet/mobile gaming authorized).
+#   - OK NO ADVERTISING CHAPTER in compact.
+#   - OK NO PROBLEM-GAMBLING-FUNDING MANDATE in compact (silent;
+#     compulsive-gambling list + employee training + counseling
+#     signage only).
+#   - OK NO STATUTORY MINIMUM RESERVE FORMULA in compact.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-OK]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-OK-001
+    name: ok_minimum_age_per_pari_mutuel_eligibility_title_3a_208_4_b
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Cherokee 2005 Compact §5.J: "No person who would not be
+      eligible to be a patron of a pari-mutuel system of wagering
+      pursuant to the provisions of subsection B of Section
+      208.4 of Title 3A of the Oklahoma Statutes shall be
+      admitted into any area in a facility where covered games
+      are played, nor be permitted to operate, or obtain a prize
+      from or in connection with the operation of, any covered
+      game, directly or indirectly."  Title 3A § 208.4(B)
+      generally requires patron to be 18 or older for pari-mutuel
+      wagering.  UNIQUE STATUTORY-CROSS-REFERENCE AGE FRAMEWORK
+      in dataset (vs NM/ND/WI/CA/FL/MN compacts that set age
+      directly).
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.J", "OK-Stat-Title-3A-Sec-208.4(B)"]
+    threshold_provenance: "Cherokee 2005 Compact §5.J cross-references Title 3A § 208.4(B) (pari-mutuel patron eligibility — generally 18+)"
+    condition_dsl: |
+      person.age < 18
+    reads: [person.age]
+    mutates: []
+
+  - id: R-OK-002
+    name: ok_indian_lands_only_operation
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Cherokee 2005 Compact §5.L: "The tribe may establish and
+      operate enterprises and facilities that operate covered
+      games only on its Indian lands as defined by IGRA."
+      Operations outside Indian Lands are not authorized under
+      the Compact.  Joins NM/ND/WI/CA/FL/MN territorial-
+      restriction cluster.
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.L", "Federal-IGRA-25-USC-2703(4)"]
+    threshold_provenance: "Cherokee 2005 Compact §5.L — Indian-Lands-only operation"
+    condition_dsl: |
+      facility.is_on_indian_lands == false
+    reads: [facility.is_on_indian_lands]
+    mutates: []
+
+  - id: R-OK-003
+    name: ok_no_uncertified_electronic_covered_game_operation
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Cherokee 2005 Compact §4.B: "A tribe shall not operate an
+      electronic bonanza-style bingo game, an electronic instant
+      bingo game or an electronic amusement game pursuant to
+      this Compact until such game has been certified by an
+      independent testing laboratory and the TCA as meeting the
+      standards set out in the State-Tribal Gaming Act."  UNIQUE
+      DUAL CERTIFICATION (independent testing lab + TCA)
+      requirement in dataset.  Tribe may rely on Oklahoma Horse
+      Racing Commission certification of the same game obtained
+      by an organizational licensee.
+    cites: ["OK-Compact-Cherokee-2005-Sec-4.B"]
+    threshold_provenance: "Cherokee 2005 Compact §4.B — independent testing lab AND TCA dual certification mandate"
+    condition_dsl: |
+      feature.electronic_game_dual_certified_lab_and_tca == false
+    reads: [feature.electronic_game_dual_certified_lab_and_tca]
+    mutates: []
+
+  - id: R-OK-004
+    name: ok_barred_persons_exclusion
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Cherokee 2005 Compact §5.E.1-§5.E.3: "The tribe's rules
+      and regulations shall require the enterprise at a minimum
+      to bar persons based on their prior conduct at the
+      facility or who, because of their criminal history or
+      association with criminal offenders, pose a threat to the
+      integrity of the conduct of covered games."  TCA maintains
+      a list of barred persons; enterprise employs best efforts
+      to exclude.
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.E.1", "OK-Compact-Cherokee-2005-Sec-5.E.2", "OK-Compact-Cherokee-2005-Sec-5.E.3"]
+    threshold_provenance: "Cherokee 2005 Compact §5.E — TCA-maintained bar list + best-efforts exclusion"
+    condition_dsl: |
+      person.is_on_tca_bar_list == true
+    reads: [person.is_on_tca_bar_list]
+    mutates: []
+
+  - id: R-OK-005
+    name: ok_compulsive_gambling_self_exclusion_list_enforcement
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      Cherokee 2005 Compact §5.E.4: "Patrons who believe they
+      may be playing covered games on a compulsive basis may
+      request that their names be placed on the list. All
+      covered game employees shall receive training on
+      identifying players who have a problem with compulsive
+      playing and shall be instructed to ask them to leave."
+      Patron-initiated self-exclusion via TCA-maintained list.
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.E.4"]
+    threshold_provenance: "Cherokee 2005 Compact §5.E.4 — patron-initiated compulsive-gambling self-exclusion list"
+    condition_dsl: |
+      person.is_on_tca_compulsive_gambling_list == true
+    reads: [person.is_on_tca_compulsive_gambling_list]
+    mutates: []
+
+  - id: R-OK-006
+    name: ok_no_covered_game_employment_with_felony_or_gaming_offense
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      Cherokee 2005 Compact §10.A.6: "the tribe shall not employ
+      and shall terminate, and the TCA shall not license and
+      shall revoke a license previously issued to, any covered
+      game employee who: a. has been convicted of any felony or
+      an offense related to any covered games or other gaming
+      activity."  STRONGER than MN 5-year + ND 10-year felony
+      lookback frameworks — effectively LIFETIME BAN for any
+      felony OR any gaming-related offense.
+    cites: ["OK-Compact-Cherokee-2005-Sec-10.A.6(a)"]
+    threshold_provenance: "Cherokee 2005 Compact §10.A.6(a) — lifetime ban for any felony OR gaming-related offense"
+    condition_dsl: |
+      person.has_felony_or_gaming_offense_conviction == true
+    reads: [person.has_felony_or_gaming_offense_conviction]
+    mutates: []
+
+  - id: R-OK-007
+    name: ok_no_covered_game_employment_with_false_application_material
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Cherokee 2005 Compact §10.A.6(b): tribal/TCA disqualification
+      for any covered game employee who "has knowingly and
+      willfully provided false material, statements or
+      information on his or her employment application."
+    cites: ["OK-Compact-Cherokee-2005-Sec-10.A.6(b)"]
+    threshold_provenance: "Cherokee 2005 Compact §10.A.6(b) — knowingly+willfully false employment-application material"
+    condition_dsl: |
+      person.knowingly_willfully_falsified_application == true
+    reads: [person.knowingly_willfully_falsified_application]
+    mutates: []
+
+  - id: R-OK-008
+    name: ok_no_covered_game_employment_with_threat_to_public_interest
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Cherokee 2005 Compact §10.A.6(c): tribal/TCA disqualification
+      for any covered game employee who "is a person whose prior
+      activities, criminal record, or reputation, habits, and
+      associations pose a threat to the public interest or to
+      the effective regulation and control of the conduct of
+      covered games, or create or enhance the dangers of
+      unsuitable, unfair, or illegal practices, methods, and
+      activities in the conduct of covered games or the carrying
+      on of the business and financial arrangements incidental
+      thereto."
+    cites: ["OK-Compact-Cherokee-2005-Sec-10.A.6(c)"]
+    threshold_provenance: "Cherokee 2005 Compact §10.A.6(c) — threat to public interest / effective regulation"
+    condition_dsl: |
+      person.poses_threat_to_public_interest_or_gaming_integrity == true
+    reads: [person.poses_threat_to_public_interest_or_gaming_integrity]
+    mutates: []
+
+  - id: R-OK-009
+    name: ok_no_unlicensed_covered_game_employee
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      Cherokee 2005 Compact §10.A.1: "Except as provided in
+      paragraph 4 of Part 3, no covered game employee shall be
+      employed at a facility or by an enterprise unless such
+      person is licensed in accordance with this Compact."  Per
+      §10.A.5, TCA may issue 90-day temporary license for
+      probationary employment if employee represents in writing
+      to meeting standards AND TCA/enterprise has no contrary
+      information.
+    cites: ["OK-Compact-Cherokee-2005-Sec-10.A.1", "OK-Compact-Cherokee-2005-Sec-10.A.5"]
+    threshold_provenance: "Cherokee 2005 Compact §10.A.1 — no unlicensed covered game employee employment"
+    condition_dsl: |
+      person.has_valid_tca_or_temporary_license == false
+    reads: [person.has_valid_tca_or_temporary_license]
+    mutates: []
+
+  - id: R-OK-010
+    name: ok_no_unlicensed_25k_vendor_or_supplier
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Cherokee 2005 Compact §10.B.1: "Any person or entity who,
+      directly or indirectly, provides or is likely to provide at
+      least Twenty-five Thousand Dollars ($25,000.00) in goods
+      or services to the enterprise in any twelve-month period,
+      or who has received at least Twenty-five Thousand Dollars
+      ($25,000.00) for goods or services provided to the
+      enterprise in any consecutive twelve-month period within
+      the immediately preceding twenty-four-month period, or any
+      person or entity who provides through sale, lease, rental
+      or otherwise covered games, or parts, maintenance or
+      service in connection therewith to the tribe or the
+      enterprise at any time and in any amount, shall be
+      licensed by the TCA prior to the provision thereof."
+      UNIQUE COMBINED-DOLLAR-AND-CATEGORY LICENSING THRESHOLD.
+      Attorneys/CPAs licensed by professional boards are EXEMPT
+      for in-scope professional services.
+    cites: ["OK-Compact-Cherokee-2005-Sec-10.B.1"]
+    threshold_provenance: "Cherokee 2005 Compact §10.B.1 — $25,000 vendor/supplier licensing threshold + any-amount covered-games-equipment supplier trigger"
+    condition_dsl: |
+      person.is_unlicensed_25k_vendor_or_covered_games_supplier == true
+    reads: [person.is_unlicensed_25k_vendor_or_covered_games_supplier]
+    mutates: []
+
+  - id: R-OK-011
+    name: ok_no_unlicensed_50k_financing_provider
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Cherokee 2005 Compact §10.C.1: "any person or entity
+      extending financing, directly or indirectly, to the
+      facility or enterprise in excess of Fifty Thousand Dollars
+      ($50,000.00) in any twelve-month period shall be licensed
+      prior to providing such financing."  EXEMPTIONS (§10.C.4):
+      federally/state-regulated banks, savings/loans/trusts,
+      government agencies, institutional investors lending via
+      publicly/commercially traded bonds, publicly-traded
+      underwriters with $100M+ assets.
+    cites: ["OK-Compact-Cherokee-2005-Sec-10.C.1", "OK-Compact-Cherokee-2005-Sec-10.C.4"]
+    threshold_provenance: "Cherokee 2005 Compact §10.C.1 — $50,000 financing-provider licensing threshold"
+    condition_dsl: |
+      person.is_unlicensed_50k_financing_provider == true
+    reads: [person.is_unlicensed_50k_financing_provider]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Enforcement / operational SLAs
+  # -------------------------------------------------------------------
+
+  - id: R-OK-012
+    name: ok_nigc_mics_meet_or_exceed_compliance
+    effect: alert
+    priority: 90
+    description: >
+      Cherokee 2005 Compact §5.B: "all enterprises and facilities
+      shall comply with tribal internal control standards that
+      provide a level of control that equals or exceeds those
+      set forth in the National Indian Gaming Commission's
+      Minimum Internal Control Standards (25 C.F.R., Part 542)."
+      Joins NM/ND/WI/CA/FL = 6th state in explicit federal-MICS
+      incorporation cluster.
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.B", "Federal-25-CFR-Part-542"]
+    threshold_provenance: "Cherokee 2005 Compact §5.B — NIGC MICS § 542 meet-or-exceed mandate"
+    condition_dsl: |
+      feature.tribal_mics_meets_or_exceeds_nigc_part_542 == false
+    reads: [feature.tribal_mics_meets_or_exceeds_nigc_part_542]
+    mutates: []
+
+  - id: R-OK-013
+    name: ok_3_year_general_record_retention_floor
+    effect: alert
+    priority: 80
+    description: >
+      Cherokee 2005 Compact §5.C: "the enterprise or tribe shall
+      maintain the following records related to implementation
+      of this Compact in permanent form ... and which shall be
+      maintained by the enterprise and made available for
+      inspection by the SCA for no less than three (3) years
+      from the date generated."  Reinforced by §5.K.3: "all
+      enterprise books and records with respect to the conduct
+      of covered games or the operation of the enterprise ...
+      shall be maintained for the minimum period of three (3)
+      years."  Joins MS/AR/ND 3-year cluster.
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.C", "OK-Compact-Cherokee-2005-Sec-5.K.3"]
+    threshold_provenance: "Cherokee 2005 Compact §5.C + §5.K.3 — 3-year general record retention floor"
+    condition_dsl: |
+      feature.record_retention_floor_days < 1095
+    reads: [feature.record_retention_floor_days]
+    mutates: []
+
+  - id: R-OK-014
+    name: ok_1_year_post_tort_claim_record_retention
+    effect: alert
+    priority: 75
+    description: >
+      Cherokee 2005 Compact §5.K.1: "Material that might be
+      utilized in connection with a potential tort claim
+      pursuant to Part 6 of this Compact, including, but not
+      limited to, incident reports, surveillance records,
+      statements, and the like, shall be maintained at least
+      one (1) year beyond the time which a claim can be made
+      under Part 6 of this Compact or, if a tort claim is made,
+      beyond the final disposition of such claim."
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.K.1"]
+    threshold_provenance: "Cherokee 2005 Compact §5.K.1 — 1-year-beyond-tort-claim-window record retention"
+    condition_dsl: |
+      feature.tort_claim_record_retention_beyond_window_days < 365
+    reads: [feature.tort_claim_record_retention_beyond_window_days]
+    mutates: []
+
+  - id: R-OK-015
+    name: ok_180_day_post_prize_claim_record_retention
+    effect: alert
+    priority: 75
+    description: >
+      Cherokee 2005 Compact §5.K.2: "Material that might be
+      utilized in connection with a prize claim, including but
+      not limited to incident reports, surveillance records,
+      statements, and the like, shall be maintained at least one
+      hundred eighty (180) days beyond the time which a claim
+      can be made under Part 6 of this Compact or, if a prize
+      claim is made, beyond the final disposition of such claim."
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.K.2"]
+    threshold_provenance: "Cherokee 2005 Compact §5.K.2 — 180-day-beyond-prize-claim-window record retention"
+    condition_dsl: |
+      feature.prize_claim_record_retention_beyond_window_days < 180
+    reads: [feature.prize_claim_record_retention_beyond_window_days]
+    mutates: []
+
+  - id: R-OK-016
+    name: ok_1_year_surveillance_record_retention_with_no_incident_carveout
+    effect: alert
+    priority: 70
+    description: >
+      Cherokee 2005 Compact §5.C.1: "surveillance records may,
+      at the discretion of the enterprise, be destroyed if no
+      incident has been reported within one (1) year following
+      the date such records were made."  Default 1-year
+      surveillance-records retention floor with carve-out for
+      no-incident records.
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.C.1"]
+    threshold_provenance: "Cherokee 2005 Compact §5.C.1 — 1-year surveillance-record retention with no-incident-destruction carve-out"
+    condition_dsl: |
+      feature.surveillance_record_retention_days < 365
+    reads: [feature.surveillance_record_retention_days]
+    mutates: []
+
+  - id: R-OK-017
+    name: ok_annual_independent_cpa_audit_per_25_cfr_571_12
+    effect: alert
+    priority: 85
+    description: >
+      Cherokee 2005 Compact §5.F.1: "Consistent with 25 C.F.R.,
+      Section 571.12, Audit Standards, the TCA shall ensure
+      that an annual independent financial audit of the
+      enterprise's conduct of covered games subject to this
+      Compact is secured."  Audit must verify AGR + Part 11
+      payment basis.
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.F.1", "Federal-25-CFR-Sec-571.12"]
+    threshold_provenance: "Cherokee 2005 Compact §5.F.1 — annual independent CPA audit per 25 C.F.R. § 571.12"
+    condition_dsl: |
+      feature.annual_independent_cpa_audit_completed == false
+    reads: [feature.annual_independent_cpa_audit_completed]
+    mutates: []
+
+  - id: R-OK-018
+    name: ok_5_month_post_calendar_year_audit_completion_sla
+    effect: alert
+    priority: 80
+    description: >
+      Cherokee 2005 Compact §5.F.3: "The audit shall be concluded
+      within five (5) months following the close of each calendar
+      year, provided that extensions may be requested by the
+      tribe and shall not be refused by the state where the
+      circumstances justifying the extension request are beyond
+      the tribe's control."  UNIQUE 5-MONTH POST-CY AUDIT
+      WINDOW in dataset (vs CA/MN annual + NM/ND 120-day
+      cluster).
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.F.3"]
+    threshold_provenance: "Cherokee 2005 Compact §5.F.3 — 5-month post-calendar-year audit completion SLA"
+    condition_dsl: |
+      feature.days_since_calendar_year_close > 152
+    reads: [feature.days_since_calendar_year_close]
+    mutates: []
+
+  - id: R-OK-019
+    name: ok_30_day_post_audit_sca_submission_sla
+    effect: alert
+    priority: 80
+    description: >
+      Cherokee 2005 Compact §5.F.7: "The audit report for the
+      conduct of covered games shall be submitted to the SCA
+      within thirty (30) days of completion."
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.F.7"]
+    threshold_provenance: "Cherokee 2005 Compact §5.F.7 — 30-day post-audit SCA submission SLA"
+    condition_dsl: |
+      feature.days_since_audit_completion_to_sca_submission > 30
+    reads: [feature.days_since_audit_completion_to_sca_submission]
+    mutates: []
+
+  - id: R-OK-020
+    name: ok_quarterly_covered_games_inventory_tca_to_sca_reporting
+    effect: alert
+    priority: 75
+    description: >
+      Cherokee 2005 Compact §5.M: "The TCA shall keep a record
+      of, and shall report at least quarterly to the SCA, the
+      number of covered games in each facility, by the name or
+      type of each and its identifying number."  UNIQUE
+      QUARTERLY GAME-INVENTORY CADENCE.
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.M"]
+    threshold_provenance: "Cherokee 2005 Compact §5.M — quarterly TCA-to-SCA covered-games inventory reporting"
+    condition_dsl: |
+      feature.days_since_last_quarterly_covered_games_report > 90
+    reads: [feature.days_since_last_quarterly_covered_games_report]
+    mutates: []
+
+  - id: R-OK-021
+    name: ok_2_year_license_renewal_review_sla
+    effect: alert
+    priority: 80
+    description: >
+      Cherokee 2005 Compact §10.A.2: "Licenses shall be issued
+      for periods of no more than two (2) years, after which they
+      may be renewed only following review and update of the
+      information upon which the license was based."  Joins WI/CA
+      2-year license-term cluster.
+    cites: ["OK-Compact-Cherokee-2005-Sec-10.A.2"]
+    threshold_provenance: "Cherokee 2005 Compact §10.A.2 — 2-year covered-game-employee license term + renewal review"
+    condition_dsl: |
+      feature.days_since_employee_license_issued > 730
+    reads: [feature.days_since_employee_license_issued]
+    mutates: []
+
+  - id: R-OK-022
+    name: ok_90_day_temporary_license_expiration
+    effect: revoke
+    priority: 85
+    description: >
+      Cherokee 2005 Compact §10.A.5: "The TCA may issue a
+      temporary license for a period not to exceed ninety (90)
+      days ... The temporary license shall expire at the end of
+      the ninety-day period or upon issuance or denial of a
+      permanent license, whichever event occurs first."  TCA may
+      extend in good faith if applicant cooperating + no adverse
+      information.
+    cites: ["OK-Compact-Cherokee-2005-Sec-10.A.5"]
+    threshold_provenance: "Cherokee 2005 Compact §10.A.5 — 90-day temporary-license expiration"
+    condition_dsl: |
+      person.days_since_temporary_license_issued > 90
+    reads: [person.days_since_temporary_license_issued]
+    mutates: []
+
+  - id: R-OK-023
+    name: ok_4_digit_id_card_in_plain_view_for_covered_game_employees
+    effect: alert
+    priority: 70
+    description: >
+      Cherokee 2005 Compact §10.A.9: "The TCA shall require all
+      covered game employees to wear, in plain view,
+      identification cards issued by the TCA which include a
+      photograph of the employee, his or her first name, a
+      four-digit identification number unique to the license
+      issued to the employee, a tribal seal or signature
+      verifying official issuance of the card, and a date of
+      expiration, which shall not extend beyond such employee's
+      license expiration date."  UNIQUE 4-DIGIT-UNIQUE-NUMBER
+      identification-card requirement in dataset.
+    cites: ["OK-Compact-Cherokee-2005-Sec-10.A.9"]
+    threshold_provenance: "Cherokee 2005 Compact §10.A.9 — 4-digit-unique-number ID card in plain view"
+    condition_dsl: |
+      person.has_valid_tca_id_card_in_plain_view == false
+    reads: [person.has_valid_tca_id_card_in_plain_view]
+    mutates: []
+
+  - id: R-OK-024
+    name: ok_2_year_vendor_supplier_license_renewal_review
+    effect: alert
+    priority: 75
+    description: >
+      Cherokee 2005 Compact §10.B.5: "Licenses issued under this
+      subsection shall be reviewed at least every two (2) years
+      for continuing compliance, and shall be promptly revoked
+      if the licensee is determined to be in violation of the
+      standards set forth in paragraph 6 of subsection A of this
+      Part."
+    cites: ["OK-Compact-Cherokee-2005-Sec-10.B.5"]
+    threshold_provenance: "Cherokee 2005 Compact §10.B.5 — 2-year vendor/supplier license renewal review"
+    condition_dsl: |
+      feature.days_since_vendor_license_review > 730
+    reads: [feature.days_since_vendor_license_review]
+    mutates: []
+
+  - id: R-OK-025
+    name: ok_2_year_financing_provider_license_renewal_review
+    effect: alert
+    priority: 75
+    description: >
+      Cherokee 2005 Compact §10.C.1: "Licenses issued under this
+      section shall be reviewed at least every two (2) years for
+      continuing compliance, and shall be promptly revoked if
+      the licensee is determined to be in violation of the
+      standards set forth in paragraph 6 of subsection A of this
+      Part."
+    cites: ["OK-Compact-Cherokee-2005-Sec-10.C.1"]
+    threshold_provenance: "Cherokee 2005 Compact §10.C.1 — 2-year financing-provider license renewal review"
+    condition_dsl: |
+      feature.days_since_financing_provider_license_review > 730
+    reads: [feature.days_since_financing_provider_license_review]
+    mutates: []
+
+  - id: R-OK-026
+    name: ok_250k_per_person_personal_injury_liability_insurance
+    effect: alert
+    priority: 90
+    description: >
+      Cherokee 2005 Compact §6.A.1: "the enterprise shall
+      maintain public liability insurance for the express
+      purposes of covering and satisfying tort claims. The
+      insurance shall have liability limits of not less than Two
+      Hundred Fifty Thousand Dollars ($250,000.00) for any one
+      person and Two Million Dollars ($2,000,000.00) for any one
+      occurrence for personal injury, and One Million Dollars
+      ($1,000,000.00) for any one occurrence for property
+      damage ... or the corresponding limits under the
+      Governmental Tort Claims Act, whichever is greater."
+    cites: ["OK-Compact-Cherokee-2005-Sec-6.A.1"]
+    threshold_provenance: "Cherokee 2005 Compact §6.A.1 — $250K per person / $2M per occurrence personal-injury + $1M per occurrence property-damage liability insurance"
+    condition_dsl: |
+      feature.public_liability_insurance_meets_compact_minimums == false
+    reads: [feature.public_liability_insurance_meets_compact_minimums]
+    mutates: []
+
+  - id: R-OK-027
+    name: ok_1_year_tort_claim_filing_window_with_90_day_grace_and_10_pct_reduction
+    effect: alert
+    priority: 80
+    description: >
+      Cherokee 2005 Compact §6.A.4: "Any patron having a tort
+      claim shall file a written tort claim notice ... within
+      one (1) year of the date of the event which allegedly
+      caused the claimed loss. ... a tort claim notice filed
+      with the enterprise or the TCA more than ninety (90)
+      days, but within one (1) year, after the event shall be
+      deemed to be timely filed, but any judgment thereon shall
+      be reduced by ten percent (10%)."
+    cites: ["OK-Compact-Cherokee-2005-Sec-6.A.4"]
+    threshold_provenance: "Cherokee 2005 Compact §6.A.4 — 1-year tort-claim filing window with 90-day grace + 10% award reduction"
+    condition_dsl: |
+      feature.days_since_tort_event > 365
+    reads: [feature.days_since_tort_event]
+    mutates: []
+
+  - id: R-OK-028
+    name: ok_48_hour_intra_agency_tort_claim_forwarding_sla
+    effect: alert
+    priority: 75
+    description: >
+      Cherokee 2005 Compact §6.A.5: "If the tort claim notice is
+      filed with the TCA, the TCA shall forward a copy of the
+      tort claim to the enterprise and the SCA within forty-eight
+      (48) hours of filing, and if the tort claim notice is filed
+      with the enterprise, the enterprise shall forward a copy of
+      the tort claim to the TCA and the SCA within forty-eight
+      (48) hours of filing."
+    cites: ["OK-Compact-Cherokee-2005-Sec-6.A.5"]
+    threshold_provenance: "Cherokee 2005 Compact §6.A.5 — 48-hour intra-agency tort-claim forwarding SLA"
+    condition_dsl: |
+      feature.hours_since_tort_claim_filed_without_forwarding > 48
+    reads: [feature.hours_since_tort_claim_filed_without_forwarding]
+    mutates: []
+
+  - id: R-OK-029
+    name: ok_90_day_tort_claim_enterprise_response_or_deemed_denied_sla
+    effect: alert
+    priority: 80
+    description: >
+      Cherokee 2005 Compact §6.A.8: "Any portion of a tort claim
+      which is unresolved shall be deemed denied if the
+      enterprise fails to notify the claimant in writing of its
+      approval within ninety (90) days of the filing date,
+      unless the parties by written agreement extend the date by
+      which a denial shall be deemed issued if no other action
+      is taken."
+    cites: ["OK-Compact-Cherokee-2005-Sec-6.A.8"]
+    threshold_provenance: "Cherokee 2005 Compact §6.A.8 — 90-day tort-claim enterprise-response-or-deemed-denied SLA"
+    condition_dsl: |
+      feature.days_since_tort_claim_filed_without_response > 90
+    reads: [feature.days_since_tort_claim_filed_without_response]
+    mutates: []
+
+  - id: R-OK-030
+    name: ok_180_day_post_denial_tort_judicial_proceeding_window
+    effect: alert
+    priority: 75
+    description: >
+      Cherokee 2005 Compact §6.A.9.c: "the claimant has filed
+      the judicial proceeding no later than the one-hundred-
+      eightieth day after denial of the claim by the
+      enterprise; provided, that neither the claimant nor the
+      enterprise may agree to extend the time to commence a
+      judicial proceeding."
+    cites: ["OK-Compact-Cherokee-2005-Sec-6.A.9(c)"]
+    threshold_provenance: "Cherokee 2005 Compact §6.A.9(c) — 180-day post-denial tort judicial-proceeding window"
+    condition_dsl: |
+      feature.days_since_tort_claim_denied > 180
+    reads: [feature.days_since_tort_claim_denied]
+    mutates: []
+
+  - id: R-OK-031
+    name: ok_10_day_prize_claim_filing_window
+    effect: alert
+    priority: 90
+    description: >
+      Cherokee 2005 Compact §6.B.3: "Any patron having a prize
+      claim shall file a written prize claim notice by delivery
+      to the enterprise or the TCA. The date the prize claim is
+      filed with the enterprise or the TCA shall be deemed the
+      official date of filing the prize claim notice. The prize
+      claim notice shall be filed within ten (10) days of the
+      event which is the basis of the claim. Failure to file the
+      prize claim notice during such period of time shall
+      forever bar such prize claim."  UNIQUE SHORTEST PRIZE-
+      CLAIM FILING WINDOW in dataset.
+    cites: ["OK-Compact-Cherokee-2005-Sec-6.B.3"]
+    threshold_provenance: "Cherokee 2005 Compact §6.B.3 — UNIQUE 10-day prize-claim filing window"
+    condition_dsl: |
+      feature.days_since_prize_event > 10
+    reads: [feature.days_since_prize_event]
+    mutates: []
+
+  - id: R-OK-032
+    name: ok_72_hour_unresolved_prize_claim_tca_to_sca_notification_sla
+    effect: alert
+    priority: 85
+    description: >
+      Cherokee 2005 Compact §6.B.8: "If the prize claim is not
+      resolved within seventy-two (72) hours from the time of
+      filing the claim in accordance with paragraph 5 of this
+      subsection, the TCA shall immediately notify the SCA in
+      writing that the claim has not been resolved."  UNIQUE
+      72-hour escalation cadence in dataset.
+    cites: ["OK-Compact-Cherokee-2005-Sec-6.B.8"]
+    threshold_provenance: "Cherokee 2005 Compact §6.B.8 — UNIQUE 72-hour unresolved-prize-claim TCA-to-SCA notification SLA"
+    condition_dsl: |
+      feature.hours_since_prize_claim_filed_unresolved > 72
+    reads: [feature.hours_since_prize_claim_filed_unresolved]
+    mutates: []
+
+  - id: R-OK-033
+    name: ok_30_day_prize_claim_enterprise_response_or_deemed_denied_sla
+    effect: alert
+    priority: 80
+    description: >
+      Cherokee 2005 Compact §6.B.10: "Any portion of a prize
+      claim which is unresolved shall be deemed denied if the
+      enterprise fails to notify the claimant in writing of its
+      approval within thirty (30) days of the filing date,
+      unless the parties agree by written agreement to extend
+      the date."
+    cites: ["OK-Compact-Cherokee-2005-Sec-6.B.10"]
+    threshold_provenance: "Cherokee 2005 Compact §6.B.10 — 30-day prize-claim enterprise-response-or-deemed-denied SLA"
+    condition_dsl: |
+      feature.days_since_prize_claim_filed_without_response > 30
+    reads: [feature.days_since_prize_claim_filed_without_response]
+    mutates: []
+
+  - id: R-OK-034
+    name: ok_10_day_no_or_inadequate_insurance_escrow_posting_sla
+    effect: alert
+    priority: 95
+    description: >
+      Cherokee 2005 Compact §6.D: "the enterprise shall be
+      deemed to be in default hereunder unless, within ten (10)
+      days of a demand by the SCA or a claimant to do so, the
+      enterprise has posted in an irrevocable escrow account at
+      a state or federally chartered bank which is not owned or
+      controlled by the tribe, sufficient cash, a bond or other
+      security sufficient to cover any award that might be made
+      within the limits set forth in paragraph 1 of subsection A
+      of this Part."  UNIQUE 10-DAY ESCROW-POSTING SLA in
+      dataset.
+    cites: ["OK-Compact-Cherokee-2005-Sec-6.D"]
+    threshold_provenance: "Cherokee 2005 Compact §6.D — UNIQUE 10-day no-or-inadequate-insurance escrow-posting SLA"
+    condition_dsl: |
+      feature.hours_since_inadequate_insurance_demand_without_escrow_posting > 240
+    reads: [feature.hours_since_inadequate_insurance_demand_without_escrow_posting]
+    mutates: []
+
+  - id: R-OK-035
+    name: ok_15_day_tca_investigation_report_forwarding_to_sca_sla
+    effect: alert
+    priority: 80
+    description: >
+      Cherokee 2005 Compact §7.B: "The TCA shall investigate any
+      such suspected or reported violation of this Compact and
+      shall require the enterprise to correct such violations.
+      The TCA shall officially enter into its files timely
+      written reports of investigations and any action taken
+      thereon, and shall forward copies of such reports to the
+      SCA within fifteen (15) days of such filing."  UNIQUE
+      15-DAY INVESTIGATION-REPORT-FORWARDING SLA in dataset.
+    cites: ["OK-Compact-Cherokee-2005-Sec-7.B"]
+    threshold_provenance: "Cherokee 2005 Compact §7.B — UNIQUE 15-day TCA-to-SCA investigation-report forwarding SLA"
+    condition_dsl: |
+      feature.days_since_tca_investigation_filed_without_sca_forwarding > 15
+    reads: [feature.days_since_tca_investigation_filed_without_sca_forwarding]
+    mutates: []
+
+  - id: R-OK-036
+    name: ok_immediate_violation_reporting_to_tca_then_sca
+    effect: alert
+    priority: 85
+    description: >
+      Cherokee 2005 Compact §7.B: "Any such violations shall be
+      reported immediately to the TCA, and the TCA shall
+      immediately forward the same to the SCA. In addition, the
+      TCA shall promptly report to the SCA any such violations
+      which it independently discovers."
+    cites: ["OK-Compact-Cherokee-2005-Sec-7.B"]
+    threshold_provenance: "Cherokee 2005 Compact §7.B — immediate violation reporting to TCA then SCA"
+    condition_dsl: |
+      feature.compact_violation_immediately_reported_to_tca == false
+    reads: [feature.compact_violation_immediately_reported_to_tca]
+    mutates: []
+
+  - id: R-OK-037
+    name: ok_4_pct_first_10m_agr_state_exclusivity_fee_payment
+    effect: alert
+    priority: 85
+    description: >
+      Cherokee 2005 Compact §11.A.2(a): "four percent (4%) of
+      the first Ten Million Dollars ($10,000,000.00) of adjusted
+      gross revenues received by a tribe in a calendar year from
+      the play of electronic amusement games, electronic
+      bonanza-style bingo games and electronic instant bingo
+      games."  Per §11.A.1, payment due no later than 20th day
+      of month for revenues received in preceding month, paid to
+      Treasurer of State of Oklahoma.
+    cites: ["OK-Compact-Cherokee-2005-Sec-11.A.1", "OK-Compact-Cherokee-2005-Sec-11.A.2(a)"]
+    threshold_provenance: "Cherokee 2005 Compact §11.A.2(a) — 4% first $10M AGR state exclusivity fee tier"
+    condition_dsl: |
+      feature.electronic_game_first_10m_state_fee_paid_by_20th_of_month == false
+    reads: [feature.electronic_game_first_10m_state_fee_paid_by_20th_of_month]
+    mutates: []
+
+  - id: R-OK-038
+    name: ok_5_pct_next_10m_agr_state_exclusivity_fee_payment
+    effect: alert
+    priority: 85
+    description: >
+      Cherokee 2005 Compact §11.A.2(b): "five percent (5%) of
+      the next Ten Million Dollars ($10,000,000.00) of adjusted
+      gross revenues received by a tribe in a calendar year from
+      the play of electronic amusement games, electronic
+      bonanza-style bingo games and electronic instant bingo
+      games."  20th-of-month payment SLA per §11.A.1.
+    cites: ["OK-Compact-Cherokee-2005-Sec-11.A.1", "OK-Compact-Cherokee-2005-Sec-11.A.2(b)"]
+    threshold_provenance: "Cherokee 2005 Compact §11.A.2(b) — 5% next $10M AGR state exclusivity fee tier"
+    condition_dsl: |
+      feature.electronic_game_next_10m_state_fee_paid_by_20th_of_month == false
+    reads: [feature.electronic_game_next_10m_state_fee_paid_by_20th_of_month]
+    mutates: []
+
+  - id: R-OK-039
+    name: ok_6_pct_subsequent_agr_state_exclusivity_fee_payment
+    effect: alert
+    priority: 85
+    description: >
+      Cherokee 2005 Compact §11.A.2(c): "six percent (6%) of all
+      subsequent adjusted gross revenues received by a tribe in
+      a calendar year from the play of electronic amusement
+      games, electronic bonanza-style bingo games and electronic
+      instant bingo games."  20th-of-month payment SLA per
+      §11.A.1.
+    cites: ["OK-Compact-Cherokee-2005-Sec-11.A.1", "OK-Compact-Cherokee-2005-Sec-11.A.2(c)"]
+    threshold_provenance: "Cherokee 2005 Compact §11.A.2(c) — 6% subsequent AGR state exclusivity fee tier"
+    condition_dsl: |
+      feature.electronic_game_subsequent_agr_state_fee_paid_by_20th_of_month == false
+    reads: [feature.electronic_game_subsequent_agr_state_fee_paid_by_20th_of_month]
+    mutates: []
+
+  - id: R-OK-040
+    name: ok_10_pct_nonhouse_banked_card_games_net_win_state_payment
+    effect: alert
+    priority: 85
+    description: >
+      Cherokee 2005 Compact §11.A.2(d): "ten percent (10%) of
+      the monthly net win of the common pool(s) or pot(s) from
+      which prizes are paid for nonhouse-banked card games. The
+      tribe is entitled to keep an amount equal to state
+      payments from the common pool(s) or pot(s) as part of its
+      cost of operating the games."  Per Choctaw 2018 Supplement
+      §2.B, same 10% net win applies to non-house-banked TABLE
+      games as additional covered game offered under §280.1.
+    cites: ["OK-Compact-Cherokee-2005-Sec-11.A.2(d)", "OK-Compact-Choctaw-2018-Supplement-Sec-2.B", "OK-Stat-Title-3A-Sec-280.1"]
+    threshold_provenance: "Cherokee 2005 Compact §11.A.2(d) + Choctaw 2018 Supplement §2.B — 10% monthly net win on non-house-banked card/table games"
+    condition_dsl: |
+      feature.nonhouse_banked_games_10pct_net_win_state_fee_paid == false
+    reads: [feature.nonhouse_banked_games_10pct_net_win_state_fee_paid]
+    mutates: []
+
+  - id: R-OK-041
+    name: ok_35k_annual_oversight_assessment_fy_basis
+    effect: alert
+    priority: 80
+    description: >
+      Cherokee 2005 Compact §11.B: "the annual oversight
+      assessment, which shall be Thirty-five Thousand Dollars
+      ($35,000.00), shall be determined and paid in advance on a
+      fiscal year basis for each twelve (12) months ending on
+      June 30 of each year."  Joins ND $25K/year + MN
+      $13,636.36/year fixed-dollar State assessment cluster.
+    cites: ["OK-Compact-Cherokee-2005-Sec-11.B"]
+    threshold_provenance: "Cherokee 2005 Compact §11.B — $35,000 annual oversight assessment paid in advance fiscal-year basis"
+    condition_dsl: |
+      feature.annual_oversight_assessment_paid_in_advance_for_current_fy == false
+    reads: [feature.annual_oversight_assessment_paid_in_advance_for_current_fy]
+    mutates: []
+
+  - id: R-OK-042
+    name: ok_employee_compulsive_gambling_identification_training
+    effect: alert
+    priority: 80
+    description: >
+      Cherokee 2005 Compact §5.E.4: "All covered game employees
+      shall receive training on identifying players who have a
+      problem with compulsive playing and shall be instructed to
+      ask them to leave. Signs and other materials shall be
+      readily available to direct such compulsive players to
+      agencies where they may receive counseling."
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.E.4"]
+    threshold_provenance: "Cherokee 2005 Compact §5.E.4 — covered-game-employee compulsive-gambling identification training mandate"
+    condition_dsl: |
+      feature.employee_compulsive_gambling_training_complete == false
+    reads: [feature.employee_compulsive_gambling_training_complete]
+    mutates: []
+
+  - id: R-OK-043
+    name: ok_rules_of_play_visibly_displayed_and_pamphlet_form
+    effect: alert
+    priority: 70
+    description: >
+      Cherokee 2005 Compact §5.G: "Summaries of the rules for
+      playing covered games and winning prizes shall be visibly
+      displayed in the facility. Complete sets of rules shall be
+      available in pamphlet form in the facility."
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.G"]
+    threshold_provenance: "Cherokee 2005 Compact §5.G — rules of play visibly displayed + complete rules in pamphlet form"
+    condition_dsl: |
+      feature.rules_of_play_displayed_and_pamphlet_available == false
+    reads: [feature.rules_of_play_displayed_and_pamphlet_available]
+    mutates: []
+
+  - id: R-OK-044
+    name: ok_supervisory_chart_provided_to_tca_and_sca
+    effect: alert
+    priority: 65
+    description: >
+      Cherokee 2005 Compact §5.H: "The enterprise shall provide
+      the TCA and SCA with a chart of the supervisory lines of
+      authority with respect to those directly responsible for
+      the conduct of covered games, and shall promptly notify
+      those agencies of any material changes thereto."
+    cites: ["OK-Compact-Cherokee-2005-Sec-5.H"]
+    threshold_provenance: "Cherokee 2005 Compact §5.H — supervisory line-of-authority chart provided to TCA + SCA"
+    condition_dsl: |
+      feature.supervisory_chart_current_and_filed == false
+    reads: [feature.supervisory_chart_current_and_filed]
+    mutates: []
+
+  - id: R-OK-045
+    name: ok_indian_civil_rights_act_patron_rights_protection
+    effect: alert
+    priority: 85
+    description: >
+      Cherokee 2005 Compact §7.A.2: enterprise shall "Take
+      reasonable measures to assure the physical safety of
+      enterprise patrons and personnel, prevent illegal activity
+      at the facility, and protect any rights of patrons under
+      the Indian Civil Rights Act, 25 U.S.C., Sec. 1302-1303."
+      UNIQUE EXPLICIT INDIAN-CIVIL-RIGHTS-ACT INCORPORATION in
+      dataset.
+    cites: ["OK-Compact-Cherokee-2005-Sec-7.A.2", "Federal-25-USC-Sec-1302", "Federal-25-USC-Sec-1303"]
+    threshold_provenance: "Cherokee 2005 Compact §7.A.2 — Indian Civil Rights Act (25 U.S.C. §§ 1302-1303) patron rights protection"
+    condition_dsl: |
+      feature.indian_civil_rights_act_patron_protection_program_active == false
+    reads: [feature.indian_civil_rights_act_patron_protection_program_active]
+    mutates: []
+
+  - id: R-OK-046
+    name: ok_emergency_access_plans_filed_with_sca
+    effect: alert
+    priority: 75
+    description: >
+      Cherokee 2005 Compact §7.A.5: "Prepare adequate emergency
+      access plans to ensure the health and safety of all
+      covered game patrons. Upon the finalization of emergency
+      access plans, the TCA or enterprise shall forward copies
+      of such plans to the SCA."
+    cites: ["OK-Compact-Cherokee-2005-Sec-7.A.5"]
+    threshold_provenance: "Cherokee 2005 Compact §7.A.5 — emergency access plans filed with SCA"
+    condition_dsl: |
+      feature.emergency_access_plans_finalized_and_filed_with_sca == false
+    reads: [feature.emergency_access_plans_finalized_and_filed_with_sca]
+    mutates: []
+
+  - id: R-OK-047
+    name: ok_annual_tca_sca_review_meeting
+    effect: alert
+    priority: 70
+    description: >
+      Cherokee 2005 Compact §7.C: "representatives of the TCA
+      and the SCA shall meet, not less than on an annual basis,
+      to review past practices and examine methods to improve
+      the regulatory scheme created by this Compact."  UNIQUE
+      STATUTORY ANNUAL TCA-SCA MEETING REQUIREMENT.
+    cites: ["OK-Compact-Cherokee-2005-Sec-7.C"]
+    threshold_provenance: "Cherokee 2005 Compact §7.C — UNIQUE annual TCA-SCA review meeting"
+    condition_dsl: |
+      feature.days_since_last_annual_tca_sca_review_meeting > 365
+    reads: [feature.days_since_last_annual_tca_sca_review_meeting]
+    mutates: []
+
+  - id: R-OK-048
+    name: ok_1_hour_sca_nonpublic_area_inspection_notice_to_tca
+    effect: alert
+    priority: 75
+    description: >
+      Cherokee 2005 Compact §8.A.3: "Before SCA agents enter any
+      nonpublic area of the facility, they shall provide proper
+      photographic identification to the TCA. SCA agents shall
+      be accompanied in nonpublic areas of the facility by a TCA
+      agent. A one-hour notice by SCA to the TCA may be required
+      to assure that a TCA officer is available to accompany SCA
+      agents at all times."  Joins FL §VIII.C.6 1-hour nonpublic-
+      area-notice cluster.
+    cites: ["OK-Compact-Cherokee-2005-Sec-8.A.3"]
+    threshold_provenance: "Cherokee 2005 Compact §8.A.3 — 1-hour SCA-to-TCA nonpublic-area inspection notice"
+    condition_dsl: |
+      feature.sca_nonpublic_area_inspection_with_1hr_notice == false
+    reads: [feature.sca_nonpublic_area_inspection_with_1hr_notice]
+    mutates: []
+
+  - id: R-OK-049
+    name: ok_30_day_meet_and_confer_dispute_resolution
+    effect: alert
+    priority: 75
+    description: >
+      Cherokee 2005 Compact §12.1: "A party asserting
+      noncompliance or seeking an interpretation of this Compact
+      first shall serve written notice on the other party. ...
+      Representatives of the tribe and state shall meet within
+      thirty (30) days of receipt of notice in an effort to
+      resolve the dispute."
+    cites: ["OK-Compact-Cherokee-2005-Sec-12.1"]
+    threshold_provenance: "Cherokee 2005 Compact §12.1 — 30-day meet-and-confer dispute-resolution window"
+    condition_dsl: |
+      feature.days_since_dispute_notice_served_without_meet_and_confer > 30
+    reads: [feature.days_since_dispute_notice_served_without_meet_and_confer]
+    mutates: []
+
+  - id: R-OK-050
+    name: ok_180_day_renegotiation_request_window_pre_compact_expiration
+    effect: alert
+    priority: 70
+    description: >
+      Cherokee 2005 Compact §15.B: "within one hundred eighty
+      (180) days of the expiration of this Compact or any
+      renewal thereof, either the tribe or the state, acting
+      through its Governor, may request to renegotiate the terms
+      of subsections A and E of Part 11 of this Compact."  UNIQUE
+      AUTO-RENEWING-15-YEAR-WITH-PARTIAL-RENEGOTIATION-RIGHT
+      framework.  Original term Jan 1, 2020; auto-renewed for
+      additional 15-year term to Jan 1, 2035.
+    cites: ["OK-Compact-Cherokee-2005-Sec-15.B"]
+    threshold_provenance: "Cherokee 2005 Compact §15.B — 180-day pre-expiration renegotiation request window for §11.A + §11.E"
+    condition_dsl: |
+      feature.days_to_compact_expiration < 180
+    reads: [feature.days_to_compact_expiration]
+    mutates: []
+
+  - id: R-OK-051
+    name: ok_30_day_state_termination_notice_for_tobacco_or_title_68_default
+    effect: alert
+    priority: 95
+    description: >
+      Cherokee 2005 Compact §15.D: "This Compact may be
+      terminated by state upon thirty (30) days' prior written
+      notice to the tribe in the event of either (1) a material
+      breach by the tribe of the terms of a tobacco Compact with
+      the state ... or (2) the tribe's failure to comply with
+      the provisions of Section 346 et seq. of Title 68 of the
+      Oklahoma Statutes, provided that the tribe may cure either
+      default within the thirty-day notice period."  UNIQUE
+      CROSS-COMPACT-DEFAULT TERMINATION TRIGGER in dataset.
+    cites: ["OK-Compact-Cherokee-2005-Sec-15.D", "OK-Stat-Title-68-Sec-346"]
+    threshold_provenance: "Cherokee 2005 Compact §15.D — UNIQUE 30-day state-termination notice for tobacco compact / Title 68 § 346 default"
+    condition_dsl: |
+      feature.tobacco_compact_or_title_68_346_default_active == true
+    reads: [feature.tobacco_compact_or_title_68_346_default_active]
+    mutates: []

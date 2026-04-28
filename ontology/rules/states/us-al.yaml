@@ -1,0 +1,642 @@
+# =====================================================================
+# Alabama — Rules engine YAML
+# Jurisdiction: US-AL  (PROHIBITIVE-WITH-TRIBAL-CLASS-II-AND-LCA-
+#                       BINGO-CARVE-OUTS — constitutional ban on
+#                       lotteries + gift enterprises via Art. IV
+#                       § 65 (1901; never amended).  Statutory
+#                       enforcement via Code of Alabama Title 13A
+#                       Ch 12 Art 2 — Class C misd (player) + Class
+#                       A misd (promoter/device-possession).  NO
+#                       state lottery (one of only 5 U.S. states
+#                       without state lottery).  NO commercial
+#                       casino framework.  NO statutory sports
+#                       wagering authorization.  Federally-
+#                       recognized Poarch Band of Creek Indians
+#                       operates 3 Wind Creek Class II ONLY casinos
+#                       per IGRA § 2710(b); NO Class III tribal-
+#                       state compact ever negotiated.  Local
+#                       Constitutional Amendments authorize
+#                       charitable bingo only in select counties;
+#                       AL Supreme Court has invalidated electronic
+#                       bingo as illegal slot machines.)
+# Primary sources:
+#   - Alabama Constitution Article IV § 65 (1901 original;
+#     Constitution of Alabama of 2022 recompilation; never amended;
+#     "lotteries or gift enterprises")
+#   - Code of Alabama Title 13A Chapter 12 Article 2 — Gambling
+#     Offenses (§§ 13A-12-20 through 13A-12-92):
+#       § 13A-12-20 Definitions (Gambling, Gambling Device,
+#                  Player, Advance Gambling Activity, Profit from
+#                  Gambling Activity, Lottery, Gambling Record,
+#                  Bookmaking)
+#       § 13A-12-21 Simple Gambling — Class C misdemeanor (player);
+#                  social-game-in-private-place defense
+#       § 13A-12-22 Promoting Gambling — Class A misdemeanor
+#                  (other than as player)
+#       § 13A-12-23 Conspiracy to Promote Gambling — Class A
+#                  misdemeanor
+#       § 13A-12-25 Possession of Gambling Records, Second Degree
+#                  — Class A misdemeanor
+#       § 13A-12-26 Defense to Prosecution for Possession of
+#                  Gambling Records
+#       § 13A-12-27 Possession of Gambling Device — Class A
+#                  misdemeanor; UNIQUE pre-1960 antique slot
+#                  machine display-only exception (Act No. 2022-
+#                  189 / HB 40)
+#       § 13A-12-28 Prima Facie Proof of Gambling Offenses
+#       § 13A-12-30 Forfeiture of Gambling Devices and Gambling
+#                  Proceeds
+#   - Federal IGRA, 25 U.S.C. § 2710(b) — Class II tribal gaming
+#     permitted on Indian lands without state compact (state must
+#     "permit such gaming for any purpose by any person,
+#     organization or entity")
+#   - Federal IGRA, 25 U.S.C. § 2710(d)(1)(B) — Class III tribal
+#     gaming requires state-tribal compact authorization
+#   - Local Constitutional Amendments authorizing charitable bingo
+#     (Macon 2003, Greene, Jefferson, Mobile, others)
+#   - Alabama Supreme Court rulings invalidating electronic bingo
+#     as illegal slot machines (Cornerstone Cmty. Outreach v.
+#     Bentley + Ex parte State VictoryLand cluster + Houston
+#     County Econ. Dev. Auth. v. State)
+#   - 2024 Alabama HB151 + HB152 (comprehensive gambling expansion
+#     — passed House, FAILED Senate by 1 vote)
+#   - 2026 Alabama SB257 (Sen. Merika Coleman — pending)
+#   - Act No. 2022-189 / HB 40 (pre-1960 antique slot machine
+#     display-only exception added to § 13A-12-27)
+# Authority:
+#   - No Alabama Gaming Commission (no statewide gaming regulator)
+#   - Alabama Attorney General + county district attorneys
+#     (criminal-statute enforcement)
+#   - Alabama Bureau of Investigation (ABI) within Alabama Law
+#     Enforcement Agency (gambling-investigation arm)
+#   - Poarch Band of Creek Indians Tribal Gaming Commission (PCI
+#     TGC; tribal Class II gaming on PCI lands)
+#   - Local sheriffs (LCA-authorized charitable bingo)
+# Live operations:
+#   - State lottery: NONE (constitutionally prohibited)
+#   - Commercial casino: NONE
+#   - Tribal Class II: 3 Wind Creek casinos (PCI; Atmore +
+#     Montgomery + Wetumpka) — bingo-based electronic gaming
+#     machines ONLY
+#   - Tribal Class III: NONE (no compact)
+#   - Charitable bingo (LCA counties): traditional paper bingo by
+#     non-profits; electronic bingo machines judicially invalidated
+#   - Sports wagering: NONE (constitutionally + statutorily
+#     prohibited; no state, tribal, or online authorization)
+#   - DFS: legally uncertain; no statutory authorization, no AG
+#     prohibition opinion (distinguished from ID 2016 AG Wasden
+#     framework)
+# Raw text reproduced under: ontology/regulations/us-al/raw/
+# Notes:
+#   - AL PROHIBITIVE-WITH-TRIBAL-CLASS-II-AND-LCA-BINGO-CARVE-OUTS
+#     — joins UT/HI/ID in no-state-lottery + no-commercial-casino
+#     + no-sports-wagering cluster.  Distinguished from UT/HI by
+#     federally-recognized tribal Class II carve-out (Poarch
+#     Band).  Distinguished from ID by absence of state lottery
+#     and absence of tribal Class III compact.  AL is one of only
+#     5 U.S. states without state lottery (HI/UT/NV/AK + AL).
+#   - AL UNIQUE STRONGEST CONSTITUTIONAL LOTTERY PROHIBITION
+#     (Art. IV § 65, 1901 original; never amended) — STRONGEST
+#     U.S. constitutional lottery prohibition with three elements:
+#     (1) constitutional bar on legislative authority + (2)
+#     affirmative legislative duty to pass anti-lottery laws +
+#     (3) retroactive voiding of all pre-1901 lottery acts.
+#     Joins UT Const. Art. VI § 27 in OLDEST + STRONGEST cluster.
+#   - AL UNIQUE LOCAL CONSTITUTIONAL AMENDMENT (LCA) MECHANISM
+#     for charitable bingo county-by-county authorization
+#     (Macon 2003 + Greene + Jefferson + Mobile + others).
+#     UNIQUE in dataset — no other state uses county-level
+#     constitutional amendments to authorize specific gambling
+#     activities.
+#   - AL UNIQUE PRE-1960 MECHANICAL ANTIQUE SLOT MACHINE DISPLAY-
+#     ONLY EXCEPTION (Code § 13A-12-27 as amended by Act No.
+#     2022-189 / HB 40 of 2022) — joins UT § 76-9-1407 antique-
+#     exception cluster + ID § 18-3810 pre-1950 antique exception
+#     cluster.  AL pre-1960 vs ID pre-1950 vs UT no-explicit-
+#     antique-cutoff variation.
+#   - AL UNIQUE TRIBAL CLASS-II-ONLY POSTURE — Poarch Band of
+#     Creek Indians operates 3 Wind Creek casinos (Atmore +
+#     Montgomery + Wetumpka) under federal IGRA § 2710(b) Class
+#     II authorization (bingo-based electronic gaming machines).
+#     NO Class III tribal-state compact ever negotiated despite
+#     PCI's nearly two decades of attempts.  UNIQUE in dataset
+#     for hosting federally-recognized tribe operating 3 large-
+#     scale Class II facilities WITHOUT any Class III compact.
+#   - AL UNIQUE AL SUPREME COURT JUDICIAL INVALIDATION OF
+#     ELECTRONIC BINGO AS ILLEGAL SLOT MACHINES — multiple
+#     rulings (Cornerstone Cmty. Outreach v. Bentley + Ex parte
+#     State VictoryLand cluster) have classified electronic
+#     bingo machines as illegal slot machines under § 13A-12-27
+#     regardless of LCA charitable-bingo authorization in host
+#     county.  UNIQUE judicial-precedent-driven anti-electronic-
+#     bingo framework in dataset.
+#   - AL 2024 HB151/HB152 SENATE-1-VOTE-FAILURE — comprehensive
+#     gambling expansion (lottery + casino + sports betting +
+#     tribal Class III + regulatory body) passed House 72-29 and
+#     70-29; FAILED Senate by 1 vote (failed to reach 21-vote
+#     constitutional-amendment threshold).  RARE explicit one-
+#     vote-margin legislative-failure precedent in dataset.
+#   - AL NO COMMERCIAL OPERATOR FELONY EXPOSURE — gambling
+#     misdemeanor only (Class C misd for simple gambling /
+#     Class A misd for promoting / device possession).
+#     Distinguished from UT § 76-9-1404 third-degree felony for
+#     online gambling promotion.  Distinguished from SD §§ 42-
+#     7B-45 felony framework.  Joins ID misdemeanor-only
+#     cluster.
+#   - AL NO DFS EXPLICIT PROHIBITION (unlike ID 2016 AG Wasden
+#     opinion) — DFS operators (DraftKings, FanDuel) operate in
+#     AL in legally-uncertain status pending legislative
+#     clarification.
+#   - AL PRODUCT IMPACT FOR VIRTUAL MARKER: structurally
+#     adverse for sports wagering products; permissive for
+#     tribal Class II products (PCI Wind Creek casinos);
+#     permissive for charitable LCA paper-bingo products in
+#     authorized counties.  No commercial sports wagering market
+#     exists.  Path to legalization requires constitutional
+#     amendment of Art. IV § 65 + statutory amendment of Title
+#     13A Ch 12 Art 2 + tribal Class III compact + likely
+#     additional LCAs in host counties.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-AL]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants (block any AL-jurisdictional sports
+  #                          wagering or unauthorized gambling flow)
+  # -------------------------------------------------------------------
+
+  - id: R-AL-001
+    name: al_constitutional_lottery_prohibition_blocks_state_lottery_and_lottery_courier_offerings
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Alabama Const. Art. IV § 65 (1901 original; never amended):
+      "The legislature shall have no power to authorize lotteries
+      or gift enterprises for any purposes."  STRONGEST U.S.
+      constitutional lottery prohibition with three elements:
+      (1) constitutional bar on legislative authority +
+      (2) affirmative legislative duty to pass anti-lottery
+      laws + (3) retroactive voiding of all pre-1901 lottery
+      acts.  No state lottery, no third-party online lottery
+      service, no lottery-courier service may be offered to AL-
+      located persons.  AL is one of only 5 U.S. states without
+      state lottery.
+    cites: ["AL-Const-Art-IV-Sec-65"]
+    threshold_provenance: "Alabama Const. Art. IV § 65 — STRONGEST U.S. constitutional lottery prohibition with three-element framework"
+    condition_dsl: |
+      facility.lottery_or_lottery_courier_product_offered_to_al_person == true
+    reads: [facility.lottery_or_lottery_courier_product_offered_to_al_person]
+    mutates: []
+
+  - id: R-AL-002
+    name: al_constitutional_gift_enterprise_prohibition_blocks_sweepstakes_circumvention
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Alabama Const. Art. IV § 65 explicitly prohibits "gift
+      enterprises" alongside lotteries.  Operator may not offer
+      sweepstakes-cafe products, gift-enterprise schemes, or
+      any "tickets in any scheme in the nature of a lottery"
+      to AL-located persons.  Constitutional anti-circumvention
+      framework predates and survives modern sweepstakes-cafe
+      circumvention models.
+    cites: ["AL-Const-Art-IV-Sec-65"]
+    threshold_provenance: "Alabama Const. Art. IV § 65 — UNIQUE explicit constitutional 'gift enterprise' + 'tickets in any scheme in the nature of a lottery' anti-circumvention framework"
+    condition_dsl: |
+      facility.sweepstakes_or_gift_enterprise_offered_to_al_person == true
+    reads: [facility.sweepstakes_or_gift_enterprise_offered_to_al_person]
+    mutates: []
+
+  - id: R-AL-003
+    name: al_residency_blocks_unauthorized_sports_wagering_account_creation
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Derived from Alabama Const. Art. IV § 65 + Code of Alabama
+      §§ 13A-12-20 + 13A-12-21 + 13A-12-22: AL-resident
+      individual is constitutionally and statutorily barred from
+      participating in any unauthorized gambling, including
+      sports wagering.  Operator must block sports-wagering
+      account creation for AL-resident individuals.
+    cites: ["AL-Const-Art-IV-Sec-65", "AL-Code-13A-12-20", "AL-Code-13A-12-21", "AL-Code-13A-12-22"]
+    threshold_provenance: "Alabama Const. Art. IV § 65 + Code §§ 13A-12-20/21/22 — AL-resident constitutional + statutory bar on unauthorized gambling participation"
+    condition_dsl: |
+      person.is_al_resident == true
+    reads: [person.is_al_resident]
+    mutates: []
+
+  - id: R-AL-004
+    name: al_geolocated_session_blocks_sports_wagering_or_unauthorized_gambling
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Operator must geofence-block any sports wagering or
+      unauthorized gambling session originating from an AL-
+      geolocated IP, device GPS, or other locational signal.
+      Per Code § 13A-12-22, promoting gambling (offering
+      gambling activity to AL-located persons) is a Class A
+      misdemeanor.
+    cites: ["AL-Code-13A-12-22", "AL-Const-Art-IV-Sec-65"]
+    threshold_provenance: "Code § 13A-12-22 + Alabama Const. Art. IV § 65 — geolocation-based offer-to-AL-located-person promoting-gambling Class A misdemeanor exposure"
+    condition_dsl: |
+      person.session_geolocated_in_al == true
+    reads: [person.session_geolocated_in_al]
+    mutates: []
+
+  - id: R-AL-005
+    name: al_funding_from_al_located_source_blocked_for_sports_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Derived from Code §§ 13A-12-20 + 13A-12-22: any sports-
+      wagering or unauthorized gambling deposit originating from
+      an AL-located source (AL bank, AL-billing-address payment
+      card, AL-issued state ID-validated funding instrument, or
+      AL-residential-address ACH) constitutes operator
+      participation in promoting gambling to an AL person.
+    cites: ["AL-Code-13A-12-20", "AL-Code-13A-12-22"]
+    threshold_provenance: "Code §§ 13A-12-20 + 13A-12-22 — AL-located funding source operator-side promoting-gambling Class A misdemeanor exposure"
+    condition_dsl: |
+      deposit.is_from_al_located_source == true
+    reads: [deposit.is_from_al_located_source]
+    mutates: []
+
+  - id: R-AL-006
+    name: al_state_issued_government_id_kyc_blocks_sports_wagering_account_creation
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Operator KYC framework that accepts AL-issued state
+      government photo ID (driver license, state ID card) as
+      identity-verification document creates rebuttable
+      presumption of AL residency requiring sports-wagering
+      account-creation block.
+    cites: ["AL-Const-Art-IV-Sec-65", "AL-Code-13A-12-22"]
+    threshold_provenance: "Alabama Const. Art. IV § 65 + Code § 13A-12-22 — AL-state-ID detection at KYC requires sports-wagering account creation block absent rebuttal evidence"
+    condition_dsl: |
+      person.kyc_id_is_al_state_issued_without_non_al_rebuttal == true
+    reads: [person.kyc_id_is_al_state_issued_without_non_al_rebuttal]
+    mutates: []
+
+  - id: R-AL-007
+    name: al_residential_address_blocks_sports_wagering_account_creation
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Derived from Code § 13A-12-22 + Const. Art. IV § 65:
+      operator must block sports-wagering account creation when
+      patron's claimed residential address is in Alabama.
+    cites: ["AL-Code-13A-12-22", "AL-Const-Art-IV-Sec-65"]
+    threshold_provenance: "Code § 13A-12-22 — AL residential address operator-prohibition for sports wagering"
+    condition_dsl: |
+      person.residential_address_state == 'AL'
+    reads: [person.residential_address_state]
+    mutates: []
+
+  - id: R-AL-008
+    name: al_simple_gambling_class_c_misdemeanor_for_player
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      Code of Alabama § 13A-12-21: "A person commits the crime
+      of simple gambling if he knowingly advances or profits
+      from unlawful gambling activity as a player.  Simple
+      gambling is a Class C misdemeanor."  Defense for social
+      game in private place (residence/hotel-room/non-public-
+      office; excludes professional-gambler advancement).
+      Operator-facing implication: any AL-located patron
+      participating in operator-offered gambling commits Class
+      C misdemeanor; operator promoting that activity faces
+      § 13A-12-22 Class A misdemeanor (separately).
+    cites: ["AL-Code-13A-12-21"]
+    threshold_provenance: "Code § 13A-12-21 — simple gambling Class C misdemeanor for player; social-game-in-private-place defense"
+    condition_dsl: |
+      person.is_al_player_in_unauthorized_operator_gambling == true
+    reads: [person.is_al_player_in_unauthorized_operator_gambling]
+    mutates: []
+
+  - id: R-AL-009
+    name: al_promoting_gambling_class_a_misdemeanor_for_operator
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Code of Alabama § 13A-12-22: "A person commits the crime
+      of promoting gambling if he knowingly advances or profits
+      from unlawful gambling activity otherwise than as a
+      player.  Promoting gambling is a Class A misdemeanor."
+      Direct operator-side criminal exposure for any operator
+      providing unauthorized gambling activity to AL-located
+      persons.
+    cites: ["AL-Code-13A-12-22"]
+    threshold_provenance: "Code § 13A-12-22 — promoting gambling Class A misdemeanor (operator-side exposure for any unauthorized gambling activity)"
+    condition_dsl: |
+      facility.unauthorized_gambling_activity_offered_to_al_person == true
+    reads: [facility.unauthorized_gambling_activity_offered_to_al_person]
+    mutates: []
+
+  - id: R-AL-010
+    name: al_conspiracy_to_promote_gambling_class_a_misdemeanor
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      Code of Alabama § 13A-12-23: "A person commits the crime
+      of conspiracy to promote gambling if he conspires to
+      advance or profit from gambling activity.  Conspiracy to
+      promote gambling is a Class A misdemeanor."  Operator
+      affiliate/marketing/payment-processor relationships that
+      conspire to advance AL-located gambling activity create
+      Class A misdemeanor exposure.
+    cites: ["AL-Code-13A-12-23"]
+    threshold_provenance: "Code § 13A-12-23 — conspiracy to promote gambling Class A misdemeanor (affiliate/marketing/payment-processor exposure)"
+    condition_dsl: |
+      facility.has_conspiracy_arrangement_to_promote_al_gambling == true
+    reads: [facility.has_conspiracy_arrangement_to_promote_al_gambling]
+    mutates: []
+
+  - id: R-AL-011
+    name: al_possession_of_gambling_records_second_degree_class_a_misdemeanor
+    tier: 1
+    effect: revoke
+    priority: 80
+    description: >
+      Code of Alabama § 13A-12-25: "A person commits the crime
+      of possession of gambling records in the second degree
+      if, with knowledge of the contents thereof, he possesses
+      any writing, paper, instrument or article of a kind
+      commonly used in the operation, promotion or playing of
+      any gambling activity.  Possession of gambling records in
+      the second degree is a Class A misdemeanor."
+    cites: ["AL-Code-13A-12-25"]
+    threshold_provenance: "Code § 13A-12-25 — possession of gambling records 2nd degree Class A misdemeanor"
+    condition_dsl: |
+      facility.knowingly_possesses_al_gambling_records == true
+    reads: [facility.knowingly_possesses_al_gambling_records]
+    mutates: []
+
+  - id: R-AL-012
+    name: al_possession_of_gambling_device_class_a_misdemeanor
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Code of Alabama § 13A-12-27: "A person commits the crime
+      of possession of a gambling device if with knowledge of
+      the character thereof he manufactures, sells, transports,
+      places or possesses, or conducts or negotiates any
+      transaction affecting or designed to affect ownership,
+      custody or use of any gambling device, knowing that it is
+      to be used in the advancement of unlawful gambling
+      activity.  Possession of a gambling device is a Class A
+      misdemeanor."  UNIQUE pre-1960 mechanical antique slot
+      machine display-only exception per Act No. 2022-189
+      (HB 40, 2022).
+    cites: ["AL-Code-13A-12-27", "AL-Act-2022-189"]
+    threshold_provenance: "Code § 13A-12-27 — gambling device possession Class A misdemeanor; UNIQUE pre-1960 antique slot machine display-only exception per Act No. 2022-189"
+    condition_dsl: |
+      facility.knowingly_possesses_al_gambling_device == true
+    reads: [facility.knowingly_possesses_al_gambling_device]
+    mutates: []
+
+  - id: R-AL-013
+    name: al_electronic_bingo_machines_judicially_invalidated_as_slot_machines
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Multiple Alabama Supreme Court rulings (Cornerstone Cmty.
+      Outreach v. Bentley + Ex parte State VictoryLand cluster)
+      have judicially invalidated electronic bingo machines as
+      illegal slot machines under § 13A-12-27, regardless of
+      Local Constitutional Amendment charitable-bingo
+      authorization in host county.  UNIQUE judicial-precedent-
+      driven anti-electronic-bingo framework in dataset.
+      Operator may not offer electronic bingo machines or
+      bingo-styled electronic gaming machines to AL-located
+      persons outside federally-recognized PCI tribal lands
+      operating under IGRA § 2710(b) Class II authorization.
+    cites: ["AL-Code-13A-12-27", "AL-Supreme-Court-Cornerstone", "AL-Supreme-Court-Ex-Parte-State-VictoryLand"]
+    threshold_provenance: "Cornerstone Cmty. Outreach v. Bentley + Ex parte State VictoryLand cluster — UNIQUE judicial invalidation of electronic bingo as illegal slot machines under § 13A-12-27"
+    condition_dsl: |
+      facility.has_electronic_bingo_machine_in_al_outside_pci_tribal_lands == true
+    reads: [facility.has_electronic_bingo_machine_in_al_outside_pci_tribal_lands]
+    mutates: []
+
+  - id: R-AL-014
+    name: al_no_tribal_class_iii_compact_blocks_tribal_sports_wagering_or_class_iii_gaming
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Per federal IGRA § 2710(d)(1)(B): Class III tribal gaming
+      requires tribal-state compact authorization.  Alabama has
+      NEVER negotiated a Class III tribal-state gaming compact
+      with the Poarch Band of Creek Indians (PCI) — the only
+      federally-recognized tribe in Alabama.  PCI's 3 Wind
+      Creek casinos (Atmore + Montgomery + Wetumpka) operate
+      under federal IGRA § 2710(b) Class II authorization
+      (bingo-based electronic gaming machines) ONLY.  No Class
+      III tribal slot machines, table games, or sports wagering
+      are authorized for any AL tribal lands.
+    cites: ["Federal-25-USC-2710(d)(1)(B)", "Federal-25-USC-2710(b)"]
+    threshold_provenance: "Federal IGRA § 2710(d)(1)(B) + AL no-Class-III-compact posture — PCI restricted to Class II only"
+    condition_dsl: |
+      facility.is_on_al_tribal_lands_with_class_iii_or_sports_wagering_offered == true
+    reads: [facility.is_on_al_tribal_lands_with_class_iii_or_sports_wagering_offered]
+    mutates: []
+
+  - id: R-AL-015
+    name: al_no_state_authorized_sports_wagering_framework
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Alabama has NO state-authorized sports wagering framework
+      (state, tribal, online, or retail).  Per Const. Art. IV §
+      65 + Code §§ 13A-12-20 + 13A-12-22 + no Local
+      Constitutional Amendment authorizing sports wagering + no
+      tribal Class III compact + 2024 HB151/HB152 Senate
+      failure (failed by 1 vote): operator may not offer any
+      sports wagering product (online, mobile, retail, kiosk,
+      or otherwise) to AL-located persons.
+    cites: ["AL-Const-Art-IV-Sec-65", "AL-Code-13A-12-20", "AL-Code-13A-12-22", "AL-2024-HB151-Senate-Failure"]
+    threshold_provenance: "Alabama Const. Art. IV § 65 + Code §§ 13A-12-20/22 + 2024 HB151/HB152 Senate 1-vote failure — no state-authorized sports wagering framework"
+    condition_dsl: |
+      facility.sports_wagering_offered_to_al_person == true
+    reads: [facility.sports_wagering_offered_to_al_person]
+    mutates: []
+
+  - id: R-AL-016
+    name: al_marketing_targeting_al_residents_for_sports_wagering_blocked
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      Derived from Code §§ 13A-12-22 + 13A-12-23: marketing/
+      advertising specifically targeting AL residents for
+      sports wagering or unauthorized gambling (geo-targeted
+      ads, AL-zip-code direct mail, AL-market broadcast spots)
+      creates promoting-gambling Class A misdemeanor exposure
+      and conspiracy-to-promote-gambling Class A misdemeanor
+      exposure for operator + affiliates.
+    cites: ["AL-Code-13A-12-22", "AL-Code-13A-12-23"]
+    threshold_provenance: "Code §§ 13A-12-22 + 13A-12-23 — marketing-targeting AL residents for sports wagering creates promoting + conspiracy-to-promote Class A misdemeanor exposure"
+    condition_dsl: |
+      facility.marketing_campaign_targets_al_residents_for_sports_wagering == true
+    reads: [facility.marketing_campaign_targets_al_residents_for_sports_wagering]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational thresholds + AL-touch detection alerts
+  # -------------------------------------------------------------------
+
+  - id: R-AL-017
+    name: al_geolocation_change_to_al_triggers_immediate_session_termination
+    tier: 2
+    effect: freeze
+    priority: 95
+    description: >
+      Operational implementation of R-AL-004: any in-flight
+      sports wagering session whose geolocation signal
+      transitions to Alabama must be terminated immediately.
+      Per Code § 13A-12-22, continued operator service to AL-
+      located person creates Class A misdemeanor exposure.
+      Recommend velocity-aware geofence recheck on sessions
+      originating near AL borders (TN/GA/FL/MS border-state
+      proximity).
+    cites: ["AL-Code-13A-12-22"]
+    threshold_provenance: "Code § 13A-12-22 — operational geofence-recheck SLA derived from promoting-gambling Class A misdemeanor exposure for any AL-located service moment"
+    condition_dsl: |
+      person.session_geolocation_changed_to_al_mid_session == true
+    reads: [person.session_geolocation_changed_to_al_mid_session]
+    mutates: []
+
+  - id: R-AL-018
+    name: al_pci_tribal_class_ii_carve_out_for_pci_tribal_lands_only
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      Federal IGRA § 2710(b) authorizes Class II tribal gaming
+      (bingo + non-banking card games) on Indian lands of
+      federally-recognized tribes when state "permits such
+      gaming for any purpose by any person, organization or
+      entity."  Alabama's Local Constitutional Amendments
+      authorizing charitable bingo (Macon 2003 + others)
+      satisfy this trigger statewide.  Poarch Band of Creek
+      Indians (PCI) may offer Class II gaming on PCI tribal
+      lands (Wind Creek Atmore + Montgomery + Wetumpka) without
+      state compact.  Operator-side carve-out: PCI-tribal-lands
+      Class II gaming activity is federally authorized; non-
+      tribal operator may not invoke this carve-out.
+    cites: ["Federal-25-USC-2710(b)"]
+    threshold_provenance: "Federal IGRA § 2710(b) — PCI tribal Class II gaming carve-out applies on PCI tribal lands only"
+    condition_dsl: |
+      facility.is_pci_tribal_lands_class_ii_only_authorized_facility == true
+    reads: [facility.is_pci_tribal_lands_class_ii_only_authorized_facility]
+    mutates: []
+
+  - id: R-AL-019
+    name: al_local_constitutional_amendment_charitable_bingo_county_specific_carve_out
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Alabama's UNIQUE Local Constitutional Amendment (LCA)
+      mechanism authorizes charitable bingo on a county-by-
+      county basis (Macon 2003 + Greene + Jefferson + Mobile +
+      others).  Authorization limited to traditional paper
+      bingo by qualified non-profits in continuous existence;
+      electronic bingo machines have been judicially
+      invalidated as illegal slot machines (R-AL-013).
+      Operator must verify (a) host-county LCA authorization,
+      (b) non-profit qualification, AND (c) traditional paper
+      bingo (not electronic) before offering any bingo product.
+    cites: ["AL-Local-Constitutional-Amendments-Charitable-Bingo"]
+    threshold_provenance: "Multiple Local Constitutional Amendments + AL Supreme Court electronic-bingo invalidation — county-specific traditional-paper-bingo-only carve-out"
+    condition_dsl: |
+      facility.charitable_bingo_in_al_lca_county_traditional_paper_format_compliant == false
+    reads: [facility.charitable_bingo_in_al_lca_county_traditional_paper_format_compliant]
+    mutates: []
+
+  - id: R-AL-020
+    name: al_2024_hb151_senate_one_vote_failure_legislative_tracking_alert
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      2024 Alabama HB151 + HB152 — comprehensive gambling
+      expansion package authorizing state lottery + commercial
+      casinos + sports betting + tribal Class III gaming +
+      regulatory body — passed Alabama House (72-29 and 70-29)
+      but FAILED in Alabama Senate by 1 vote (failed to reach
+      21-vote constitutional-amendment threshold).  RARE
+      explicit one-vote-margin legislative-failure precedent in
+      dataset.  Operator should track future legislative
+      reintroduction (e.g., 2026 SB257 by Sen. Merika Coleman
+      pending) for early-warning of potential state-authorized
+      sports wagering framework emergence.
+    cites: ["AL-2024-HB151-Senate-Failure", "AL-2024-HB152-Senate-Failure", "AL-2026-SB257-Pending"]
+    threshold_provenance: "2024 AL HB151/HB152 Senate 1-vote failure + 2026 AL SB257 pending — legislative-tracking alert"
+    condition_dsl: |
+      facility.assumes_al_sports_wagering_legalization_within_24_months == true
+    reads: [facility.assumes_al_sports_wagering_legalization_within_24_months]
+    mutates: []
+
+  - id: R-AL-021
+    name: al_dfs_legally_uncertain_no_explicit_authorization_or_prohibition
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      Alabama has NOT statutorily authorized DFS.  Unlike Idaho
+      (2016 AG Wasden DFS prohibition opinion), Alabama has not
+      issued an AG opinion explicitly classifying paid DFS as
+      gambling under § 13A-12-20.  DFS operators (DraftKings,
+      FanDuel) operate in AL in legally-uncertain status
+      pending legislative or AG-opinion clarification.
+      Operator-side compliance review required before offering
+      paid DFS contests with entry fee + prize structure to AL-
+      located persons.
+    cites: ["AL-Code-13A-12-20"]
+    threshold_provenance: "Code § 13A-12-20 — DFS legally-uncertain status; no statutory authorization, no AG prohibition opinion (distinguished from ID 2016 AG Wasden framework)"
+    condition_dsl: |
+      facility.dfs_contest_with_entry_fee_offered_to_al_person == true
+    reads: [facility.dfs_contest_with_entry_fee_offered_to_al_person]
+    mutates: []
+
+  - id: R-AL-022
+    name: al_gambling_proceeds_and_devices_forfeiture_exposure
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      Code of Alabama § 13A-12-30: forfeiture of gambling
+      devices and gambling proceeds upon conviction.  Operator
+      (or operator's AL-premises lessee) faces device-seizure +
+      gambling-proceeds asset-forfeiture exposure for any
+      gambling-device possession or gambling-activity profit in
+      Alabama outside the PCI tribal Class II carve-out and
+      LCA-authorized traditional paper bingo.
+    cites: ["AL-Code-13A-12-30"]
+    threshold_provenance: "Code § 13A-12-30 — gambling devices + gambling proceeds forfeiture exposure"
+    condition_dsl: |
+      facility.has_al_gambling_device_or_proceeds_subject_to_forfeiture == true
+    reads: [facility.has_al_gambling_device_or_proceeds_subject_to_forfeiture]
+    mutates: []

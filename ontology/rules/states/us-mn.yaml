@@ -1,0 +1,841 @@
+# =====================================================================
+# Minnesota — Rules engine YAML
+# Jurisdiction: US-MN  (Tribal-compact-only Class III gaming;
+#                       NO statewide commercial sports wagering law;
+#                       NO sports wagering authorization in any
+#                       current Class III tribal-state compact;
+#                       Sports wagering NOT operational as of April
+#                       2026 — SF 1949 of 2024 DFL Senate sports
+#                       betting bill failed to pass.  Per 1991
+#                       Compact §2.3(1), Band may request a
+#                       renegotiated compact if MN legalizes sports
+#                       wagering for commercial purposes.)
+# Primary sources:
+#   - 1991 Tribal-State Compact for Control of Class III Blackjack
+#     on the Mille Lacs Band of Chippewa Reservation in Minnesota
+#     (federally approved September 25, 1991; PERPETUAL term;
+#     representative early-IGRA-era MN tribal-state compact)
+#   - 2024 Class III Card Games Addendum to Mille Lacs Blackjack
+#     Compact (federally approved August 9, 2024; effective upon
+#     Federal Register publication August 22, 2024)
+#   - All 11 federally-recognized MN tribes operate under
+#     substantively identical Blackjack Compacts following the
+#     Lower Sioux Indian Community v. State of Minnesota
+#     (U.S. District Court, District of Minnesota, No. 4-89-936)
+#     Consent Judgment of 1991.
+#   - All 11 federally-recognized MN tribes operate under separate
+#     Class III Video Games of Chance Compacts (1989/1990 era).
+#   - Minnesota Constitution Article XIII § 5 (gambling clause)
+#   - Minnesota Statutes Chapter 3.9221 (Tribal-State Gaming
+#     Compacts ratification; explicitly incorporated into 1991
+#     Compact §2.1)
+#   - Minnesota Statutes § 240.30 + Laws Minn. 2012 Ch. 279 § 6
+#     (authorizes Class III card games at commercial horseracing
+#     facilities; trigger for 2024 Card Games Addendum)
+#   - Minnesota Statutes Chapter 349 (Lawful Gambling /
+#     Charitable Gaming) §§ 349.11–349.23
+#   - Minnesota Statutes Chapter 349A (State Lottery)
+#     §§ 349A.01–349A.15
+#   - Federal Indian Gaming Regulatory Act (IGRA, 25 U.S.C.
+#     § 2701 et seq.)
+#   - Lower Sioux Indian Community v. State of Minnesota Consent
+#     Judgment (1991)
+# Authority: Minnesota Department of Public Safety, Alcohol and
+#   Gambling Enforcement Division (AGED), acting through the
+#   Commissioner of Public Safety, is the State Gaming Agency
+#   (Compact §4.1 + 2024 Addendum §2.8).  Each Tribal Gaming
+#   Agency regulates ON Indian Lands.
+# Live operations: NO sports wagering operational in Minnesota as
+#   of April 2026.  All 11 MN tribes operate Class III Blackjack
+#   + Video Games of Chance + (post-2024) Class III Card Games
+#   per their respective compacts.
+# Raw text reproduced under: ontology/regulations/us-mn/raw/
+# Notes:
+#   - MN TRIBAL-COMPACT-ONLY model — NO statewide commercial
+#     sports wagering law (joins NM/ND/WI/CA = 5th state).
+#     Minn. Const. Art. XIII § 5 restrictive; tribal-state Class
+#     III compact is the only pathway.
+#   - MN UNIQUE PERPETUAL COMPACT TERM (1991 Compact §2.1
+#     incorporating Minn. Stat. § 3.9221 subd. 4): "the existing
+#     compact will remain in effect until renegotiated or
+#     replaced."  No fixed termination date; no automatic
+#     extensions framework.  UNIQUE among compact states (vs ND
+#     10+10, WI 25-yr, CA 25-yr, FL 30-yr).
+#   - MN UNIQUE 180-DAY RENEGOTIATION WINDOW (1991 Compact §2.2
+#     (1)).
+#   - MN UNIQUE COMPACT-WAIVER-RESTRICTION FRAMEWORK (1991
+#     Compact §2.3): Band waives right to request Class III
+#     gaming permitted by State only in conjunction with private
+#     social bet; Band may request compact for any other Class
+#     III gaming permitted for charitable, commercial, or
+#     governmental purposes.  THIS IS THE SPORTS-WAGERING
+#     RENEGOTIATION TRIGGER if MN legalizes sports wagering.
+#   - MN $13,636.36 ANNUAL FIXED-DOLLAR STATE ASSESSMENT
+#     (1991 Compact §4.1) — paid each July 1.  Joins ND $25K-
+#     fixed-dollar PG cluster as fixed-dollar-payment pattern.
+#   - MN EXPLICIT CASH-BASIS-ONLY CREDIT PROHIBITION (1991
+#     Compact §4.2): "All gaming shall be conducted on a cash
+#     basis. Except as herein provided, no person shall be
+#     extended credit for gaming by any gaming facility operated
+#     within the Band, and no operator shall permit any person
+#     or organization to offer such credit for a fee."  EARLIEST
+#     1991 framework; joins PA/DE/TN/VA/MA/ME/NC/VT/AR/MT/SD/ND/
+#     WI = 14th state in explicit-credit-prohibition cluster.
+#     Bank/credit-card retail-equivalent transactions PERMITTED
+#     (joins AZ/MD/WY/ND/WI = 6th state explicitly permitting
+#     credit-card funding).
+#   - MN MIN AGE 18 + UNIQUE FORFEITURE-OF-PRIZE + UNIQUE
+#     RETURN-OF-AMOUNT-WAGERED for underage (1991 Compact §4.3):
+#     "If any person below the age of 18 plays and otherwise
+#     qualifies to win, the prize shall not be paid, and the
+#     estimated amount wagered during the course of the game
+#     shall be returned to the minor."  UNIQUE underage refund-
+#     framework (most patron-protective in dataset).
+#   - MN UNIQUE NO-NOTICE INSPECTION DURING NORMAL BUSINESS
+#     HOURS (1991 Compact §4.4): State Department of Public
+#     Safety agents may inspect all premises without notice
+#     during normal business hours.
+#   - MN UNIQUE CONSPICUOUSLY-POSTED MIN/MAX WAGERS at each
+#     Blackjack table (1991 Compact §4.5(3)(F)).
+#   - MN UNIQUE $200+ MAX-BET SURVEILLANCE ESCALATION TRIGGER
+#     (1991 Compact §4.5(3)(F)): if maximum bet at any given
+#     table is greater than or equal to $200, Band shall provide
+#     increased surveillance per §4.5(7)(B).
+#   - MN UNIQUE PAN/TILT/ZOOM SURVEILLANCE CAMERA + 1-PIT-BOSS-
+#     PER-2-TABLES MANDATE (1991 Compact §4.5(7)(B)) at every
+#     hand-dealt Blackjack table.
+#   - MN 30-DAY MANAGEMENT OFFICIAL BACKGROUND INVESTIGATION
+#     (1991 Compact §5.1) — by State Commissioner of Public
+#     Safety.
+#   - MN 30-DAY EMPLOYEE BACKGROUND INVESTIGATION (1991 Compact
+#     §5.2) — by State Commissioner of Public Safety.
+#   - MN UNIQUE 5-YEAR FELONY LOOKBACK for gaming employment
+#     (1991 Compact §5.2(c)) — SHORTER than ND's 10-year
+#     lookback.  Plus felony-involving-gambling LIFETIME ban
+#     (§5.2(b)).  Sufficient-rehabilitation tribal-resolution
+#     waiver available.
+#   - MN UNIQUE ANNUAL PERIODIC BACKGROUND REVIEW (1991 Compact
+#     §5.3) — SHORTEST in dataset (vs ND's 2-year periodic).
+#     Employees who fail meet §5.2 standards SHALL be dismissed.
+#   - MN UNIQUE BCI (Bureau of Criminal Apprehension) STATE-DOJ-
+#     EQUIVALENT + TRIBAL COOPERATION FRAMEWORK (1991 Compact
+#     §5.4).
+#   - MN PUBLISHED PROCEDURAL MANUAL + DISCIPLINARY STANDARDS
+#     for tribal employees (1991 Compact §5.5) — joins ND
+#     §11.1 procedural-manual cluster.
+#   - MN ANNUAL INDEPENDENT CPA AUDIT of Blackjack books and
+#     records (1991 Compact §6).
+#   - MN UNIQUE 30-DAY BAND RESPONSE TO STATE AUDIT COMMENTS
+#     (1991 Compact §6) — Band shall accept and modify
+#     procedures OR respond with counterproposals/amendments.
+#   - MN MUTUAL-AGREEMENT-ONLY AMENDMENT of regulatory and
+#     technical standards (1991 Compact §7).
+#   - MN UNIQUE FEDERAL-COURT-JUDGMENT-INCORPORATED COMPACT
+#     (1991 Compact §9): Lower Sioux Indian Community v. State
+#     of Minnesota Consent Judgment incorporates the compact
+#     and its terms.  UNIQUE — no other state in dataset has a
+#     federal-court-judgment-incorporated tribal-state compact.
+#   - MN UNIQUE PER-TRIBE BREACH ISOLATION (1991 Compact §10):
+#     breach by one tribal government affects only that
+#     government's compact, not the others.  UNIQUE multi-
+#     tribal-compact framework structural feature.
+#   - MN 2024 CARD GAMES ADDENDUM (Mille Lacs §3.3): Tribe
+#     Regulatory Standards for each Class III Card Game must
+#     be SUBMITTED TO THE COMMISSIONER OF PUBLIC SAFETY FOR
+#     REVIEW AND COMMENT AT LEAST 20 DAYS PRIOR TO OPERATION of
+#     any Class III Card Game.  UNIQUE 20-day pre-operation
+#     submission window.
+#   - MN 2024 ADDENDUM (Mille Lacs §3.2): Tribe must develop
+#     Regulatory Standards for each Class III Card Game covering
+#     deck/card requirements + wagering limits/timing + table
+#     opening/closing/cash handling + table limits/staffing/
+#     surveillance.
+#   - MN 2024 ADDENDUM (Mille Lacs §3.1): incorporates 1991
+#     Compact §4.2 (no credit) + §4.3 (min age 18 + forfeiture)
+#     + §5.1-5.5 (background + licensing) + §6 (audit) into
+#     Class III Card Games framework.  Therefore credit
+#     prohibition + 18-age + 5-year felony lookback + annual
+#     background review + annual CPA audit ALL apply to Class
+#     III Card Games.
+#   - MN NO statewide self-exclusion program in compact (silent;
+#     each tribal gaming agency maintains its own exclusion
+#     framework).
+#   - MN NO geofence rules (no internet/mobile gaming
+#     authorized).
+#   - MN NO advertising chapter in compact.
+#   - MN NO problem-gambling chapter in compact (no PG funding
+#     mandate in compact text; relies on state-funded MN
+#     Department of Human Services Compulsive Gambling Treatment
+#     Programs).
+#   - MN NO NIGC MICS § 542 explicit incorporation (compact
+#     silent — pre-NIGC-MICS-promulgation 1991 framework).
+#   - MN NO statutory minimum reserve formula in compact.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-MN]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-MN-001
+    name: mn_minimum_age_18
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §4.3 provides "No
+      person below the age of 18 on the date of gaming shall be
+      permitted to play Blackjack."  Per 2024 Class III Card
+      Games Addendum §3.1(a), §4.3 is incorporated into the
+      Class III Card Games framework.  Sports wagering would
+      similarly require 18+ if MN compacts are renegotiated to
+      add sports wagering.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-4.3", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.1"]
+    threshold_provenance: "MN 1991 Mille Lacs Blackjack Compact §4.3 + 2024 Card Games Addendum §3.1(a) — 18+ minimum age for Class III gaming"
+    condition_dsl: |
+      person.age < 18
+    reads: [person.age]
+    mutates: []
+
+  - id: R-MN-002
+    name: mn_underage_winning_prize_forfeiture_with_amount_wagered_return
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §4.3 provides "If
+      any person below the age of 18 plays and otherwise
+      qualifies to win, the prize shall not be paid, and the
+      estimated amount wagered during the course of the game
+      shall be returned to the minor."  UNIQUE underage refund-
+      framework — most patron-protective in dataset.  Operators
+      must implement an underage-detected workflow that (a)
+      forfeits any winnings AND (b) returns the amount wagered
+      to the minor.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-4.3", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.1"]
+    threshold_provenance: "MN 1991 Mille Lacs Blackjack Compact §4.3 — UNIQUE underage forfeiture-of-prize + return-of-amount-wagered framework"
+    condition_dsl: |
+      person.age < 18
+    reads: [person.age]
+    mutates: []
+
+  - id: R-MN-003
+    name: mn_no_operator_credit_extension_cash_basis_only
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §4.2 provides "All
+      gaming shall be conducted on a cash basis.  Except as
+      herein provided, no person shall be extended credit for
+      gaming by any gaming facility operated within the Band,
+      and no operator shall permit any person or organization to
+      offer such credit for a fee."  EARLIEST 1991 explicit
+      credit-prohibition framework in dataset.  Joins PA/DE/TN/
+      VA/MA/ME/NC/VT/AR/MT/SD/ND/WI = 14th state.  Per 2024
+      Card Games Addendum §3.1(a), §4.2 is incorporated into
+      the Class III Card Games framework.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-4.2", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.1"]
+    threshold_provenance: "MN 1991 Mille Lacs Blackjack Compact §4.2 — EARLIEST 1991 explicit cash-basis-only credit prohibition; joins 14-state cluster"
+    condition_dsl: |
+      drawdown.funding_source == 'operator_credit'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-MN-004
+    name: mn_no_third_party_credit_offered_for_fee
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §4.2 prohibition
+      extends to "no operator shall permit any person or
+      organization to offer such credit for a fee."  Distinct
+      from bank/credit-card retail-equivalent carve-out which
+      is explicitly permitted.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-4.2"]
+    threshold_provenance: "MN 1991 Mille Lacs Blackjack Compact §4.2 — third-party-credit-for-fee prohibition"
+    condition_dsl: |
+      drawdown.funding_source == 'third_party_credit_for_fee'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-MN-005
+    name: mn_bank_card_or_credit_card_acceptance_permitted_at_retail_terms
+    tier: 1
+    effect: alert
+    priority: 80
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §4.2 carves out:
+      "This section shall not restrict the right of the Band or
+      any other person to offer check cashing or to install or
+      accept bank card or credit card transactions in the same
+      manner as would be normally permitted at any retail
+      business within the State."  Joins AZ/MD/WY/ND/WI = 6th
+      state explicitly permitting credit-card funding (subject
+      to retail-equivalent conditions).  Operators must
+      implement card-acceptance per retail-equivalent terms.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-4.2"]
+    threshold_provenance: "MN 1991 Mille Lacs Blackjack Compact §4.2 — bank/credit card transactions permitted at retail-business-equivalent terms"
+    condition_dsl: |
+      feature.bank_card_acceptance_at_retail_equivalent_terms == false
+    reads: [feature.bank_card_acceptance_at_retail_equivalent_terms]
+    mutates: []
+
+  - id: R-MN-006
+    name: mn_no_employment_in_gaming_with_5_year_felony_conviction
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §5.2(c) prohibits
+      Band from retaining "any person if ... (c) the applicant
+      has been convicted of a felony within five years of
+      starting employment with the Band."  Restriction may be
+      waived by Band governmental resolution upon evidence of
+      sufficient rehabilitation.  UNIQUE 5-year felony lookback
+      — SHORTER than ND's 10-year.  Per 2024 Card Games
+      Addendum §3.1(b), §5.2 is incorporated into Class III
+      Card Games framework.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-5.2(c)", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.1"]
+    threshold_provenance: "MN 1991 Mille Lacs Blackjack Compact §5.2(c) — UNIQUE 5-year felony lookback for gaming employment"
+    condition_dsl: |
+      person.has_felony_conviction_within_5_years == true
+    reads: [person.has_felony_conviction_within_5_years]
+    mutates: []
+
+  - id: R-MN-007
+    name: mn_no_employment_in_gaming_with_lifetime_felony_involving_gambling
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §5.2(b) prohibits
+      Band from retaining "any person if ... (b) the applicant
+      has ever been convicted of a felony involving gambling."
+      LIFETIME ban — no rehabilitation waiver available for
+      gambling-involving felony.  Per 2024 Card Games Addendum
+      §3.1(b), §5.2 is incorporated into Class III Card Games
+      framework.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-5.2(b)", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.1"]
+    threshold_provenance: "MN 1991 Mille Lacs Blackjack Compact §5.2(b) — UNIQUE lifetime ban for felony involving gambling"
+    condition_dsl: |
+      person.has_lifetime_felony_involving_gambling == true
+    reads: [person.has_lifetime_felony_involving_gambling]
+    mutates: []
+
+  - id: R-MN-008
+    name: mn_no_employment_in_gaming_failing_periodic_review_dismissal_required
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §5.3 provides
+      "Employees who do not meet the requirements of Section
+      5.2 shall be dismissed."  UNIQUE explicit annual-review-
+      failure-mandates-dismissal framework.  Per 2024 Card
+      Games Addendum §3.1(b), §5.3 is incorporated into Class
+      III Card Games framework.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-5.3", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.1"]
+    threshold_provenance: "MN 1991 Mille Lacs Blackjack Compact §5.3 — UNIQUE periodic-review-failure-mandates-dismissal"
+    condition_dsl: |
+      person.failed_annual_periodic_background_review == true
+    reads: [person.failed_annual_periodic_background_review]
+    mutates: []
+
+  - id: R-MN-009
+    name: mn_class_iii_gaming_must_be_compact_authorized
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      MN tribal-state Class III gaming compacts (Mille Lacs
+      Blackjack 1991 + Video Games of Chance 1989/1990 + Card
+      Games Addendum 2024) authorize ONLY: Blackjack, Class III
+      video games of chance, and Class III banking card games.
+      Sports wagering is NOT authorized.  Per 1991 Compact
+      §2.3(1), Tribe may request renegotiation if MN legalizes
+      sports wagering "for charitable, commercial, or
+      governmental purposes."  Until then, sports wagering
+      cannot be conducted under any current MN compact.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-1.02", "MN-Compact-MilleLacs-Blackjack-1991-Sec-2.3", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-1.1"]
+    threshold_provenance: "MN 1991 Compact §1.02 + §2.3 + 2024 Addendum §1.1 — Class III gaming scope strictly compact-authorized; sports wagering NOT in scope"
+    condition_dsl: |
+      drawdown.event_category == 'class_iii_not_compact_authorized'
+    reads: [drawdown.event_category]
+    mutates: []
+
+  - id: R-MN-010
+    name: mn_no_class_iii_gaming_outside_indian_lands
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Per IGRA (25 U.S.C. § 2710(d)) and 1991 MN Compact §1.02
+      + 2024 Addendum §2.7, Class III gaming may be conducted
+      only on the Band's Reservation and other Indian Lands
+      over which the Band exercises governmental authority as
+      defined by IGRA § 2703(4).  Operators planning future
+      tribal sports wagering authorization must respect Indian-
+      Lands-only restriction (no hub-and-spoke off-reservation
+      mobile authorization in any current MN compact).
+    cites: ["MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-2.7", "Federal-IGRA-25-USC-2710"]
+    threshold_provenance: "MN 2024 Mille Lacs Card Games Addendum §2.7 + Federal IGRA — Class III gaming on Indian Lands only"
+    condition_dsl: |
+      feature.gaming_activity_on_non_indian_lands == true
+    reads: [feature.gaming_activity_on_non_indian_lands]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Enforcement / SLA / framework rules
+  # -------------------------------------------------------------------
+
+  - id: R-MN-030
+    name: mn_perpetual_compact_term_remains_until_renegotiated
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §2.1 incorporates
+      Minn. Stat. § 3.9221 subd. 4 (1990): "the existing
+      compact will remain in effect until renegotiated or
+      replaced."  UNIQUE perpetual-compact-term framework —
+      no fixed termination date; no automatic extensions
+      framework.  Operators planning long-horizon investments
+      need not align with fixed term horizon (vs ND 10+10, WI
+      25-yr, CA 25-yr, FL 30-yr).
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-2.1", "Minn-Stat-3.9221-subd-4"]
+    threshold_provenance: "MN 1991 Compact §2.1 + Minn. Stat. § 3.9221 subd. 4 — UNIQUE perpetual compact term framework"
+    condition_dsl: |
+      feature.compact_remains_in_effect_until_renegotiated_alignment == false
+    reads: [feature.compact_remains_in_effect_until_renegotiated_alignment]
+    mutates: []
+
+  - id: R-MN-031
+    name: mn_180_day_renegotiation_window
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §2.2(1) provides
+      "The parties shall have 180 days to negotiate" upon a
+      request for renegotiation, and all further procedures
+      and remedies available under the IGRA shall thereafter
+      apply.  The State and the Band may agree to extend the
+      180-day period.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-2.2"]
+    threshold_provenance: "MN 1991 Compact §2.2(1) — 180-day renegotiation window"
+    condition_dsl: |
+      feature.compact_renegotiation_overdue_days > 180
+    reads: [feature.compact_renegotiation_overdue_days]
+    mutates: []
+
+  - id: R-MN-032
+    name: mn_compact_waiver_restriction_framework_for_new_class_iii_categories
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §2.3(1) provides
+      Band waives right to request Class III gaming permitted
+      by State only in conjunction with a private social bet,
+      but Band may request a compact for "any other form of
+      Class III gaming which the State permits for charitable,
+      commercial or governmental purposes."  UNIQUE Compact-
+      Waiver-Restriction Framework — primary pathway for
+      future MN tribal sports wagering authorization should MN
+      Legislature legalize.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-2.3"]
+    threshold_provenance: "MN 1991 Compact §2.3 — UNIQUE compact-waiver-restriction framework with sports-wagering renegotiation trigger"
+    condition_dsl: |
+      feature.mn_state_authorized_new_class_iii_renegotiation_pending == true
+    reads: [feature.mn_state_authorized_new_class_iii_renegotiation_pending]
+    mutates: []
+
+  - id: R-MN-033
+    name: mn_annual_state_assessment_13636_36_due_july_1
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §4.1 provides "The
+      Band agrees that on July 1, 1992 and each July 1
+      thereafter during the term of this compact, the Band
+      will pay [$13,636.36] to the State."  Annual fixed-
+      dollar State Department of Public Safety, Gambling
+      Enforcement Division assessment.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-4.1"]
+    threshold_provenance: "MN 1991 Compact §4.1 — $13,636.36 annual fixed-dollar State assessment due July 1"
+    condition_dsl: |
+      feature.annual_state_assessment_overdue_after_july_1 == true
+    reads: [feature.annual_state_assessment_overdue_after_july_1]
+    mutates: []
+
+  - id: R-MN-034
+    name: mn_no_notice_inspection_during_normal_business_hours
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §4.4 provides
+      "Agents of the Department of Public Safety of the State
+      of Minnesota, or their designated representatives, shall
+      upon the presentation of appropriate identification, have
+      the right to gain access, without notice during normal
+      business hours, to all premises used for the play of
+      Blackjack or the storage of equipment related thereto."
+      Per 2024 Card Games Addendum §4.1, similar inspection
+      authority extends to Class III Card Games premises.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-4.4", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-4.1"]
+    threshold_provenance: "MN 1991 Compact §4.4 + 2024 Addendum §4.1 — UNIQUE no-notice State inspection during normal business hours"
+    condition_dsl: |
+      feature.state_inspection_blocked_during_normal_business_hours == true
+    reads: [feature.state_inspection_blocked_during_normal_business_hours]
+    mutates: []
+
+  - id: R-MN-035
+    name: mn_min_max_wagers_must_be_conspicuously_posted
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §4.5(3)(F) provides
+      "The Band shall establish minimum wagers and maximum
+      wagers permitted at each blackjack table in the casino.
+      The minimum and maximum wagers shall be conspicuously
+      posted at each table."  UNIQUE explicit conspicuously-
+      posted-min-max-wagers requirement.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-4.5(3)(F)"]
+    threshold_provenance: "MN 1991 Compact §4.5(3)(F) — UNIQUE conspicuously-posted min/max wagers"
+    condition_dsl: |
+      feature.min_max_wagers_conspicuously_posted_at_each_table == false
+    reads: [feature.min_max_wagers_conspicuously_posted_at_each_table]
+    mutates: []
+
+  - id: R-MN-036
+    name: mn_200_dollar_max_bet_table_increased_surveillance_required
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §4.5(3)(F) provides
+      "If the maximum bet at any given table is greater than
+      or equal to $200, the Band shall provide the increased
+      surveillance required under section 4.5(7)(B)."  UNIQUE
+      $200+ max-bet surveillance escalation trigger.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-4.5(3)(F)", "MN-Compact-MilleLacs-Blackjack-1991-Sec-4.5(7)(B)"]
+    threshold_provenance: "MN 1991 Compact §4.5(3)(F) — UNIQUE $200+ max-bet surveillance escalation trigger"
+    condition_dsl: |
+      feature.high_max_bet_table_with_inadequate_surveillance == true
+    reads: [feature.high_max_bet_table_with_inadequate_surveillance]
+    mutates: []
+
+  - id: R-MN-037
+    name: mn_pan_tilt_zoom_camera_at_each_hand_dealt_table_with_pit_boss_per_2_tables
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §4.5(7)(B) provides
+      "At any table from which the cards are dealt from the
+      hand there must be a camera capable of providing pan,
+      tilt, and zoom surveillance at that table, and one pit
+      boss or floor supervisor for every two such tables."
+      UNIQUE explicit pan/tilt/zoom camera + 1-pit-boss-per-2-
+      tables mandate.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-4.5(7)(B)"]
+    threshold_provenance: "MN 1991 Compact §4.5(7)(B) — UNIQUE pan/tilt/zoom camera + 1-pit-boss-per-2-tables mandate at hand-dealt tables"
+    condition_dsl: |
+      feature.hand_dealt_table_lacks_ptz_camera_or_required_supervision == true
+    reads: [feature.hand_dealt_table_lacks_ptz_camera_or_required_supervision]
+    mutates: []
+
+  - id: R-MN-038
+    name: mn_30_day_management_official_background_investigation
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §5.1 provides "[The
+      Commissioner of Public Safety] shall conduct the
+      background check and provide a written response to the
+      Band regarding each person within 30 days of receipt of
+      the request, if possible."  Per 2024 Card Games Addendum
+      §3.1(b), §5.1 is incorporated into Class III Card Games
+      framework.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-5.1", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.1"]
+    threshold_provenance: "MN 1991 Compact §5.1 + 2024 Addendum §3.1(b) — 30-day Management Official background investigation SLA"
+    condition_dsl: |
+      feature.management_official_background_investigation_overdue_days > 30
+    reads: [feature.management_official_background_investigation_overdue_days]
+    mutates: []
+
+  - id: R-MN-039
+    name: mn_30_day_employee_background_investigation
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §5.2 provides "[The
+      Department of Public Safety] shall conduct the background
+      check and provide a written report to the Band regarding
+      each applicant within 30 days of receipt of the request,
+      if possible."  Per 2024 Card Games Addendum §3.1(b), §5.2
+      is incorporated into Class III Card Games framework.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-5.2", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.1"]
+    threshold_provenance: "MN 1991 Compact §5.2 + 2024 Addendum §3.1(b) — 30-day Employee background investigation SLA"
+    condition_dsl: |
+      feature.employee_background_investigation_overdue_days > 30
+    reads: [feature.employee_background_investigation_overdue_days]
+    mutates: []
+
+  - id: R-MN-040
+    name: mn_annual_periodic_employee_background_review
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §5.3 provides
+      "[Each] person ... shall be subject to periodic review
+      comparable to that required for initial employment ...
+      which review shall take place at least annually
+      commencing with the date of employment."  UNIQUE annual
+      periodic background review — SHORTEST in dataset (vs ND
+      2-year periodic review).  Per 2024 Card Games Addendum
+      §3.1(b), §5.3 is incorporated into Class III Card Games.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-5.3", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.1"]
+    threshold_provenance: "MN 1991 Compact §5.3 + 2024 Addendum §3.1(b) — UNIQUE annual periodic employee background review (shortest in dataset)"
+    condition_dsl: |
+      feature.annual_periodic_employee_background_review_overdue == true
+    reads: [feature.annual_periodic_employee_background_review_overdue]
+    mutates: []
+
+  - id: R-MN-041
+    name: mn_bci_state_doj_equivalent_criminal_history_data_sharing
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §5.4 provides
+      "Criminal history data compiled by the Bureau of
+      Criminal Apprehension of the State Department of Public
+      Safety on management officials, prospective employees,
+      and employees shall, subject to applicable state or
+      federal law, be released to the Band as part of the
+      report regarding each person."  UNIQUE BCI state-DOJ-
+      equivalent + tribal-cooperation framework.  Per 2024
+      Card Games Addendum §3.1(b), §5.4 is incorporated.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-5.4", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.1"]
+    threshold_provenance: "MN 1991 Compact §5.4 + 2024 Addendum §3.1(b) — UNIQUE BCI state-DOJ-equivalent criminal history data sharing framework"
+    condition_dsl: |
+      feature.bci_criminal_history_data_release_compliant == false
+    reads: [feature.bci_criminal_history_data_release_compliant]
+    mutates: []
+
+  - id: R-MN-042
+    name: mn_tribal_employee_licensing_with_published_procedural_manual
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §5.5 provides "All
+      personnel employed by the Band whose responsibilities
+      include dealing blackjack ... shall be licensed by the
+      Band.  The Band shall publish and maintain a procedural
+      manual for such personnel, which includes disciplinary
+      standards for breach of the procedures."  Per 2024 Card
+      Games Addendum §3.1(b), §5.5 is incorporated into Class
+      III Card Games framework.  Joins ND §11.1 procedural-
+      manual-with-disciplinary-standards cluster.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-5.5", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.1"]
+    threshold_provenance: "MN 1991 Compact §5.5 + 2024 Addendum §3.1(b) — tribal employee licensing + published procedural manual + disciplinary standards"
+    condition_dsl: |
+      feature.tribal_published_procedural_manual_with_disciplinary_standards == false
+    reads: [feature.tribal_published_procedural_manual_with_disciplinary_standards]
+    mutates: []
+
+  - id: R-MN-043
+    name: mn_annual_independent_cpa_audit
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §6 requires "The
+      Band shall engage an independent certified public
+      accountant to conduct an annual audit of the books and
+      records of all Blackjack gaming conducted pursuant to
+      this compact."  Per 2024 Card Games Addendum §3.1(b),
+      §6 is incorporated into Class III Card Games framework.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-6", "MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.1"]
+    threshold_provenance: "MN 1991 Compact §6 + 2024 Addendum §3.1(b) — annual independent CPA audit"
+    condition_dsl: |
+      feature.annual_independent_cpa_audit_overdue == true
+    reads: [feature.annual_independent_cpa_audit_overdue]
+    mutates: []
+
+  - id: R-MN-044
+    name: mn_30_day_band_response_to_state_audit_comments
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §6 provides "Within
+      30 days of receipt of any written or oral comments [from
+      the State on audit procedures], the Band shall: (a)
+      accept the comments and modify the procedures
+      accordingly; or (b) respond to the comments with
+      counterproposals or amendments."  UNIQUE explicit 30-day
+      Band response SLA for State audit comments.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-6"]
+    threshold_provenance: "MN 1991 Compact §6 — UNIQUE 30-day Band response SLA for State audit comments"
+    condition_dsl: |
+      feature.band_response_to_state_audit_comments_overdue_days > 30
+    reads: [feature.band_response_to_state_audit_comments_overdue_days]
+    mutates: []
+
+  - id: R-MN-045
+    name: mn_mutual_agreement_only_amendment_of_regulatory_and_technical_standards
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §7 provides "The
+      State Commissioner of Public Safety and the Chairman of
+      the Band may thereafter, by mutual written agreement,
+      amend the technical and regulatory standards contained in
+      section 4 of this compact."  UNIQUE mutual-agreement-
+      only amendment framework for regulatory/technical
+      standards (vs WI Ho-Chunk §XXXIX(C.1) non-event-wagering
+      30-day-objection framework).
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-7"]
+    threshold_provenance: "MN 1991 Compact §7 — UNIQUE mutual-agreement-only amendment of regulatory/technical standards"
+    condition_dsl: |
+      feature.regulatory_amendment_attempted_without_mutual_agreement == true
+    reads: [feature.regulatory_amendment_attempted_without_mutual_agreement]
+    mutates: []
+
+  - id: R-MN-046
+    name: mn_compact_incorporated_into_federal_court_consent_judgment
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §9 provides
+      effectiveness contingent upon (1) the 11 MN tribes
+      intervening as plaintiffs in Lower Sioux Indian Community
+      v. State of Minnesota; (2) federal court entering a
+      Consent Judgment incorporating the compact; and (3)
+      court determining Magistrate Becker's December 20, 1990
+      Report and Recommendation is unnecessary.  UNIQUE
+      federal-court-judgment-incorporated compact framework.
+      Operators must respect Consent Judgment terms.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-9"]
+    threshold_provenance: "MN 1991 Compact §9 — UNIQUE federal-court-judgment-incorporated compact (Lower Sioux Indian Community v. State of Minnesota Consent Judgment)"
+    condition_dsl: |
+      feature.compact_consent_judgment_alignment == false
+    reads: [feature.compact_consent_judgment_alignment]
+    mutates: []
+
+  - id: R-MN-047
+    name: mn_per_tribe_breach_isolation
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §10 provides "In
+      the event that any federally recognized Indian tribal
+      government bound by the consent judgment ... breaches
+      the consent judgment or a compact incorporated therein,
+      the State shall direct any legal action at the breaching
+      tribal government only, and such action shall not affect
+      the validity of the remaining compacts between the state
+      and any nonbreaching party."  UNIQUE per-tribe breach
+      isolation framework — single-tribe breach does not
+      cascade across the 11-tribe MN multi-compact framework.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-10"]
+    threshold_provenance: "MN 1991 Compact §10 — UNIQUE per-tribe breach isolation framework"
+    condition_dsl: |
+      feature.per_tribe_breach_cascading_unintended == true
+    reads: [feature.per_tribe_breach_cascading_unintended]
+    mutates: []
+
+  - id: R-MN-048
+    name: mn_class_iii_card_games_regulatory_standards_20_day_pre_operation_submission
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2024 MN Mille Lacs Class III Card Games Addendum §3.3
+      provides "The Regulatory Standards shall govern the play
+      and operation of Class III Card Games on the Band's
+      Indian Lands.  The Regulatory Standards shall be
+      submitted to the Commissioner of Public Safety for
+      review and comment at least twenty (20) days prior to
+      operation of any Class III Card Game."  UNIQUE 20-day
+      pre-operation submission window.
+    cites: ["MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.3"]
+    threshold_provenance: "MN 2024 Card Games Addendum §3.3 — UNIQUE 20-day pre-operation Regulatory Standards submission window"
+    condition_dsl: |
+      feature.class_iii_card_games_regulatory_standards_pre_operation_window_overdue == true
+    reads: [feature.class_iii_card_games_regulatory_standards_pre_operation_window_overdue]
+    mutates: []
+
+  - id: R-MN-049
+    name: mn_class_iii_card_games_regulatory_standards_4_category_coverage
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2024 MN Mille Lacs Class III Card Games Addendum §3.2
+      requires "The Band shall develop and adopt Regulatory
+      Standards for the operation of each Class III Card Game,
+      including but not limited to: (a) The type and number of
+      decks of cards to be used in each game and requirements
+      for cards dealt from a shoe or by hand; (b) Wagering,
+      including limits, and when and how wagers are made; (c)
+      Opening and closing of tables and handling of cash and
+      chips; and (d) Table limits, staffing and surveillance."
+      4-category Regulatory Standards coverage required.
+    cites: ["MN-Compact-MilleLacs-CardGames-Addendum-2024-Sec-3.2"]
+    threshold_provenance: "MN 2024 Card Games Addendum §3.2 — 4-category Regulatory Standards coverage (decks + wagering + table operations + table limits/staffing/surveillance)"
+    condition_dsl: |
+      feature.class_iii_card_games_regulatory_standards_cover_all_4_categories == false
+    reads: [feature.class_iii_card_games_regulatory_standards_cover_all_4_categories]
+    mutates: []
+
+  - id: R-MN-050
+    name: mn_pari_mutuel_wagering_renegotiation_blocked_unless_state_authorizes_off_track
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      1991 MN Mille Lacs Blackjack Compact §2.3(2) provides
+      "From the effective date of this compact, the Band also
+      waives any right it may have under state or federal law
+      to request the State to negotiate a compact governing
+      pari-mutuel wagering ... on races conducted at any
+      racetrack ... and broadcast to a facility on the Band's
+      reservation.  However, if the State enacts a statute to
+      permit such wagering at any site, other than a licensed
+      racetrack within the State, the Band may request such a
+      compact, but the State has no obligation ... to
+      negotiate or enter into such a compact if the State has
+      entered into such compacts in a number equal to the
+      number of such facilities authorized under state law for
+      non-Indians or non-Indian entities."  Pari-mutuel
+      renegotiation framework with reciprocity-cap on State
+      negotiation obligation.
+    cites: ["MN-Compact-MilleLacs-Blackjack-1991-Sec-2.3"]
+    threshold_provenance: "MN 1991 Compact §2.3(2) — pari-mutuel wagering renegotiation framework with reciprocity-cap"
+    condition_dsl: |
+      feature.mn_pari_mutuel_off_track_state_authorized_unmonitored == true
+    reads: [feature.mn_pari_mutuel_off_track_state_authorized_unmonitored]
+    mutates: []

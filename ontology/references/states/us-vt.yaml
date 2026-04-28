@@ -1,0 +1,170 @@
+references:
+
+  - id: vt_31_vsa_25_dll_sw_procedures
+    source: vt_31_vsa_25_dll_sw_procedures
+    title: 31 V.S.A. Chapter 25 (Sports Wagering) + Vermont DLL Sports Wagering Procedures (July 19, 2023)
+    publisher: Vermont Department of Liquor and Lottery (DLL); Board of Liquor and Lottery
+    jurisdiction: US-VT
+    parent_statute: 31 V.S.A. Chapter 25 (Sports Wagering — Act 63 of 2023, H.127, enacted June 14, 2023; rules adopted under 3 V.S.A. § 835 + 31 V.S.A. § 1303)
+    url: https://liquorandlottery.vermont.gov/sites/liqlot/files/documents/VT%20Sports%20Wagering%20Procedures%2007-19-23.pdf
+    summary: >
+      Vermont's mobile-only sports wagering regulatory framework
+      under DLL with operations live January 11, 2024.  31 V.S.A.
+      Chapter 25 (Act 63 of 2023, H.127, enacted June 14, 2023)
+      authorizes the Department of Liquor and Lottery to operate
+      sports wagering through competitively bid mobile sportsbook
+      contracts (current operators: DraftKings, FanDuel, Fanatics).
+      Operational rules in 56-page DLL Sports Wagering Procedures
+      (July 19, 2023) organized into 9 Parts.  VT has UNIQUE
+      $2,500 lifetime-deposit RG-acknowledgment intervention
+      threshold (Part IV §7.3) — only state with explicit
+      lifetime-deposit escalation pattern.  VT has UNIQUE 2-tier
+      EFT failure model (Part IV §7.4) — first 5/10-min = temp
+      block, additional 5/10-min = full account suspension.  VT
+      has UNIQUE 7-CALENDAR-day withdrawal SLA (Part IV §7.5(c))
+      — between NC's 5-calendar-day and AZ's 7-day-post-
+      verification.  VT has UNIQUE explicit "payday lending"
+      identification in predatory-loan-marketing ban (Part V
+      §14.1) — most explicit predatory-loan ban in dataset.  VT
+      has UNIQUE joint-bank-account holder co-enrollment in SE
+      List (Part VI §2.2) — co-account holder may request other
+      holder placed on SE List with documentary evidence.  VT has
+      UNIQUE 45-calendar-day SE losses + winnings remit-to-
+      Department SLA (Part VI §4.5(d),(e)).  VT has UNIQUE dual-
+      agency RG plan filing (Part VI §1.0) — RG plan filed with
+      BOTH DLL AND Department of Mental Health.  VT has UNIQUE
+      30-minute time-on-site pop-up cadence as alternative to
+      continuous time display (Part IV §6.5).  VT has UNIQUE
+      Department-set promotional inducement value cap (Part VII
+      §6.2).  VT has UNIQUE explicit pari-mutuel cross-vertical
+      prohibition for sports wagering platforms (Part II §1.2(j)).
+      VT joins TN/MA = 3rd state with explicit credit-card-
+      funding ban (Part IV §7.2(b)).  VT joins PA/DE/TN/VA/MA/ME/
+      NC = 8th explicit-credit-prohibition state (Part V §14).
+      VT joins KS/KY/NC = 4th in-state primary-server state (Part
+      III §7.0).  VT joins KY/NC with 70 mph mobile-connection
+      geofence velocity assumption (Part III §5.2(b)(2)).  VT
+      joins KY with explicit CVSS 4.0+ vulnerability resolution
+      threshold (Part III §9.1).  VT joins TN with 3-failed-access
+      account lock pattern (Part IV §6.6).  VT joins NC with 14-
+      day patron-update SLA during withdrawal fraud hold (Part IV
+      §7.5(d)(2)) and 3+ years contractor experience requirement
+      (Part III §8.3(c)).  VT joins KY with 5-year independent RG
+      plan review cadence (Part VI §1.2).  VT joins NC with
+      Ineligible Person wager + funds confiscation framework (Part
+      V §15.2).  VT joins LA/KS/OH/NC SE-winnings-surrender
+      pattern.
+    sections_cited:
+      - 31-VSA-1301               — definitions (incl. Prohibited Sports Bettor = under 21)
+      - 31-VSA-1302               — DLL authority + statewide voluntary SE program mandate
+      - 31-VSA-1303               — rule-making authority (basis for Procedures)
+      - 31-VSA-1305               — confidentiality of records (PII, SE list, trade secrets, security)
+      - 31-VSA-1320               — operator competitive bidding ($550K fee, ≥20% revenue share)
+      - 31-VSA-1321               — prohibited activities (no wagers from prohibited bettors / out-of-state)
+      - 31-VSA-1322               — sports integrity (monitoring + Sports Governing Body sharing)
+      - 31-VSA-1340               — RG and problem gambling (annual RG plan, 5-year independent review, deposit limits, voluntary SE process, periodic time pop-up)
+      - 31-VSA-1341a              — DMH problem gambling program (basis for dual-agency RG plan filing)
+      - 3-VSA-835                 — Board procedures rule-making basis
+      - VT-SW-Proc-I-§1.23        — Ineligible Person catalogue (Underage, Prohibited Sports Bettor, Excluded, geo-out, on-behalf-of, illegal)
+      - VT-SW-Proc-I-§1.58        — Underage Person = under 21
+      - VT-SW-Proc-II-§1.2(c)     — injury OR penalty proposition wagering ban
+      - VT-SW-Proc-II-§1.2(d)-(e) — replay-review + discipline-proceeding ban
+      - VT-SW-Proc-II-§1.2(f)     — high school + youth wagering ban
+      - VT-SW-Proc-II-§1.2(h)     — already-determined outcome wagering ban
+      - VT-SW-Proc-II-§1.2(j)     — UNIQUE pari-mutuel dog/horse cross-vertical ban
+      - VT-SW-Proc-II-§2.9        — operator immediate-cancel-and-refund of unauthorized wagers
+      - VT-SW-Proc-III-§5.0       — geofence (initiated, received, otherwise placed in VT)
+      - VT-SW-Proc-III-§5.2(b)    — 70 mph mobile-connection velocity-aware geofence cadence
+      - VT-SW-Proc-III-§5.3       — proxy/VPN/virtualization detection mandate
+      - VT-SW-Proc-III-§7.0       — VT in-state primary server mandate (joins KS/KY/NC)
+      - VT-SW-Proc-III-§8.0       — 90-day initial + annual system security testing
+      - VT-SW-Proc-III-§8.3(c)    — 3+ years contractor experience requirement
+      - VT-SW-Proc-III-§8.4       — 30-day report SLA
+      - VT-SW-Proc-III-§8.5       — within-1-year prior assessment reuse permitted (ISO/IEC 27001/27017/27018, NIST CSF, PCI-DSS)
+      - VT-SW-Proc-III-§9.1       — quarterly vulnerability scans + CVSS 4.0+ resolution threshold
+      - VT-SW-Proc-IV-§1.1        — natural-person-only accounts
+      - VT-SW-Proc-IV-§1.5        — encrypted PII storage (govt ID, credentials, financial)
+      - VT-SW-Proc-IV-§1.6        — MFA required for credential/registration/financial-account changes
+      - VT-SW-Proc-IV-§1.7        — no fees for account maintenance
+      - VT-SW-Proc-IV-§2.3        — exact-match (last name + DOB + ID#) before deposit/withdrawal/wagering
+      - VT-SW-Proc-IV-§3.0        — one account per Sportsbook + duplicate termination
+      - VT-SW-Proc-IV-§6.3        — MFA required for credential reset/forgotten retrieval
+      - VT-SW-Proc-IV-§6.5        — UNIQUE 30-min time-on-site pop-up cadence alternative
+      - VT-SW-Proc-IV-§6.6        — 3-failed-login-30-min lock + MFA unlock
+      - VT-SW-Proc-IV-§7.2(b)     — explicit credit-card-funding ban
+      - VT-SW-Proc-IV-§7.3        — UNIQUE $2,500 lifetime-deposit RG-acknowledgment intervention
+      - VT-SW-Proc-IV-§7.4(a)-(b) — UNIQUE 2-tier EFT block-then-suspend escalation
+      - VT-SW-Proc-IV-§7.5(c)     — UNIQUE 7-calendar-day withdrawal SLA
+      - VT-SW-Proc-IV-§7.5(d)(2)  — 14-day patron-update SLA during withdrawal fraud hold
+      - VT-SW-Proc-IV-§7.6        — $500 supervisor pre-auth threshold
+      - VT-SW-Proc-IV-§9.3        — no loosen until expiration
+      - VT-SW-Proc-IV-§10.1       — 72-hour minimum self-restriction
+      - VT-SW-Proc-IV-§13.0       — 3-year dormancy with auto-close
+      - VT-SW-Proc-V-§14.0        — operator credit-extension prohibition (VT = 8th state)
+      - VT-SW-Proc-V-§14.1        — UNIQUE explicit "payday lending" marketing ban
+      - VT-SW-Proc-V-§14.2        — no credit-provider referral
+      - VT-SW-Proc-V-§14.3        — no PII to credit provider
+      - VT-SW-Proc-V-§15.2        — Ineligible Person wager cancel + funds confiscation
+      - VT-SW-Proc-V-§16.3        — layoff wager reporting to Department mandatory
+      - VT-SW-Proc-VI-§1.0        — UNIQUE dual-agency (DLL + DMH) RG plan filing
+      - VT-SW-Proc-VI-§1.2        — 5-year independent RG plan review
+      - VT-SW-Proc-VI-§2.1(b)     — no removal petition during SE period
+      - VT-SW-Proc-VI-§2.2        — UNIQUE SE joint-bank-account co-enrollment
+      - VT-SW-Proc-VI-§3.0        — Involuntary Exclusion List
+      - VT-SW-Proc-VI-§4.4        — 72-hour SE/IE list internal-refresh
+      - VT-SW-Proc-VI-§4.5(d)     — UNIQUE 45-day SE-loss remit-to-Department SLA
+      - VT-SW-Proc-VI-§4.5(e)     — UNIQUE 45-day SE-winnings remit-to-Department SLA
+      - VT-SW-Proc-VI-§4.5(g)     — refund SE/IE remaining balance
+      - VT-SW-Proc-VI-§4.5(h)     — no targeted promo to SE/IE
+      - VT-SW-Proc-VII-§1.1(c)    — no depiction of Underage Persons (live pro-athlete exception), Students, Schools/colleges, school/college settings
+      - VT-SW-Proc-VII-§3.0       — average net winnings disclosure required
+      - VT-SW-Proc-VII-§4.1       — postsecondary school cannot permit ads on property (mass-media exception)
+      - VT-SW-Proc-VII-§4.2       — operator cannot target college/university campus area
+      - VT-SW-Proc-VII-§6.1(b)-(c) — no "free"/"risk-free" claims if patron money at risk
+      - VT-SW-Proc-VII-§6.2       — UNIQUE Department-set promotional inducement value cap
+    cross_references:
+      - VT-Act-63                 — Sports Wagering Act enacted June 14, 2023
+      - VT-H.127                  — companion bill
+      - GLI-33-Standards-v1.1     — Gaming Laboratories International Event Wagering Systems Standards (cited Part III §8.2(d))
+      - ISO-IEC-27001             — referenced for prior-assessment reuse
+      - ISO-IEC-27017             — referenced for prior-assessment reuse
+      - ISO-IEC-27018             — referenced for prior-assessment reuse
+      - NIST-CSF                  — Cybersecurity Framework (referenced Part III §8.5)
+      - PCI-DSS                   — Payment Card Industry Data Security Standards (referenced Part III §8.5)
+      - 31-CFR-1010.100(ww)       — prepaid access definition (cited Part I §1.11)
+      - 9-VSA-2430(10)            — Vermont PII statute (cited Part I §1.36)
+    extraction_note: >
+      Vermont's most distinguishing structural choices are: (1)
+      mobile-ONLY market with no retail/lottery agents and only
+      3 contracted operators (DraftKings, FanDuel, Fanatics) per
+      31 V.S.A. § 1320; (2) UNIQUE $2,500 lifetime-deposit RG-
+      acknowledgment intervention threshold (Part IV §7.3) — the
+      only state in dataset with explicit lifetime-deposit
+      escalation pattern; (3) UNIQUE 2-tier EFT failure model
+      (Part IV §7.4) — temp block then full suspension; (4)
+      UNIQUE 7-CALENDAR-day withdrawal SLA (Part IV §7.5(c))
+      between NC's 5-calendar-day and AZ's 7-day-post-
+      verification; (5) UNIQUE explicit "payday lending"
+      predatory-loan-marketing identification (Part V §14.1) —
+      most explicit predatory-loan ban in dataset; (6) UNIQUE
+      joint-bank-account co-enrollment for SE List (Part VI §2.2);
+      (7) UNIQUE 45-calendar-day SE losses + winnings remit-to-
+      Department SLA (Part VI §4.5(d),(e)); (8) UNIQUE dual-agency
+      RG plan filing (DLL + Department of Mental Health per Part
+      VI §1.0); (9) UNIQUE 30-min time-on-site pop-up cadence
+      (Part IV §6.5); (10) UNIQUE Department-set promotional
+      inducement value cap (Part VII §6.2); (11) UNIQUE explicit
+      pari-mutuel cross-vertical prohibition (Part II §1.2(j)).
+      VT joins PA/DE/TN/VA/MA/ME/NC = 8th explicit-credit-
+      prohibition state.  VT joins TN/MA = 3rd state with explicit
+      credit-card-funding ban.  VT joins KS/KY/NC = 4th in-state
+      primary-server state.  VT joins KY/NC with 70 mph mobile-
+      connection geofence velocity assumption.  VT joins KY with
+      CVSS 4.0+ vulnerability threshold and 5-year RG audit.  VT
+      joins TN with 3-failed-login lock pattern.  VT joins NC
+      with 14-day fraud-hold patron-update SLA, Ineligible Person
+      wager+funds confiscation, and 3+ years contractor experience
+      requirement.  VT mirrors NC structurally (clearly shared
+      drafter), but VT adds the lifetime-deposit + 2-tier-EFT +
+      payday-lending-by-name + dual-agency-RG-plan + Department-
+      set-promo-cap distinctions.

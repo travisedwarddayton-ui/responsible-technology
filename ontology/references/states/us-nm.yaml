@@ -1,0 +1,155 @@
+references:
+
+  - id: nm_2015_compact
+    source: nm_2015_compact
+    title: 2015 New Mexico Tribal-State Class III Gaming Compact
+    publisher: State of New Mexico + federally-recognized NM gaming tribes; Secretary of Interior approved 2015 (federally published in Federal Register)
+    jurisdiction: US-NM
+    parent_statute: New Mexico Compact Negotiation Act (NMSA 1978 § 11-13A-1 et seq.) + Federal Indian Gaming Regulatory Act (IGRA, 25 U.S.C. § 2701 et seq.)
+    url: https://www.bia.gov/sites/default/files/dup/assets/as-ia/oig/pdf/508_compliant_2015.07.28_pueblo_of_isleta_tribal_state_gaming_compact.pdf
+    summary: >
+      The 2015 NM Tribal-State Class III Gaming Compact (with
+      effective dates amended 2017; expires 2037) is the
+      operative regulatory framework for sports wagering in
+      New Mexico.  Same compact is entered into between the
+      State of New Mexico and the federally-recognized Indian
+      tribes operating gaming facilities (Acoma, Isleta, Jemez,
+      Laguna, Mescalero Apache, Navajo Nation, Pojoaque, San
+      Felipe, Sandia, Santa Ana, Santa Clara, Tesuque).
+      Section 3.A authorizes "any or all forms of Class III
+      Gaming" — which the tribes interpreted post-PASPA (May
+      2018) to include sports betting.  Pueblo of Santa Ana
+      opened the first NM tribal sportsbook (Santa Ana Star)
+      in October 2018 without state approval.  Section 17
+      explicitly prohibits internet gaming.  Compact establishes:
+      min age 21 (Section 4.B.1), explicit no-paycheck/government-
+      check-cashing (Section 4.B.9 — UNIQUE), restricted credit
+      extension via IOUs/markers ≥$10K + 30-day repayment
+      (Section 4.B.10), TANF/EBT ATM prohibition (Section 4.B.11
+      — joins AZ), 80% min EGD payout (Section 4.B.12), central
+      monitoring system with State read-only access (Section
+      4.B.13), no-alcohol-to-intoxicated-patron + Alcohol Server
+      Education + $1M/$2M liquor liability insurance (Section
+      4.B.14), no-alcohol-in-gaming-area (Section 4.B.15 —
+      UNIQUE broadest), 0.25% Adjusted Net Win problem-gambling
+      treatment funding (Section 4.B.16), no-alcohol-comps
+      (Section 4.B.18 — UNIQUE), 3% Adjusted Net Win
+      complimentary cap (Section 4.B.19 — UNIQUE), 5-year
+      record retention + 120-day annual independent CPA audit
+      (Section 4.C), bilingual problem-gambling signage at
+      entrances/exits (Section 4.F.1 — joins AZ), STATEWIDE
+      tribal SE program with monthly TGA notifications (Section
+      4.F.2 — UNIQUE state-administered tribal-wide), SE-breach
+      forfeiture funded into problem-gambling treatment (Section
+      4.F.2(b)(iii)), IRS-jackpot SE-checkpoint + auto-forfeiture
+      (Section 4.F.2(b)(iv) — UNIQUE), Nevada-equivalent equipment
+      standards floor (Section 6.A — UNIQUE), $10M/$10M visitor
+      liability insurance + 3-year SOL + 5-year CPI-U increase
+      (Section 8), internet gaming explicitly prohibited (Section
+      17 — UNIQUE).  APPENDIX IV.F adds consumer protection
+      credit rules: no credit-card direct purchase (joins TN/MA/
+      VT — 4th state), no interest/fees, 30-day payment, no
+      selling delinquent accounts to collection specialists
+      (UNIQUE), no employee incentives based on credit (UNIQUE),
+      no patron incentives to obtain credit (UNIQUE), home-state-
+      court-only judicial collection (UNIQUE).
+    sections_cited:
+      - NM-Compact-2015-Sec-3.A             — Authorized Class III Gaming (any or all forms — basis for sports wagering)
+      - NM-Compact-2015-Sec-4.A.1           — Operate per Compact, tribal law, IGRA, federal law
+      - NM-Compact-2015-Sec-4.A.2           — Patron physical safety
+      - NM-Compact-2015-Sec-4.A.8           — Investigate unusual occurrences
+      - NM-Compact-2015-Sec-4.A.9           — BSA compliance
+      - NM-Compact-2015-Sec-4.B.1           — Min age 21 prohibition
+      - NM-Compact-2015-Sec-4.B.2           — Min age 21 employment prohibition
+      - NM-Compact-2015-Sec-4.B.9           — UNIQUE no paycheck/government check cashing
+      - NM-Compact-2015-Sec-4.B.10          — Restricted credit extension (IOU/markers ≥$10K + 30-day)
+      - NM-Compact-2015-Sec-4.B.11          — TANF EBT ATM prohibition (joins AZ)
+      - NM-Compact-2015-Sec-4.B.12          — 80% min EGD payout
+      - NM-Compact-2015-Sec-4.B.13          — Central monitoring system + State read-only access
+      - NM-Compact-2015-Sec-4.B.14(a)       — No alcohol service to intoxicated patron (joins LA)
+      - NM-Compact-2015-Sec-4.B.14(b)       — Alcohol Server Education required
+      - NM-Compact-2015-Sec-4.B.14(c)       — $1M/$2M liquor liability insurance
+      - NM-Compact-2015-Sec-4.B.15          — UNIQUE no alcohol in gaming area
+      - NM-Compact-2015-Sec-4.B.16          — 0.25% Adjusted Net Win problem-gambling treatment
+      - NM-Compact-2015-Sec-4.B.18          — UNIQUE no alcohol complimentaries
+      - NM-Compact-2015-Sec-4.B.19          — UNIQUE 3% Adjusted Net Win complimentary cap
+      - NM-Compact-2015-Sec-4.C.1           — 120-day annual CPA audit + 5-year retention
+      - NM-Compact-2015-Sec-4.C.2           — 5-year record retention (8 categories)
+      - NM-Compact-2015-Sec-4.F.1           — Bilingual problem-gambling signage at entrances/exits
+      - NM-Compact-2015-Sec-4.F.2           — UNIQUE statewide tribal SE program
+      - NM-Compact-2015-Sec-4.F.2(b)(i)     — SE identification + escort
+      - NM-Compact-2015-Sec-4.F.2(b)(ii)    — SE player-club cashable value returned
+      - NM-Compact-2015-Sec-4.F.2(b)(iii)   — SE breach winnings forfeiture into PG treatment
+      - NM-Compact-2015-Sec-4.F.2(b)(iv)    — UNIQUE IRS-jackpot SE checkpoint + auto-forfeiture
+      - NM-Compact-2015-Sec-4.F.2(c)        — SE-breach written report to State
+      - NM-Compact-2015-Sec-4.F.2(d)        — SE removal from list by SGR notice
+      - NM-Compact-2015-Sec-4.F.2(e)        — SE list confidentiality
+      - NM-Compact-2015-Sec-6.A             — UNIQUE Nevada-equivalent equipment standards floor
+      - NM-Compact-2015-Sec-8.B             — $10M/$10M visitor liability insurance
+      - NM-Compact-2015-Sec-8.C             — 3-year visitor claim SOL
+      - NM-Compact-2015-Sec-8.D             — Limited sovereign immunity waiver
+      - NM-Compact-2015-Sec-8.E             — Tribal/state/arbitration election by visitor
+      - NM-Compact-2015-Sec-8.H             — 5-year CPI-U liability increase
+      - NM-Compact-2015-Sec-17              — UNIQUE internet gaming prohibited
+      - NM-Compact-2015-Appendix-IV.F.1     — No credit card direct purchase of chips/checks/credits
+      - NM-Compact-2015-Appendix-IV.F.2     — UNIQUE no interest or fees on credit
+      - NM-Compact-2015-Appendix-IV.F.3     — 30-day credit balance repayment
+      - NM-Compact-2015-Appendix-IV.F.5     — UNIQUE no selling delinquent credit to collection specialists
+      - NM-Compact-2015-Appendix-IV.F.6     — UNIQUE no employee incentives based on credit extension
+      - NM-Compact-2015-Appendix-IV.F.7     — UNIQUE no patron incentives to obtain credit
+      - NM-Compact-2015-Appendix-IV.F.8     — Credit dept rep duty separation
+      - NM-Compact-2015-Appendix-IV.F.9     — Credit written terms disclosure
+      - NM-Compact-2015-Appendix-IV.F.11    — UNIQUE home-state-court-only judicial collection
+
+  - id: nm_gaming_control_act
+    source: nm_gaming_control_act
+    title: New Mexico Gaming Control Act (NMSA 1978 § 60-2E-1 to -62)
+    publisher: New Mexico Statutes Annotated
+    jurisdiction: US-NM
+    parent_statute: NMSA 1978 § 60-2E
+    url: https://nmonesource.com/nmos/nmsa/en/nav.do
+    summary: >
+      Statute establishing the New Mexico Gaming Control Board
+      (NMGCB) and the State Gaming Representative role.  NMGCB
+      regulates non-tribal racetrack casinos under § 60-2E (no
+      commercial sports wagering authorized).  For tribal sports
+      wagering, NMGCB acts as the State Gaming Representative
+      with compliance oversight under the 2015 Compact (Section
+      4.E).  No statewide commercial sports wagering law has
+      been enacted as of April 2026; SB 184 of 2025 (statewide
+      commercial authorization) failed in committee.
+
+  - id: nm_compact_negotiation_act
+    source: nm_compact_negotiation_act
+    title: New Mexico Compact Negotiation Act (NMSA 1978 § 11-13A-1 et seq.)
+    publisher: New Mexico Statutes Annotated
+    jurisdiction: US-NM
+    parent_statute: NMSA 1978 § 11-13A
+    url: https://nmonesource.com/nmos/nmsa/en/nav.do
+    summary: >
+      Statute authorizing the Governor of New Mexico to
+      negotiate Class III Gaming compacts with federally-
+      recognized Indian tribes pursuant to IGRA.  Provides for
+      review by joint legislative committee.  The 2015 Compact
+      was negotiated and approved under this Act.
+
+  - id: federal_igra
+    source: federal_igra
+    title: Federal Indian Gaming Regulatory Act (IGRA, 25 U.S.C. § 2701 et seq.)
+    publisher: United States Congress (Public Law 100-497, October 17, 1988)
+    jurisdiction: US-FED
+    parent_statute: 25 U.S.C. § 2701-2721
+    url: https://www.law.cornell.edu/uscode/text/25/chapter-29
+    summary: >
+      Federal statute establishing the comprehensive regulatory
+      framework for tribal gaming.  § 2703(8) defines Class III
+      gaming; § 2710 governs Tribal-State Compacts for Class III
+      gaming (mandatory for any Class III activity); § 2711
+      governs management contracts.  Federal regulations issued
+      thereunder at 25 C.F.R. Parts 502, 542 (Minimum Internal
+      Control Standards), 547 (Class II MICS), 550-559
+      (licensing/background investigations), 571.7 (5-year
+      record retention).  NIGC has consistently classified
+      sports betting as Class III gaming.  NM tribal sports
+      wagering operates under this federal framework + the 2015
+      Compact.

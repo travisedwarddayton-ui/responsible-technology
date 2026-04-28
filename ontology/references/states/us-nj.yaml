@@ -1,0 +1,76 @@
+# =====================================================================
+# New Jersey — Citation reference catalog
+# Jurisdiction: US-NJ
+# Purpose: Authoritative citation anchors for every rule in
+#          ontology/rules/states/us-nj.yaml.
+# Generated: 2026-04-28 (NJ revalidation iteration; supersedes 2026-04-27
+#             v1 baseline)
+# =====================================================================
+
+reference_sets:
+
+  njac_title_13_chapter_69o_internet_and_mobile_gaming:
+    instrument: "New Jersey Administrative Code Title 13 Chapter 69O — Internet and Mobile Gaming"
+    short_name: "N.J.A.C. § 13:69O"
+    raw_text: "ontology/regulations/us-nj/raw/nj_dge_consolidated_igaming_sources.md (consolidated) + ontology/regulations/us-nj/raw/njac_13_69o_internet_and_mobile_gaming.txt (2,285-line pdftotext extraction)"
+    publisher: "New Jersey Division of Gaming Enforcement (DGE), Department of Law and Public Safety, Office of the Attorney General"
+    canonical_url: "https://www.nj.gov/lps/ge/docs/Regulations/CHAPTER69O.pdf"
+    fetched_status: "pdf_text_extracted_via_pdftotext_2026-04-28"
+    sections_cited:
+      - id: "NJAC-13:69O-1.1"
+        topic: "Definitions — Authentication process (UNIQUE 128-bit-complexity output digest mandate); Authorized Internet/mobile game; Client terminal; Data warehouse (UNIQUE NJ-located server mandate); Dormant account (1-year forfeiture trigger); Funds on game; Game server; Gaming system; Internet gaming (Atlantic City casino-licensee framework); Internet gaming account; Internet gaming intermediary (independent entity, customer accounts owned by permit holder); Internet gaming manager (key employee); KYC (3 methods: knowledge + possession + biometric); Patron session"
+      - id: "NJAC-13:69O-1.2"
+        topic: "General Requirements — (a) account-required wagering + (b) UNIQUE 1-800-Gambler log-on AND log-off display mandate + (c) UNIQUE previous-log-on date+time display mandate + (d) UNIQUE no-marketing-email-to-suspended-account prohibition + (e)1 mobile-gaming-property-boundary geofence (UNIQUE recreation-area + swimming-pool inclusion + parking-area exclusion) + (e)2 in-NJ-only Internet gaming geofence with MSIGA + foreign-jurisdiction-permitted exceptions + (h) time-elapsed display (continuous OR ≥ every-half-hour pop-up) + (i) Internet/mobile gaming manager mandate + (l) 14-element T&C appendix mandate + (l)14 13-element Patron Protection Page mandate (UNIQUE most-detailed RG-page in dataset) + (n) UNIQUE Atlantic-City-restricted-area server-location mandate (STRICTEST in dataset) + (o) UNIQUE 15-minute inactivity re-authentication mandate (STRICTEST in dataset; joins ME cluster) + (p) federal AML / SAR / W2-G compliance + (q) UNIQUE annual independent system integrity + security assessment with 6-element report + (r) UNIQUE 5-calendar-day patron complaint response SLA (STRICTEST in dataset) + (t) UNIQUE no-induce-continue-wagering prohibition with 3 enumerated triggers + (u) UNIQUE 24-hour bidirectional Division-notification SLA on patron prohibition + reinstatement + (w) UNIQUE NJ-physical-presence employee mandate (Internet casino accounting + KYC + RG + AML + fraud)"
+      - id: "NJAC-13:69O-1.3"
+        topic: "Internet or Mobile Gaming Accounts — (a) pre-account requirement + key-employee/casino-employee gaming-prohibition message + (b) UNIQUE 9-step account establishment framework with 10-field electronic patron file + UNIQUE government-credential-document-number-recording mandate + (c) one-account-per-intermediary framework + (d) UNIQUE 8-funding-method enumeration + (e) credit/debit-card refund mandate to original card account + (g) UNIQUE no-patron-to-patron-transfer prohibition + (h) UNIQUE $500 supervisor-pre-auth threshold for adjustments (joins ME $250 cluster) + (i) on-demand 6-month detailed + 1-year summary statement mandate + (j) UNIQUE NJ bank account segregation + daily-ending-balance ≥ patron-funds + monthly controller-or-above attestation framework (STRICTEST in dataset; joins ME daily-attestation cluster) + (k) no-automatic-fund-transfer prohibition + (l) periodic identity reverification on reasonable-suspicion-of-compromise"
+      - id: "NJAC-13:69O-1.4"
+        topic: "System Standards and Operational Controls — (a) account access security framework + (b) Division-approved secure communications methodology + (c) suspicious behavior + excluded-person detect/report mandate + (h) negative-balance prevention mechanism + (i) UNIQUE 3-failed-log-in-attempt account-disabling mandate (STRICTEST credential-stuffing protection in dataset) + (j) account-suspension framework with 72-hour patron-request floor + (k) suspended-account 6-element constraint framework + (n) UNIQUE patron-set RG-limit DECREASE-immediate / INCREASE-only-after-previous-period-expiration-AND-reaffirmation framework (covers daily/weekly/monthly deposit + spend + daily time-based limits) + (o) UNIQUE 7-category automated-prevention framework (under-21 + self-exclusion + Internet self-exclusion + exclusion + closed-account + suspended-account + spend-or-time-limit-exceeded) + (s) UNIQUE $2,500 lifetime-deposit acknowledgement threshold with auto-block-until-acknowledged + (t) UNIQUE annual re-acknowledgement mandate"
+      - id: "NJAC-13:69O-1.5"
+        topic: "Server-Based Gaming System Standards — (a) 8-element compliance framework (UPS + integrity + recovery + physical/logical controls + approved client terminal software + minimum compatibility + Division-approved software installation) + (b) GAT (Gaming Authentication Tool) validation method + (c) UNIQUE 24-hour authentication-process cadence framework + (d) operator notification on authentication failure + immediate cease + immediate Division notification + (l) UNIQUE no-auto-play-without-Division-authorization framework"
+      - id: "NJAC-13:69O-2.1"
+        topic: "Reciprocal agreements — UNIQUE Multi-State Internet Gaming Agreement (MSIGA) reciprocal-pooling participation framework (NJ + DE + NV + MI poker liquidity pooling)"
+      - id: "NJAC-13:69D-1.5A"
+        topic: "Patron identification verification cross-reference (general casino patron ID standard incorporated into iGaming framework)"
+
+  njsa_title_5_chapter_12_casino_control_act:
+    instrument: "New Jersey Statutes Annotated Title 5 Chapter 12 — Casino Control Act"
+    short_name: "N.J.S.A. § 5:12"
+    sections_cited:
+      - id: "NJSA-5:12-71"
+        topic: "Casino Control Commission exclusion list authority"
+      - id: "NJSA-5:12-71.2"
+        topic: "Casino Control Commission Internet gaming exclusion list authority"
+      - id: "NJSA-5:12-119"
+        topic: "Self-exclusion list — § 5:12-119(a) authorizes patron prohibition from entering casino or casino simulcasting facility"
+
+  nj_2025_rgtf_final_report_to_governor_on_responsible_gaming:
+    instrument: "2025 State of New Jersey Report to the Governor on Responsible Gaming (RGTF Final Report, March 31, 2025)"
+    short_name: "NJ 2025 RGTF Final Report"
+    canonical_url: "https://www.nj.gov/oag/ge/2025news/RGTF_Final_Report_to_GO_3.31.25.pdf"
+    sections_cited:
+      - id: "NJ-2025-RGTF-Final-Report"
+        topic: "DGE 2024-2025 RG operational findings: 24% increase in iGaming revenue 2024; 55% of total gaming revenue is online (highest percentage); 151,000+ patrons contacted by operators in 2024 to assess RG issues; 6,220 calls + 491 video conferences for self-exclusion since launch of new options; 64% of self-exclusion meetings via video conference; UNIQUE 3-level progressive-intervention framework (Level 1 automated outreach + Level 2 video tutorial + Level 3 RG lead/team direct contact)"
+      - id: "NJ-DGE-2024-Data-Driven-RG-Identification"
+        topic: "DGE Data-Driven RG Identification framework — automated triggers + statistical data identify potential problem gamblers; operators required to initiate contact with patrons depending on activity nature"
+      - id: "NJ-DGE-2024-2025-AML-Best-Practices"
+        topic: "NJ DGE AML Best Practices for Internet Gaming and Online Sports Wagering — developed 2024; issued 2025 awaiting final guidance"
+
+  federal_wire_act_and_uigea_explicit_incorporation_in_nj_dge_rules:
+    instrument: "Federal Wire Act + UIEGA explicit incorporation in NJ DGE rules"
+    short_name: "Federal 18 USC § 1084 + 31 USC §§ 3163-3167"
+    sections_cited:
+      - id: "Federal-18-USC-1084"
+        topic: "Federal Wire Act — explicitly incorporated in N.J.A.C. § 13:69O-1.2(l)14xii Patron Protection Page mandatory federal-prohibition notice; 'It is a Federal offense for persons physically located outside of New Jersey to engage in Internet wagering through a New Jersey casino, unless explicitly authorized by the Division'"
+      - id: "Federal-31-USC-3163"
+        topic: "Unlawful Internet Gambling Enforcement Act (UIEGA) 31 U.S.C. §§ 3163-3167 — explicitly incorporated in N.J.A.C. § 13:69O-1.2(l)14xii Patron Protection Page federal-prohibition notice"
+      - id: "Federal-31-USC-5311"
+        topic: "Bank Secrecy Act (BSA) — implicitly incorporated via N.J.A.C. § 13:69O-1.2(p) federal-AML-and-SAR-and-W2G compliance mandate"
+      - id: "Federal-FinCEN-31-CFR-1021"
+        topic: "FinCEN Casino BSA Program 31 CFR Pt. 1021 — implicitly incorporated via federal-AML compliance mandate"
+
+  nj_msiga_multi_state_internet_gaming_agreement:
+    instrument: "Multi-State Internet Gaming Agreement (MSIGA) — NJ + DE + NV + MI"
+    short_name: "NJ MSIGA"
+    sections_cited:
+      - id: "NJ-MSIGA-Reciprocal-Pooling"
+        topic: "UNIQUE 4-state MSIGA reciprocal-pooling framework — NJ + Delaware + Nevada + Michigan poker liquidity pooling per N.J.A.C. § 13:69O-2.1 reciprocal agreements framework; UNIQUE in U.S. iGaming dataset for cross-state poker player liquidity pooling"

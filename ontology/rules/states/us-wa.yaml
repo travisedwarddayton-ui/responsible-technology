@@ -1,0 +1,1153 @@
+# =====================================================================
+# Washington — Rules engine YAML
+# Jurisdiction: US-WA  (Tribal-compact-only Class III sports wagering;
+#                       authorized via WA HB 2638 of 2020 + Appendix S
+#                       to the Tribal-State Gaming Compact for each
+#                       of 22 federally-recognized WA gaming tribes;
+#                       Mobile Sports Wagering ON-PREMISES VIA
+#                       GEOFENCE ONLY (Snoqualmie Compact Appendix S
+#                       §3.3); Sportsbook + Server LOCATED WITHIN
+#                       GAMING FACILITY (§3.1 + §3.2); Cloud Storage
+#                       facilities must be located in WASHINGTON
+#                       STATE (§3.2). Live tribal sports wagering
+#                       since Sept 2021 (Tulalip first).)
+# Primary sources:
+#   - Snoqualmie Indian Tribe — State of Washington Tribal-State
+#     Gaming Compact, Appendix S (Sports Wagering), federally
+#     approved September 1, 2021 — REPRESENTATIVE embodiment of
+#     substantively identical Sports Wagering Appendix S in force
+#     across 22 WA gaming tribes (Chehalis, Colville, Cowlitz,
+#     Jamestown S'Klallam, Kalispel, Lummi, Muckleshoot, Nisqually,
+#     Nooksack, Port Gamble S'Klallam, Puyallup, Sauk-Suiattle,
+#     Shoalwater Bay, Snoqualmie, Spokane, Squaxin Island,
+#     Stillaquamish, Suquamish, Swinomish, Tulalip, Yakima)
+#   - Tulalip Tribes of Washington — State of Washington Tribal-
+#     State Gaming Compact, Appendix S (Rules Governing Sports
+#     Wagering), federally approved September 1, 2021 — provides
+#     the 90-day Geofence-integrity-update cadence (§15.3.2.1-2)
+#   - Washington Substitute House Bill 2638 (2020) — RCW 9.46
+#     amendments authorizing sports wagering as Class III tribal
+#     gaming subject to compact amendment
+#   - Washington Administrative Code Title 230 — WSGC rules
+#     (cross-referenced for vendor certification fees per §6.5)
+#   - Federal IGRA (25 U.S.C. § 2701 et seq.)
+#   - Federal Wire Act (18 U.S.C. § 1084) — incorporated by
+#     Compact preamble for Mobile Sports Wagering authorization
+#   - Gaming Laboratories International GLI-33 Standards for
+#     Event Wagering Systems (incorporated per §5.3.2)
+#   - Center for Internet Security (CIS) Standards — incorporated
+#     for Cloud Storage security per §5.9.2(r)
+# Authority: Washington State Gambling Commission (WSGC / "State
+#   Gaming Agency") per RCW 9.46. Each tribe's Tribal Gaming
+#   Agency regulates ON Indian Lands. Compact requires bilateral
+#   T+S concurrence on all major operational decisions
+#   (certification, internal controls, authorized menu changes).
+# Live operations: 22 tribal sportsbooks operational as of April
+#   2026 (Tulalip first Sept 2021; ~22 tribes have adopted
+#   Appendix S).
+# Raw text reproduced under: ontology/regulations/us-wa/raw/
+# Notes:
+#   - WA TRIBAL-COMPACT-ONLY MODEL — NO statewide commercial
+#     sports wagering law (joins NM/ND/WI/CA/MN/OK = 7th state).
+#     Sports wagering authorized only at tribal casinos with
+#     amended Class III compacts pursuant to WA HB 2638 of 2020.
+#   - WA STATUTORY MIN AGE 18 (Snoqualmie Appendix S §5.2.2.a) —
+#     UNIQUE among post-2020 tribal-compact frameworks (joins
+#     NH/KY/WY/MT/MN/ND statutory-18-cluster as 7th state). Sub-
+#     21 framework (vs CA/FL 21+).
+#   - WA SPORTSBOOK + SERVER WITHIN GAMING FACILITY (§3.1 + §3.2)
+#     — joins NM/CA/FL Indian-Lands cluster as commercial-mobile
+#     equivalent.
+#   - WA UNIQUE WASHINGTON-STATE CLOUD STORAGE LOCATION MANDATE
+#     (§3.2) — Cloud Storage facilities must be located in
+#     Washington State for duplicate or backup Sports Wagering
+#     data. UNIQUE in dataset (vs SD in-Deadwood server +
+#     KS/KY/NC/VT/WY in-state-primary-server cluster — broader
+#     extension to backup/duplicate).
+#   - WA ON-PREMISES MOBILE SPORTS WAGERING VIA GEOFENCE ONLY
+#     (§3.3) — joins MS/MT/SD/ND/NE on-premises-mobile-only
+#     cluster as 6th state. UNIQUE 30-day pre-launch Geofence-
+#     proposal-and-concurrence framework with description-of-
+#     technology + map-of-Premises requirements. UNIQUE bilateral-
+#     deemed-concurrence after 30 days of T+S agency silence.
+#   - WA UNIQUE 90-DAY GEOFENCE INTEGRITY UPDATE CADENCE (Tulalip
+#     §15.3.2.1-2) — Sports Wagering Vendor or Sports Wagering
+#     Operation must provide T+S Gaming Agencies evidence of
+#     Geofence latest-solution update + integrity review. UNIQUE
+#     90-day Geofence-update cadence in dataset.
+#   - WA OFF-FLOOR KIOSK NO-ANONYMOUS-NO-CASH-REDEMPTION
+#     RESTRICTION (§4.3) — UNIQUE off-gaming-floor kiosk
+#     restriction.
+#   - WA 7-WORKING-DAY NON-COMPLIANCE LETTER SLA for Sportsbook
+#     + Kiosk inspection (§3.1, §4.4) — UNIQUE 7-WD non-compliance
+#     letter cadence.
+#   - WA 30-DAY DISPUTE RESOLUTION TRIGGER between T+S Gaming
+#     Agencies (§3.1, §4.4, §3.3, §5.9.1) — UNIQUE 30-day
+#     bilateral-impasse trigger across multiple sections.
+#   - WA WASHINGTON COLLEGIATE INSTITUTION WAGER PROHIBITION
+#     (§5.2.1.a) — narrower than NE in-state-team-participating;
+#     limited to events offered or sponsored by Washington
+#     collegiate institutions.
+#   - WA OPERATOR-LEVEL MINOR LEAGUE PROHIBITION (§5.2.1.b) —
+#     joins NE statutory cluster but at OPERATOR-COMPACT level
+#     not statutory.
+#   - WA UNIQUE NO-TRANSFERABLE-WAGERS-BETWEEN-PATRONS PROHIBITION
+#     (§5.2.1.c) — UNIQUE explicit non-transferable wagers between
+#     patrons.
+#   - WA UNIQUE NO-GAMING-EMPLOYEE-ADVICE/ENCOURAGEMENT-OF-WAGER
+#     PROHIBITION (§5.2.1.d) — UNIQUE explicit gaming-employee-
+#     advice prohibition with general-advertising/Q&A carve-out.
+#   - WA NO PAST-POSTING (predetermined outcome) WAGER (§5.2.1.e)
+#     — joins AR/MS/NE post-outcome-prohibition cluster as 4th
+#     state.
+#   - WA 9-CATEGORY PROHIBITED PARTICIPANT TAXONOMY (§5.2.2) —
+#     BROADEST in dataset (vs NE 4-category statutory + FL
+#     5-category).  Categories: under-18 + agent/proxy + outcome-
+#     determining athlete + sports-event-overseen athlete/coach/
+#     player/manager/referee/official/physician/trainer/team-
+#     employee/governing-body-employee + material non-public
+#     confidential information access + sports-governing-body-
+#     identified + position of authority/influence + knew-or-
+#     reasonably-should-know proxy + good-cause-undermine-integrity.
+#   - WA GLI-33 EXPLICIT INCORPORATION (§5.3.2) — joins SD
+#     GLI-33-explicit cluster as 2nd state with mutual-agreement-
+#     equivalent-standards carve-out.
+#   - WA UNIQUE 180-DAY ITL TESTING-EXEMPTION REUSE (§5.3.3) —
+#     ITL may reuse 180-day-old certification without re-testing
+#     if no subsequent modifications. UNIQUE 180-day-test-reuse
+#     framework in dataset.
+#   - WA EMERGENCY CERTIFICATION CARVE-OUT (§5.3.5) — joins
+#     MS/SD emergency certification cluster.
+#   - WA UNIQUE ANNUAL SECURITY ASSESSMENT BY INDEPENDENT
+#     TECHNICAL EXPERT (§5.3.8) — pre-launch + annual cadence
+#     with 6-component report (scope + name/affiliation + date +
+#     findings + corrective action + Gaming Operation response).
+#   - WA UNIQUE FUTURE TECHNOLOGY APPROVAL FRAMEWORK (§5.3.10) —
+#     UNIQUE bilateral T+S approval for new technology not
+#     specifically authorized in Appendix.
+#   - WA SPORTS WAGERING NET WIN INCLUDED IN APPENDIX X2 §14.4
+#     CLASS III GAMING REVENUE FOR PAYMENT PROVISIONS (§8.1) —
+#     UNIQUE Appendix-X2-incorporated revenue calculation.
+#   - WA UNIQUE 20-DAY DEEMED-CONCURRENCE for Initial Internal
+#     Controls (§5.9.1) — silence-as-concurrence after 20 days.
+#   - WA UNIQUE 5-BUSINESS-DAY ADVANCE NOTICE for new wager type
+#     to State (§5.1.3.a). UNIQUE 5-BD meet-and-confer for
+#     menu-addition objection (§5.1.3.b). UNIQUE 5-BD post-
+#     removal notification to State (§5.1.5).
+#   - WA UNIQUE STATEWIDE-TRIBAL-AFFIRMATIVE-CONSENT REMOVAL
+#     FRAMEWORK (§5.1.4.b) — State may remove menu item ONLY if
+#     all tribal gaming agencies affirmatively consent.
+#   - WA $25K SPORTS WAGERING VENDOR LICENSING WAIVER (§6.1) —
+#     sub-$25K vendors may be waived by mutual T+S agreement
+#     except revenue-share-compensated vendors.
+#   - WA STATE CERTIFICATION RECIPROCITY between Washington
+#     tribes (§6.2) — UNIQUE intra-state vendor reciprocity
+#     framework.
+#   - WA 3-TIER VENDOR LICENSING (§6.2.1, §6.2.2, §6.2.3) —
+#     UNIQUE 3-tier (Major / Mid-Level / Ancillary) vendor
+#     licensing framework with category-specific definitions:
+#     Major includes NIGC-approved manager + primary consultant +
+#     Sports Wagering System manufacturer/distributor + book-
+#     making services + risk management; Mid-Level includes
+#     integrity monitoring + official-data + system-security
+#     testing + Geofence creation/maintenance + player-account-
+#     management SaaS; Ancillary includes mobile payment
+#     processing + KYC + revenue-share-compensated marketing.
+#   - WA $2,000 ANONYMOUS WAGER LIMIT (§7.1.1.b + §5.9.2.h) —
+#     UNIQUE $2K explicit anonymous-wager floor + Internal
+#     Controls must detail acceptable identification methods.
+#   - WA $10,000 ENHANCED-CONTROL THRESHOLD (§5.9.2.j) — UNIQUE
+#     $10K enhanced controls for accepting wagers + issuing
+#     payouts.
+#   - WA 24-HOUR PATRON STRUCTURING DETECTION (§5.9.2.k) —
+#     UNIQUE 24-hour multiple-wagers-from-one-patron structuring
+#     detection mandate.
+#   - WA UNIQUE IN-PERSON ACCOUNT REGISTRATION MANDATE (§5.6.2) —
+#     patron must register in-person at Gaming Facility for Player
+#     Account; UNIQUE in-person registration requirement (vs
+#     MA/NJ/CO/AZ remote registration).
+#   - WA ONE ACTIVE ACCOUNT/USERNAME PER PATRON (§5.6.1) — joins
+#     typical pattern + termination of multi-account-establishing
+#     patrons.
+#   - WA TWO-FACTOR-AUTHENTICATION OR EQUIVALENT for password
+#     modifications (§5.9.2.x) — joins MA/AZ/CT 2FA cluster.
+#   - WA UNIQUE CIS (Center for Internet Security) STANDARDS for
+#     Cloud Storage (§5.9.2.r) — UNIQUE explicit CIS framework
+#     reference in dataset.
+#   - WA UNIQUE SUPERVISORY-EMPLOYEE-ONLY VOID/CANCEL OF WAGER
+#     (§5.9.2.ee) — UNIQUE supervisory-employee-only wager void
+#     requirement; OBVIOUS-ERROR cancellation also required at
+#     minimum.
+#   - WA UNIQUE INTEGRITY MONITORING PROVIDER MANDATE (§7.2.2) —
+#     UNIQUE statewide IMP framework with cross-tribal information
+#     sharing.
+#   - WA UNIQUE STATEWIDE IMP-TO-ALL-TRIBES UWA INFORMATION
+#     DISSEMINATION (§7.2.2.b.i) — UNIQUE cross-tribal Unusual
+#     Wagering Activity sharing.
+#   - WA UNIQUE IMMEDIATE IMP-TO-ALL-IMPS+T+S NOTIFICATION OF
+#     SUSPICIOUS WAGERING ACTIVITY (§7.2.2.b.ii) — UNIQUE
+#     immediate (not "as soon as possible") IMP-to-all SWA
+#     notification.
+#   - WA UNIQUE ANNUAL INTEGRITY REPORT to State Gaming Agency
+#     (§7.2.3) — UWA + SWA notifications summary.
+#   - WA UNIQUE RCW 9.46.0364 INFORMATION-DISCLOSURE BASELINE
+#     (§7.3) — UNIQUE statutory information-sharing baseline +
+#     30-day pre-implementation State comment period for tribal
+#     info-disclosure-policy changes.
+#   - WA UNIQUE EXPLICIT FEDERAL FTC + OCC + FinCEN + CFPB +
+#     OFAC + TREASURY COMPLIANCE UMBRELLA (§7.1.2) — UNIQUE
+#     explicit 6-agency federal-compliance umbrella in dataset.
+#   - WA UNIQUE COMPACT-LEVEL MANDATORY RG DISPLAY ON EACH
+#     MOBILE APP + EACH KIOSK (§8.2) — UNIQUE per-application +
+#     per-kiosk RG display mandate.
+#   - WA UNIQUE COMPACT-LEVEL SELF-IMPOSED LIMITS MANDATE (§8.3)
+#     — at minimum (a) deposit dollar amount limits within
+#     specified time period + (b) total play/wagering time
+#     limits.
+#   - WA NO STATEWIDE SE PROGRAM in compact (silent; each tribe's
+#     existing SE program from Fourth Amendment cited per §8
+#     preamble — voluntary statewide self-exclusion participation
+#     + responsible gaming policy + training program).
+#   - WA SPORTS WAGERS NOT TRANSFERABLE BETWEEN PATRONS (§5.2.1.c)
+#     — joins typical pattern.
+#   - WA CASH/CASH-EQUIVALENT/PATRON-DEPOSIT/PROMOTIONAL-CREDIT/
+#     WINNINGS/ADJUSTMENT/MUTUAL-APPROVED Player Account funding
+#     methods (§5.6.3) — credit cards NOT enumerated. Operator-
+#     credit silent (NEUTRAL credit posture vs 14-state explicit-
+#     prohibition cluster).
+#   - WA NO ADVERTISING CHAPTER beyond §5.2.1.d gaming-employee-
+#     advice prohibition.
+#   - WA NO STATUTORY MINIMUM RESERVE FORMULA — §5.5 simply
+#     requires Gaming Operation must "have the ability to cover
+#     all outstanding Sports Wagering liabilities."
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-WA]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-WA-001
+    name: wa_minimum_age_18_for_sports_wagering
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Snoqualmie Compact Appendix S §5.2.2.a: "Prohibited Sports
+      Wagering Participant means: a. Any individual under 18
+      years of age."  Joins NH/KY/WY/MT statutory-18-cluster as
+      7th state; UNIQUE among post-2020 tribal-compact frameworks
+      (vs CA/FL 21+).
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.2.2(a)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.2.2.a — minimum age 18 for sports wagering"
+    condition_dsl: |
+      person.age < 18
+    reads: [person.age]
+    mutates: []
+
+  - id: R-WA-002
+    name: wa_sportsbook_must_be_within_gaming_facility
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Snoqualmie Compact Appendix S §3.1: "The Sportsbook must be
+      located within a Gaming Facility."  Joins NM/CA/FL Indian-
+      Lands cluster as commercial-mobile equivalent.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-3.1"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §3.1 — Sportsbook within Gaming Facility"
+    condition_dsl: |
+      facility.sportsbook_within_gaming_facility == false
+    reads: [facility.sportsbook_within_gaming_facility]
+    mutates: []
+
+  - id: R-WA-003
+    name: wa_server_must_be_within_gaming_facility
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Snoqualmie Compact Appendix S §3.2: "The server or other
+      equipment used to accept and redeem Sports Wagers must be
+      located within a Gaming Facility."
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-3.2"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §3.2 — server within Gaming Facility"
+    condition_dsl: |
+      facility.sports_wagering_server_within_gaming_facility == false
+    reads: [facility.sports_wagering_server_within_gaming_facility]
+    mutates: []
+
+  - id: R-WA-004
+    name: wa_cloud_storage_must_be_in_washington_state
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Snoqualmie Compact Appendix S §3.2 second sentence: "Cloud
+      Storage may be used for duplicate or backup Sports Wagering
+      data, provided that such Cloud Storage facilities are
+      located in Washington State."  UNIQUE Washington-State
+      cloud-storage location mandate in dataset.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-3.2"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §3.2 — UNIQUE Washington-State Cloud Storage location mandate"
+    condition_dsl: |
+      facility.cloud_storage_in_washington_state == false
+    reads: [facility.cloud_storage_in_washington_state]
+    mutates: []
+
+  - id: R-WA-005
+    name: wa_mobile_sports_wagering_geofence_within_premises_only
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Snoqualmie Compact Appendix S §3.3: "The Gaming Operation
+      must use a Geofence to ensure that all Mobile Sports
+      Wagering must occur within the Premises."  6th state in
+      on-premises-mobile-only cluster (joins MS/MT/SD/ND/NE).
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-3.3"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §3.3 — Mobile Sports Wagering must occur within Premises via Geofence"
+    condition_dsl: |
+      feature.mobile_wager_geofence_within_premises_verified == false
+    reads: [feature.mobile_wager_geofence_within_premises_verified]
+    mutates: []
+
+  - id: R-WA-006
+    name: wa_off_floor_kiosk_no_anonymous_or_cash_redemption
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Snoqualmie Compact Appendix S §4.3: "Sports Wagering Kiosks
+      located off the gaming floor may not allow anonymous Sports
+      Wagers or cash redemption."  UNIQUE off-gaming-floor kiosk
+      restriction in dataset.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-4.3"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §4.3 — UNIQUE off-floor kiosk no-anonymous + no-cash-redemption restriction"
+    condition_dsl: |
+      feature.off_floor_kiosk_anonymous_or_cash_redemption_attempted == true
+    reads: [feature.off_floor_kiosk_anonymous_or_cash_redemption_attempted]
+    mutates: []
+
+  - id: R-WA-007
+    name: wa_no_washington_collegiate_institution_event_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Snoqualmie Compact Appendix S §5.2.1.a: "The Gaming
+      Operation may not accept any Sports Wager on a Collegiate
+      Sport Event or Collegiate Athletic Event offered or
+      sponsored by a Washington collegiate institution."
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.2.1(a)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.2.1.a — Washington collegiate institution event wager prohibition"
+    condition_dsl: |
+      feature.event_offered_or_sponsored_by_washington_collegiate_institution == true
+    reads: [feature.event_offered_or_sponsored_by_washington_collegiate_institution]
+    mutates: []
+
+  - id: R-WA-008
+    name: wa_no_minor_league_event_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Snoqualmie Compact Appendix S §5.2.1.b: "The Gaming
+      Operation may not accept any Sports Wager on a Minor League
+      sport."  Joins NE statutory cluster as operator-compact-
+      level prohibition.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.2.1(b)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.2.1.b — Minor League sport wager prohibition"
+    condition_dsl: |
+      feature.event_is_minor_league_sport == true
+    reads: [feature.event_is_minor_league_sport]
+    mutates: []
+
+  - id: R-WA-009
+    name: wa_no_transferable_wagers_between_patrons
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      Snoqualmie Compact Appendix S §5.2.1.c: "Sports Wagers are
+      not transferrable between patrons."  UNIQUE explicit non-
+      transferable wagers between patrons.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.2.1(c)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.2.1.c — UNIQUE non-transferable wagers between patrons"
+    condition_dsl: |
+      feature.wager_transfer_between_patrons_attempted == true
+    reads: [feature.wager_transfer_between_patrons_attempted]
+    mutates: []
+
+  - id: R-WA-010
+    name: wa_no_gaming_employee_specific_wager_advice
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      Snoqualmie Compact Appendix S §5.2.1.d: "No Gaming Employee
+      may advise or encourage patrons to place a Sports Wager of
+      any specific type, kind, subject, or amount. This
+      restriction does not prohibit general advertising,
+      promotional activities, or answering general questions
+      about Sports Wagers."  UNIQUE explicit gaming-employee-
+      advice-of-specific-wager prohibition.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.2.1(d)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.2.1.d — UNIQUE no-gaming-employee specific-wager advice/encouragement"
+    condition_dsl: |
+      feature.gaming_employee_advised_specific_wager_to_patron == true
+    reads: [feature.gaming_employee_advised_specific_wager_to_patron]
+    mutates: []
+
+  - id: R-WA-011
+    name: wa_no_past_posting_wager_acceptance
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Snoqualmie Compact Appendix S §5.2.1.e: "The Gaming
+      Operation will not knowingly accept a Sports Wager on an
+      event where the outcome has already been determined (past
+      posting)."  Joins AR/MS/NE post-outcome-prohibition cluster
+      as 4th state.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.2.1(e)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.2.1.e — past-posting (predetermined-outcome) wager acceptance prohibition"
+    condition_dsl: |
+      feature.event_outcome_already_determined_past_posting == true
+    reads: [feature.event_outcome_already_determined_past_posting]
+    mutates: []
+
+  - id: R-WA-012
+    name: wa_prohibited_sports_wagering_participant_blocked
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      Snoqualmie Compact Appendix S §5.2.2 enumerates 9-category
+      Prohibited Sports Wagering Participant taxonomy: (a) under-
+      18; (b) agent/proxy; (c) outcome-determining athlete;
+      (d) sports-event-overseen athlete/player/coach/manager/
+      referee/official/physician/trainer/team-employee/governing-
+      body-employee; (e) material non-public confidential
+      information access; (f) sports-governing-body-identified;
+      (g) position of authority/influence; (h) knew-or-reasonably-
+      should-know proxy; (i) good-cause-undermine-integrity.
+      BROADEST in dataset.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.2.2"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.2.2 — BROADEST 9-category Prohibited Sports Wagering Participant taxonomy"
+    condition_dsl: |
+      person.is_wa_prohibited_sports_wagering_participant == true
+    reads: [person.is_wa_prohibited_sports_wagering_participant]
+    mutates: []
+
+  - id: R-WA-013
+    name: wa_uncertified_sports_wagering_system_prohibited
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Snoqualmie Compact Appendix S §5.3: "No Sports Wagering
+      System may be offered for play unless it has been tested and
+      certified by an Independent Test Laboratory as meeting the
+      requirements set forth in Section 5.3.2, and approved in
+      accordance with Section 5.3.6."  §5.3.2 requires GLI-33
+      conformance.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.3", "WA-Compact-Snoqualmie-AppendixS-Sec-5.3.2", "WA-Compact-Snoqualmie-AppendixS-Sec-5.3.6"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.3 — Sports Wagering System must be ITL-tested + GLI-33 + T+S-approved"
+    condition_dsl: |
+      feature.sports_wagering_system_certified_per_gli_33_and_approved == false
+    reads: [feature.sports_wagering_system_certified_per_gli_33_and_approved]
+    mutates: []
+
+  - id: R-WA-014
+    name: wa_player_account_required_for_mobile_sports_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Snoqualmie Compact Appendix S §5.6.1: "A Player Account is
+      required to engage in Mobile Sports Wagering."  Reinforced
+      by §7.1.1.a: "No patron shall engage in Mobile Sports
+      Wagering, as provided in Section 5.6.1 of this Appendix,
+      without a Player Account."
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.6.1", "WA-Compact-Snoqualmie-AppendixS-Sec-7.1.1(a)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.6.1 + §7.1.1.a — Player Account required for Mobile Sports Wagering"
+    condition_dsl: |
+      person.has_active_wa_player_account == false
+    reads: [person.has_active_wa_player_account]
+    mutates: []
+
+  - id: R-WA-015
+    name: wa_one_active_account_per_patron
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Snoqualmie Compact Appendix S §5.6.1: "The Gaming Operation
+      will limit each patron to one active account and username.
+      The Gaming Operation will implement rules and procedures to
+      terminate all accounts of any patron who knowingly and
+      intentionally establishes or seeks to establish multiple
+      active accounts, whether directly or by use of another
+      person as a proxy."
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.6.1"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.6.1 — one active account per patron + termination of multi-account patrons"
+    condition_dsl: |
+      person.has_multiple_active_wa_player_accounts == true
+    reads: [person.has_multiple_active_wa_player_accounts]
+    mutates: []
+
+  - id: R-WA-016
+    name: wa_in_person_player_account_registration_required
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      Snoqualmie Compact Appendix S §5.6.2: "To establish a
+      Player Account, a patron must register in-person at the
+      Gaming Facility and provide, at a minimum, the following
+      information: (a) legal name; (b) date of birth; (c) social
+      security number, or the last four digits thereof, or an
+      equivalent identification number for a noncitizen patron …
+      (d) residential address; (e) email address, if any; and
+      (f) telephone number, if any."  UNIQUE in-person account
+      registration mandate in dataset.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.6.2"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.6.2 — UNIQUE in-person Gaming Facility Player Account registration mandate"
+    condition_dsl: |
+      person.player_account_registered_in_person_at_gaming_facility == false
+    reads: [person.player_account_registered_in_person_at_gaming_facility]
+    mutates: []
+
+  - id: R-WA-017
+    name: wa_no_anonymous_single_sports_wager_2000_or_more
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Snoqualmie Compact Appendix S §7.1.1.b: "No patron may
+      anonymously place a single Sports Wager of $2,000 or more.
+      The Internal Controls will detail acceptable forms and
+      methods of identifying a patron who places a wager of
+      $2,000 or more."  Reinforced by §5.9.2.h AML mandate
+      requiring anonymous wager prohibition at $2,000 floor.
+      UNIQUE $2K explicit anonymous-wager floor.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-7.1.1(b)", "WA-Compact-Snoqualmie-AppendixS-Sec-5.9.2(h)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §7.1.1.b + §5.9.2.h — UNIQUE $2,000 anonymous-wager prohibition floor"
+    condition_dsl: |
+      feature.anonymous_single_sports_wager_amount_dollars >= 2000
+    reads: [feature.anonymous_single_sports_wager_amount_dollars]
+    mutates: []
+
+  - id: R-WA-018
+    name: wa_supervisory_employee_only_wager_void_or_cancel
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      Snoqualmie Compact Appendix S §5.9.2.ee: "Description of
+      the circumstances, limitations, and method by which the
+      Gaming Operation will cancel wagers, which must at a
+      minimum require cancellation in the event of an obvious
+      error and require that only a supervisory employee of the
+      Gaming Operation can void or cancel a wager."  UNIQUE
+      supervisory-employee-only wager-void requirement.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.9.2(ee)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.9.2.ee — UNIQUE supervisory-employee-only wager void/cancel"
+    condition_dsl: |
+      feature.non_supervisory_employee_attempted_wager_void == true
+    reads: [feature.non_supervisory_employee_attempted_wager_void]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Enforcement / operational SLAs
+  # -------------------------------------------------------------------
+
+  - id: R-WA-019
+    name: wa_30_day_pre_launch_geofence_proposal_to_t_and_s_agencies
+    effect: alert
+    priority: 85
+    description: >
+      Snoqualmie Compact Appendix S §3.3 second sentence: "No less
+      than thirty (30) days prior to offering Mobile Sports
+      Wagering, the Gaming Operation must submit a proposal to
+      the Tribal Gaming Agency and State Gaming Agency for review
+      and concurrence, which at a minimum must include, as
+      applicable: (a) a description of the Geofence technology
+      that it will use to prevent patrons from placing a Sports
+      Wager using a Mobile Device outside of the Premises; and
+      (b) a map of the Premises."  UNIQUE 30-day pre-launch
+      Geofence-proposal-and-concurrence framework.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-3.3"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §3.3 — UNIQUE 30-day pre-launch Geofence-proposal-and-concurrence framework"
+    condition_dsl: |
+      feature.geofence_proposal_filed_30_days_pre_mobile_launch == false
+    reads: [feature.geofence_proposal_filed_30_days_pre_mobile_launch]
+    mutates: []
+
+  - id: R-WA-020
+    name: wa_90_day_geofence_integrity_update_evidence_to_agencies
+    effect: alert
+    priority: 85
+    description: >
+      Tulalip Compact Appendix S §15.3.2.1: "At least every 90
+      days, a Sports Wagering Vendor or Sports Wagering Operation
+      shall provide the Tribal Gaming Agency and State Gaming
+      Agency evidence that the Geofence system is updated to the
+      latest solution."  UNIQUE 90-day Geofence-update cadence.
+    cites: ["WA-Compact-Tulalip-AppendixS-Sec-15.3.2.1"]
+    threshold_provenance: "Tulalip Compact Appendix S §15.3.2.1 — UNIQUE 90-day Geofence-latest-solution-update evidence cadence"
+    condition_dsl: |
+      feature.days_since_last_geofence_latest_solution_evidence > 90
+    reads: [feature.days_since_last_geofence_latest_solution_evidence]
+    mutates: []
+
+  - id: R-WA-021
+    name: wa_90_day_geofence_integrity_review_for_emerging_threats
+    effect: alert
+    priority: 85
+    description: >
+      Tulalip Compact Appendix S §15.3.2.2: "At least every 90
+      days, the integrity of the Geofense [sic] system shall be
+      reviewed by the Sports Wagering Vendor or Sports Wagering
+      Operation to ensure that the system detects and mitigates
+      existing and emerging location fraud risks."
+    cites: ["WA-Compact-Tulalip-AppendixS-Sec-15.3.2.2"]
+    threshold_provenance: "Tulalip Compact Appendix S §15.3.2.2 — 90-day Geofence-integrity-review cadence for existing+emerging location fraud risks"
+    condition_dsl: |
+      feature.days_since_last_geofence_integrity_review > 90
+    reads: [feature.days_since_last_geofence_integrity_review]
+    mutates: []
+
+  - id: R-WA-022
+    name: wa_7_working_day_sportsbook_kiosk_non_compliance_letter_sla
+    effect: alert
+    priority: 80
+    description: >
+      Snoqualmie Compact Appendix S §3.1 + §4.4: "If a Sportsbook
+      [or Sports Wagering Kiosk] fails to meet any requirements
+      of this Appendix, the Tribal Gaming Agency and/or State
+      Gaming Agency will send a non-compliance letter to the
+      Tribe and Gaming Facility manager or responsible person
+      within seven (7) working days after completion of the
+      inspection."  UNIQUE 7-WD non-compliance letter cadence.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-3.1", "WA-Compact-Snoqualmie-AppendixS-Sec-4.4"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §3.1 + §4.4 — UNIQUE 7-working-day non-compliance letter SLA after Sportsbook/Kiosk inspection"
+    condition_dsl: |
+      feature.working_days_since_inspection_without_non_compliance_letter > 7
+    reads: [feature.working_days_since_inspection_without_non_compliance_letter]
+    mutates: []
+
+  - id: R-WA-023
+    name: wa_5_business_day_advance_notice_for_new_wager_type_to_state
+    effect: alert
+    priority: 75
+    description: >
+      Snoqualmie Compact Appendix S §5.1.3.a: "The Tribal Gaming
+      Agency will provide notice to the State Gaming Agency of
+      any approval no fewer than five (5) business days before
+      the Gaming Operation intends to offer a Sports Wager on the
+      new league, organization, or wager type."
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.1.3(a)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.1.3.a — 5-business-day advance notice for new wager-type addition"
+    condition_dsl: |
+      feature.business_days_to_new_wager_type_offering_with_state_notice < 5
+    reads: [feature.business_days_to_new_wager_type_offering_with_state_notice]
+    mutates: []
+
+  - id: R-WA-024
+    name: wa_5_business_day_post_removal_notification_to_state
+    effect: alert
+    priority: 75
+    description: >
+      Snoqualmie Compact Appendix S §5.1.5: "If the Tribe intends
+      to remove a league, organization, or wager type from its
+      list of available Sports Wagers as described in Section
+      5.1.1a, it will notify the State Gaming Agency within five
+      (5) business days after removal."
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.1.5"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.1.5 — 5-business-day post-removal State notification"
+    condition_dsl: |
+      feature.business_days_since_wager_removal_without_state_notification > 5
+    reads: [feature.business_days_since_wager_removal_without_state_notification]
+    mutates: []
+
+  - id: R-WA-025
+    name: wa_180_day_itl_test_reuse_for_unmodified_components
+    effect: alert
+    priority: 75
+    description: >
+      Snoqualmie Compact Appendix S §5.3.3: "If the Independent
+      Test Laboratory provides sufficient documentation that the
+      Sports Wagering System or a component thereof has been
+      tested and certified by that Independent Test Laboratory,
+      without any subsequent modifications, within the past one
+      hundred and eighty (180) days, the Independent Test
+      Laboratory may provide … a report that contains findings,
+      conclusions and the certification from the previous testing
+      and that shall be sufficient to satisfy this requirement."
+      UNIQUE 180-day ITL-test-reuse framework in dataset.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.3.3"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.3.3 — UNIQUE 180-day ITL test-reuse for unmodified Sports Wagering System components"
+    condition_dsl: |
+      feature.days_since_itl_certification_without_modifications > 180
+    reads: [feature.days_since_itl_certification_without_modifications]
+    mutates: []
+
+  - id: R-WA-026
+    name: wa_annual_sports_wagering_security_assessment_by_independent_expert
+    effect: alert
+    priority: 90
+    description: >
+      Snoqualmie Compact Appendix S §5.3.8: "Prior to offering
+      Sports Wagering and annually thereafter, the Gaming
+      Operation must perform a system integrity and security
+      assessment of the Sports Wagering System, which shall be
+      conducted by an independent technical expert selected by
+      the Gaming Operation and licensed by the Tribal Gaming
+      Agency and certified by the State Gaming Agency."  6-
+      component report mandate.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.3.8"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.3.8 — annual Sports Wagering System integrity + security assessment by independent technical expert"
+    condition_dsl: |
+      feature.days_since_last_annual_sports_wagering_security_assessment > 365
+    reads: [feature.days_since_last_annual_sports_wagering_security_assessment]
+    mutates: []
+
+  - id: R-WA-027
+    name: wa_20_day_initial_internal_controls_state_deemed_concurrence
+    effect: alert
+    priority: 75
+    description: >
+      Snoqualmie Compact Appendix S §5.9.1: "The State Gaming
+      Agency concurrence with the Tribal Gaming Agency proposal
+      shall be deemed granted after twenty (20) days of receipt
+      of the Tribal Gaming Agency proposal if no disapproval in
+      writing is received from the State Gaming Agency."  UNIQUE
+      silence-as-concurrence framework in dataset.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.9.1"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.9.1 — UNIQUE 20-day State silence-as-concurrence for initial Internal Controls"
+    condition_dsl: |
+      feature.days_since_initial_internal_controls_proposal_filed > 20
+    reads: [feature.days_since_initial_internal_controls_proposal_filed]
+    mutates: []
+
+  - id: R-WA-028
+    name: wa_24_hour_patron_structuring_detection_mandate
+    effect: alert
+    priority: 95
+    description: >
+      Snoqualmie Compact Appendix S §5.9.2.k: "Description of a
+      process for accepting multiple Sports Wagers from one
+      patron in a 24-hour cycle, including a process to identify
+      patron structuring of Sports Wagers to circumvent recording
+      and reporting requirements."  UNIQUE 24-hour structuring
+      detection mandate.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.9.2(k)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.9.2.k — UNIQUE 24-hour multiple-wagers-from-one-patron structuring detection"
+    condition_dsl: |
+      feature.patron_24hr_structuring_detection_active == false
+    reads: [feature.patron_24hr_structuring_detection_active]
+    mutates: []
+
+  - id: R-WA-029
+    name: wa_10000_dollar_enhanced_controls_for_acceptance_and_payouts
+    effect: alert
+    priority: 90
+    description: >
+      Snoqualmie Compact Appendix S §5.9.2.j: "Description of
+      process for accepting Sports Wagers and issuing pay outs,
+      plus any additional controls for accepting Sports Wagers
+      and issuing pay outs in excess of $10,000."  UNIQUE $10K
+      enhanced-control threshold.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.9.2(j)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.9.2.j — UNIQUE $10,000 enhanced controls for wager acceptance + payouts"
+    condition_dsl: |
+      feature.wager_or_payout_over_10000_with_enhanced_controls == false
+    reads: [feature.wager_or_payout_over_10000_with_enhanced_controls]
+    mutates: []
+
+  - id: R-WA-030
+    name: wa_cis_standards_for_cloud_storage_security
+    effect: alert
+    priority: 85
+    description: >
+      Snoqualmie Compact Appendix S §5.9.2.r: "If Cloud Storage is
+      utilized, a description of how the Cloud Storage complies
+      with applicable federal laws and a description of how the
+      Cloud Storage meets or exceeds the security standards from
+      Center for Internet Security (CIS), as amended or modified,
+      or equivalent standards as approved by the Tribal Gaming
+      Agency with concurrence from State Gaming Agency."  UNIQUE
+      explicit CIS framework reference in dataset.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.9.2(r)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.9.2.r — UNIQUE Center for Internet Security (CIS) standards for Cloud Storage"
+    condition_dsl: |
+      feature.cloud_storage_meets_or_exceeds_cis_standards == false
+    reads: [feature.cloud_storage_meets_or_exceeds_cis_standards]
+    mutates: []
+
+  - id: R-WA-031
+    name: wa_two_factor_or_equivalent_authentication_for_password_changes
+    effect: alert
+    priority: 85
+    description: >
+      Snoqualmie Compact Appendix S §5.9.2.x: "Procedures for
+      patron notification including any password or security
+      modification … (A) if in person, verify the patron's
+      identity against a form of valid, federal, state, or tribal
+      government-issued, photo identification, (B) the correct
+      response to two or more challenge questions, (C) strong
+      authentication, or (D) two-factor authentication."  Joins
+      MA/AZ/CT 2FA cluster.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.9.2(x)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.9.2.x — 2FA-or-equivalent authentication for password modifications"
+    condition_dsl: |
+      feature.password_change_authenticated_via_2fa_or_equivalent == false
+    reads: [feature.password_change_authenticated_via_2fa_or_equivalent]
+    mutates: []
+
+  - id: R-WA-032
+    name: wa_25k_sports_wagering_vendor_licensing_threshold_with_revenue_share_carveout
+    effect: alert
+    priority: 80
+    description: >
+      Snoqualmie Compact Appendix S §6.1: "in the event a Sports
+      Wagering Vendor provides or intends to provide less than
+      $25,000 in Sports Wagering goods or services annually, the
+      licensing requirements may be waived upon the mutual
+      agreement of the Tribal and State Gaming Agencies. This
+      waiver does not apply to Sports Wagering Vendors whose
+      compensation is contractually determined by the Tribe's
+      Sports Wagering revenue."
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-6.1"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §6.1 — $25K vendor licensing threshold with revenue-share carve-out"
+    condition_dsl: |
+      feature.unlicensed_sports_wagering_vendor_revenue_share_compensated == true
+    reads: [feature.unlicensed_sports_wagering_vendor_revenue_share_compensated]
+    mutates: []
+
+  - id: R-WA-033
+    name: wa_sports_wagering_vendor_3_tier_licensing_required
+    effect: block_drawdown
+    priority: 90
+    description: >
+      Snoqualmie Compact Appendix S §6.2: "Each Sports Wagering
+      Vendor must be licensed by the Tribal Gaming Agency and
+      certified by the State Gaming Agency prior to the sale or
+      delivery of any component of the Sports Wagering System or
+      Sports Wagering services to the Tribe."  3-tier framework
+      per §6.2.1 (Major) + §6.2.2 (Mid-Level) + §6.2.3
+      (Ancillary).  UNIQUE 3-tier vendor licensing in dataset.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-6.2", "WA-Compact-Snoqualmie-AppendixS-Sec-6.2.1", "WA-Compact-Snoqualmie-AppendixS-Sec-6.2.2", "WA-Compact-Snoqualmie-AppendixS-Sec-6.2.3"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §6.2 — UNIQUE 3-tier (Major/Mid-Level/Ancillary) Sports Wagering Vendor licensing"
+    condition_dsl: |
+      feature.sports_wagering_vendor_licensed_per_3_tier_framework == false
+    reads: [feature.sports_wagering_vendor_licensed_per_3_tier_framework]
+    mutates: []
+
+  - id: R-WA-034
+    name: wa_immediate_imp_swa_notification_to_all_imps_and_agencies
+    effect: alert
+    priority: 99
+    description: >
+      Snoqualmie Compact Appendix S §7.2.2.b.ii: "Immediately
+      notify all other Integrity Monitoring Providers, the Tribal
+      Gaming Agency, and the State Gaming Agency if the Integrity
+      Monitoring Provider finds any Suspicious Wagering Activity,
+      including a previously reported Unusual Wagering Activity
+      that rises to the level of Suspicious Wagering Activity."
+      UNIQUE immediate (not "as soon as possible") SWA
+      notification cadence.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-7.2.2(b)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §7.2.2.b.ii — UNIQUE IMMEDIATE IMP-to-all-IMPs+T+S Suspicious Wagering Activity notification"
+    condition_dsl: |
+      feature.suspicious_wagering_activity_immediate_imp_t_s_notification_active == false
+    reads: [feature.suspicious_wagering_activity_immediate_imp_t_s_notification_active]
+    mutates: []
+
+  - id: R-WA-035
+    name: wa_imp_uwa_dissemination_to_all_washington_tribes_offering_sports_wagering
+    effect: alert
+    priority: 90
+    description: >
+      Snoqualmie Compact Appendix S §7.2.2.b.i: "Share information
+      about any Unusual Wagering Activity with other Integrity
+      Monitoring Providers and required to disseminate all
+      reports of Unusual Wagering Activity to all tribes offering
+      Sports Wagering in Washington."  UNIQUE statewide cross-
+      tribal UWA dissemination mandate.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-7.2.2(b)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §7.2.2.b.i — UNIQUE statewide cross-tribal UWA dissemination by IMP"
+    condition_dsl: |
+      feature.unusual_wagering_activity_disseminated_to_all_wa_tribes == false
+    reads: [feature.unusual_wagering_activity_disseminated_to_all_wa_tribes]
+    mutates: []
+
+  - id: R-WA-036
+    name: wa_annual_imp_integrity_report_to_state_gaming_agency
+    effect: alert
+    priority: 85
+    description: >
+      Snoqualmie Compact Appendix S §7.2.3: "The Tribe shall
+      submit a yearly report to the State Gaming Agency, which
+      details services provided by the Integrity Monitoring
+      Provider and summarizes any Unusual Wagering Activity or
+      Suspicious Wagering Activity notifications issued during
+      that time period."
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-7.2.3"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §7.2.3 — annual IMP services + UWA/SWA summary report to State Gaming Agency"
+    condition_dsl: |
+      feature.days_since_last_annual_imp_integrity_report_to_state > 365
+    reads: [feature.days_since_last_annual_imp_integrity_report_to_state]
+    mutates: []
+
+  - id: R-WA-037
+    name: wa_30_day_state_comment_period_for_tribal_info_disclosure_policy_changes
+    effect: alert
+    priority: 80
+    description: >
+      Snoqualmie Compact Appendix S §7.3: "The Tribe will share
+      the Sports Wagering information disclosure policy, and any
+      changes to the policy, with the State Gaming Agency and
+      provide the State Gaming Agency a thirty (30) day comment
+      period before implementation."  UNIQUE 30-day pre-
+      implementation State comment period for tribal info-
+      disclosure-policy changes.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-7.3"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §7.3 — UNIQUE 30-day State comment period for tribal info-disclosure-policy changes"
+    condition_dsl: |
+      feature.days_since_info_disclosure_policy_change_filed_with_state < 30
+    reads: [feature.days_since_info_disclosure_policy_change_filed_with_state]
+    mutates: []
+
+  - id: R-WA-038
+    name: wa_federal_ftc_occ_fincen_cfpb_ofac_treasury_compliance_umbrella
+    effect: alert
+    priority: 90
+    description: >
+      Snoqualmie Compact Appendix S §7.1.2: "The Tribe is
+      responsible for the regulatory oversight of Sports Wagering
+      player accounts and patron funds held on deposit. The
+      Tribe's Internal Controls will comply with applicable
+      federal requirements including requirements imposed by the
+      Federal Trade Commission (FTC), Office of the Comptroller
+      of the Currency (OCC), Financial Crimes Enforcement Network
+      (FinCEN), Consumer Financial Protection Bureau (CFPB),
+      Office of Foreign Assets Control (OFAC) and the US
+      Department of Treasury."  UNIQUE explicit 6-agency federal
+      compliance umbrella in dataset.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-7.1.2"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §7.1.2 — UNIQUE explicit FTC + OCC + FinCEN + CFPB + OFAC + Treasury federal compliance umbrella"
+    condition_dsl: |
+      feature.internal_controls_comply_with_ftc_occ_fincen_cfpb_ofac_treasury == false
+    reads: [feature.internal_controls_comply_with_ftc_occ_fincen_cfpb_ofac_treasury]
+    mutates: []
+
+  - id: R-WA-039
+    name: wa_responsible_gambling_display_on_each_mobile_app_and_each_kiosk
+    effect: alert
+    priority: 80
+    description: >
+      Snoqualmie Compact Appendix S §8.2: "Each Mobile Sports
+      Wagering application and each Sports Wagering Kiosk shall
+      display a commitment to responsible gambling and a link to
+      the policy created pursuant to Section 8.3.2."  UNIQUE per-
+      application + per-kiosk RG display mandate.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-8.2"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §8.2 — UNIQUE per-Mobile-app + per-Kiosk RG display + policy link mandate"
+    condition_dsl: |
+      feature.rg_display_on_each_mobile_app_and_each_kiosk == false
+    reads: [feature.rg_display_on_each_mobile_app_and_each_kiosk]
+    mutates: []
+
+  - id: R-WA-040
+    name: wa_self_imposed_deposit_dollar_and_play_time_limits_offered
+    effect: alert
+    priority: 85
+    description: >
+      Snoqualmie Compact Appendix S §8.3: "Either through the
+      Mobile Sports Wagering application or through the Player
+      Accounts, the Tribe shall include the option to self-impose
+      limitations on wagering parameters including, at a minimum,
+      (a) limits on the dollar amount of deposits a player can
+      make into his or her Player Account within a specified time
+      period, and (b) limits on the total amount of time
+      available for play or wagering during a specified time
+      period."
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-8.3"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §8.3 — patron self-imposed deposit-dollar + play-time limits mandate"
+    condition_dsl: |
+      feature.self_imposed_deposit_and_play_time_limits_available == false
+    reads: [feature.self_imposed_deposit_and_play_time_limits_available]
+    mutates: []
+
+  - id: R-WA-041
+    name: wa_layoff_wager_disclosure_of_identity_and_tca_reporting
+    effect: alert
+    priority: 75
+    description: >
+      Snoqualmie Compact Appendix S §5.1.6: "The Gaming Operation
+      may, in its discretion and subject to limitations imposed
+      by state and federal laws, make or accept Layoff Wagers.
+      The Gaming Operation must disclose its identity to the
+      entity that is accepting the wager. Such wagers must be
+      reported to the Tribal Gaming Agency."
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.1.6"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.1.6 — Layoff Wager identity disclosure + TCA reporting"
+    condition_dsl: |
+      feature.layoff_wager_identity_disclosed_and_tca_reported == false
+    reads: [feature.layoff_wager_identity_disclosed_and_tca_reported]
+    mutates: []
+
+  - id: R-WA-042
+    name: wa_sports_wagering_system_failure_incident_report_to_tca
+    effect: alert
+    priority: 85
+    description: >
+      Snoqualmie Compact Appendix S §5.9.2.b: "In the event of a
+      failure or malfunction of the Sports Wagering System's
+      ability to pay winning Sports Wagers, the Gaming Operation
+      shall have internal controls detailing the method of paying
+      winning Sports Wagers. The Gaming Operation shall also file
+      an incident report for each system failure and document the
+      date, time, and reason for the failure along with the date
+      and time the system is restored with the Tribal Gaming
+      Agency."
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.9.2(b)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.9.2.b — Sports Wagering System failure incident report to TCA"
+    condition_dsl: |
+      feature.sports_wagering_system_failure_incident_report_filed == false
+    reads: [feature.sports_wagering_system_failure_incident_report_filed]
+    mutates: []
+
+  - id: R-WA-043
+    name: wa_player_account_funding_methods_enumerated_credit_excluded
+    effect: alert
+    priority: 85
+    description: >
+      Snoqualmie Compact Appendix S §5.6.3: "A Player Account may
+      be funded with U.S. currency through the use of: (a) Cash;
+      (b) Cash Equivalent; (c) a patron's deposit of cash or
+      vouchers at the Sportsbook or other cashiering location,
+      (d) promotional credit; (e) winnings; (f) adjustments made
+      by the Gaming Operation with documented notification to the
+      patron; or (g) any other means approved by the Tribal
+      Gaming Agency and State Gaming Agency."  Enumeration
+      EXCLUDES credit cards by silence.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.6.3"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.6.3 — enumerated Player Account funding methods (credit cards excluded by silence)"
+    condition_dsl: |
+      deposit.funding_source == 'unlisted_funding_method'
+    reads: [deposit.funding_source]
+    mutates: []
+
+  - id: R-WA-044
+    name: wa_house_rules_with_10_required_elements_and_tca_approval
+    effect: alert
+    priority: 75
+    description: >
+      Snoqualmie Compact Appendix S §5.10: "The Gaming Operation
+      will adopt comprehensive house rules, which must be
+      approved by the Tribal Gaming Agency, and made available to
+      patrons at the Gaming Facility and through the Sports
+      Wagering System. House Rules shall include: (1) Method for
+      calculation and payment of winning wagers; (2) Description
+      of the process for handling incorrectly posted events,
+      odds, wagers, or results; (3) Effect of schedule changes;
+      (4) Method of notifying patrons of odds or proposition
+      changes; (5) Acceptance of wagers at other than posted
+      terms; (6) Expiration of any winning ticket; (7) Lost
+      ticket policy; (8) Method of contacting the operator for
+      questions and complaints; (9) A policy by which Gaming
+      Operation can cancel or void wagers; and (10) Description
+      of Prohibited Sports Wagering Participants."
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.10"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.10 — TCA-approved house rules with 10 required elements"
+    condition_dsl: |
+      feature.house_rules_tca_approved_with_10_required_elements == false
+    reads: [feature.house_rules_tca_approved_with_10_required_elements]
+    mutates: []
+
+  - id: R-WA-045
+    name: wa_no_unilateral_operator_void_without_obvious_error_or_supervisory_employee
+    effect: block_drawdown
+    priority: 90
+    description: >
+      Snoqualmie Compact Appendix S §5.9.2.ee dovetails with the
+      no-self-void cluster.  Joins OH/WY/AR/MS/SD/NE no-self-void
+      cluster as 7th state — operator may void/cancel wagers ONLY
+      via supervisory-employee + only in obvious-error
+      circumstances (or per other Internal-Controls-defined
+      conditions approved by TCA).
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.9.2(ee)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.9.2.ee — no unilateral operator wager-void without obvious-error trigger + supervisory-employee approval"
+    condition_dsl: |
+      feature.operator_void_without_obvious_error_or_supervisor_approval == true
+    reads: [feature.operator_void_without_obvious_error_or_supervisor_approval]
+    mutates: []
+
+  - id: R-WA-046
+    name: wa_emergency_certification_documentation_to_t_and_s_agencies
+    effect: alert
+    priority: 80
+    description: >
+      Snoqualmie Compact Appendix S §5.3.5: "Nothing in this
+      subsection prevents the immediate resolution of a
+      critically urgent problem as long as documentation is
+      submitted to the Tribal and State Gaming Agencies that
+      details the specifics of the emergency situation and the
+      steps taken to remedy the emergency. Once the emergency
+      situation has passed, any substantive modification must go
+      through the process described in Section 5.3.3 above."
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.3.5"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.3.5 — emergency certification documentation to T+S agencies + post-emergency §5.3.3 substantive modification cycle"
+    condition_dsl: |
+      feature.emergency_certification_documented_to_t_and_s_agencies == false
+    reads: [feature.emergency_certification_documented_to_t_and_s_agencies]
+    mutates: []
+
+  - id: R-WA-047
+    name: wa_future_technology_bilateral_t_and_s_approval_required
+    effect: alert
+    priority: 75
+    description: >
+      Snoqualmie Compact Appendix S §5.3.10: "Upon approval by
+      both Parties, any technology not specifically authorized by
+      this Appendix may be utilized if the proposed technology
+      will protect, maintain, or enhance current integrity and
+      security standards in the Compact or this Appendix."  UNIQUE
+      bilateral T+S approval framework for new technology.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.3.10"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.3.10 — UNIQUE bilateral T+S approval for non-specifically-authorized future technology"
+    condition_dsl: |
+      feature.future_technology_used_with_bilateral_t_and_s_approval == false
+    reads: [feature.future_technology_used_with_bilateral_t_and_s_approval]
+    mutates: []
+
+  - id: R-WA-048
+    name: wa_acH_fraud_prevention_and_dormant_account_controls
+    effect: alert
+    priority: 85
+    description: >
+      Snoqualmie Compact Appendix S §5.9.2.y: "Controls to
+      prevent ACH fraud regarding failed ACH deposits into a
+      Player Account and policies regarding Player Account
+      closure, dormant Player Account, unclaimed funds in a
+      dormant Player Account, and suspension and subsequent
+      restoration of a Player Account."  Joins MT/SD ACH-fraud-
+      prevention cluster.
+    cites: ["WA-Compact-Snoqualmie-AppendixS-Sec-5.9.2(y)"]
+    threshold_provenance: "Snoqualmie Compact Appendix S §5.9.2.y — ACH fraud prevention + dormant Player Account controls"
+    condition_dsl: |
+      feature.ach_fraud_prevention_and_dormant_account_controls_active == false
+    reads: [feature.ach_fraud_prevention_and_dormant_account_controls_active]
+    mutates: []

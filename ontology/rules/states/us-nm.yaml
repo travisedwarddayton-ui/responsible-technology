@@ -1,0 +1,792 @@
+# =====================================================================
+# New Mexico — Rules engine YAML
+# Jurisdiction: US-NM  (NO statewide commercial sports wagering law;
+#                       Class III tribal-compact authority only)
+# Primary sources:
+#   - 2015 Tribal-State Class III Gaming Compact (representative:
+#     Pueblo of Isleta executed 2015, federally approved by
+#     Secretary of Interior 2015; effective dates amended 2017;
+#     expires 2037)
+#   - New Mexico Compact Negotiation Act (NMSA 1978 § 11-13A-1
+#     et seq.)
+#   - New Mexico Gaming Control Act (NMSA 1978 § 60-2E-1 to -62) —
+#     establishes NM Gaming Control Board (NMGCB) and the State
+#     Gaming Representative role
+#   - Federal Indian Gaming Regulatory Act (IGRA, 25 U.S.C.
+#     § 2701 et seq.)
+#   - Federal NIGC regulations (25 C.F.R. § 542 — Minimum Internal
+#     Control Standards; 25 C.F.R. § 571.7(c) — record retention)
+#   - 2015 Compact APPENDIX (Sections I-V — Gaming Machines/Table
+#     Games, Audits, Inspections, Credit Consumer Protection,
+#     Discretionary Complimentaries)
+# Authority: Tribal Gaming Agencies (TGAs) of the federally-
+#   recognized NM gaming tribes (Acoma, Isleta, Jemez, Laguna,
+#   Mescalero Apache, Navajo Nation, Pojoaque, San Felipe, Sandia,
+#   Santa Ana, Santa Clara, Tesuque) regulate ON Indian Lands.
+#   The NM Gaming Control Board (NMGCB) acts as State Gaming
+#   Representative for compliance oversight.  The NMGCB also
+#   regulates non-tribal racetrack casinos under NMSA 60-2E (but
+#   no commercial sports wagering occurs at racetrack casinos).
+# Live operations: First NM tribal sportsbook live October 2018
+#   (Santa Ana Star Casino, Pueblo of Santa Ana) — operated under
+#   "any or all forms of Class III Gaming" authorization in the
+#   2015 Compact (Section 3.A) without state approval, post-PASPA.
+#   As of April 2026 ~7 NM tribal sportsbooks operating.
+# Raw text reproduced under: ontology/regulations/us-nm/raw/
+# Notes:
+#   - NM is a UNIQUE legal-status tribal-compact-only jurisdiction
+#     (joins WI, ND, OK, MN, NE, WA — but NM is the only state
+#     whose tribes interpret the existing Class III compact to
+#     include sports betting WITHOUT a separate state law).
+#   - NM Min age 21 (Section 4.B.1) — joins majority cluster.
+#   - NM INTERNET GAMING EXPLICITLY PROHIBITED via 2015 Compact
+#     Section 17 — UNIQUE explicit on-premises-only restriction
+#     beyond MS/MT/SD on-premises-only mobile cluster.  No
+#     mobile app available; all NM tribal sports wagering is
+#     in-person at the casino.
+#   - NM EXPLICIT NO-CREDIT-CARD-DIRECT-PURCHASE rule (Compact
+#     Appendix IV.F.1) — joins TN/MA/VT explicit credit-card
+#     funding ban cluster (now 4 states).  ATM withdrawal via
+#     debit OR credit card permitted (broader than TN/MA debit-
+#     only allowance).
+#   - NM RESTRICTED CREDIT EXTENSION model (Section 4.B.10):
+#     IOUs/markers GENERALLY PROHIBITED, but short-term credit
+#     allowed for qualified patrons with ≥$10K demonstrated cash
+#     balance + 30-day repayment.  Joins LA via §III-2729 marker
+#     rules cluster but with $10K floor (UNIQUE).
+#   - NM COMPACT APPENDIX IV.F.5-7: UNIQUE explicit consumer
+#     protection rules: no selling delinquent accounts to
+#     collection specialists, no employee incentives based on
+#     credit extension, no patron incentives to obtain credit.
+#   - NM UNIQUE explicit no-paycheck-or-government-check-cashing
+#     rule (Section 4.B.9) covering Social Security, TANF,
+#     pension, similar.
+#   - NM TANF/EBT ATM PROHIBITION (Section 4.B.11) — joins AZ
+#     TANF-EBT-funding-prohibition cluster.
+#   - NM STATEWIDE TRIBAL SE PROGRAM (Section 4.F.2) — UNIQUE
+#     state-administered SE list applicable across ALL NM
+#     tribal gaming facilities (vs MS LA/Choctaw reciprocity
+#     framework).
+#   - NM SE-BREACH winnings FORFEITURE + funded into problem
+#     gambling treatment programs (Section 4.F.2(b)(iii)) —
+#     joins LA/KS/MS/MT/NC/OH/SD winnings-surrender cluster.
+#   - NM IRS-jackpot-trigger SE verification + automatic
+#     forfeiture (Section 4.F.2(b)(iv)) — UNIQUE explicit
+#     jackpot-checkpoint rule.
+#   - NM 0.25% Adjusted Net Win minimum problem-gambling treatment
+#     funding (Section 4.B.16) — joins NJ/MA/PA cluster but with
+#     0.25% specific floor.
+#   - NM BILINGUAL (English + Spanish) signage at all entrances/
+#     exits (Section 4.F.1) — joins AZ bilingual-RG-signage
+#     cluster.
+#   - NM EQUIPMENT STANDARDS AT LEAST AS STRICT AS NEVADA
+#     (Section 6.A) — UNIQUE explicit Nevada-standards floor.
+#   - NM no-alcohol-in-gaming-area rule (Section 4.B.15) +
+#     no-alcohol-to-intoxicated-patron (Section 4.B.14(a)) —
+#     joins LA intoxicated-wagering ban + UNIQUE no-alcohol-
+#     in-gaming-area broadest-scope rule.
+#   - NM Alcohol Server Education Class requirement + $1M/$2M
+#     liquor liability insurance (Section 4.B.14(b)+(c)).
+#   - NM 80% min EGD payout (Section 4.B.12).
+#   - NM Central computerized monitoring system with State Gaming
+#     Representative read-only access (Section 4.B.13).
+#   - NM 5-YEAR record retention (Section 4.C.1 + 4.C.2 + 25 C.F.R.
+#     § 571.7(c)) — joins SD 5-year cluster.
+#   - NM 120-DAY annual independent CPA audit deadline (Section
+#     4.C.1) — vs SD 180-day, NV 120-day.
+#   - NM $10M/$10M visitor liability insurance + 3-year SOL +
+#     CPI-U increase every 5 years (Section 8).
+#   - NM Compact dispute SOL 2 YEARS (Section 7.A).
+#   - NM No Complimentaries for food/lodging EXCEPT player-club
+#     rewards or ≤3% Adjusted Net Win discretionary (Section
+#     4.B.19) — UNIQUE explicit complimentary cap in dataset.
+#   - NM No alcohol comps (Section 4.B.18) — UNIQUE.
+#   - NM 80% min EGD payout (Section 4.B.12).
+#   - NM Davis-Bacon Act compliance for federally-funded
+#     construction (Section 4.B.4).
+#   - NM Indian Health Service food inspection oversight (Section
+#     4.B.8).
+#   - NM Tribal-court / state-court / arbitration election by
+#     visitor (Section 8.E).
+#   - NM NO geofence/IP-restriction rules (no internet gaming
+#     authorized).
+#   - NM NO state-server location mandate for sports wagering (no
+#     statewide framework).
+#   - NM NO advertising chapter as exhaustive as NC/VT.
+#   - NM NO standalone sports wagering technical standards (relies
+#     on Section 6 Nevada-equivalent floor).
+#   - NM NO statewide minimum age verification framework (relies on
+#     Section 4.B.1 Tribal regulation).
+#   - NM Senate Bill 184 of 2025 (statewide commercial sports
+#     wagering authorization) FAILED in committee — tribal-only
+#     status quo continues as of April 2026.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-NM]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-NM-001
+    name: nm_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      2015 NM Tribal-State Class III Gaming Compact Section
+      4.B.1 requires the Tribe to adopt laws "prohibiting
+      participation in any Class III Gaming by any person under
+      the age of twenty-one (21)."  Section 4.B.2 further
+      prohibits employment of any person as a Gaming Employee
+      under 21.  Because sports wagering is treated as Class III
+      under IGRA, any underage patron must be blocked from
+      sports wagering at NM tribal facilities.
+    cites: ["NM-Compact-2015-Sec-4.B.1", "NM-Compact-2015-Sec-4.B.2"]
+    threshold_provenance: "NM 2015 Compact Section 4.B.1 — tribal regulation min age 21"
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: []
+
+  - id: R-NM-002
+    name: nm_no_internet_gaming_per_compact
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      2015 NM Tribal-State Class III Gaming Compact Section 17
+      provides "In the event that internet gaming is authorized
+      within the State, the State and the Tribe agree that they
+      will reopen good faith negotiations to evaluate the
+      impact."  As interpreted by the NIGC (Internet Gaming
+      Ambiguity disapproval letter) Section 17 means INTERNET
+      GAMING IS PROHIBITED in NM.  All NM tribal sports
+      wagering must be in-person at the casino — NO MOBILE APP.
+      Joins MS/MT/SD on-premises-only cluster but with even
+      stronger no-internet-gaming framing.
+    cites: ["NM-Compact-2015-Sec-17"]
+    threshold_provenance: "NM 2015 Compact Section 17 — internet gaming prohibited"
+    condition_dsl: |
+      drawdown.placed_via_internet_or_mobile == true
+    reads: [drawdown.placed_via_internet_or_mobile]
+    mutates: []
+
+  - id: R-NM-003
+    name: nm_no_credit_card_direct_purchase_of_chips_or_credits
+    tier: 1
+    effect: block_drawdown
+    priority: 98
+    description: >
+      2015 NM Compact Appendix IV.F.1 provides "The Gaming
+      Enterprise is prohibited from allowing a patron to
+      directly purchase gaming chips, checks or credits with a
+      credit card.  However, nothing herein prevents a patron
+      from making ATM withdrawals using a debit or a credit
+      card."  Joins TN/MA/VT explicit credit-card-funding ban
+      cluster as 4th state.
+    cites: ["NM-Compact-2015-Appendix-IV.F.1"]
+    threshold_provenance: "NM 2015 Compact Appendix IV.F.1 — no credit card direct purchase"
+    condition_dsl: |
+      drawdown.funding_source == 'credit_card_direct'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-NM-004
+    name: nm_no_iou_or_marker_credit_unless_qualified
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      2015 NM Compact Section 4.B.10 prohibits the Gaming
+      Enterprise "from extending credit by accepting IOUs or
+      markers from its patrons, EXCEPT THAT short-term credit
+      may be extended to certain qualified patrons with
+      sufficient demonstrated available cash balances to cover
+      the amount of the credit extended (NOT LESS THAN $10,000
+      to be REPAID WITHIN 30 DAYS)."  Joins LA via §III-2729
+      marker rules cluster — but with UNIQUE $10K minimum
+      balance floor + 30-day repayment.
+    cites: ["NM-Compact-2015-Sec-4.B.10"]
+    threshold_provenance: "NM 2015 Compact Section 4.B.10 — IOU/marker credit restricted to qualified patrons ≥$10K + 30-day repayment"
+    condition_dsl: |
+      drawdown.funding_source == 'operator_credit_under_qualification_threshold'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-NM-005
+    name: nm_no_paycheck_or_government_check_cashing
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      2015 NM Compact Section 4.B.9 prohibits the Gaming
+      Enterprise, and the Tribe in connection with gaming, from
+      CASHING ANY PAYCHECK OR ANY TYPE OF GOVERNMENT
+      ASSISTANCE CHECK, INCLUDING SOCIAL SECURITY, TANF,
+      PENSION, AND OTHER SIMILAR CHECKS, for any patron.  UNIQUE
+      explicit no-paycheck-or-government-check-cashing rule in
+      dataset.
+    cites: ["NM-Compact-2015-Sec-4.B.9"]
+    threshold_provenance: "NM 2015 Compact Section 4.B.9"
+    condition_dsl: |
+      drawdown.funding_source == 'paycheck_or_government_check_cashing'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-NM-006
+    name: nm_no_tanf_ebt_atm_funding
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      2015 NM Compact Section 4.B.11 requires that ATMs on
+      Gaming Facility premises be programmed so that the
+      machines WILL NOT ACCEPT CARDS ISSUED BY THE STATE TO
+      TANF RECIPIENTS for access to TANF benefits.  Joins AZ
+      TANF/EBT-funding-prohibition cluster.
+    cites: ["NM-Compact-2015-Sec-4.B.11"]
+    threshold_provenance: "NM 2015 Compact Section 4.B.11"
+    condition_dsl: |
+      drawdown.funding_source == 'tanf_ebt'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-NM-007
+    name: nm_no_self_excluded_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      2015 NM Compact Section 4.F.2 establishes a STATEWIDE
+      Self-Exclusion Program administered by the State Gaming
+      Representative (NMGCB) and applicable across ALL NM
+      tribal gaming facilities.  Section 4.F.2(b)(i) requires
+      the Tribal Gaming Agency to require the Gaming Enterprise
+      to train personnel for identification of self-excluded
+      persons + take reasonable steps to identify the SE person
+      + promptly escort the SE person from the Gaming Facility.
+    cites: ["NM-Compact-2015-Sec-4.F.2(b)(i)"]
+    threshold_provenance: "NM 2015 Compact Section 4.F.2 — statewide tribal SE program"
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: []
+
+  - id: R-NM-008
+    name: nm_se_breach_winnings_forfeiture
+    tier: 1
+    effect: freeze
+    priority: 90
+    description: >
+      2015 NM Compact Section 4.F.2(b)(iii) requires that "the
+      self-excluded person FORFEIT ALL WINNINGS (whether cash,
+      property, or in any other form), credits, tokens or
+      vouchers received from the Gaming Facility while
+      excluded, AND that all money or other property forfeited
+      shall be USED BY THE GAMING ENTERPRISE TO FUND OR SUPPORT
+      PROGRAMS FOR THE TREATMENT AND ASSISTANCE OF COMPULSIVE
+      GAMBLERS pursuant to Section 4.B.16 of this Compact (this
+      amount is in addition to the percentage of Adjusted Net
+      Win already required under Section 4.B.16)."  Joins
+      LA/KS/MS/MT/NC/OH/SD winnings-surrender cluster.
+    cites: ["NM-Compact-2015-Sec-4.F.2(b)(iii)"]
+    threshold_provenance: "NM 2015 Compact Section 4.F.2(b)(iii)"
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: []
+
+  - id: R-NM-009
+    name: nm_no_alcohol_in_gaming_area
+    tier: 1
+    effect: alert
+    priority: 85
+    description: >
+      2015 NM Compact Section 4.B.15 prohibits alcoholic
+      beverages from being SOLD, SERVED, DELIVERED, OR CONSUMED
+      IN THAT PART OF A GAMING FACILITY WHERE GAMING IS
+      ALLOWED.  UNIQUE broadest-scope no-alcohol-in-gaming-area
+      rule in dataset.
+    cites: ["NM-Compact-2015-Sec-4.B.15"]
+    threshold_provenance: "NM 2015 Compact Section 4.B.15"
+    condition_dsl: |
+      feature.alcohol_in_gaming_area == true
+    reads: [feature.alcohol_in_gaming_area]
+    mutates: []
+
+  - id: R-NM-010
+    name: nm_no_intoxicated_alcohol_service
+    tier: 1
+    effect: alert
+    priority: 85
+    description: >
+      2015 NM Compact Section 4.B.14(a) prohibits an employee
+      of the Gaming Enterprise from selling, serving, giving
+      or delivering an alcoholic beverage to an intoxicated
+      person or from procuring or aiding in the procurement of
+      any alcoholic beverage for an intoxicated person at the
+      Gaming Facility.  Joins LA intoxicated-wagering ban
+      cluster (now 2 states explicitly).
+    cites: ["NM-Compact-2015-Sec-4.B.14(a)"]
+    threshold_provenance: "NM 2015 Compact Section 4.B.14(a)"
+    condition_dsl: |
+      feature.alcohol_service_to_intoxicated_patron == true
+    reads: [feature.alcohol_service_to_intoxicated_patron]
+    mutates: []
+
+  - id: R-NM-011
+    name: nm_no_alcohol_complimentaries
+    tier: 1
+    effect: alert
+    priority: 80
+    description: >
+      2015 NM Compact Section 4.B.18 prohibits the Gaming
+      Enterprise and the Tribe from providing, allowing,
+      contracting to provide or arranging to provide alcoholic
+      beverages for no charge or at reduced prices within a
+      Gaming Facility.  UNIQUE explicit no-alcohol-comps rule
+      in dataset.
+    cites: ["NM-Compact-2015-Sec-4.B.18"]
+    threshold_provenance: "NM 2015 Compact Section 4.B.18"
+    condition_dsl: |
+      feature.alcohol_complimentary_offered == true
+    reads: [feature.alcohol_complimentary_offered]
+    mutates: []
+
+  - id: R-NM-012
+    name: nm_no_irs_jackpot_payout_to_self_excluded
+    tier: 1
+    effect: freeze
+    priority: 90
+    description: >
+      2015 NM Compact Section 4.F.2(b)(iv) requires that "for
+      jackpots requiring the patron to complete, prior to the
+      pay-out of the jackpot, paperwork required by the IRS,
+      the Gaming Enterprise SHALL VERIFY that the patron is not
+      on the self-exclusion list and such certification shall
+      be recorded in the appropriate documentation.  In the
+      event the patron is listed on the self-exclusion list,
+      the Gaming Enterprise shall comply with Section 4(F)(2)
+      (b)(iii) above regarding forfeiture of all winnings."
+      UNIQUE explicit IRS-jackpot SE-checkpoint in dataset.
+    cites: ["NM-Compact-2015-Sec-4.F.2(b)(iv)"]
+    threshold_provenance: "NM 2015 Compact Section 4.F.2(b)(iv) — IRS-jackpot SE verification + auto-forfeiture"
+    condition_dsl: |
+      feature.irs_jackpot_se_check_skipped == true
+    reads: [feature.irs_jackpot_se_check_skipped]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational rules
+  # -------------------------------------------------------------------
+
+  - id: R-NM-030
+    name: nm_no_credit_account_balance_under_10K_qualification
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      2015 NM Compact Section 4.B.10 limits short-term credit
+      to "qualified patrons with sufficient demonstrated
+      available cash balances to cover the amount of the credit
+      extended (NOT LESS THAN $10,000 to be REPAID WITHIN 30
+      DAYS)."  Patrons without ≥$10K demonstrated cash balance
+      may not receive operator credit.
+    cites: ["NM-Compact-2015-Sec-4.B.10"]
+    threshold_provenance: "NM 2015 Compact Section 4.B.10 — $10K qualified-patron credit floor"
+    condition_dsl: |
+      feature.credit_extended_below_10K_qualification == true
+    reads: [feature.credit_extended_below_10K_qualification]
+    mutates: []
+
+  - id: R-NM-031
+    name: nm_credit_balance_30day_repayment
+    tier: 2
+    effect: require_review
+    priority: 78
+    description: >
+      2015 NM Compact Appendix IV.F.3 requires "Outstanding
+      balances are payable within 30 DAYS."  Joins NM Compact
+      Section 4.B.10 30-day repayment rule.
+    cites: ["NM-Compact-2015-Appendix-IV.F.3"]
+    threshold_provenance: "NM 2015 Compact Appendix IV.F.3"
+    condition_dsl: |
+      feature.credit_outstanding_balance_age_days > 30
+    reads: [feature.credit_outstanding_balance_age_days]
+    mutates: []
+
+  - id: R-NM-032
+    name: nm_no_interest_or_fees_on_credit
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      2015 NM Compact Appendix IV.F.2 provides "The Gaming
+      Enterprise is prohibited from charging INTEREST OR FEES
+      for credit extended to patrons."  UNIQUE explicit zero-
+      interest credit rule in dataset.
+    cites: ["NM-Compact-2015-Appendix-IV.F.2"]
+    threshold_provenance: "NM 2015 Compact Appendix IV.F.2"
+    condition_dsl: |
+      feature.credit_interest_or_fees_charged == true
+    reads: [feature.credit_interest_or_fees_charged]
+    mutates: []
+
+  - id: R-NM-033
+    name: nm_no_selling_delinquent_credit_to_collection_specialists
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      2015 NM Compact Appendix IV.F.5 provides "The Gaming
+      Enterprise is prohibited from SELLING DELINQUENT ACCOUNT
+      BALANCES TO COLLECTION SPECIALISTS for purposes of
+      collecting outstanding amounts owed."  UNIQUE explicit
+      no-debt-sale rule in dataset.
+    cites: ["NM-Compact-2015-Appendix-IV.F.5"]
+    threshold_provenance: "NM 2015 Compact Appendix IV.F.5"
+    condition_dsl: |
+      feature.delinquent_credit_sold_to_third_party_collector == true
+    reads: [feature.delinquent_credit_sold_to_third_party_collector]
+    mutates: []
+
+  - id: R-NM-034
+    name: nm_no_employee_incentives_based_on_credit_extension
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      2015 NM Compact Appendix IV.F.6 provides "The Gaming
+      Enterprise is prohibited from awarding, granting or
+      paying INCENTIVES OF ANY KIND TO GAMING ENTERPRISE
+      EMPLOYEES based on the granting of credit or the amount
+      of credit extended."  UNIQUE explicit anti-credit-sales-
+      compensation rule in dataset.
+    cites: ["NM-Compact-2015-Appendix-IV.F.6"]
+    threshold_provenance: "NM 2015 Compact Appendix IV.F.6"
+    condition_dsl: |
+      feature.employee_credit_extension_incentive_paid == true
+    reads: [feature.employee_credit_extension_incentive_paid]
+    mutates: []
+
+  - id: R-NM-035
+    name: nm_no_patron_incentives_to_obtain_credit
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      2015 NM Compact Appendix IV.F.7 provides "The Gaming
+      Enterprise is prohibited from awarding, granting or
+      paying INCENTIVES OF ANY KIND TO INDUCE ANY GAMING
+      ENTERPRISE PATRON TO OBTAIN CREDIT."  UNIQUE explicit
+      anti-credit-marketing-incentive rule in dataset.
+    cites: ["NM-Compact-2015-Appendix-IV.F.7"]
+    threshold_provenance: "NM 2015 Compact Appendix IV.F.7"
+    condition_dsl: |
+      feature.patron_credit_obtain_incentive_offered == true
+    reads: [feature.patron_credit_obtain_incentive_offered]
+    mutates: []
+
+  - id: R-NM-036
+    name: nm_credit_written_terms_disclosure_required
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2015 NM Compact Appendix IV.F.9 requires "Any patron that
+      applies for a credit shall be provided WRITTEN NOTICE OF
+      THE TERMS AND CONDITIONS OF THE CREDIT including the
+      consequences for failure to repay the debt."
+    cites: ["NM-Compact-2015-Appendix-IV.F.9"]
+    threshold_provenance: "NM 2015 Compact Appendix IV.F.9"
+    condition_dsl: |
+      feature.credit_terms_written_disclosure_missing == true
+    reads: [feature.credit_terms_written_disclosure_missing]
+    mutates: []
+
+  - id: R-NM-037
+    name: nm_credit_collection_only_in_patron_home_state
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2015 NM Compact Appendix IV.F.11 provides "Judicial
+      collection of debts shall ONLY BE PURSUED IN THE STATE
+      COURT WHERE THE PATRON RESIDES and the law of the state
+      in which the patron resides shall apply."  UNIQUE
+      explicit home-state-court-only debt collection
+      restriction in dataset.
+    cites: ["NM-Compact-2015-Appendix-IV.F.11"]
+    threshold_provenance: "NM 2015 Compact Appendix IV.F.11"
+    condition_dsl: |
+      feature.credit_collection_filed_outside_patron_home_state == true
+    reads: [feature.credit_collection_filed_outside_patron_home_state]
+    mutates: []
+
+  - id: R-NM-038
+    name: nm_5_year_record_retention
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2015 NM Compact Section 4.C.1 requires "all books and
+      records relating to Class III Gaming shall be retained
+      for a period of at least 5 YEARS from the date of
+      creation, as required by 25 C.F.R. § 571.7(c)."  Section
+      4.C.2 reinforces 5-year retention.  Joins SD 5-year
+      cluster.
+    cites: ["NM-Compact-2015-Sec-4.C.1", "NM-Compact-2015-Sec-4.C.2"]
+    threshold_provenance: "NM 2015 Compact Section 4.C.1 + 25 C.F.R. § 571.7(c)"
+    condition_dsl: |
+      feature.book_record_retention_age_days < 1825
+    reads: [feature.book_record_retention_age_days]
+    mutates: []
+
+  - id: R-NM-039
+    name: nm_120_day_annual_independent_cpa_audit
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2015 NM Compact Section 4.C.1 requires the independent
+      CPA to "submit the audited financial statements, along
+      with any reports or management letter(s) the accountant
+      has prepared, to the Tribal Gaming Agency WITHIN 120
+      DAYS AFTER THE GAMING ENTERPRISE'S FISCAL YEAR END."
+      Promptly upon receipt and in no event later than 120
+      days, TGA provides to State Gaming Representative.
+    cites: ["NM-Compact-2015-Sec-4.C.1"]
+    threshold_provenance: "NM 2015 Compact Section 4.C.1 — 120-day annual audit"
+    condition_dsl: |
+      feature.annual_audit_overdue_days > 120
+    reads: [feature.annual_audit_overdue_days]
+    mutates: []
+
+  - id: R-NM-040
+    name: nm_080_min_egd_payout
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2015 NM Compact Section 4.B.12 provides "each electronic
+      or electromechanical gaming device in use at the Gaming
+      Facility must pay out a mathematically demonstrable
+      percentage of all amounts wagered, WHICH MUST NOT BE LESS
+      THAN 80%."  Visible signage required.
+    cites: ["NM-Compact-2015-Sec-4.B.12"]
+    threshold_provenance: "NM 2015 Compact Section 4.B.12"
+    condition_dsl: |
+      feature.electronic_gaming_device_payout_pct < 80
+    reads: [feature.electronic_gaming_device_payout_pct]
+    mutates: []
+
+  - id: R-NM-041
+    name: nm_central_monitoring_system_with_state_read_only_access
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2015 NM Compact Section 4.B.13 requires all Class III
+      Gaming Machines to be connected to a CENTRAL
+      COMPUTERIZED MONITORING AND CONTROL SYSTEM on the Gaming
+      Facility premises, with read-only access for the State
+      Gaming Representative via dedicated telecommunications
+      connection upon entry of appropriate security codes.
+    cites: ["NM-Compact-2015-Sec-4.B.13"]
+    threshold_provenance: "NM 2015 Compact Section 4.B.13"
+    condition_dsl: |
+      feature.central_monitoring_system_state_access_compliant == false
+    reads: [feature.central_monitoring_system_state_access_compliant]
+    mutates: []
+
+  - id: R-NM-042
+    name: nm_quarter_pct_adjusted_net_win_problem_gambling_funding
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2015 NM Compact Section 4.B.16 requires the Gaming
+      Enterprise to spend, annually, an amount that is no less
+      than ONE-QUARTER OF ONE PERCENT (0.25%) OF ITS ADJUSTED
+      NET WIN to fund or support problem gambling treatment
+      and prevention programs in NM.  Substantial portion must
+      go to organizations that provide counseling/intervention
+      to all persons without regard to race or tribal
+      membership.
+    cites: ["NM-Compact-2015-Sec-4.B.16"]
+    threshold_provenance: "NM 2015 Compact Section 4.B.16 — 0.25% Adjusted Net Win minimum"
+    condition_dsl: |
+      feature.problem_gambling_funding_pct_of_anw < 0.25
+    reads: [feature.problem_gambling_funding_pct_of_anw]
+    mutates: []
+
+  - id: R-NM-043
+    name: nm_bilingual_problem_gambling_signage_at_entrances
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2015 NM Compact Section 4.F.1 requires the Gaming
+      Enterprise to post AT ALL PUBLIC ENTRANCES AND EXITS of
+      each Gaming Facility, signs IN BOTH ENGLISH AND SPANISH,
+      stating that help is available + appropriate toll-free
+      crisis hotline + information on the availability of a
+      STATEWIDE SELF-EXCLUSION PROGRAM with the State Gaming
+      Representative.  Joins AZ bilingual-RG-signage cluster.
+    cites: ["NM-Compact-2015-Sec-4.F.1"]
+    threshold_provenance: "NM 2015 Compact Section 4.F.1 — bilingual signage at all entrances/exits"
+    condition_dsl: |
+      feature.bilingual_problem_gambling_signage_compliant == false
+    reads: [feature.bilingual_problem_gambling_signage_compliant]
+    mutates: []
+
+  - id: R-NM-044
+    name: nm_se_player_club_cashable_value_returned
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2015 NM Compact Section 4.F.2(b)(ii) requires the Tribal
+      Gaming Agency to require the Gaming Enterprise to remove
+      self-excluded persons from mailing lists for
+      advertisements or promotions and any players' club or
+      other similar membership-type promotions, and RETURN THE
+      CASHABLE VALUE, IF ANY, OF THE SELF-EXCLUDED PERSON'S
+      MEMBERSHIP in the players' club or other similar
+      membership-type promotions.
+    cites: ["NM-Compact-2015-Sec-4.F.2(b)(ii)"]
+    threshold_provenance: "NM 2015 Compact Section 4.F.2(b)(ii)"
+    condition_dsl: |
+      feature.se_player_club_cashable_value_unreturned == true
+    reads: [feature.se_player_club_cashable_value_unreturned]
+    mutates: []
+
+  - id: R-NM-045
+    name: nm_se_breach_report_to_state_required
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      2015 NM Compact Section 4.F.2(c) requires that "If a
+      self-excluded person is removed from a Gaming Facility,
+      the Tribal Gaming Agency shall report to the State
+      Gaming Representative, at a minimum, the name of the
+      self-excluded person, security staff involved, date of
+      removal, amount of money forfeited, if any, and any
+      other action taken.  This written report shall be
+      provided to the State Gaming Representative."
+    cites: ["NM-Compact-2015-Sec-4.F.2(c)"]
+    threshold_provenance: "NM 2015 Compact Section 4.F.2(c)"
+    condition_dsl: |
+      feature.se_breach_report_to_state_overdue == true
+    reads: [feature.se_breach_report_to_state_overdue]
+    mutates: []
+
+  - id: R-NM-046
+    name: nm_complimentaries_max_3pct_anw_ex_player_club
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2015 NM Compact Section 4.B.19 prohibits the Gaming
+      Enterprise from providing food or lodging for no charge
+      or at reduced prices as Complimentaries, EXCEPT (i) for
+      player-club rewards earned via points/credits accrued in
+      a players' club program; and (ii) discretionary
+      Complimentaries provided that the cumulative market
+      value, on an annual basis, DOES NOT EXCEED 3% OF THE
+      TRIBE'S ANNUAL ADJUSTED NET WIN for the same year.
+      Quarterly reporting required.  UNIQUE explicit
+      complimentary cap in dataset.
+    cites: ["NM-Compact-2015-Sec-4.B.19"]
+    threshold_provenance: "NM 2015 Compact Section 4.B.19 — 3% Adjusted Net Win complimentary cap"
+    condition_dsl: |
+      feature.complimentaries_pct_of_anw > 3
+    reads: [feature.complimentaries_pct_of_anw]
+    mutates: []
+
+  - id: R-NM-047
+    name: nm_nevada_equivalent_equipment_standards_floor
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2015 NM Compact Section 6.A requires standards for any
+      and all Class III Gaming equipment, devices or supplies
+      to be "AT LEAST AS STRICT AS THE COMPARABLE STANDARDS
+      APPLICABLE TO CLASS III GAMING EQUIPMENT, DEVICES OR
+      SUPPLIES WITHIN THE STATE OF NEVADA."  UNIQUE explicit
+      Nevada-standards floor in dataset.
+    cites: ["NM-Compact-2015-Sec-6.A"]
+    threshold_provenance: "NM 2015 Compact Section 6.A — Nevada-equivalent equipment standards floor"
+    condition_dsl: |
+      feature.equipment_standards_meet_nevada_floor == false
+    reads: [feature.equipment_standards_meet_nevada_floor]
+    mutates: []
+
+  - id: R-NM-048
+    name: nm_10M_visitor_liability_insurance
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      2015 NM Compact Section 8.B requires the Gaming
+      Enterprise to maintain liability insurance with bodily
+      injury and property damage coverage of AT LEAST
+      $10,000,000 PER OCCURRENCE AND $10,000,000 ANNUAL
+      AGGREGATE.  CPI-U increase every 5 years (Section 8.H).
+      Section 8.D waives sovereign immunity up to $10M.
+    cites: ["NM-Compact-2015-Sec-8.B", "NM-Compact-2015-Sec-8.D", "NM-Compact-2015-Sec-8.H"]
+    threshold_provenance: "NM 2015 Compact Section 8.B — $10M/$10M visitor liability insurance"
+    condition_dsl: |
+      feature.visitor_liability_insurance_coverage_dollars < 10000000
+    reads: [feature.visitor_liability_insurance_coverage_dollars]
+    mutates: []
+
+  - id: R-NM-049
+    name: nm_3_year_visitor_claim_statute_of_limitations
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      2015 NM Compact Section 8.C provides "Claims brought
+      pursuant to the provisions of this Section must be
+      commenced by filing an action in Tribal, State, or other
+      court of competent jurisdiction or a demand for
+      arbitration WITHIN 3 YEARS of the date the claim
+      accrues."
+    cites: ["NM-Compact-2015-Sec-8.C"]
+    threshold_provenance: "NM 2015 Compact Section 8.C — 3-year SOL"
+    condition_dsl: |
+      feature.visitor_claim_age_years > 3
+    reads: [feature.visitor_claim_age_years]
+    mutates: []
+
+  - id: R-NM-050
+    name: nm_alcohol_server_education_required
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      2015 NM Compact Section 4.B.14(b) requires Gaming
+      Enterprise employees that dispense, sell, serve or
+      deliver alcoholic beverages to attend ALCOHOL SERVER
+      EDUCATION CLASSES similar to those provided for in the
+      New Mexico Liquor Control Act.  Section 4.B.14(c)
+      requires liquor liability insurance coverage of
+      $1,000,000 per incident + $2,000,000 aggregate per
+      policy year.
+    cites: ["NM-Compact-2015-Sec-4.B.14(b)", "NM-Compact-2015-Sec-4.B.14(c)"]
+    threshold_provenance: "NM 2015 Compact Section 4.B.14(b)+(c)"
+    condition_dsl: |
+      feature.alcohol_server_education_compliant == false
+    reads: [feature.alcohol_server_education_compliant]
+    mutates: []

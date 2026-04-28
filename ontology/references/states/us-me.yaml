@@ -1,0 +1,87 @@
+references:
+
+  - id: me_gcu_code_16_633_634
+    source: me_gcu_code_16_633_634
+    title: Code Me. R. Title 16 §§ 633/634 — Sports Wagering Rules (Chapters 50-67)
+    publisher: Maine Department of Public Safety, Gambling Control Unit (GCU)
+    jurisdiction: US-ME
+    parent_statute: 8 M.R.S. § 1201 et seq. (Maine Sports Wagering Act, 2022; LD 585); 8 M.R.S. § 1217 (child support intercept)
+    url: https://www.maine.gov/dps/sites/maine.gov.dps/files/inline-files/Sports%20Wagering%20Rules%2011.1.23.pdf
+    summary: >
+      Maine's sports-wagering rule chapters (50-67) effective
+      November 1, 2023.  Mobile master licenses issued
+      exclusively to the four federally recognized Wabanaki
+      tribes per 8 M.R.S. § 1209.  Major operational chapters:
+      Ch 60 (Sports Wagering Accounts — UNIQUE $250 supervisor
+      pre-auth, UNIQUE 15-min inactivity timeout, EXPLICIT
+      operator-credit prohibition, MFA mandatory at registration,
+      UNIQUE high-risk-transaction catalogue incl. OFAC region,
+      segregated patron funds with daily attestation, $500K bond);
+      Ch 62 (Geolocation — UNIQUE velocity-aware mobile-connection
+      recheck cadence with 65 mph velocity assumption);
+      Ch 63 (Responsible Wagering — auto-terminating 1/3/5-yr SE
+      durations, lifetime SE option with 10-year removal wait,
+      UNIQUE child-support winnings interception, UNIQUE RG-message
+      font-size mandate);
+      Ch 64 (Advertising — UNIQUE alcohol/tobacco depiction ban,
+      1-800 GAMBLER mandatory, no risk-free, no minor appeal).
+    sections_cited:
+      - ME-Ch-60-§5(D)     — MFA mandatory at registration
+      - ME-Ch-60-§5(E)     — minimum age 21 verification + unauthorized-list check
+      - ME-Ch-60-§5(H)     — patron acknowledgment of age 21 + no-account-sharing
+      - ME-Ch-60-§6        — single account per operator
+      - ME-Ch-60-§6(D)     — operator must terminate duplicate accounts + detect/prevent proxy wagering
+      - ME-Ch-60-§7        — funding methods enumeration
+      - ME-Ch-60-§8        — no patron-to-patron fund transfers
+      - ME-Ch-60-§10       — UNIQUE $250 supervisor pre-auth threshold (LOWEST in dataset)
+      - ME-Ch-60-§11       — no negative balance
+      - ME-Ch-60-§14       — EXPLICIT operator-credit prohibition (joins PA/DE/TN/VA/MA)
+      - ME-Ch-60-§15       — UNIQUE 15-minute inactivity timeout (LOWEST in dataset)
+      - ME-Ch-60-§16       — 6-month detail / past-year summary statements
+      - ME-Ch-60-§17       — UNIQUE high-risk transaction catalogue (incl. OFAC region)
+      - ME-Ch-60-§18       — UNIQUE segregated patron-funds account with daily Director attestation
+      - ME-Ch-60-§19       — re-verify on identity-compromise suspicion
+      - ME-Ch-60-§21       — $500K bond required
+      - ME-Ch-60-§22       — reserve = outstanding patron-account liability
+      - ME-Ch-60-§25       — 24-hour reserve-deficiency notification SLA
+      - ME-Ch-60-§26       — fraud monitoring tools (real-time, fraud rings, link analysis, SARs)
+      - ME-Ch-60-§27(A)    — 72-hour minimum self-suspension floor (matches VA/MA)
+      - ME-Ch-62-§1        — Maine-only physical presence requirement
+      - ME-Ch-62-§3(B)(2)(a)— static connection: 20-min recheck (5-min within 1 mile of border)
+      - ME-Ch-62-§3(B)(2)(b)— UNIQUE: mobile connection velocity-aware recheck (65 mph assumption)
+      - ME-Ch-62-§3(B)(4)  — 5 rechecks within 5 min if location momentarily lost (static-only)
+      - ME-Ch-62-§4        — geolocation supplier real-time data to Director
+      - ME-Ch-62-§6        — geolocation system requires ITL certification before use
+      - ME-Ch-63-§1        — RG plan element of license; amendments require Director approval ≥30 days before
+      - ME-Ch-63-§2(B)     — 3 SE-request channels (in-person, problem gambling provider, virtual)
+      - ME-Ch-63-§2(E)     — no promo materials to unauthorized list
+      - ME-Ch-63-§2(F)     — clear and conspicuous "unlawful for under-21" display
+      - ME-Ch-63-§2(H)     — UNIQUE auto-terminating 1/3/5-year SE durations
+      - ME-Ch-63-§2(I)     — UNIQUE child-support-debt winnings interception (per 8 M.R.S. § 1217)
+      - ME-Ch-63-§2(J)     — UNIQUE lifetime SE option with 10-year removal-request wait
+      - ME-Ch-63-§3        — GCU-maintained official unauthorized list; monthly full distribution
+      - ME-Ch-63-§4(C)     — restriction options: amounts/time/deposit/session-times
+      - ME-Ch-63-§5        — 1-800 GAMBLER on website/app/ads
+      - ME-Ch-63-§6        — UNIQUE explicit RG-message font-size requirement (≥majority text)
+      - ME-Ch-64-§1        — 5-year ad retention; targeting parameter records
+      - ME-Ch-64-§3(A),(B) — no misleading-likelihood or success/riches guarantees
+      - ME-Ch-64-§3(C)     — UNIQUE alcohol/tobacco depiction ban
+      - ME-Ch-64-§3(D)     — no cartoon/pro/Olympic athletes/celebrity appeal to under-21
+      - ME-Ch-64-§3(E)-(H) — no under-21 wagering depictions, no Maine college campuses, no flyer signups for under-21
+      - 'ME-Ch-64-§3(I)     — UNIQUE required disclaimer: "Persons under 21 ... may not participate" + 1-800 GAMBLER'
+      - ME-Ch-64-§3(K)     — no targeting of restricted/excluded patrons
+      - ME-Ch-64-§6(D)     — bonuses cannot be "risk free" if patron risks own money
+      - ME-Ch-64-§6(E)     — promos cannot restrict withdrawal of patron's own funds
+      - ME-Ch-64-§7        — free play / sign-on bonuses NOT credited to AGR calc
+    cross_references:
+      - 8-MRS-1209         — Wabanaki tribal mobile-master-license exclusive
+      - 8-MRS-1217         — sports wagering winnings interception for child support
+      - ME-Ch-67           — Involuntary Placement on Unauthorized Persons List
+    extraction_note: >
+      Maine joins PA, DE, TN, VA, MA as the 6th state with an
+      EXPLICIT operator-credit prohibition (Ch 60 §14: "Providing
+      credit to patron sports wagering accounts is strictly
+      prohibited").  ME has the dataset's LOWEST supervisor pre-
+      auth threshold ($250) and LOWEST inactivity timeout (15
+      min).  Mobile sports wagering is a tribal-exclusive market
+      under 8 M.R.S. § 1209.

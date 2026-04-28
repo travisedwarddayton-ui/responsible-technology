@@ -1,0 +1,464 @@
+# =====================================================================
+# Kentucky — Rules engine YAML
+# Jurisdiction: US-KY  (Kentucky Horse Racing and Gaming Corporation,
+#   mobile + retail sports wagering tied to horse-racing tracks)
+# Primary sources:
+#   - KRS Chapter 230 (Horse Racing and Sports Wagering)
+#   - KRS 230.802-230.815 (Sports Wagering Act, 2023; HB 551, Acts c.147)
+#   - 809 KAR Chapter 10 (Sports Wagering rules; effective Apr 2 2024;
+#     amendments effective Jul 1 2024)
+#     - 809 KAR 10:001 (Definitions)
+#     - 809 KAR 10:003 (Technical requirements + geolocation +
+#       in-state-server mandate + GLI-33 + integrity assessments)
+#     - 809 KAR 10:004 (Account requirements + dormant + RG limits)
+#     - 809 KAR 10:005 (Licensed premises)
+#     - 809 KAR 10:006 (Audit + AML + credit restrictions)
+#     - 809 KAR 10:007 (Self-exclusion + RG program + advertising)
+# Authority: Kentucky Horse Racing and Gaming Corporation (KHRGC;
+#   formerly KHRC).  Regulator landing: https://khrc.ky.gov
+# Raw text reproduced under: ontology/regulations/us-ky/raw/
+# Notes:
+#   - KY's CURRENT minimum age is 18 (per KRS 230.802 — joins NH as
+#     the 2nd state with sub-21 threshold).  Kentucky House passed
+#     legislation (HB 904, March 2026) raising age to 21; not yet
+#     enacted as of this build, so engine binds to 18.
+#   - KY has a UNIQUE 2-YEAR dormancy threshold (809 KAR 10:004) —
+#     LOWEST in dataset (vs. typical 3-5 years).  6-month claim
+#     window after dormancy notification.
+#   - KY mandates IN-STATE PRIMARY SERVERS (809 KAR 10:003 §7) —
+#     joins KS as 2nd state requiring physical server presence in-
+#     state for transactional wager data.
+#   - KY uses 70 mph mobile-connection geofence velocity assumption
+#     (809 KAR 10:003 §5(2)(b)2) — slightly higher than ME's 65 mph.
+#   - KY explicitly invokes CVSS 4.0+ threshold for vulnerability
+#     resolution (809 KAR 10:003 §9(1)) — UNIQUE in dataset.
+#   - KY explicitly references multiple security frameworks:
+#     GLI-33, GLI-CMP, ISO/IEC, NIST CSF, PCI-DSS (§8(2),(5)) —
+#     broadest framework reference in dataset.
+#   - KY mandates 5-year independent third-party RG program review
+#     (809 KAR 10:007 §2) — joins MA's 3-year audit pattern but at
+#     5-year cadence.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-KY]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-KY-001
+    name: ky_minimum_age_18
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      KY's statutory minimum age for sports wagering is 18 per KRS
+      230.802 (Sports Wagering Act, 2023).  809 KAR 10:004 requires
+      operators to deny registration where birth date indicates
+      patron is underage.  KY joins NH as the 2nd completed state
+      with sub-21 threshold.  Pending HB 904 (House-passed March
+      2026) would raise to 21 — engine will rebind on enactment.
+    cites: ["KRS-230.802", "809-KAR-10-004"]
+    threshold_provenance: KRS 230.802 — minimum age 18 (KY-current; pending HB 904 → 21)
+    condition_dsl: |
+      person.age < 18
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-KY-002
+    name: ky_geofence_state_only
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "Mobile sports wagers shall be initiated, received, and
+      otherwise placed in the authorized geographic boundaries
+      within the Commonwealth of Kentucky" (809 KAR 10:003 §5).
+      Operator must use geolocation/geofencing per KRS 230.805 to
+      monitor and block unauthorized attempts when patron is
+      physically outside KY.  Joins LA, MD as 3rd state with
+      "initiated, received, and otherwise placed" full-cycle
+      framing.
+    cites: ["809-KAR-10-003-§5", "KRS-230.805"]
+    threshold_provenance: 809 KAR 10:003 §5
+    condition_dsl: |
+      feature.geo_state != 'US-KY'
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-KY-003
+    name: ky_geofence_circumvention_block
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      809 KAR 10:003 §5(3): "Mechanisms shall be in place to detect
+      software, programs, virtualization, and other technology that
+      could obscure or falsify the patron's physical location for
+      the purpose of placing sports wagers."  Detected proxy/VPN/
+      RDP/virtualization sessions must be blocked.
+    cites: ["809-KAR-10-003-§5(3)"]
+    threshold_provenance: 809 KAR 10:003 §5(3)
+    condition_dsl: |
+      feature.proxy_or_vpn_detected == true
+    reads: [feature.proxy_or_vpn_detected]
+    mutates: [feature.session_active]
+
+  - id: R-KY-004
+    name: ky_self_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      809 KAR 10:007 §1: each licensee develops corporation-approved
+      SE list for individuals who wish to be temporarily OR
+      permanently excluded.  KHRGC maintains comprehensive list,
+      updated monthly to all licensees.  Self-excluded patrons
+      cannot place wagers on any KY licensee's platform.  SE info
+      exempt from KY Open Records Act.
+    cites: ["809-KAR-10-007-§1"]
+    threshold_provenance: 809 KAR 10:007 §1
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-KY-005
+    name: ky_no_promo_to_self_excluded
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Per 809 KAR 10:007 §1 SE policies, each licensee must "honor
+      all patron self-exclusion requests" (§2).  SE patrons cannot
+      receive promotional offers or marketing.  KHRGC maintains
+      central list shared monthly to all licensees ensuring
+      cross-operator promo blocking.
+    cites: ["809-KAR-10-007-§1", "809-KAR-10-007-§2"]
+    threshold_provenance: 809 KAR 10:007 §1, §2
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.promo_eligible]
+
+  - id: R-KY-006
+    name: ky_single_account_per_person
+    tier: 1
+    effect: freeze
+    priority: 95
+    description: >
+      809 KAR 10:004: "Licensees must use commercially and
+      technologically reasonable means to prevent multiple accounts
+      per individual within the Commonwealth, though individuals
+      may hold accounts across different jurisdictions."  Detected
+      duplicate KY accounts must be frozen.
+    cites: ["809-KAR-10-004"]
+    threshold_provenance: 809 KAR 10:004
+    condition_dsl: |
+      feature.duplicate_account_count >= 1
+    reads: [feature.duplicate_account_count]
+    mutates: [feature.session_active]
+
+  - id: R-KY-007
+    name: ky_no_entity_or_joint_accounts
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      809 KAR 10:004: "Accounts are limited to natural person
+      holders only — no entities or joint accounts permitted."
+      Entity-on-behalf-of and joint-account attempts must be
+      blocked.
+    cites: ["809-KAR-10-004"]
+    threshold_provenance: 809 KAR 10:004
+    condition_dsl: |
+      drawdown.bettor_type == 'entity'
+    reads: [drawdown.bettor_type]
+    mutates: [drawdown.is_allowed]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-KY-020
+    name: ky_supervisor_pre_auth_500
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      809 KAR 10:004: "Account adjustments under $500 or less
+      require supervisory review; larger amounts need authorized
+      supervisory personnel pre-approval."  $500 supervisor
+      pre-auth threshold (matches WV/PA/CT/IL/CO/TN/MA/MD).
+    cites: ["809-KAR-10-004"]
+    threshold_provenance: 809 KAR 10:004 — $500 supervisor pre-auth
+    condition_dsl: |
+      drawdown.adjustment_amount > 500
+    reads: [drawdown.adjustment_amount]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-KY-021
+    name: ky_withdrawal_5_business_day_sla
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      809 KAR 10:004: "Withdrawals must be honored within five (5)
+      business days."  Matches CO/TN/LA pattern.  Pending
+      withdrawals beyond 5 BD trigger compliance escalation.
+    cites: ["809-KAR-10-004"]
+    threshold_provenance: 809 KAR 10:004 — 5-business-day withdrawal SLA
+    condition_dsl: |
+      drawdown.withdrawal_business_days_pending > 5
+    reads: [drawdown.withdrawal_business_days_pending]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-KY-022
+    name: ky_ach_5_in_10min_temp_block
+    tier: 2
+    effect: freeze
+    priority: 85
+    description: >
+      809 KAR 10:004: licensees may "temporarily block accounts
+      after five consecutive failed EFT attempts within a ten
+      minute period."  Matches CO/WV/MA pattern.
+    cites: ["809-KAR-10-004"]
+    threshold_provenance: 809 KAR 10:004 — 5/10-min EFT block
+    condition_dsl: |
+      feature.ach_failed_attempts_10min >= 5
+    reads: [feature.ach_failed_attempts_10min]
+    mutates: [feature.session_active]
+
+  - id: R-KY-023
+    name: ky_dormancy_2yr
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      809 KAR 10:004: "Any sports wagering account with no log-in
+      activity for at least 2 years may be closed."  UNIQUE LOWEST
+      dormancy threshold in dataset (vs. typical 3-5 years).
+      Holders have at least 6 months to claim remaining funds
+      after notification.
+    cites: ["809-KAR-10-004"]
+    threshold_provenance: 809 KAR 10:004 — UNIQUE 2-year dormancy (LOWEST in dataset)
+    condition_dsl: |
+      feature.account_dormant_days >= 730
+    reads: [feature.account_dormant_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KY-024
+    name: ky_self_imposed_suspension_72h_minimum
+    tier: 2
+    effect: block_drawdown
+    priority: 80
+    description: >
+      809 KAR 10:004: "Account holders may request breaks from
+      wagering for periods not less than 72 hours."  Matches VA/
+      MA/ME 72-hour minimum.  Requests for shorter breaks must be
+      rejected.
+    cites: ["809-KAR-10-004"]
+    threshold_provenance: 809 KAR 10:004 — 72-hour minimum break
+    condition_dsl: |
+      limit_change.requested_self_exclusion_hours < 72
+    reads: [limit_change.requested_self_exclusion_hours]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-KY-025
+    name: ky_geofence_recheck_velocity_aware
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      809 KAR 10:003 §5(2)(b):
+        1. Static connections: at least every 20 minutes, or 5
+           minutes if within 1 mile of border (matches TN, ME)
+        2. Mobile connections: based on patron's proximity to
+           border with **assumed travel velocity of 70 mph** or
+           demonstrated average velocity, not to exceed 20 minutes
+      UNIQUE 70 mph velocity assumption (vs. ME 65 mph).
+    cites: ["809-KAR-10-003-§5(2)"]
+    threshold_provenance: 809 KAR 10:003 §5(2) — UNIQUE 70 mph velocity assumption
+    condition_dsl: |
+      feature.geofence_recheck_overdue == true
+    reads: [feature.geofence_recheck_overdue]
+    mutates: [feature.session_active]
+
+  - id: R-KY-026
+    name: ky_in_state_primary_servers_required
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      809 KAR 10:003 §7: "A licensee shall maintain in secure
+      locations in the Commonwealth its primary servers used to
+      transmit information for purposes of accepting or settling
+      of wagers on a sporting event placed by patrons in the
+      Commonwealth."  All other tech/servers must be approved by
+      corporation.  Cloud-based hosting permitted only for
+      duplicate or non-transactional data with corporation
+      approval.  Joins KS as 2nd state with explicit in-state
+      server mandate.
+    cites: ["809-KAR-10-003-§7"]
+    threshold_provenance: 809 KAR 10:003 §7 — KY in-state primary server mandate
+    condition_dsl: |
+      feature.servers_outside_kentucky == true
+    reads: [feature.servers_outside_kentucky]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KY-027
+    name: ky_integrity_security_assessment_90d_initial_then_annual
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      809 KAR 10:003 §8(1): integrity and security assessment by
+      third-party contractor "within 90 calendar days after
+      commencing operations in Kentucky and annually thereafter."
+      Coverage: network/application vulnerability, app code,
+      wireless security, security policy/processes, security/
+      privacy program management, technology infrastructure +
+      security controls, security organization + governance,
+      operational effectiveness.  Standards: GLI-33 + ISO/IEC +
+      NIST CSF + PCI-DSS or equivalent.  Report to corporation
+      within 30 days after assessment.
+    cites: ["809-KAR-10-003-§8(1)", "809-KAR-10-003-§8(2)", "809-KAR-10-003-§8(4)"]
+    threshold_provenance: 809 KAR 10:003 §8(1) — 90-day initial + annual assessment
+    condition_dsl: |
+      feature.integrity_security_assessment_days_since_last >= 365
+    reads: [feature.integrity_security_assessment_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KY-028
+    name: ky_quarterly_vulnerability_scan_cvss_4_threshold
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      809 KAR 10:003 §9: quarterly internal + external network
+      vulnerability scans + after any significant change.
+      "Re-scans occurred until all 'Medium Risk' (CVSS 4.0 or
+      Higher) vulnerabilities were resolved or accepted via a
+      formal risk acceptance program."  UNIQUE explicit CVSS 4.0
+      threshold in dataset.  Scan verification + remediation plan
+      to corporation within 30 days.
+    cites: ["809-KAR-10-003-§9"]
+    threshold_provenance: 809 KAR 10:003 §9 — UNIQUE CVSS 4.0 explicit threshold
+    condition_dsl: |
+      feature.unresolved_cvss_4_plus_vulnerability_count > 0
+    reads: [feature.unresolved_cvss_4_plus_vulnerability_count]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KY-029
+    name: ky_se_list_weekly_portal_submission
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      809 KAR 10:007 §1: SE info submitted to corporation
+      "weekly through online portal."  KHRGC maintains
+      comprehensive list updated monthly to all licensees.  UNIQUE
+      weekly cadence in dataset (most states use daily or monthly).
+    cites: ["809-KAR-10-007-§1"]
+    threshold_provenance: 809 KAR 10:007 §1 — UNIQUE weekly SE-list portal submission cadence
+    condition_dsl: |
+      feature.se_list_portal_submission_days_pending > 7
+    reads: [feature.se_list_portal_submission_days_pending]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KY-030
+    name: ky_se_policy_biennial_review
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      809 KAR 10:007 §1: "Policies reviewed biennially for
+      compliance and effectiveness."  Operator's SE policy must be
+      reviewed at least every 2 years.
+    cites: ["809-KAR-10-007-§1"]
+    threshold_provenance: 809 KAR 10:007 §1 — biennial SE policy review
+    condition_dsl: |
+      feature.se_policy_review_days_since_last >= 730
+    reads: [feature.se_policy_review_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KY-031
+    name: ky_rg_program_independent_5yr_review
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      809 KAR 10:007 §2: "Independent third-party review every 5
+      years at licensee's expense."  Operator's RG program subject
+      to mandatory 5-year independent audit.  MA uses 3-year audit
+      cadence; KY uses 5-year.
+    cites: ["809-KAR-10-007-§2"]
+    threshold_provenance: 809 KAR 10:007 §2 — 5-year independent RG audit
+    condition_dsl: |
+      feature.rg_program_audit_days_since_last >= 1825
+    reads: [feature.rg_program_audit_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KY-032
+    name: ky_advertising_no_school_targeting
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      809 KAR 10:007 §3: "No advertising at elementary, middle, or
+      high school activities."  Mass media exceptions allowed if
+      not specifically targeted to schools.  Plus prohibition on
+      "false or misleading advertising or marketing."
+      Representations about winnings must be "accurate, not
+      misleading, and capable of substantiation."
+    cites: ["809-KAR-10-007-§3"]
+    threshold_provenance: 809 KAR 10:007 §3
+    condition_dsl: |
+      feature.advertising_targets_minors_or_schools == true
+    reads: [feature.advertising_targets_minors_or_schools]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KY-033
+    name: ky_annual_full_recertification_required
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      809 KAR 10:003 §4(3): "At least once annually, each product
+      operating under the approved change management processes
+      shall be fully certified to comply with KAR Titles 809 and
+      810 and other technical conditions...accompanied by formal
+      certification documentation from an independent testing
+      laboratory."  Hardship waiver at sole discretion of
+      corporation.
+    cites: ["809-KAR-10-003-§4(3)"]
+    threshold_provenance: 809 KAR 10:003 §4(3) — annual full ITL re-certification
+    condition_dsl: |
+      feature.product_recertification_days_since_last >= 365
+    reads: [feature.product_recertification_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KY-034
+    name: ky_change_management_quarterly_reporting
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      809 KAR 10:003 §4(2): "Quarterly change reports shall be
+      issued to the corporation for review to ensure risk is being
+      assessed according to the change management processes and
+      all documentation for all changes to the critical components
+      is complete."  Per GLI-CMP Guide.
+    cites: ["809-KAR-10-003-§4(2)"]
+    threshold_provenance: 809 KAR 10:003 §4(2) — quarterly change reporting
+    condition_dsl: |
+      feature.change_report_days_since_last > 90
+    reads: [feature.change_report_days_since_last]
+    mutates: [feature.requires_compliance_review]

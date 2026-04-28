@@ -1,0 +1,241 @@
+# Indiana (US-IN) — Rules engine library
+#
+# Source: 68 IAC Article 27 — Sports Wagering
+# Authority: Indiana Gaming Commission (IGC)
+# Parent statute: IC 4-38 (Sports Wagering Act of 2019)
+# Raw documents: ontology/regulations/us-in/raw/
+#
+# Sections fetched: 27-11-1 (geofence), 27-12-2 (age + identity verification),
+# 27-12-3 (patron account controls), 27-12-4 (account requirements),
+# 27-12-12 (dormant accounts).
+# Cross-references: 68 IAC 6-1 / 6-3 (statewide voluntary exclusion list);
+# 68 IAC 27-13 (responsible gaming + self-restriction).
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31T00:00:00Z
+  jurisdiction_scope: [US-IN]
+  operator_scope: []
+  segment_scope: []
+
+rules:
+
+  # ── Tier 1 — Hard regulatory invariants ─────────────────────────────────
+
+  - id: R-IN-001
+    name: in_age_under_21_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.age < 21
+    threshold_provenance: in_iac_68_27_12_2_1
+    description: >
+      Per 68 IAC 27-12-2(1) "Only patrons at least twenty-one (21)
+      years of age may deposit funds or participate in wagering. The
+      sports wagering operator must deny deposit and wagering access
+      to anyone submitting documentation indicating they are below the
+      legal participation age." Hard block.
+    reads: [person.age]
+    mutates: []
+    carries: [IN_UNDER_21]
+    cites: [in_iac_68_27]
+
+  - id: R-IN-002
+    name: in_geofence_outside_state_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.geolocation_state != 'IN'
+    threshold_provenance: in_iac_68_27_11_1_a
+    description: >
+      Per 68 IAC 27-11-1(a) the operator "shall utilize a geofence
+      system to reasonably detect the physical location of a patron
+      ... and to monitor and block unauthorized attempts to access
+      the online sports wagering system in order to place a wager
+      when a patron is not within the permitted boundary."
+    reads: [drawdown.geolocation_state]
+    mutates: []
+    carries: [IN_OUTSIDE_STATE]
+    cites: [in_iac_68_27]
+
+  - id: R-IN-003
+    name: in_identity_unverified_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.identity_verified == false
+       || person.kyc_status in ['rejected', 'expired', 'pending']
+    threshold_provenance: in_iac_68_27_12_4_3
+    description: >
+      Per 68 IAC 27-12-4(3) the operator must verify identity using
+      "reliable forms of personal identification specified in internal
+      controls or approved remote multisource authentication methods."
+      Combined with §27-12-2 requiring full identity check before any
+      wager, block any wager from an unverified account.
+    reads: [person.identity_verified, person.kyc_status]
+    mutates: []
+    carries: [IN_KYC_UNVERIFIED]
+    cites: [in_iac_68_27]
+
+  - id: R-IN-004
+    name: in_prohibited_participant_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.in_prohibited_sports_participant == true
+    threshold_provenance: in_iac_68_27_12_2_2
+    description: >
+      Per 68 IAC 27-12-2(2) "Patron verification must use commercially
+      reasonable standards to confirm that the patron is not a
+      prohibited sports wagering participant." Block any wager from a
+      verified-prohibited participant.
+    reads: [person.in_prohibited_sports_participant]
+    mutates: []
+    carries: [IN_PROHIBITED_PARTICIPANT]
+    cites: [in_iac_68_27]
+
+  - id: R-IN-005
+    name: in_voluntary_exclusion_list_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.in_voluntary_exclusion_list_match == true
+       || person.in_internet_self_restriction == true
+       || (person.self_excluded_until != null
+            && person.self_excluded_until > now())
+    threshold_provenance: in_iac_68_27_13
+    description: >
+      Per 68 IAC 27-13 (and cross-referenced 68 IAC 6-1 / 6-3)
+      individuals on the commission's exclusion list, with voluntarily-
+      excluded-person status, or signed up for statewide internet
+      self-restriction are prohibited from sports wagering. Revoke
+      facility on any match.
+    reads: [person.in_voluntary_exclusion_list_match,
+            person.in_internet_self_restriction,
+            person.self_excluded_until]
+    mutates: [credit.facility]
+    carries: [IN_EXCLUSION_LIST]
+    cites: [in_iac_68_27]
+
+  - id: R-IN-006
+    name: in_fraudulent_account_suspend
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.fraudulent_account_flag == true
+    threshold_provenance: in_iac_68_27_12_2_5_B
+    description: >
+      Per 68 IAC 27-12-2(5)(B) the operator's procedures must include
+      "suspending accounts discovered to provide fraudulent access."
+      Revoke facility on confirmed fraud flag.
+    reads: [person.fraudulent_account_flag]
+    mutates: [credit.facility]
+    carries: [IN_FRAUDULENT_ACCOUNT]
+    cites: [in_iac_68_27]
+
+  # ── Tier 2 — Self-imposed limit enforcement (§27-12-3) ─────────────────
+
+  - id: R-IN-010
+    name: in_self_imposed_deposit_limit_exceeded
+    tier: 2
+    effect: block_drawdown
+    priority: 800
+    condition_dsl: |
+      person.deposit_limit_daily != null
+       && feature.deposits_today_total + deposit.amount
+            > person.deposit_limit_daily
+    threshold_provenance: in_iac_68_27_12_3_b
+    description: >
+      Per 68 IAC 27-12-3(b) operator must enforce self-imposed
+      "deposits, wagers, time-based limitations" with all specified
+      limits implemented immediately or at indicated point in time.
+    reads: [person.deposit_limit_daily, feature.deposits_today_total,
+            deposit.amount]
+    mutates: []
+    carries: [IN_DEPOSIT_LIMIT_EXCEEDED]
+    cites: [in_iac_68_27]
+
+  - id: R-IN-011
+    name: in_self_imposed_wager_limit_exceeded
+    tier: 2
+    effect: block_drawdown
+    priority: 800
+    condition_dsl: |
+      person.single_wager_limit != null
+       && drawdown.amount > person.single_wager_limit
+    threshold_provenance: in_iac_68_27_12_3_b
+    description: >
+      Per 68 IAC 27-12-3(b) operator must enforce self-imposed wager
+      limits.
+    reads: [person.single_wager_limit, drawdown.amount]
+    mutates: []
+    carries: [IN_WAGER_LIMIT_EXCEEDED]
+    cites: [in_iac_68_27]
+
+  - id: R-IN-012
+    name: in_self_limit_decrease_24h_notice
+    tier: 2
+    effect: require_review
+    priority: 700
+    condition_dsl: |
+      limit_change.direction == 'decrease_severity'
+       && limit_change.requested_at > now() - duration('24h')
+    threshold_provenance: in_iac_68_27_12_3_b_3
+    description: >
+      Per 68 IAC 27-12-3(b)(3) "it must only be possible to reduce
+      the severity of self-imposed limitations upon twenty-four (24)
+      hour notice, or as required by the commission." Hold any
+      decrease-severity request for the 24h notice period.
+    reads: [limit_change.direction, limit_change.requested_at]
+    mutates: []
+    carries: [IN_LIMIT_DECREASE_NOTICE]
+    cites: [in_iac_68_27]
+
+  - id: R-IN-013
+    name: in_operator_limit_overrides_self
+    tier: 2
+    effect: block_drawdown
+    priority: 850
+    condition_dsl: |
+      person.operator_imposed_limit != null
+       && drawdown.amount > person.operator_imposed_limit
+    threshold_provenance: in_iac_68_27_12_3_b_2
+    description: >
+      Per 68 IAC 27-12-3(b)(2) "The self-imposed limitations set by a
+      patron must not override more restrictive operator imposed
+      limitations. The more restrictive limitations must take
+      priority." Block when the more-restrictive operator limit is
+      exceeded.
+    reads: [person.operator_imposed_limit, drawdown.amount]
+    mutates: []
+    carries: [IN_OPERATOR_LIMIT_EXCEEDED]
+    cites: [in_iac_68_27]
+
+  # ── Tier 2 — Dormant account closure (§27-12-12) ───────────────────────
+
+  - id: R-IN-020
+    name: in_dormant_account_3_years
+    tier: 2
+    effect: revoke
+    priority: 500
+    condition_dsl: |
+      feature.days_since_last_patron_login >= 1095
+    threshold_provenance: in_iac_68_27_12_12
+    description: >
+      Per 68 IAC 27-12-12 "A sports wagering operator shall consider
+      a patron account to be dormant if the patron has not logged
+      into the account for at least three (3) years. A dormant
+      account shall be closed by the sports wagering operator." Three
+      years = 1095 days. Revoke (close) facility on dormancy.
+    reads: [feature.days_since_last_patron_login]
+    mutates: [credit.facility]
+    carries: [IN_DORMANT_3YR]
+    cites: [in_iac_68_27]

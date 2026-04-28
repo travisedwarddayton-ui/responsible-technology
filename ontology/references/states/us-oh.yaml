@@ -1,0 +1,115 @@
+references:
+
+  - id: oh_admin_code_3775_3772_12
+    source: oh_admin_code_3775_3772_12
+    title: Ohio Admin Code Title 3775 (Sports Gaming) + Chapter 3772-12 (Ohio VEP)
+    publisher: Ohio Casino Control Commission (OCCC)
+    jurisdiction: US-OH
+    parent_statute: Ohio Rev. Code Chapter 3775 (Sports Gaming Act, HB 29 enacted Dec 22, 2021; live Jan 1, 2023); Ohio Rev. Code Chapter 3772 (Casino Control)
+    url: https://codes.ohio.gov/ohio-administrative-code/3775
+    summary: >
+      Ohio's sports gaming regulations under OCCC, with operations
+      live January 1, 2023.  Title 3775 covers eleven chapters
+      (3775-1 General; 3775-4 Licenses; 3775-9 Equipment; 3775-10
+      House Rules; 3775-11 Wagering; 3775-12 VEP; 3775-14 Integrity
+      Monitor; 3775-15 ITL; 3775-16 Proprietor Duties — 21 rules,
+      operational core; 3775-17/18/19 Type-A/B/C Proprietor-Specific
+      Duties).  The Voluntary Exclusion Program is UNIFIED across
+      casino + VLT + sports per Chapter 3772-12 — patron cannot opt
+      out of one segment only.  SE durations: 1 year / 5 year /
+      lifetime; lifetime removal requires 5-yr min participation +
+      problem-gambling-awareness education + qualified-professional
+      assessment + unaltered application; no automatic removal at
+      end of any period.  Other distinguishing features:
+      - Wager catalogue with UNIQUE 3-business-day silence-as-approval
+      - College/university campus advertising prohibition (mass-media
+        carve-out — joins ME Maine-college pattern)
+      - Lead-auditor mandatory 5-year rotation (joins NV)
+      - Winning-ticket 1-yr validity then UNIQUE monthly escheat to
+        commission
+      - Operator wager void requires executive-director WRITTEN
+        approval (UNIQUE — strongest no-self-void rule in dataset)
+      - Sports governing body prohibited persons list distributed by
+        commission (with full SSN) — joins NH/MA central-list model
+      - Self-imposed limit no-loosen-until-expiration (joins VA)
+      - 5-business-day withdrawal SLA (joins CO/TN/LA/KY)
+      - SE list operator-side update at least every 7 days (joins KY)
+      - 72-hour SE-breach written report
+      - Immediate incident reporting (IT/PII/physical/wager
+        corruption/AML); 5-BD pre-notice for high-impact system
+        changes; 48-hour emergency change post-notice
+      - 90-day initial IT audit + annual cadence (joins KY)
+      - 120-day post-FYE financial audit deadline; corrective-action
+        follow-up within 6 months
+      - Promo eligibility requires verification recipient is 21+ AND
+        not in Ohio VEP (explicit dual check)
+      - Risk-free promo prohibited if patron money at risk (joins
+        ME/MA); cannot restrict patron-own-funds withdrawal (joins ME)
+      - Helpline mandatory on ads: NCPG OR ORC 3772.062 helpline OR
+        executive-director-approved helpline
+    sections_cited:
+      - ORC-3775                       — Sports Gaming Act statute
+      - ORC-3775.13(F)                 — sports governing body prohibited persons
+      - ORC-3772.031                   — involuntary exclusion list authority
+      - ORC-3772.04                    — involuntary exclusion list authority
+      - ORC-3772.062                   — Ohio problem gambling helpline statute
+      - Ohio-Admin-Code-3775-1-09      — sports gaming involuntary exclusion list
+      - Ohio-Admin-Code-3775-9-01      — sports gaming equipment approval
+      - Ohio-Admin-Code-3775-10-01     — house rules required disclosures
+      - Ohio-Admin-Code-3775-11-01     — UNIQUE catalogue 3-BD silence-as-approval
+      - Ohio-Admin-Code-3775-12-01     — sports VEP cross-reference to Ch. 3772-12
+      - Ohio-Admin-Code-3775-16-01     — sports gaming systems (commission-approved)
+      - Ohio-Admin-Code-3775-16-02     — change management (high-impact 5-BD; emergency 48h post; ITL letter 90d)
+      - Ohio-Admin-Code-3775-16-03     — sports gaming accounts (age 21; ID verify; MFA option; 5-BD withdrawal SLA; no-loosen-until-expiration; 1-yr on-demand + 5-yr on-request statements)
+      - Ohio-Admin-Code-3775-16-04     — wager rules (no proxy; no completed-event wagers; no operator void without executive director approval)
+      - Ohio-Admin-Code-3775-16-05     — tickets (1-yr validity; UNIQUE monthly escheat to commission)
+      - Ohio-Admin-Code-3775-16-06     — reserve funds (formula = open wagers + unpaid winnings + patron-account funds; 90-day cessation notice)
+      - Ohio-Admin-Code-3775-16-07     — tournaments (commission-catalogue events/wager types only)
+      - Ohio-Admin-Code-3775-16-08     — advertising (no campus targeting; no under-21 / vulnerable targeting; helpline mandatory)
+      - Ohio-Admin-Code-3775-16-09     — promotions/bonuses (clarity; 21+ AND not-in-VEP recipients only; no risk-free if patron money at risk; no restrict patron-own-funds withdrawal)
+      - Ohio-Admin-Code-3775-16-10     — integrity monitoring (data ASAP; not public records)
+      - Ohio-Admin-Code-3775-16-11     — sports gaming event/wager type requests
+      - Ohio-Admin-Code-3775-16-12     — sports governing body prohibited persons (compliance with 3775.13(F))
+      - Ohio-Admin-Code-3775-16-13     — sports governing body data requests
+      - Ohio-Admin-Code-3775-16-14     — state university data requests
+      - Ohio-Admin-Code-3775-16-15     — IT (department; security insurance; segregation; physical security; incident response procedures)
+      - Ohio-Admin-Code-3775-16-16     — security/safety of confidential info (privacy policy; state/federal compliance; industry standards)
+      - Ohio-Admin-Code-3775-16-17     — incident reporting (immediate; IT/PII/physical/wager corruption + AML)
+      - Ohio-Admin-Code-3775-16-18     — accounting/revenue audit (GAAP, double-entry)
+      - Ohio-Admin-Code-3775-16-19     — internal audit (annual; CPA-or-internal independence; 6-mo corrective-action follow-up)
+      - Ohio-Admin-Code-3775-16-20     — external audits (financial 120d post-FYE; IT 90-day initial then annual; UNIQUE 5-yr lead-auditor rotation)
+      - Ohio-Admin-Code-3775-16-21     — patron complaints
+      - Ohio-Admin-Code-3772-12-01     — Ohio VEP definitions/scope (UNIFIED casino + VLT + sports)
+      - Ohio-Admin-Code-3772-12-02     — VEP application (1-yr / 5-yr / lifetime durations)
+      - Ohio-Admin-Code-3772-12-03(A)  — refrain from entering excluded facility / engaging in gaming
+      - Ohio-Admin-Code-3772-12-03(B)  — winnings + converted-funds forfeiture on violation
+      - Ohio-Admin-Code-3772-12-03(D)  — criminal trespass risk
+      - Ohio-Admin-Code-3772-12-04     — entity SE-list weekly update + 72-hour written breach report
+      - Ohio-Admin-Code-3772-12-05     — removal (1-yr/5-yr unaltered application; lifetime requires 5-yr wait + education + qualified-professional assessment); NO automatic removal
+      - Ohio-Admin-Code-3772-12-06     — disordered/problem gambling plan
+      - Ohio-Admin-Code-3772-12-07     — prior voluntary exclusions
+    cross_references:
+      - HB-29                          — Ohio Sports Gaming Act enacted Dec 22, 2021
+      - ORC-3772                       — Casino Control statute (parent for VEP)
+      - Ohio-Admin-Code-Title-3772     — Casino Control rules (host of unified VEP)
+    extraction_note: >
+      Ohio's most distinguishing structural choices are: (1) the
+      UNIFIED Ohio VEP across casino + VLT + sports per 3772-12-01
+      — joining LA/KS as cross-vertical exclusion programs but the
+      ONLY one explicitly preventing per-segment opt-out; (2) the
+      UNIQUE 3-BD silence-as-approval wager-catalogue process per
+      3775-11-01 (no other dataset state has this); (3) the UNIQUE
+      monthly escheat of expired winning tickets to commission per
+      3775-16-05; (4) the strongest operator-void prohibition in
+      the dataset — proprietor MUST NOT cancel any wager without
+      prior WRITTEN approval of the executive director per 3775-
+      16-04; (5) lifetime SE removal requires a 5-year minimum wait
+      + problem-gambling education + qualified-professional
+      assessment per 3772-12-05 — joins ME's lifetime+long-wait
+      pattern at half ME's 10-year wait; (6) IT audit 90-day
+      initial + annual joins KY 90-day pattern; (7) lead-auditor
+      mandatory 5-year rotation joins NV; (8) college/university
+      campus advertising prohibition joins ME's no-college pattern.
+      Ohio is SILENT on operator credit (neither bans nor permits)
+      and SILENT on credit-card funding — joining the majority-
+      silent pattern (vs. PA/DE/TN/VA/MA/ME ban or LA/AZ/MD permit).

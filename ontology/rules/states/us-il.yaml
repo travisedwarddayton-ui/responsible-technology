@@ -1,0 +1,300 @@
+# Illinois (US-IL) — Rules engine library
+#
+# Source: 11 Ill. Adm. Code Part 1900 — Sports Wagering
+# Authority: Illinois Gaming Board (IGB)
+# Parent statute: 230 ILCS 45 — Sports Wagering Act of 2019
+# Raw documents: ontology/regulations/us-il/raw/
+#
+# Sections fetched: §1900.1120 (prohibited wagering activity),
+# §1900.1220 (sports wagering accounts), §1900.1450 (system requirements),
+# §1900.1710 (self-exclusion program — delegates to 86 IAC 3000.750).
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31T00:00:00Z
+  jurisdiction_scope: [US-IL]
+  operator_scope: []
+  segment_scope: []
+
+rules:
+
+  # ── Tier 1 — Hard regulatory invariants (age, geolocation, exclusion) ──
+
+  - id: R-IL-001
+    name: il_age_under_21_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.age < 21
+    threshold_provenance: il_iac_11_1900_1120_a_1
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1120(a)(1) "No person under 21 years
+      of age may place or redeem a wager." Reinforced by §1900.1220(b)(3)(C)
+      requiring registration verification of age 21+.
+    reads: [person.age]
+    mutates: []
+    carries: [IL_UNDER_21]
+    cites: [il_iac_11_1900]
+
+  - id: R-IL-002
+    name: il_geolocation_outside_state_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.geolocation_state != 'IL'
+    threshold_provenance: il_iac_11_1900_1120_a_2
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1120(a)(2) "No person not physically
+      located in the State of Illinois may place a wager." Hard
+      geolocation gate.
+    reads: [drawdown.geolocation_state]
+    mutates: []
+    carries: [IL_OUTSIDE_STATE]
+    cites: [il_iac_11_1900]
+
+  - id: R-IL-003
+    name: il_sports_facility_5_block_radius_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.via_sports_facility_designee == true
+       && drawdown.distance_blocks_to_sports_facility > 5
+    threshold_provenance: il_iac_11_1900_1120_a_3
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1120(a)(3) "No person located outside
+      a 5-block radius from a sports facility may place a wager with
+      that sports facility or its designee." UNIQUELY ILLINOIS — the
+      sports-facility "tethering" rule, distinct from the general
+      in-state geolocation requirement.
+    reads: [drawdown.via_sports_facility_designee, drawdown.distance_blocks_to_sports_facility]
+    mutates: []
+    carries: [IL_OUTSIDE_5_BLOCK_RADIUS]
+    cites: [il_iac_11_1900]
+
+  - id: R-IL-004
+    name: il_self_excluded_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.il_self_exclusion_list_match == true
+       || (person.self_excluded_until != null
+            && person.self_excluded_until > now())
+    threshold_provenance: il_iac_11_1900_1120_a_4
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1120(a)(4) "No person enrolled in
+      the self-exclusion program may place or redeem a wager." The
+      Self-Exclusion List is established per 86 Ill. Adm. Code 3000.750
+      (cross-referenced by §1900.1710).
+    reads: [person.il_self_exclusion_list_match, person.self_excluded_until]
+    mutates: [credit.facility]
+    carries: [IL_SELF_EXCLUDED]
+    cites: [il_iac_11_1900]
+
+  - id: R-IL-005
+    name: il_sports_industry_professional_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.sports_industry_role != null
+       && drawdown.event_relates_to_persons_role == true
+    threshold_provenance: il_iac_11_1900_1120_a_5
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1120(a)(5) "Sports industry
+      professionals with access to nonpublic information cannot wager
+      on events where they participate or have such access."
+      Cross-references the self-disclosed role at registration per
+      §1900.1220(b)(1)(K).
+    reads: [person.sports_industry_role, drawdown.event_relates_to_persons_role]
+    mutates: []
+    carries: [IL_SPORTS_INDUSTRY_PROFESSIONAL]
+    cites: [il_iac_11_1900]
+
+  - id: R-IL-006
+    name: il_licensee_employee_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.is_master_licensee_key_person == true
+       && drawdown.licensee_id == person.master_licensee_id
+    threshold_provenance: il_iac_11_1900_1120_a_6
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1120(a)(6) "Key persons or employees
+      of master sports wagering licensees cannot place wagers with
+      their own licensee."
+    reads: [person.is_master_licensee_key_person, drawdown.licensee_id, person.master_licensee_id]
+    mutates: []
+    carries: [IL_LICENSEE_INSIDER]
+    cites: [il_iac_11_1900]
+
+  - id: R-IL-007
+    name: il_minor_league_event_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.event_category == 'minor_league'
+    threshold_provenance: il_iac_11_1900_1120_b_1
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1120(b)(1) "Minor league sports
+      events are excluded from wagering."
+    reads: [drawdown.event_category]
+    mutates: []
+    carries: [IL_MINOR_LEAGUE_PROHIBITED]
+    cites: [il_iac_11_1900]
+
+  - id: R-IL-008
+    name: il_collegiate_il_team_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.event_category == 'collegiate'
+       && drawdown.event_includes_il_participant == true
+    threshold_provenance: il_iac_11_1900_1120_b_2
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1120(b)(2) Illinois collegiate team
+      or individual wagers are prohibited, including parlay bets and
+      fantasy sports involving such participants. Limited exception:
+      combination wagers on tournaments/seasons including non-IL teams
+      where no IL participant wager is accepted.
+    reads: [drawdown.event_category, drawdown.event_includes_il_participant]
+    mutates: []
+    carries: [IL_COLLEGIATE_IL_PARTICIPANT]
+    cites: [il_iac_11_1900]
+
+  - id: R-IL-009
+    name: il_school_sponsored_event_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.event_category == 'school_sponsored'
+    threshold_provenance: il_iac_11_1900_1120_b_3
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1120(b)(3) "School-sponsored or
+      affiliated sports events (other than collegiate) cannot be
+      wagered upon."
+    reads: [drawdown.event_category]
+    mutates: []
+    carries: [IL_SCHOOL_SPONSORED]
+    cites: [il_iac_11_1900]
+
+  - id: R-IL-010
+    name: il_majority_under_18_event_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.event_majority_participants_under_18 == true
+    threshold_provenance: il_iac_11_1900_1120_b_4
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1120(b)(4) "Events where the
+      majority of participants are under 18 cannot be wagered upon."
+    reads: [drawdown.event_majority_participants_under_18]
+    mutates: []
+    carries: [IL_MAJORITY_UNDER_18_EVENT]
+    cites: [il_iac_11_1900]
+
+  # ── Tier 1 — Account requirements (§1900.1220) ─────────────────────────
+
+  - id: R-IL-020
+    name: il_unregistered_internet_wager_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.channel == 'internet'
+       && person.sports_wagering_account_status != 'active'
+    threshold_provenance: il_iac_11_1900_1220_a
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1220(a) "Internet wagering shall
+      only be engaged in by a patron through a sports wagering account
+      established with a master sports wagering licensee." Block any
+      internet wager from a patron without an active sports wagering
+      account.
+    reads: [drawdown.channel, person.sports_wagering_account_status]
+    mutates: []
+    carries: [IL_NO_ACCOUNT_INTERNET]
+    cites: [il_iac_11_1900]
+
+  - id: R-IL-021
+    name: il_multiple_accounts_per_licensee
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.active_account_count_per_master_licensee > 1
+    threshold_provenance: il_iac_11_1900_1220_c
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1220(c) "A patron shall have only
+      one sports wagering account with each master sports wagering
+      licensee." Revoke on multi-account-per-licensee detection.
+    reads: [person.active_account_count_per_master_licensee]
+    mutates: [credit.facility]
+    carries: [IL_MULTIPLE_ACCOUNTS]
+    cites: [il_iac_11_1900]
+
+  - id: R-IL-022
+    name: il_kiosk_withdrawal_over_3k_block
+    tier: 2
+    effect: block_drawdown
+    priority: 800
+    condition_dsl: |
+      drawdown.channel == 'redemption_kiosk'
+       && drawdown.amount > 3000
+    threshold_provenance: il_iac_11_1900_1220_e_5
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1220(e)(5) the only enumerated
+      withdrawal channel that has an explicit cap is "Cash withdrawal
+      from a redemption kiosk up to $3,000." Block kiosk withdrawals
+      over $3K.
+    reads: [drawdown.channel, drawdown.amount]
+    mutates: []
+    carries: [IL_KIOSK_WITHDRAWAL_OVER_3K]
+    cites: [il_iac_11_1900]
+
+  - id: R-IL-023
+    name: il_adjustment_over_500_supervisory
+    tier: 2
+    effect: require_review
+    priority: 600
+    condition_dsl: |
+      limit_change.field == 'account_adjustment'
+       && limit_change.amount >= 500
+    threshold_provenance: il_iac_11_1900_1220_h
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1220(h) "All adjustments under $500
+      shall be periodically reviewed by supervisory personnel as set
+      forth in the internal control system. All other adjustments
+      shall be authorized by supervisory personnel prior to being
+      entered." Route ≥$500 adjustments to supervisor pre-auth queue.
+    reads: [limit_change.field, limit_change.amount]
+    mutates: []
+    carries: [IL_ADJUSTMENT_OVER_500]
+    cites: [il_iac_11_1900]
+
+  - id: R-IL-024
+    name: il_identity_compromise_reverify
+    tier: 2
+    effect: freeze
+    priority: 800
+    condition_dsl: |
+      feature.identity_compromise_signal == true
+    threshold_provenance: il_iac_11_1900_1220_k
+    description: >
+      Per 11 Ill. Adm. Code § 1900.1220(k) "A master sports wagering
+      licensee shall periodically verify a patron's identification
+      upon reasonable suspicion that the patron's identification has
+      been compromised." Freeze and queue for re-verification.
+    reads: [feature.identity_compromise_signal]
+    mutates: [credit.facility]
+    carries: [IL_IDENTITY_COMPROMISE]
+    cites: [il_iac_11_1900]

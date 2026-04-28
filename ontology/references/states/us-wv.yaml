@@ -1,0 +1,37 @@
+references:
+
+  - id: wv_csr_179_10
+    source: wv_csr_179_10
+    title: >
+      W.Va. Code R. tit. 179, ser. 179-10 — West Virginia Lottery
+      Interactive Wagering Rule
+    publisher: West Virginia Lottery Commission
+    jurisdiction: US-WV
+    parent_statute: West Virginia Lottery Interactive Wagering Act (HB 2934, 2019)
+    url: https://www.law.cornell.edu/regulations/west-virginia/agency-179/title-179/series-179-10
+    summary: >
+      WV's permanent rules for interactive gaming. 23 sections covering
+      general requirements, integrity, internal controls + patron
+      protection, system requirements, patron wagers (accounts, ACH
+      fraud, adjustments, dormancy), server-based gaming, simulcasting,
+      logging, reports, progressive jackpots, geolocation, RGS,
+      physical/environment controls, equipment access, security,
+      reciprocal agreements, operator limits (3 brands max), Racetrack
+      Modernization Fund, advertising, licensing.
+    sections_cited:
+      - 3.4   — geolocation gate (WV physical presence)
+      - 3.5   — minimum age 21
+      - 5.6.3.e — bot/automated-play prohibition
+      - 5.6.3.f — cheating + geolocation-tampering prohibition
+      - 5.8   — 15-minute session inactivity reauth
+      - 5.18  — federal SAR + W2-G compliance
+      - 7.1   — licensed-individual wager prohibition
+      - 7.2.3 — multi-source identity verification
+      - 7.2.5 — verify 21+ + not self-excluded
+      - 7.3   — single account per MSP
+      - 7.5   — ACH 5-fail temp block / 10-fail suspend
+      - 7.8   — no patron-to-patron transfers
+      - 7.9   — adjustments over $500 require supervisory pre-auth
+      - 7.13  — re-verify identity on compromise suspicion
+      - 7.15  — 16-month dormancy threshold
+      - 13.2  — geolocation enforcement throughout session

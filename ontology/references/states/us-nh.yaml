@@ -1,0 +1,109 @@
+references:
+
+  - id: nh_rsa_287_i
+    source: nh_rsa_287_i
+    title: RSA Chapter 287-I — Sports Betting (statute)
+    publisher: New Hampshire General Court / NH Lottery Commission
+    jurisdiction: US-NH
+    parent_statute: RSA Chapter 287-I (Title XXIV, 2019, 215:1)
+    url: https://gc.nh.gov/rsa/html/XXIV/287-I/287-I-mrg.htm
+    summary: >
+      New Hampshire's sports betting statute (17 sections), enacted
+      July 12, 2019.  Engine-relevant statutory rules:
+      §1 (definitions — UNIQUE 18-year-old age threshold; broad
+      Prohibited Sports Bettor enumeration; Prohibited Sports
+      Event including in-state collegiate, NH-located collegiate,
+      ALL high-school events anywhere, and amateur events with
+      majority under-18 participants);
+      §7 (Mobile Sports Wagering Authorized — caps simultaneous
+      mobile agents at 5; requires age-verify, identity-verify,
+      NH-only geofence, daily/weekly/monthly wager limits, voluntary
+      SE program, security mechanisms);
+      §10 (Limitations — bars wagers by/payments to prohibited
+      bettors, on prohibited events, or from out-of-state);
+      §13 (Sports Integrity — director may restrict, limit, or
+      exclude wagering on a sports event for integrity purposes).
+    sections_cited:
+      - RSA-287-I:1(II)    — UNIQUE: Authorized sports bettor age = 18+
+      - RSA-287-I:1(X)(a)  — Prohibited Sports Bettor — Commission members/employees + household
+      - RSA-287-I:1(X)(b)  — Prohibited — agent principals/employees
+      - RSA-287-I:1(X)(c)  — Prohibited — Commission/agent contractors related to sports wagering
+      - RSA-287-I:1(X)(d)  — Prohibited — out-of-state wagering-entity contractors with non-public info
+      - RSA-287-I:1(X)(e)  — Prohibited — athletes whose governing body oversees the wager
+      - RSA-287-I:1(X)(f)  — Prohibited — team agents/owners/employees, refs/coaches, governing-body officials
+      - RSA-287-I:1(X)(g)  — Prohibited — proxies for prohibited bettors
+      - RSA-287-I:1(X)(h)  — Prohibited — under-18 individuals
+      - RSA-287-I:1(XI)(a) — Prohibited Event — collegiate event with NH-team participating
+      - RSA-287-I:1(XI)(b) — Prohibited Event — collegiate event taking place in NH
+      - RSA-287-I:1(XI)(c) — Prohibited Event — ALL high-school events anywhere
+      - RSA-287-I:1(XI)(d) — Prohibited Event — amateur events with majority-under-18 participants
+      - RSA-287-I:7        — mobile authorisation (5-agent cap, age/ID verify, geofence, limits, SE, security)
+      - RSA-287-I:7(III)   — UNIQUE wording: incidental intermediate routing does NOT determine wager location
+      - RSA-287-I:7(IV)    — daily/weekly/monthly wager limits per problem-gambling best practices
+      - RSA-287-I:7(V)     — voluntary self-exclusion programme
+      - RSA-287-I:10(I)    — bar acceptance OR PAYMENT for prohibited-bettor wagers
+      - RSA-287-I:10(II)   — bar acceptance for prohibited-event wagers
+      - RSA-287-I:10(III)  — bar acceptance from physically out-of-state wagerers
+      - RSA-287-I:13       — director event-restriction authority for sports integrity
+
+  - id: nh_lot_3000
+    source: nh_lot_3000
+    title: N.H. Admin. Code Lot 3000 — Rules for Sports Wagering
+    publisher: New Hampshire Lottery Commission
+    jurisdiction: US-NH
+    parent_statute: RSA 287-I (delegated rulemaking under §17)
+    url: https://www.law.cornell.edu/regulations/new-hampshire/title-Lot/chapter-Lot-3000/part-Lot-3003
+    summary: >
+      NH Lottery Commission's sports-wagering rules.  Notably thin
+      compared to peer states' rule chapters — operational detail
+      (deposit limits, supervisor pre-auth, withdrawal SLA, AML
+      thresholds, advertising specifics) is delegated to each
+      contracted Agent's House Rules approved by the Commission.
+      Engine-relevant sections:
+      Lot 3001 (Purpose/Scope); Lot 3002 (Definitions);
+      Lot 3003 (Wagering Rules — eligibility, general rules,
+      payment of winning wagers, unclaimed/abandoned, SE);
+      Lot 3004 (Disputes).
+    sections_cited:
+      - Lot-3001.01        — Scope
+      - Lot-3001.02        — Purpose
+      - Lot-3002.05        — Prohibited sports bettor (cross-references RSA 287-I:1(X))
+      - Lot-3002.06        — Prohibited sports event (cross-references RSA 287-I:1(XI))
+      - Lot-3003.01(a)(1)  — physically present in NH required
+      - Lot-3003.01(a)(2)  — 18+ required
+      - Lot-3003.01(b)     — under-18 prohibited from accounts/wagers/winnings
+      - Lot-3003.01(c)     — out-of-state wagers null and void
+      - Lot-3003.01(d)     — agents shall not knowingly accept/pay prohibited-bettor wagers
+      - Lot-3003.01(e)     — UNIQUE individual-only acceptance, no entity proxy
+      - Lot-3003.01(f)     — no acceptance from persons known/should-know to be wagering in violation of state/federal law
+      - Lot-3003.01(g)     — Commission makes final eligibility determination on disputed prohibited-bettor flags
+      - Lot-3003.01(h)(2)  — Commission determination applies to ALL agents in the State
+      - Lot-3003.01(i)     — operators report identified prohibited bettors to Commission's central database
+      - Lot-3003.01(j)     — central prohibited-bettor database confidential per RSA 91-A
+      - Lot-3003.02(a)     — wagers ONLY through Commission-authorised agents
+      - Lot-3003.02(c)     — sporting events must be governed by recognised bodies (NBA/NFL/NCAA-style)
+      - Lot-3003.02(g)     — UNIQUE both-party-consent required for ticket alteration/voiding after acceptance
+      - Lot-3003.02(h)     — both-party consent required for refund/changes on multi-event in-progress wagers
+      - Lot-3003.02(j)     — no payout without customer copy of betting ticket
+      - Lot-3003.02(l)     — operator may refuse to honour wagers from material human/technical error
+      - Lot-3003.02(o)     — bar acceptance on prohibited sports events (cross-references RSA 287-I:10(II))
+      - Lot-3003.04(a)     — 90-day unclaimed-winnings → reclassified as gross gaming revenue
+      - Lot-3003.04(b)     — 5-year inactivity → presumed abandoned (RSA 471-C:2(I))
+      - Lot-3003.04(d)     — UNIQUE absolute prohibition on inactivity/maintenance fees for NH-resident accounts
+      - Lot-3003.05(a)(1)  — RG plan must include problem-gaming materials and resources
+      - Lot-3003.05(a)(2)  — RG plan must include house-imposed player limits
+      - Lot-3003.05(a)(3)  — RG plan must include self-exclusion options
+      - Lot-3003.05(b)     — operators report SE list to Commission for central database
+      - Lot-3003.05(c)     — central SE database confidential per RSA 91-A
+    extraction_note: >
+      NH Lot 3000 deliberately shifts most operational regulation
+      to each contracted Agent's house rules.  At present
+      DraftKings is the sole mobile sports wagering Agent under
+      its NH Lottery contract.  Detailed thresholds (deposit
+      ceilings, $10K reporting, KYC document set, supervisor
+      pre-auth) live in DraftKings' Commission-approved internal
+      controls — outside the codified rulebook.  The engine
+      therefore has fewer codified Tier-2 numeric thresholds for
+      NH than for MA/VA/CO/TN.
+    pending_legislation:
+      - HB728-2025         — would raise minimum age 18 → 21 effective 2026-01-01; not yet enacted

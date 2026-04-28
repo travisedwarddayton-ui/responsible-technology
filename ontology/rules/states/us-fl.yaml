@@ -1,0 +1,1271 @@
+# =====================================================================
+# Florida — Rules engine YAML
+# Jurisdiction: US-FL  (Seminole-monopoly tribal-compact-only sports
+#                       wagering; statewide HUB-AND-SPOKE mobile via
+#                       server-location-as-locus-of-bet legal fiction;
+#                       Hard Rock Bet live December 2023; SCOTUS
+#                       declined cert June 2024 leaving Compact intact)
+# Primary sources:
+#   - 2021 Seminole Tribe of Florida + State of Florida Gaming
+#     Compact (federally approved by operation of law August 11,
+#     2021; ratified by FL Legislature May 2021 SB 2A; ~30-year
+#     term terminating July 31, 2051)
+#   - Florida Constitution Article X § 30 (2018 Amendment 3 —
+#     citizen control over casino expansion); Article X § 23
+#     (slots in Broward + Miami-Dade)
+#   - Florida Statutes Chapter 285 (Indian Reservations and
+#     Affairs); § 285.710 (Compact authorization)
+#   - Florida Statutes Chapter 849 (Gambling)
+#   - Florida Statutes § 551.118 (Compulsive Gambling)
+#   - Florida Statutes § 119 (Public Records Act); § 216.136(3)
+#     (Office of Economic and Demographic Research); § 768.28
+#     (sovereign immunity / tort claims framework)
+#   - 2021 Florida Special Session Bill SB 2A (compact
+#     ratification + implementing legislation)
+#   - Federal Indian Gaming Regulatory Act (IGRA, 25 U.S.C. §
+#     2701 et seq.)
+#   - Federal NIGC Guidance for Class III Minimum Internal
+#     Control Standards (Compact Part V.B)
+#   - Federal Wire Act (18 U.S.C. § 1084 — Compact Part
+#     VII.A.1(c) explicit incorporation)
+#   - 25 C.F.R. Parts 556 + 558 (Tribal licensing — Compact
+#     Part X)
+# Authority: Florida State Compliance Agency (SCA) is designated by
+#   FL Legislature as primary State oversight (Compact Part III.EE);
+#   Seminole Gaming Commission ('Commission') is Tribal Gaming
+#   Agency (Compact Part III.K).  Florida Council on Compulsive
+#   Gambling is RG/PG framework partner (Compact Part V.D).
+# Live operations: Hard Rock Bet sportsbook (operated by Seminole
+#   Hard Rock Digital) launched live mobile sports wagering in FL
+#   in DECEMBER 2023 following federal court resolution of
+#   West Flagler Associates v. Haaland.  U.S. Supreme Court
+#   declined cert June 2024.  Compact intact.
+# Raw text reproduced under: ontology/regulations/us-fl/raw/
+# Notes:
+#   - FL UNIQUE HUB-AND-SPOKE MODEL (Compact Part IV.A) — wagers
+#     placed by players physically located in FL via mobile or
+#     other electronic device "deemed to take place exclusively
+#     where received at the location of the servers or other
+#     devices used to conduct such wagering activity at a
+#     Facility on Indian Lands."  First jurisdiction in US to
+#     authorize statewide tribal mobile sports wagering via this
+#     server-location-as-locus-of-bet legal fiction.
+#   - FL UNIQUE STATEWIDE TRIBAL MONOPOLY (Compact Part XII.A.1)
+#     — Seminole Tribe granted statewide exclusivity for Sports
+#     Betting; no statewide commercial competitor; if any other
+#     person/organization/entity offers Sports Betting, Tribe's
+#     payments to State CEASE.
+#   - FL EVENT WAGERING DEFINITION (Compact Part III.CC) covers
+#     pro/college/Olympic/motor-vehicle race + in-play wagering;
+#     EXCLUDES Fantasy Sports Contests, pari-mutuel, poker;
+#     COLLEGIATE PROPOSITION BETS EXPLICITLY EXCLUDED.
+#   - FL TRIBE IS EXCLUSIVE OPERATOR of all sports books (Compact
+#     Part III.CC.3(b)) — UNIQUE single-tribe exclusive operator
+#     framework.
+#   - FL UNIQUE PARI-MUTUEL MARKETING SERVICES FRAMEWORK
+#     (Compact Part III.CC.3): Qualified Pari-mutuel Permitholders
+#     (QPPs) may perform marketing services for Tribe's sports
+#     books using QPP-branded interfaces; Tribe pays QPPs not
+#     less than 60% of difference between QPP-branded Net Win and
+#     proportionate expenses; total payments to all QPPs ≤ 40% of
+#     Tribe's total Sports Betting Net Win; minimum 5-year
+#     contract duration; 30-day breach cure window.
+#   - FL UNIQUE 3-QPP-CONTRACTS-OR-2%-PAYMENT-INCREASE TRIGGER
+#     (Compact Part III.CC.4): If Tribe doesn't have valid
+#     written contracts with at least 3 QPPs upon Sports Betting
+#     commencement, payments to State increase by 2%.
+#   - FL UNIQUE 3-MONTH POST-EFFECTIVE-DATE QPP-NEGOTIATION
+#     WINDOW (Compact Part III.CC.4) for Tribe to negotiate with
+#     willing QPPs in good faith.
+#   - FL MOBILE SPORTS WAGERING REQUIREMENTS (Compact Part
+#     III.CC.5): (a) registration to validate identity + age;
+#     (b) AML to verify source of funds + track transactions +
+#     prevent anonymous deposits + FINCEN reports; (c) GEO-
+#     FENCING to prevent wagers by players not physically located
+#     in State.
+#   - FL MIN AGE 21 for Sports Betting AND Covered Games
+#     (Compact Part V.A.2(a) + Part V.I).
+#   - FL UNIQUE 5-CATEGORY PROHIBITED-PARTICIPANTS TAXONOMY
+#     for Sports Betting (Compact Part V.A.2(f)): (i) Tribe's
+#     Covered Game Employees; (ii) on exclusion or self-exclusion
+#     list; (iii) on Restricted Patrons list; (iv) access to
+#     nonpublic confidential info held by Tribe or QPP; (v)
+#     agents/proxies for any other person.
+#   - FL UNIQUE COMPREHENSIVE RESTRICTED PATRONS LIST (Compact
+#     Part V.A.2(e)): athletes, coaches, referees, managers,
+#     handlers, trainers, agents, sports governing body
+#     employees + owners, sports team employees + owners.
+#     Broader than TN/NC/VT/AR collegiate-coach-only patterns.
+#   - FL 3-CATEGORY INTEGRITY REPORTING TO COMMISSION + SCA
+#     (Compact Part V.A.2(j)): (i) abnormal betting activity;
+#     (ii) corrupt-betting-outcome conduct including match
+#     fixing; (iii) suspicious or illegal wagering activities
+#     (illegal-funds, money laundering, agent use, false ID).
+#   - FL UNIQUE EXPLICIT FEDERAL WIRE ACT COMPLIANCE REFERENCE
+#     (Compact Part VII.A.1(c)) — only state in dataset
+#     explicitly incorporating 18 U.S.C. § 1084 by reference.
+#   - FL UNIQUE FLORIDA BUILDING CODE ADOPTION (Compact Part
+#     VII.A.2(e)) — Tribe adopted Florida Building Code as
+#     Seminole Tribal Building Code.
+#   - FL NIGC CLASS III MICS GUIDANCE MEET-OR-EXCEED MANDATE
+#     (Compact Part V.B) — joins NM/ND/WI/CA in explicit federal
+#     MICS incorporation.
+#   - FL VOLUNTARY SELF-EXCLUSION INCLUDES ONLINE SPORTS BETTING
+#     (Compact Part V.D.3-5) — list covers both Tribe's
+#     Facilities AND Tribe's online Sports Betting.
+#   - FL SCA RISK-RESTRICTION AUTHORITY (Compact Part V.A.3) —
+#     SCA may request Tribe restrict specific types of Sports
+#     Betting carrying unacceptably high risk of manipulation or
+#     corruption.
+#   - FL UNIQUE SAFE RIDE HOME PROGRAM (Compact Part V.H) —
+#     free-of-charge to Patron alcohol-related-crash prevention.
+#   - FL 10-BUSINESS-DAY PUBLIC RECORDS REQUEST SLA (Compact
+#     Part V.L) for NIGC MICS Guidance + Seminole Tribal Gaming
+#     Code + Compact + rules of each Covered Game + patron tort
+#     procedures.
+#   - FL PATRON DISPUTE GAME-MALFUNCTION LIMITATION (Compact
+#     Part VI.A) — Tribe shall not be required to pay Patron
+#     due to game malfunction; payment shall not exceed actual
+#     amount of prize available from disputed game.
+#   - FL PATRON TORT 3-YEAR NOTICE WINDOW + 30-DAY TRIBE
+#     RESPONSE + 1-YEAR GOOD-FAITH RESOLUTION + 4-YEAR SOL
+#     (Compact Part VI.D.1-4).
+#   - FL TRIBAL SOVEREIGN IMMUNITY WAIVER LIMITED TO FL § 768.28
+#     (5) CAP (Compact Part VI.D.5).
+#   - FL UNIQUE 1-HOUR NOTICE FOR NONPUBLIC AREA INSPECTION
+#     (Compact Part VIII.C.6) — SHORTEST in dataset (vs CA's
+#     14-day, ND's 5-business-day).
+#   - FL 30-CALENDAR-DAY SCA INVESTIGATION REPORT SUBMISSION
+#     (Compact Part VII.B).
+#   - FL 30-CALENDAR-DAY AUDIT REPORT SUBMISSION (Compact Part
+#     VIII.B).
+#   - FL UNIQUE 1,600-HOUR ANNUAL SCA INSPECTION CAP + 250-HR-
+#     PER-ADDITIONAL-FACILITY (Compact Part VIII.C.3).
+#   - FL UNIQUE 16-HOUR/2-DAY MAX RANDOM INSPECTION (Compact
+#     Part VIII.C.3).
+#   - FL UNIQUE 1-INSPECTION-PER-FACILITY-PER-CALENDAR-MONTH
+#     LIMIT (Compact Part VIII.C.3).
+#   - FL UNIQUE SEPARATE COMPLIANCE AUDIT FOR SPORTS BETTING
+#     (Compact Part VIII.C.3(c)) — distinct from slot machine
+#     compliance audit.
+#   - FL UNIQUE 60-CALENDAR-DAY PRIOR WRITTEN NOTICE FOR
+#     MANAGEMENT CONTRACT / LICENSEE (Compact Part VIII.G);
+#     management contractor / licensee must be licensed by
+#     another state regulatory entity in US.
+#   - FL UNIQUE 13.75% TRIBE-DIRECT SPORTS BETTING REVENUE
+#     SHARE + 10% QPP-BRAND-MARKETED SPORTS BETTING REVENUE
+#     SHARE (Compact Part XI.C.1(j)+(k)).
+#   - FL UNIQUE GUARANTEED MINIMUM COMPACT TERM PAYMENT
+#     (Compact Part XI.C.4): $1.5B by end of 3rd Revenue Sharing
+#     Cycle; $2.5B by end of 5th Cycle; $400M floor per Cycle in
+#     first 5 years.  Force-majeure pro-rata reduction available.
+#   - FL UNIQUE 8.333% MONTHLY PAYMENT FORMULA + QUARTERLY
+#     TRUE-UP + 120-DAY ANNUAL AUDIT REPORT + 30-DAY POST-AUDIT
+#     RECONCILIATION (Compact Part XI.C.2-3).
+#   - FL 3% LOCAL GOVERNMENT DISTRIBUTION of state-received
+#     payments (Compact Part XI.B).
+#   - FL UNIQUE EXCLUSIVITY-LOSS-TRIGGERS-PAYMENT-CESSATION
+#     FRAMEWORK (Compact Part XII.A.1).
+#   - FL UNIQUE COURT-DECISION-EXPANSION ESCROW + 15-MONTH
+#     LEGISLATIVE-REVERSAL WINDOW (Compact Part XII.A.2).
+#   - FL UNIQUE CONSTITUTIONAL-INITIATIVE-SPORTS-BETTING
+#     EXCEPTION WITH NET-WIN-EXCLUSION REMEDY (Compact Part
+#     XII.A.3(a)) — if FL Constitution amended without
+#     Legislature action to authorize Sports Betting outside
+#     Tribal Facility, Tribe excludes Sports Betting Net Win
+#     from State payments (effectively reducing Sports Betting
+#     revenue share to zero).
+#   - FL UNIQUE 100-MILE STRAIGHT-LINE OFF-RESERVATION CASINO-
+#     STYLE GAMING EXCLUSIVITY ZONE (Compact Part XII.A.3(b)).
+#   - FL UNIQUE 30-YEAR COMPACT TERM TERMINATING JULY 31, 2051
+#     (Compact Part XVI.B) — close to WI/CA 25-year; longer
+#     than ND 10+10.
+#   - FL UNIQUE 36-MONTH GOOD-FAITH NEGOTIATION WINDOW for
+#     online/mobile expansion to ALL Covered Games (Compact
+#     Part XVIII.A) — not just sports.
+#   - FL 14-CALENDAR-DAY TRIBAL ORDINANCE CHANGE NOTICE TO SCA
+#     (Compact Part XVII.C).
+#   - FL FLORIDA COUNCIL ON COMPULSIVE GAMBLING COOPERATION
+#     (Compact Part V.D) — RG/PG framework partner.
+#   - FL NO statutory operator-credit-extension prohibition in
+#     compact (silent — NOT in 13-state explicit-credit-
+#     prohibition cluster).
+#   - FL NO statewide minimum reserve formula in compact (silent).
+#   - FL NO state-server-location mandate (servers must be at
+#     Tribal Facility, but no in-state-data-center mandate
+#     beyond Indian Lands).
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-FL]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-FL-001
+    name: fl_minimum_age_21_for_sports_betting
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      2021 FL Seminole Compact Part V.A.2(a) requires the
+      Commission to "Limit participation in Sports Betting only
+      to Patrons who are natural persons who are twenty-one (21)
+      years of age or older."  Part V.I provides "No person
+      under the age of twenty-one (21) shall be allowed to play
+      Covered Games, unless otherwise permitted by State law."
+    cites: ["FL-Compact-Seminole-2021-Sec-V.A.2(a)", "FL-Compact-Seminole-2021-Sec-V.I"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.A.2(a) + Part V.I — 21+ minimum age"
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: []
+
+  - id: R-FL-002
+    name: fl_geofence_must_confirm_player_physically_in_florida
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      2021 FL Seminole Compact Part III.CC.5(c) requires
+      "Geo-fencing to prevent wagers by players not physically
+      located in the State."  Hub-and-spoke mobile sports
+      wagering is conditional on player physical presence within
+      Florida regardless of where in Florida the player is.
+    cites: ["FL-Compact-Seminole-2021-Sec-III.CC.5(c)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part III.CC.5(c) — geofence to FL physical presence"
+    condition_dsl: |
+      feature.bettor_physically_located_in_florida == false
+    reads: [feature.bettor_physically_located_in_florida]
+    mutates: []
+
+  - id: R-FL-003
+    name: fl_aml_must_verify_source_of_funds_and_prevent_anonymous_deposits
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      2021 FL Seminole Compact Part III.CC.5(b) requires "An
+      AML (anti-money laundering) process to verify the source
+      of funds, track transactions, prevent anonymous deposits
+      and submit official reports to FINCEN as required."
+      Operators must verify source of funds, track all
+      transactions, prevent anonymous deposits, and submit
+      FINCEN-required SAR/CTR reports.
+    cites: ["FL-Compact-Seminole-2021-Sec-III.CC.5(b)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part III.CC.5(b) — AML source-of-funds verification + transaction tracking + anonymous-deposit prevention + FINCEN reporting"
+    condition_dsl: |
+      deposit.is_anonymous == true
+    reads: [deposit.is_anonymous]
+    mutates: []
+
+  - id: R-FL-004
+    name: fl_player_identity_and_age_must_be_validated_at_registration
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      2021 FL Seminole Compact Part III.CC.5(a) requires "A
+      registration process to validate player identity,
+      including their age."  Operators must validate player
+      identity AND age at the registration step before
+      authorizing Sports Betting participation.
+    cites: ["FL-Compact-Seminole-2021-Sec-III.CC.5(a)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part III.CC.5(a) — registration must validate identity + age"
+    condition_dsl: |
+      person.identity_and_age_validated_at_registration == false
+    reads: [person.identity_and_age_validated_at_registration]
+    mutates: []
+
+  - id: R-FL-005
+    name: fl_no_collegiate_proposition_bets
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      2021 FL Seminole Compact Part III.CC defines Sports
+      Betting to include "any collegiate sport or athletic
+      event (but not including proposition bets on such
+      collegiate sport or event)."  Collegiate proposition
+      bets are prohibited.  Joins TN/NC/VT/AR collegiate-
+      protection cluster.
+    cites: ["FL-Compact-Seminole-2021-Sec-III.CC"]
+    threshold_provenance: "FL 2021 Seminole Compact Part III.CC — collegiate proposition bets explicitly excluded from authorized Sports Betting"
+    condition_dsl: |
+      drawdown.event_category == 'collegiate_proposition_bet'
+    reads: [drawdown.event_category]
+    mutates: []
+
+  - id: R-FL-006
+    name: fl_no_pari_mutuel_or_poker_or_card_game_via_sports_betting
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      2021 FL Seminole Compact Part III.CC defines Sports
+      Betting to exclude "Fantasy Sports Contests, pari-mutuel
+      wagering, or betting on any form of poker or other card
+      game."  Wagering on pari-mutuel (horse/dog/jai-alai) or
+      poker/card-game cannot be offered through the Tribe's
+      Sports Betting platform.
+    cites: ["FL-Compact-Seminole-2021-Sec-III.CC"]
+    threshold_provenance: "FL 2021 Seminole Compact Part III.CC — fantasy contests + pari-mutuel + poker + card games excluded from Sports Betting"
+    condition_dsl: |
+      drawdown.event_category == 'pari_mutuel_or_poker_or_card_game_via_sports_betting'
+    reads: [drawdown.event_category]
+    mutates: []
+
+  - id: R-FL-007
+    name: fl_only_tribe_or_approved_management_contractor_may_operate_sports_book
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      2021 FL Seminole Compact Part III.CC.1 requires "All such
+      wagering is done exclusively by and through one or more
+      sports books conducted and operated by the Tribe or its
+      approved management contractor, including the servers and
+      devices required to conduct the same, at one or more of
+      the Tribal Facilities identified in Part IV, Sections B
+      and D."  Only the Seminole Tribe and its approved
+      management contractor may operate sports books in
+      Florida.  UNIQUE single-tribe exclusive operator
+      framework — no statewide commercial competitor.
+    cites: ["FL-Compact-Seminole-2021-Sec-III.CC.1", "FL-Compact-Seminole-2021-Sec-III.CC.3(b)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part III.CC.1 + Part III.CC.3(b) — UNIQUE exclusive Seminole operator + approved management contractor"
+    condition_dsl: |
+      feature.sports_book_operator_is_seminole_tribe_or_approved_management_contractor == false
+    reads: [feature.sports_book_operator_is_seminole_tribe_or_approved_management_contractor]
+    mutates: []
+
+  - id: R-FL-008
+    name: fl_sports_book_servers_must_be_at_tribal_facility_on_indian_lands
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      2021 FL Seminole Compact Part IV.A provides "wagers on
+      Sports Betting and Fantasy Sports Contests made by
+      players physically located within the State using a
+      mobile or other electronic device shall be deemed to take
+      place exclusively where received at the location of the
+      servers or other devices used to conduct such wagering
+      activity at a Facility on Indian Lands."  Sports book
+      servers MUST be physically located at a Tribal Facility
+      on Indian Lands per Part IV.B + IV.D.  UNIQUE hub-and-
+      spoke server-location-as-locus-of-bet legal fiction.
+    cites: ["FL-Compact-Seminole-2021-Sec-IV.A", "FL-Compact-Seminole-2021-Sec-IV.B", "FL-Compact-Seminole-2021-Sec-IV.D"]
+    threshold_provenance: "FL 2021 Seminole Compact Part IV.A + Part IV.B + Part IV.D — UNIQUE hub-and-spoke; servers must be at Tribal Facility on Indian Lands"
+    condition_dsl: |
+      feature.sports_book_server_at_tribal_facility_on_indian_lands == false
+    reads: [feature.sports_book_server_at_tribal_facility_on_indian_lands]
+    mutates: []
+
+  - id: R-FL-009
+    name: fl_no_sports_betting_by_covered_game_employee_of_tribe
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      2021 FL Seminole Compact Part V.A.2(f)(i) prohibits
+      Sports Betting participation by "Any Covered Game
+      Employee of the Tribe's Sports Betting operation."
+      First of 5-category prohibited-participants taxonomy.
+    cites: ["FL-Compact-Seminole-2021-Sec-V.A.2(f)(i)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.A.2(f)(i) — Tribe Covered Game Employee prohibited from Sports Betting"
+    condition_dsl: |
+      person.is_tribe_covered_game_employee == true
+    reads: [person.is_tribe_covered_game_employee]
+    mutates: []
+
+  - id: R-FL-010
+    name: fl_no_sports_betting_by_persons_on_exclusion_or_self_exclusion_list
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      2021 FL Seminole Compact Part V.A.2(f)(ii) prohibits
+      Sports Betting participation by "Any person whose
+      identity is known to the Tribe and whose name appears on
+      any exclusion or self-exclusion list."  Tribe maintains
+      voluntary self-exclusion list per Part V.D.3-5 covering
+      both Tribe's Facilities AND Tribe's online Sports
+      Betting.
+    cites: ["FL-Compact-Seminole-2021-Sec-V.A.2(f)(ii)", "FL-Compact-Seminole-2021-Sec-V.D.3", "FL-Compact-Seminole-2021-Sec-V.D.5"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.A.2(f)(ii) + Part V.D — exclusion/self-exclusion list participants prohibited"
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: []
+
+  - id: R-FL-011
+    name: fl_no_sports_betting_by_restricted_patrons_list
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      2021 FL Seminole Compact Part V.A.2(f)(iii) prohibits
+      Sports Betting participation by "Any person included on
+      the list of Restricted Patrons."  Restricted Patrons
+      list (per Part V.A.2(e)) includes athletes, coaches,
+      referees, managers, handlers, trainers, agents, sports
+      governing body employees + owners, sports team employees
+      + owners.  UNIQUE comprehensive Restricted Patrons
+      taxonomy.
+    cites: ["FL-Compact-Seminole-2021-Sec-V.A.2(f)(iii)", "FL-Compact-Seminole-2021-Sec-V.A.2(e)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.A.2(f)(iii) + Part V.A.2(e) — UNIQUE comprehensive Restricted Patrons list"
+    condition_dsl: |
+      person.is_on_restricted_patrons_list == true
+    reads: [person.is_on_restricted_patrons_list]
+    mutates: []
+
+  - id: R-FL-012
+    name: fl_no_sports_betting_by_persons_with_nonpublic_confidential_info
+    tier: 1
+    effect: revoke
+    priority: 99
+    description: >
+      2021 FL Seminole Compact Part V.A.2(f)(iv) prohibits
+      Sports Betting participation by "Any person who has
+      access to nonpublic confidential information held by the
+      Tribe or a Qualified Pari-mutuel Permitholder."
+    cites: ["FL-Compact-Seminole-2021-Sec-V.A.2(f)(iv)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.A.2(f)(iv) — persons with nonpublic confidential info prohibited"
+    condition_dsl: |
+      person.has_access_to_nonpublic_tribe_or_qpp_confidential_info == true
+    reads: [person.has_access_to_nonpublic_tribe_or_qpp_confidential_info]
+    mutates: []
+
+  - id: R-FL-013
+    name: fl_no_sports_betting_by_agent_or_proxy_for_other_person
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      2021 FL Seminole Compact Part V.A.2(f)(v) prohibits
+      Sports Betting participation by "Any person who is an
+      agent or proxy for any other person and is wagering for
+      such other person."  Proxy/agent wagering is prohibited.
+    cites: ["FL-Compact-Seminole-2021-Sec-V.A.2(f)(v)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.A.2(f)(v) — agent or proxy wagering for another person prohibited"
+    condition_dsl: |
+      person.is_acting_as_agent_or_proxy_for_other_person == true
+    reads: [person.is_acting_as_agent_or_proxy_for_other_person]
+    mutates: []
+
+  - id: R-FL-014
+    name: fl_underage_loitering_or_underage_online_app_access_prevention_diligent_efforts
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      2021 FL Seminole Compact Part V.D.8 requires "The Tribe
+      shall make diligent efforts to prevent underage
+      individuals from loitering in the area of each Facility
+      where the Covered Games take place or accessing for play
+      or playing any application or website employed for
+      online Sports Betting."
+    cites: ["FL-Compact-Seminole-2021-Sec-V.D.8"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.D.8 — diligent efforts to prevent underage loitering and underage online app/website access"
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: []
+
+  - id: R-FL-015
+    name: fl_no_pre_signup_voluntary_self_exclusion_active_account_must_be_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      2021 FL Seminole Compact Part V.D.3-4 establishes Tribe
+      voluntary self-exclusion list covering both Tribe's
+      Facilities AND Tribe's online Sports Betting; Tribe shall
+      employ best efforts to exclude listed Patrons from entry
+      OR from participating in online Sports Betting.  Active
+      sports-betting accounts of self-excluded patrons must be
+      blocked.
+    cites: ["FL-Compact-Seminole-2021-Sec-V.D.3", "FL-Compact-Seminole-2021-Sec-V.D.4"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.D.3-4 — voluntary self-exclusion best-efforts blocking covers in-person AND online"
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Enforcement / SLA / framework rules
+  # -------------------------------------------------------------------
+
+  - id: R-FL-030
+    name: fl_seminole_statewide_sports_betting_exclusivity_monitor
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      2021 FL Seminole Compact Part XII.A.1 grants Seminole
+      Tribe statewide exclusivity for Covered Games (including
+      Sports Betting).  If FL law amended after January 1, 2021
+      to allow Class III Gaming or Other Casino-Style Gaming at
+      any new location or in new forms not in operation as of
+      January 1, 2021, payments to State per Part XI § C and E
+      shall CEASE when newly authorized gaming begins.  UNIQUE
+      exclusivity-loss-triggers-payment-cessation framework.
+      Operators must monitor FL Legislature + court decisions
+      + ballot initiatives for trigger events.
+    cites: ["FL-Compact-Seminole-2021-Sec-XII.A.1"]
+    threshold_provenance: "FL 2021 Seminole Compact Part XII.A.1 — UNIQUE exclusivity-loss-triggers-payment-cessation"
+    condition_dsl: |
+      feature.fl_exclusivity_violation_unmonitored == true
+    reads: [feature.fl_exclusivity_violation_unmonitored]
+    mutates: []
+
+  - id: R-FL-031
+    name: fl_court_decision_expansion_escrow_15_month_legislative_window
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part XII.A.2 provides if
+      expansion of new Class III Gaming or Other Casino-Style
+      Gaming implemented by court decision/administrative
+      ruling without specific FL Legislature authorization
+      after January 1, 2021, Tribe makes Payments into ESCROW
+      account and FL Legislature has 15 months after Tribe's
+      notice to pass legislation reversing decision (or 12
+      months after dispute resolution conclusion if applicable).
+    cites: ["FL-Compact-Seminole-2021-Sec-XII.A.2"]
+    threshold_provenance: "FL 2021 Seminole Compact Part XII.A.2 — UNIQUE 15-month legislative-reversal escrow window"
+    condition_dsl: |
+      feature.fl_court_expansion_escrow_legislative_window_overdue_months > 15
+    reads: [feature.fl_court_expansion_escrow_legislative_window_overdue_months]
+    mutates: []
+
+  - id: R-FL-032
+    name: fl_constitutional_initiative_sports_betting_net_win_exclusion_remedy
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part XII.A.3(a) provides if FL
+      Constitution amended without Legislature action by
+      initiative pursuant to Article XI § 3 to authorize Sports
+      Betting other than at Tribal Facility, Tribe permitted to
+      exclude Net Win from Sports Betting from State payments
+      (effectively reducing Sports Betting revenue share to
+      zero).  UNIQUE constitutional-initiative-sports-betting
+      exception with revenue-exclusion remedy.
+    cites: ["FL-Compact-Seminole-2021-Sec-XII.A.3(a)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part XII.A.3(a) — UNIQUE Sports Betting Net Win exclusion on FL Constitution citizen-initiative violation"
+    condition_dsl: |
+      feature.fl_constitutional_sports_betting_initiative_unmonitored == true
+    reads: [feature.fl_constitutional_sports_betting_initiative_unmonitored]
+    mutates: []
+
+  - id: R-FL-033
+    name: fl_100_mile_offreservation_casino_style_gaming_exclusivity_zone
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part XII.A.3(b) provides if FL
+      Constitution amended without Legislature action by
+      initiative to authorize Class III Gaming or Other Casino-
+      Style Gaming (excluding Sports Betting and any form of
+      online or remote gaming) at any location LESS THAN 100
+      miles straight-line from a Tribal Facility (other than
+      pari-mutuel relocation per Part XII.B.2), Tribe permitted
+      to exclude Net Win (other than Sports Betting) from any
+      Facility within 100 miles.  >100 miles: exclusivity not
+      violated.  UNIQUE 100-mile straight-line off-reservation
+      exclusivity zone.
+    cites: ["FL-Compact-Seminole-2021-Sec-XII.A.3(b)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part XII.A.3(b) — UNIQUE 100-mile straight-line off-reservation casino-style gaming exclusivity zone"
+    condition_dsl: |
+      feature.new_offreservation_casino_within_100_mile_unmonitored == true
+    reads: [feature.new_offreservation_casino_within_100_mile_unmonitored]
+    mutates: []
+
+  - id: R-FL-034
+    name: fl_3_qpp_marketing_contracts_or_2pct_payment_increase
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part III.CC.4 provides "Within
+      three (3) months of the Effective Date of this Compact,
+      the Tribe shall negotiate in good faith with any and all
+      willing Qualified Pari-mutuel Permitholders to enter into
+      written contracts as provided in this Section.  If for
+      any reason the Tribe does not have valid written
+      contracts with at least three (3) or more Qualified Pari-
+      mutuel Permitholders upon or following the commencement
+      of the Tribe's Sports Betting operation, the Payments due
+      to the State pursuant to Part XI, Section C.1(j) of this
+      Compact based on the Net Win received by the Tribe from
+      the operation and play of Sports Betting shall increase
+      by two (2) percent until the Tribe has valid written
+      contracts with at least three (3) Qualified Pari-mutuel
+      Permitholders to perform marketing or similar services
+      for the Tribe's Sports Betting."  UNIQUE 3-QPP-or-2%
+      trigger.
+    cites: ["FL-Compact-Seminole-2021-Sec-III.CC.4"]
+    threshold_provenance: "FL 2021 Seminole Compact Part III.CC.4 — UNIQUE 3-QPP-marketing-contracts-or-2%-payment-increase trigger"
+    condition_dsl: |
+      feature.tribe_active_qpp_marketing_contracts_count < 3
+    reads: [feature.tribe_active_qpp_marketing_contracts_count]
+    mutates: []
+
+  - id: R-FL-035
+    name: fl_qpp_marketing_payment_floor_60_pct_of_net_win_difference
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part III.CC.3(c) requires Tribe
+      to compensate QPPs for marketing services "by payment of
+      an amount not less than sixty (60) percent of the
+      difference between: (i) the Net Win earned by the Tribe
+      on all such wagering by Patrons who access the Tribe's
+      wagering platform via software that uses a brand of the
+      Qualified Pari-mutuel Permitholder; and (ii) a reasonable
+      and proportionate share of all expenses incurred by the
+      Tribe in operating and conducting such wagering through
+      the marketing services of a Qualified Pari-Mutuel
+      Permitholder, which shall be specified in advance in the
+      written contract between the Tribe and the Qualified
+      Pari-mutuel Permitholder and reported to the SCA after
+      being incurred."  UNIQUE 60% Net-Win-difference floor.
+    cites: ["FL-Compact-Seminole-2021-Sec-III.CC.3(c)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part III.CC.3(c) — UNIQUE 60% Net-Win-difference QPP marketing payment floor"
+    condition_dsl: |
+      feature.qpp_marketing_payment_below_60_pct_floor == true
+    reads: [feature.qpp_marketing_payment_below_60_pct_floor]
+    mutates: []
+
+  - id: R-FL-036
+    name: fl_qpp_marketing_total_payment_cap_40_pct_of_total_sports_betting_net_win
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part III.CC.3(c) provides "the
+      Tribe shall remain the exclusive operator of the sports
+      book(s), and the Tribe's total payment for all marketing
+      or similar services by Qualified Pari-Mutuel Permitholders
+      shall not exceed forty (40) percent of the Tribe's total
+      Net Win on Sports Betting, in accordance with IGRA."
+      UNIQUE 40% total marketing payment cap for IGRA management
+      contractor avoidance.
+    cites: ["FL-Compact-Seminole-2021-Sec-III.CC.3(c)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part III.CC.3(c) — UNIQUE 40% total marketing payment cap of total Sports Betting Net Win"
+    condition_dsl: |
+      feature.qpp_total_marketing_payment_above_40_pct_cap == true
+    reads: [feature.qpp_total_marketing_payment_above_40_pct_cap]
+    mutates: []
+
+  - id: R-FL-037
+    name: fl_qpp_marketing_contract_minimum_5_year_duration
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2021 FL Seminole Compact Part III.CC.3(g) provides "the
+      contract that must be no less than five (5) years, unless
+      terminated by mutual agreement or by material breach."
+      UNIQUE 5-year minimum QPP marketing contract duration.
+    cites: ["FL-Compact-Seminole-2021-Sec-III.CC.3(g)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part III.CC.3(g) — UNIQUE 5-year minimum QPP contract duration"
+    condition_dsl: |
+      feature.qpp_marketing_contract_duration_below_5_years == true
+    reads: [feature.qpp_marketing_contract_duration_below_5_years]
+    mutates: []
+
+  - id: R-FL-038
+    name: fl_qpp_marketing_breach_30_day_cure_window
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2021 FL Seminole Compact Part III.CC.3(e) provides Tribe
+      may suspend QPP participation upon QPP breach of (i) the
+      written contract or (ii) Tribe's exclusivity, "Provided
+      the Tribe provides written notice to the Qualified Pari-
+      mutuel Permitholder and the Qualified Pari-mutuel
+      Permitholder fails to completely halt such violation(s)
+      within thirty (30) days after such notice."
+    cites: ["FL-Compact-Seminole-2021-Sec-III.CC.3(e)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part III.CC.3(e) — UNIQUE 30-day QPP breach cure window"
+    condition_dsl: |
+      feature.qpp_breach_cure_window_overdue_days > 30
+    reads: [feature.qpp_breach_cure_window_overdue_days]
+    mutates: []
+
+  - id: R-FL-039
+    name: fl_qpp_obtained_player_data_ban_for_marketing_other_covered_games
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part III.CC.3(f) prohibits "the
+      Tribe from using player data obtained from a Qualified
+      Pari-mutuel Permitholder to market Covered Games offered
+      by the Tribe."  Tribe cannot use QPP-obtained player
+      data to cross-market Tribe's other Covered Games.
+    cites: ["FL-Compact-Seminole-2021-Sec-III.CC.3(f)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part III.CC.3(f) — UNIQUE QPP-obtained player data ban for cross-marketing other Covered Games"
+    condition_dsl: |
+      feature.qpp_player_data_used_for_other_covered_game_marketing == true
+    reads: [feature.qpp_player_data_used_for_other_covered_game_marketing]
+    mutates: []
+
+  - id: R-FL-040
+    name: fl_three_category_integrity_reporting_to_commission_and_sca
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      2021 FL Seminole Compact Part V.A.2(j) requires Tribe and
+      QPPs report to Commission and SCA: (i) any abnormal
+      betting activity or patterns that may indicate concern
+      about the integrity of a sports event or events; (ii)
+      any other conduct with the potential to corrupt a betting
+      outcome of a sports event for purposes of financial gain,
+      including but not limited to match fixing; and (iii)
+      suspicious or illegal wagering activities, including the
+      use of funds derived from illegal activity, wagers to
+      conceal or launder funds derived from illegal activity,
+      use of agents to place wagers, or use of false
+      identification.  3-category integrity reporting taxonomy.
+    cites: ["FL-Compact-Seminole-2021-Sec-V.A.2(j)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.A.2(j) — 3-category integrity reporting to Commission + SCA"
+    condition_dsl: |
+      feature.integrity_event_report_to_commission_and_sca_overdue == true
+    reads: [feature.integrity_event_report_to_commission_and_sca_overdue]
+    mutates: []
+
+  - id: R-FL-041
+    name: fl_federal_wire_act_compliance_explicit
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      2021 FL Seminole Compact Part VII.A.1(c) requires
+      compliance with "The provisions of the federal Wire Act,
+      18 U.S.C. § 1084, as such provision may be amended from
+      time-to-time, and all other applicable federal laws with
+      respect to the conduct of Sports Betting."  UNIQUE
+      explicit Wire Act compliance reference among compact
+      states.
+    cites: ["FL-Compact-Seminole-2021-Sec-VII.A.1(c)", "Federal-Wire-Act-18-USC-1084"]
+    threshold_provenance: "FL 2021 Seminole Compact Part VII.A.1(c) — UNIQUE explicit Federal Wire Act compliance reference"
+    condition_dsl: |
+      feature.federal_wire_act_compliance == false
+    reads: [feature.federal_wire_act_compliance]
+    mutates: []
+
+  - id: R-FL-042
+    name: fl_florida_building_code_seminole_tribal_building_code_adoption
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      2021 FL Seminole Compact Part VII.A.2(e) requires Tribe
+      to ensure "construction and maintenance of the Tribe's
+      Facilities comply with the standards of the Florida
+      Building Code, the provisions of which the Tribe has
+      adopted as the Seminole Tribal Building Code."  UNIQUE
+      Florida Building Code adoption with state-name
+      preservation.
+    cites: ["FL-Compact-Seminole-2021-Sec-VII.A.2(e)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part VII.A.2(e) — UNIQUE Florida Building Code adopted as Seminole Tribal Building Code"
+    condition_dsl: |
+      feature.facility_compliant_with_florida_building_code == false
+    reads: [feature.facility_compliant_with_florida_building_code]
+    mutates: []
+
+  - id: R-FL-043
+    name: fl_sca_risk_restriction_authority_for_high_manipulation_risk_sports_betting
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part V.A.3 provides "The SCA
+      may request that the Tribe restrict specific types of
+      Sports Betting which carry an unacceptably high risk of
+      manipulation or corruption."  UNIQUE explicit SCA risk-
+      restriction authority.
+    cites: ["FL-Compact-Seminole-2021-Sec-V.A.3"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.A.3 — UNIQUE SCA risk-restriction authority for high-manipulation-risk Sports Betting"
+    condition_dsl: |
+      feature.sca_requested_sports_betting_restriction_uncomplied == true
+    reads: [feature.sca_requested_sports_betting_restriction_uncomplied]
+    mutates: []
+
+  - id: R-FL-044
+    name: fl_nigc_class_iii_mics_guidance_meet_or_exceed_mandate
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      2021 FL Seminole Compact Part V.B requires "all Facilities
+      and all Covered Games shall be operated in strict
+      compliance with tribal internal control standards that
+      provide a level of control that equals or exceeds those
+      set forth in the NIGC's Guidance for Class III Minimum
+      Internal Control Standards, maintained at www.nigc.gov."
+      Joins NM/ND/WI/CA in explicit federal MICS incorporation.
+    cites: ["FL-Compact-Seminole-2021-Sec-V.B", "NIGC-Class-III-MICS-Guidance"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.B — NIGC Class III MICS Guidance meet-or-exceed mandate"
+    condition_dsl: |
+      feature.tribal_mics_meets_or_exceeds_nigc_class_iii_guidance == false
+    reads: [feature.tribal_mics_meets_or_exceeds_nigc_class_iii_guidance]
+    mutates: []
+
+  - id: R-FL-045
+    name: fl_10_business_day_public_records_request_sla
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2021 FL Seminole Compact Part V.L requires Tribe and
+      Commission to "make available a copy of the following
+      documents to any member of the public upon request within
+      ten (10) business days: the NIGC's Guidance for Class III
+      Minimum Internal Control Standards, maintained at
+      www.nigc.gov; the Seminole Tribal Gaming Code; this
+      Compact; the rules of each Covered Game operated by the
+      Tribe; and the administrative procedures for addressing
+      Patron tort claims under Part VI."  Materials available on
+      all online Sports Betting web applications and websites.
+    cites: ["FL-Compact-Seminole-2021-Sec-V.L"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.L — 10-business-day public records request SLA"
+    condition_dsl: |
+      feature.public_records_request_response_overdue_business_days > 10
+    reads: [feature.public_records_request_response_overdue_business_days]
+    mutates: []
+
+  - id: R-FL-046
+    name: fl_patron_tort_3_year_notice_window_30_day_response_1_year_resolution_4_year_sol
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2021 FL Seminole Compact Part VI.D.1-4 provides patron
+      tort framework: 3-year notice window from incident; 30-
+      day Tribe/Insurer response; 1-year good-faith resolution;
+      4-year SOL.  Tribal sovereign immunity waived to extent
+      of FL § 768.28(5) cap.  Operators must support 4-stage
+      patron tort framework.
+    cites: ["FL-Compact-Seminole-2021-Sec-VI.D.1", "FL-Compact-Seminole-2021-Sec-VI.D.2", "FL-Compact-Seminole-2021-Sec-VI.D.4", "FL-Compact-Seminole-2021-Sec-VI.D.5"]
+    threshold_provenance: "FL 2021 Seminole Compact Part VI.D.1-4 — patron tort 3-year/30-day/1-year/4-year framework"
+    condition_dsl: |
+      feature.patron_tort_30_day_response_overdue == true
+    reads: [feature.patron_tort_30_day_response_overdue]
+    mutates: []
+
+  - id: R-FL-047
+    name: fl_30_calendar_day_sca_investigation_report_submission
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part VII.B requires Commission
+      to investigate any suspected or reported violation, enter
+      timely written reports of investigations into its files,
+      and "forward copies of such investigative reports to the
+      SCA within thirty (30) calendar days of such filing."
+    cites: ["FL-Compact-Seminole-2021-Sec-VII.B"]
+    threshold_provenance: "FL 2021 Seminole Compact Part VII.B — 30-calendar-day SCA investigation report submission"
+    condition_dsl: |
+      feature.sca_investigation_report_overdue_days > 30
+    reads: [feature.sca_investigation_report_overdue_days]
+    mutates: []
+
+  - id: R-FL-048
+    name: fl_30_calendar_day_audit_report_submission
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part VIII.B requires "A copy of
+      the audit report for the conduct of Covered Games shall
+      be submitted to the Commission and the SCA within thirty
+      (30) calendar days of completion."  Tribe pays auditing
+      firm.
+    cites: ["FL-Compact-Seminole-2021-Sec-VIII.B"]
+    threshold_provenance: "FL 2021 Seminole Compact Part VIII.B — 30-calendar-day audit report submission"
+    condition_dsl: |
+      feature.audit_report_to_sca_overdue_days > 30
+    reads: [feature.audit_report_to_sca_overdue_days]
+    mutates: []
+
+  - id: R-FL-049
+    name: fl_separate_compliance_audit_for_sports_betting_distinct_from_slot
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part VIII.C.3(c) provides "The
+      Tribe shall have a separate compliance audit prepared for
+      Sports Betting.  The SCA may perform one annual review of
+      the Tribe's compliance audit for Sports Betting."  UNIQUE
+      separate Sports Betting compliance audit (distinct from
+      slot machine compliance audit).
+    cites: ["FL-Compact-Seminole-2021-Sec-VIII.C.3(c)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part VIII.C.3(c) — UNIQUE separate Sports Betting compliance audit"
+    condition_dsl: |
+      feature.separate_sports_betting_compliance_audit_prepared == false
+    reads: [feature.separate_sports_betting_compliance_audit_prepared]
+    mutates: []
+
+  - id: R-FL-050
+    name: fl_60_calendar_day_prior_notice_for_management_contract_or_licensee
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part VIII.G requires "The Tribe
+      must provide the SCA sixty (60) calendar days prior
+      written notice before it enters into an agreement with a
+      management contractor or issues a license to a licensee,
+      and shall only enter into a management contract with or
+      issue a license to an entity that is licensed to conduct
+      gaming by another state regulatory entity in the United
+      States."  UNIQUE 60-day prior notice + other-state-
+      licensed-entity requirement.
+    cites: ["FL-Compact-Seminole-2021-Sec-VIII.G"]
+    threshold_provenance: "FL 2021 Seminole Compact Part VIII.G — UNIQUE 60-day prior notice for management contract/licensee + other-state-licensure requirement"
+    condition_dsl: |
+      feature.management_contract_or_licensee_prior_notice_overdue_days > 60
+    reads: [feature.management_contract_or_licensee_prior_notice_overdue_days]
+    mutates: []
+
+  - id: R-FL-051
+    name: fl_8_333_pct_monthly_revenue_share_payment_by_15th_day_of_month
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part XI.C.2(a) requires "On or
+      before the fifteenth (15th) day of the month following
+      each month of the Revenue Sharing Cycle, the Tribe will
+      remit to the State or its assignee the Monthly Payment.
+      For purposes of this Section, the Monthly Payment shall
+      be eight and one-third percent (8.333%) of the estimated
+      Revenue Share Payment to be paid by the Tribe during such
+      Revenue Sharing Cycle."
+    cites: ["FL-Compact-Seminole-2021-Sec-XI.C.2(a)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part XI.C.2(a) — 8.333% Monthly Payment by 15th day of following month"
+    condition_dsl: |
+      feature.monthly_revenue_share_payment_overdue == true
+    reads: [feature.monthly_revenue_share_payment_overdue]
+    mutates: []
+
+  - id: R-FL-052
+    name: fl_120_day_annual_audit_report_with_30_day_post_audit_reconciliation
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part XI.C.3(a)(ii) requires "On
+      or before the one hundred twentieth (120th) day after the
+      end of the Tribe's fiscal year, the Tribe agrees to
+      require its independent auditors to provide an audit
+      report with respect to Net Win for Covered Games and the
+      related payment of the annual Revenue Share Payment for
+      each Revenue Sharing Cycle to the SCA for State review."
+      Part XI.C.3(c): "No later than thirty (30) calendar days
+      after the day the audit report is issued, the Tribe will
+      remit to the State any underpayment of the annual Revenue
+      Share."
+    cites: ["FL-Compact-Seminole-2021-Sec-XI.C.3(a)(ii)", "FL-Compact-Seminole-2021-Sec-XI.C.3(c)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part XI.C.3 — 120-day annual audit report + 30-day post-audit reconciliation"
+    condition_dsl: |
+      feature.annual_audit_report_overdue_days > 120
+    reads: [feature.annual_audit_report_overdue_days]
+    mutates: []
+
+  - id: R-FL-053
+    name: fl_guaranteed_minimum_compact_term_payment_floor
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      2021 FL Seminole Compact Part XI.C.4 sets Guaranteed
+      Minimum Compact Term Payment: total Revenue Share
+      Payments shall not be less than $1.5 billion by end of
+      3rd Revenue Sharing Cycle and $2.5 billion by end of 5th
+      Revenue Sharing Cycle.  Notwithstanding tiered formula,
+      Revenue Share Payments not less than $400 million per
+      Revenue Sharing Cycle during first 5 years.  UNIQUE
+      Guaranteed Minimum Compact Term Payment floor.
+    cites: ["FL-Compact-Seminole-2021-Sec-XI.C.4(a)", "FL-Compact-Seminole-2021-Sec-XI.C.4(b)", "FL-Compact-Seminole-2021-Sec-XI.C.4(c)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part XI.C.4 — UNIQUE Guaranteed Minimum Compact Term Payment ($1.5B/$2.5B Cycle floors + $400M annual floor first 5 years)"
+    condition_dsl: |
+      feature.cumulative_revenue_share_payment_below_guaranteed_minimum == true
+    reads: [feature.cumulative_revenue_share_payment_below_guaranteed_minimum]
+    mutates: []
+
+  - id: R-FL-054
+    name: fl_force_majeure_pandemic_pro_rata_payment_reduction
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2021 FL Seminole Compact Part XI.C.4(d) provides "Upon
+      the occurrence of certain events beyond the Tribe's
+      control, including acts of God, war, terrorism, pandemic,
+      fires, floods, or accidents causing closure for more than
+      three (3) days, significant reduction in business for
+      more than three (3) days, or destruction of one or more
+      of its Facilities or property necessary to operate the
+      Facility or Facilities, the Tribe's obligation to pay the
+      Guaranteed Minimum Compact Term Payment described above
+      shall be reduced pro rata to reflect the percentage of
+      the total Net Win lost to the Tribe from the impacted
+      [period]."  PANDEMIC explicitly enumerated as force
+      majeure event.
+    cites: ["FL-Compact-Seminole-2021-Sec-XI.C.4(d)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part XI.C.4(d) — UNIQUE pandemic-aware force-majeure pro-rata Guaranteed Minimum Payment reduction"
+    condition_dsl: |
+      feature.force_majeure_pandemic_event_active_pro_rata_reduction_invoked == true
+    reads: [feature.force_majeure_pandemic_event_active_pro_rata_reduction_invoked]
+    mutates: []
+
+  - id: R-FL-055
+    name: fl_3_pct_local_government_distribution_of_state_received_payments
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      2021 FL Seminole Compact Part XI.B provides "Of the
+      amounts paid by the Tribe to the State, three (3) percent
+      shall be distributed, as provided for by the Legislature,
+      to those local governments (including both counties and
+      municipalities) in Florida affected by the Tribe's
+      operation of Covered Games."
+    cites: ["FL-Compact-Seminole-2021-Sec-XI.B"]
+    threshold_provenance: "FL 2021 Seminole Compact Part XI.B — 3% local government distribution of state-received payments"
+    condition_dsl: |
+      feature.local_government_distribution_below_3_pct_of_state_received_payments == true
+    reads: [feature.local_government_distribution_below_3_pct_of_state_received_payments]
+    mutates: []
+
+  - id: R-FL-056
+    name: fl_1_hour_notice_for_nonpublic_area_inspection
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      2021 FL Seminole Compact Part VIII.C.6 provides "Before
+      the SCA personnel enter any nonpublic area of a Facility,
+      they shall provide one (1) hour notice and photographic
+      identification to the Commission.  The SCA personnel
+      shall be accompanied in nonpublic areas of the Facility
+      by a Commission officer."  UNIQUE 1-hour notice — SHORTEST
+      in dataset (vs CA's 14-day, ND's 5-business-day).
+    cites: ["FL-Compact-Seminole-2021-Sec-VIII.C.6"]
+    threshold_provenance: "FL 2021 Seminole Compact Part VIII.C.6 — UNIQUE 1-hour notice for SCA nonpublic area inspection (shortest in dataset)"
+    condition_dsl: |
+      feature.nonpublic_area_inspection_without_1_hour_notice == true
+    reads: [feature.nonpublic_area_inspection_without_1_hour_notice]
+    mutates: []
+
+  - id: R-FL-057
+    name: fl_random_inspection_caps_16_hours_2_days_1_per_facility_per_month
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      2021 FL Seminole Compact Part VIII.C.3(a) provides random
+      inspection limits: "Such inspections shall not exceed one
+      (1) inspection per Facility per calendar month and each
+      inspection shall be limited to not more than sixteen (16)
+      hours spread over two (2) consecutive days."  UNIQUE
+      multi-tier cap.
+    cites: ["FL-Compact-Seminole-2021-Sec-VIII.C.3(a)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part VIII.C.3(a) — UNIQUE 16-hour/2-day max + 1-inspection-per-facility-per-month random inspection caps"
+    condition_dsl: |
+      feature.random_inspection_exceeds_16_hours_or_1_per_facility_per_month_caps == true
+    reads: [feature.random_inspection_exceeds_16_hours_or_1_per_facility_per_month_caps]
+    mutates: []
+
+  - id: R-FL-058
+    name: fl_annual_sca_inspection_cap_1600_hours_plus_250_per_additional_facility
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      2021 FL Seminole Compact Part VIII.C.3(a) provides "There
+      is an annual limit of One Thousand Six Hundred (1,600)
+      hours for all random inspections and audit reviews.  If
+      the Tribe adds additional facilities, as provided in Part
+      IV, Section D, the annual limit will be increased by Two
+      Hundred Fifty (250) hours per additional facility."
+      UNIQUE annual SCA inspection cap.
+    cites: ["FL-Compact-Seminole-2021-Sec-VIII.C.3(a)"]
+    threshold_provenance: "FL 2021 Seminole Compact Part VIII.C.3(a) — UNIQUE 1,600-hour annual SCA inspection cap + 250-hr-per-additional-facility"
+    condition_dsl: |
+      feature.annual_sca_inspection_hours_exceed_1600_plus_250_per_additional == true
+    reads: [feature.annual_sca_inspection_hours_exceed_1600_plus_250_per_additional]
+    mutates: []
+
+  - id: R-FL-059
+    name: fl_safe_ride_home_program_required_to_prevent_alcohol_related_crashes
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      2021 FL Seminole Compact Part V.H requires "To help
+      prevent alcohol-related crashes, the Tribe will continue
+      to operate a 'Safe Ride Home Program,' free of charge to
+      the Patron.  The Tribe shall maintain these programs and
+      policies in its Alcohol Beverage Control Act for the
+      duration of the Compact but may replace such programs and
+      policies with either stricter or more extensive programs
+      and policies."  UNIQUE explicit Safe Ride Home Program
+      mandate.
+    cites: ["FL-Compact-Seminole-2021-Sec-V.H"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.H — UNIQUE explicit Safe Ride Home Program (free-of-charge alcohol-related-crash prevention)"
+    condition_dsl: |
+      feature.safe_ride_home_program_active == false
+    reads: [feature.safe_ride_home_program_active]
+    mutates: []
+
+  - id: R-FL-060
+    name: fl_florida_council_on_compulsive_gambling_cooperation_required
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2021 FL Seminole Compact Part V.D requires Tribe to "work
+      with the Florida Council on Compulsive Gambling or other
+      organizations dedicated to assisting problem gamblers,
+      including any provider from which the State procures
+      services pursuant to s. 551.118, Florida Statutes."
+      Tribe shall make available materials with FL Council 24-
+      Hour Helpline; literature display + helpline links online
+      (Part V.D.2).
+    cites: ["FL-Compact-Seminole-2021-Sec-V.D", "FL-Compact-Seminole-2021-Sec-V.D.2", "Fla-Stat-551.118"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.D + Fla. Stat. § 551.118 — Florida Council on Compulsive Gambling cooperation + materials + helpline mandate"
+    condition_dsl: |
+      feature.florida_council_on_compulsive_gambling_cooperation_active == false
+    reads: [feature.florida_council_on_compulsive_gambling_cooperation_active]
+    mutates: []
+
+  - id: R-FL-061
+    name: fl_responsible_gambling_message_in_advertising_required
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2021 FL Seminole Compact Part V.D.9 requires "The Tribe
+      shall assure that advertising and marketing of the
+      Covered Games at the Facilities and of all web
+      applications and websites employed for online Sports
+      Betting contain a responsible gambling message and a
+      toll-free help-line number for problem gamblers, where
+      practical, and that such advertising and marketing make
+      no false or misleading claims."
+    cites: ["FL-Compact-Seminole-2021-Sec-V.D.9"]
+    threshold_provenance: "FL 2021 Seminole Compact Part V.D.9 — RG message + toll-free helpline + no-false-or-misleading-claims advertising mandate"
+    condition_dsl: |
+      feature.advertising_with_rg_message_and_helpline == false
+    reads: [feature.advertising_with_rg_message_and_helpline]
+    mutates: []
+
+  - id: R-FL-062
+    name: fl_14_day_tribal_ordinance_change_notice_to_sca
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2021 FL Seminole Compact Part XVII.C provides "Changes
+      in the provisions of tribal ordinances, regulations and
+      procedures referenced in this Compact may be made by the
+      Tribe and shall be provided to the SCA within fourteen
+      (14) calendar days of becoming effective.  If the State
+      has an objection to any change to the tribal ordinance,
+      regulation or procedure that is the subject of the notice
+      on the ground that its adoption is a violation of the
+      Tribe's obligations under this Compact, the State may
+      invoke the dispute resolution provisions provided in Part
+      XIII of this Compact."
+    cites: ["FL-Compact-Seminole-2021-Sec-XVII.C"]
+    threshold_provenance: "FL 2021 Seminole Compact Part XVII.C — 14-calendar-day tribal ordinance change notice to SCA"
+    condition_dsl: |
+      feature.tribal_ordinance_change_notice_to_sca_overdue_days > 14
+    reads: [feature.tribal_ordinance_change_notice_to_sca_overdue_days]
+    mutates: []
+
+  - id: R-FL-063
+    name: fl_36_month_good_faith_negotiation_window_for_online_mobile_expansion
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      2021 FL Seminole Compact Part XVIII.A provides "The State
+      and the Tribe agree to engage in good faith negotiations
+      within thirty-six (36) months after the Effective Date of
+      this Compact to consider an amendment to authorize the
+      Tribe to offer all types of Covered Games online or via
+      mobile devices to players physically located in the
+      State, where such wagers made using a mobile device or
+      online shall be deemed to take place exclusively where
+      received at the location of the servers or other devices
+      used to conduct such wagering activity at a Facility on
+      Indian Lands."  UNIQUE 36-month good-faith online/mobile
+      expansion window for ALL Covered Games.
+    cites: ["FL-Compact-Seminole-2021-Sec-XVIII.A"]
+    threshold_provenance: "FL 2021 Seminole Compact Part XVIII.A — UNIQUE 36-month good-faith online/mobile expansion negotiation window for ALL Covered Games"
+    condition_dsl: |
+      feature.online_mobile_expansion_36_month_negotiation_overdue == true
+    reads: [feature.online_mobile_expansion_36_month_negotiation_overdue]
+    mutates: []
+
+  - id: R-FL-064
+    name: fl_30_year_compact_term_terminating_july_31_2051
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      2021 FL Seminole Compact Part XVI.B provides "This
+      Compact shall terminate on July 31, 2051."  ~30-year
+      compact term from August 11, 2021 Effective Date.
+      Operators planning long-horizon investments should align
+      compliance roadmaps with compact term horizon.
+    cites: ["FL-Compact-Seminole-2021-Sec-XVI.B"]
+    threshold_provenance: "FL 2021 Seminole Compact Part XVI.B — 30-year term terminating July 31, 2051"
+    condition_dsl: |
+      feature.compact_term_horizon_alignment_compliant == false
+    reads: [feature.compact_term_horizon_alignment_compliant]
+    mutates: []
+
+  - id: R-FL-065
+    name: fl_game_malfunction_no_payment_obligation_capped_at_disputed_prize
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2021 FL Seminole Compact Part VI.A provides "The decision
+      of the SCA on such [patron] disputes shall be binding on
+      the Tribe and Patron, provided the Tribe shall not be
+      required to pay a Patron due to a game malfunction and no
+      payment shall exceed the actual amount of the prize
+      available from the game that is the subject of the
+      dispute."  Game-malfunction payment limitation joins CA
+      §10.0(d) refund-of-amount-wagered-only on device failure
+      pattern.
+    cites: ["FL-Compact-Seminole-2021-Sec-VI.A"]
+    threshold_provenance: "FL 2021 Seminole Compact Part VI.A — game-malfunction no-payment + payment-cap-at-actual-disputed-prize"
+    condition_dsl: |
+      feature.game_malfunction_payment_above_actual_prize_available == true
+    reads: [feature.game_malfunction_payment_above_actual_prize_available]
+    mutates: []

@@ -1,0 +1,803 @@
+# =====================================================================
+# Arkansas — Rules engine YAML
+# Jurisdiction: US-AR  (Arkansas Racing Commission, ARC, within DFA)
+# Primary sources:
+#   - Arkansas Constitution Amendment 100 of 2018 (Casino Gaming
+#     Amendment / Issue 4 — voter-approved Nov 6, 2018)
+#   - Ark. Code Ann. § 23-110 (Casino Gaming) + § 23-111 (Greyhound
+#     Racing) + § 23-114 (related)
+#   - Arkansas Casino Gaming Rules ("CGR") — Rules 1-25
+#     (March 5, 2022 revision; promulgated by Arkansas Racing
+#     Commission per Amendment 100)
+#     - CGR 4 Gaming establishment operations (incl. Rule 4.220
+#       Mobile gaming system + Rule 4.225 Wagering accounts)
+#     - CGR 5 Interactive Gaming (online operations + SE)
+#     - CGR 6 Accounting requirements
+#     - CGR 12 Gaming device manufacturers and systems
+#     - CGR 20 Race Books and Sports Pools (operational core for
+#       sports wagering — 30+ subsections)
+#     - CGR 22 Off-Track Pari-Mutuel Wagering
+#     - CGR 23 Off-Track Pari-Mutuel Sports Wagering and Other Event
+#       Wagering
+#     - CGR 25 Exclusions
+# Authority: Arkansas Racing Commission (ARC), within Arkansas
+#   Department of Finance and Administration (DFA).  Regulator
+#   landing: dfa.arkansas.gov
+# Live operations: Retail sports wagering live July 2019; mobile
+#   sports wagering live March 2022 (after February 2022 ARC rule
+#   approval).
+# Raw text reproduced under: ontology/regulations/us-ar/raw/
+# Notes:
+#   - AR uses CASINO GAMING framework (Amendment 100) rather than a
+#     standalone sports wagering act.  Sports pools are a casino
+#     gaming offering.  All sports wagering operators must FIRST
+#     hold a casino license + operate a physical sports pool from
+#     the casino licensee's premises BEFORE operating an online
+#     sports pool (CGR 20.010(13) — UNIQUE in-state-physical-
+#     presence-required-first rule).
+#   - AR has UNIQUE 2-platform-per-licensee cap on individually
+#     branded online sports platforms (CGR 20.020(4)).
+#   - AR has UNIQUE majority-revenue-must-stay-with-licensee rule:
+#     "operation of an online sports pool shall be prohibited in
+#     circumstances in which a majority of the net casino gaming
+#     receipts...is paid to a third-party vendor" (CGR 20.010(13)).
+#   - AR has UNIQUE 25%-of-player-funds reserve formula for
+#     interactive gaming (CGR 5.125) PLUS standard $25K-or-formula
+#     reserve for sports books (CGR 20.040).
+#   - AR has UNIQUE 30-day minimum self-exclusion period (CGR
+#     5.130(1)(d)) — 30-day floor vs 72-hour minimum cluster of VA/
+#     MA/ME/KY/OH/NC/VT/WY.
+#   - AR has UNIQUE 30-day account verification deadline with
+#     winnings RETAINED if verification fails (CGR 5.110(5)-(6))
+#     plus $5,000 deposit cap pre-verification + NO withdrawals
+#     pre-verification.
+#   - AR has UNIQUE explicit election wagering ban (CGR 20.120(1)(c))
+#     — covers both within and outside Arkansas.
+#   - AR has UNIQUE explicit anti-structuring provision (CGR 20.063)
+#     — willfully structuring wagers to evade Rule 20.061 reporting
+#     prohibited (joins BSA structuring concept).
+#   - AR has UNIQUE explicit live-human-only sports event
+#     requirement (CGR 20.010(21)) — no virtual/simulated/past/
+#     rebroadcast events.
+#   - AR has UNIQUE explicit collegiate coach/participant
+#     proposition prohibition (CGR 20.120(1)(b)) — joins TN/NC/VT.
+#   - AR has UNIQUE 2-tier $5K/$10K wagering identification +
+#     reporting cluster (CGR 20.061 + 20.062): $5K log threshold,
+#     $10K identification + reporting threshold + Book Wagering
+#     Report (joins MA $10K, KS $3K cluster).
+#   - AR explicitly prohibits operator-credit extension (CGR
+#     5.120(3)) — joins PA/DE/TN/VA/MA/ME/NC/VT = 9th explicit-
+#     credit-prohibition state.
+#   - AR has UNIQUE comprehensive 6-component RG-limit catalogue
+#     (CGR 5.120(4)): loss + deposit + tournament + buy-in + play-
+#     time + time-based exclusion (most other states have 3-4).
+#   - AR has UNIQUE 72-hour kiosk-variance reporting SLA when
+#     variance ≥ $500 (CGR 20.060(1)).
+#   - AR has UNIQUE 60-day wagering communication electronic
+#     retention (CGR 20.140(7)).
+#   - AR honors winning betting tickets for 30 days after event;
+#     mail payment within 10 days of presentment (CGR 20.080(3)).
+#   - AR's geofence rules (CGR 20.140 + 20.145(5)) require AR-only
+#     physical presence + cite UIGEA 2006 + UIGEA-style intermediate-
+#     routing carve-out.  No explicit recheck cadence (similar to
+#     WY).
+#   - AR has NO in-state-server mandate.
+#   - AR has NO advertising chapter as exhaustive as NC/VT — relies
+#     on general Commission-approval framework + house rules.
+#   - AR operator may NOT unilaterally rescind any wager without
+#     prior Commission written approval (CGR 20.115) — joins OH/WY
+#     no-self-void pattern.
+#   - AR REVOLVING FUND $20K minimum for mobile gaming operators
+#     (CGR 4.220(3)(d)) — UNIQUE compliance-fund deposit requirement.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-AR]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-AR-001
+    name: ar_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Arkansas Casino Gaming Rules: CGR 5.110(2)(b) requires
+      registration to verify "the individual's date of birth
+      showing that the individual is 21 years of age or older";
+      CGR 4.225(5)(a) and CGR 20.140(5)(b) require verified ID
+      showing patron is at least 21 before establishing a wagering
+      account.  Underage registration must be denied.
+    cites: ["AR-CGR-5.110(2)(b)", "AR-CGR-4.225(5)(a)", "AR-CGR-20.140(5)(b)"]
+    threshold_provenance: AR CGR 5.110(2)(b) + 20.140 — minimum age 21
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-AR-002
+    name: ar_geofence_state_only
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      AR CGR 20.140(1): book may accept a sports wager "unless the
+      transmission of a wager is initiated by a patron while
+      physically present within the State of Arkansas."  CGR
+      20.145(5): account wagering systems shall "prohibit a book
+      from accepting sports wagers and nonpari-mutuel horse race
+      wagers from patrons while physically located outside the
+      state."  CGR 20.055: remote wagers permitted only if patron
+      physically present in AR.  Cites UIGEA 2006 (31 U.S.C. §
+      5361) re: intermediate routing not determining wager location.
+    cites: ["AR-CGR-20.140(1)", "AR-CGR-20.145(5)", "AR-CGR-20.055"]
+    threshold_provenance: AR CGR 20.140(1) + 20.145(5) — AR-only physical presence required
+    condition_dsl: |
+      feature.geo_state != 'US-AR'
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-AR-003
+    name: ar_self_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      AR CGR 5.130(1): operators must "have and put into effect
+      policies and procedures for self-exclusion and take all
+      reasonable steps to immediately refuse service or to
+      otherwise prevent an individual who has self-excluded from
+      participating in interactive gaming."  CGR 5.140(1)(c):
+      operators shall not accept wager from "person on the self-
+      exclusion list."  CGR 5.130(1)(b): close interactive gaming
+      account held by SE individual.
+    cites: ["AR-CGR-5.130(1)", "AR-CGR-5.140(1)(c)", "AR-CGR-5.130(1)(b)"]
+    threshold_provenance: AR CGR 5.130(1) + 5.140(1)(c) — SE list block + account closure mandate
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-AR-004
+    name: ar_no_promo_to_self_excluded
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      AR CGR 5.130(2): "Operators must take all reasonable steps to
+      prevent any marketing material from being sent to an
+      individual who has self-excluded."
+    cites: ["AR-CGR-5.130(2)"]
+    threshold_provenance: AR CGR 5.130(2) — no marketing material to SE individuals
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.promo_eligible]
+
+  - id: R-AR-005
+    name: ar_credit_extension_prohibited
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      AR CGR 5.120(3): "An operator shall neither extend credit to
+      an authorized player for use in interactive gaming nor allow
+      the deposit of funds into an interactive gaming account for
+      use in interactive gaming that are derived from the
+      extension of credit by affiliates or agents of the operator.
+      For purposes of this subsection, credit shall not be deemed
+      to have been extended where, although funds have been
+      deposited into an interactive gaming account, the operator
+      is awaiting actual receipt of such funds in the ordinary
+      course of business."  AR joins PA, DE, TN, VA, MA, ME, NC,
+      VT = 9th explicit-credit-prohibition state.
+    cites: ["AR-CGR-5.120(3)"]
+    threshold_provenance: AR CGR 5.120(3) — operator-credit-extension prohibition (AR = 9th state)
+    condition_dsl: |
+      drawdown.funding_source == 'operator_credit'
+    reads: [drawdown.funding_source]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-AR-006
+    name: ar_no_proxy_or_messenger_bettor
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      AR CGR 20.080(1): "A book shall not make payment on a
+      winning wager to a person who the book or its agent or
+      employee knows or reasonably should know is collecting the
+      payment on behalf of another for monetary consideration or
+      in violation of federal law."  CGR 20.010(10) defines
+      "messenger bettor" as "person who places a race book or
+      sports pool wager for the benefit of another for
+      compensation."  Compensated proxy/messenger wagering
+      payouts must be blocked.
+    cites: ["AR-CGR-20.080(1)", "AR-CGR-20.010(10)"]
+    threshold_provenance: AR CGR 20.080(1) — no winning-wager payment to messenger bettor
+    condition_dsl: |
+      drawdown.bettor_type == 'messenger_or_proxy_for_compensation'
+    reads: [drawdown.bettor_type]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-AR-007
+    name: ar_no_completed_event_wager
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      AR CGR 20.060(2): "A book shall not knowingly accept money or
+      its equivalent ostensibly as a wager upon an event whose
+      outcome has already been determined."  CGR 20.145(3): account
+      wagering systems shall "prohibit the acceptance of wagers
+      after post time or the start of a sporting event except those
+      originated after post time or the start time of the sporting
+      event that are approved" (in-progress wagering NOT prohibited).
+    cites: ["AR-CGR-20.060(2)", "AR-CGR-20.145(3)"]
+    threshold_provenance: AR CGR 20.060(2) + 20.145(3) — post-event-determination wagering ban
+    condition_dsl: |
+      drawdown.event_status == 'completed'
+    reads: [drawdown.event_status]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-AR-008
+    name: ar_no_amateur_event_wager
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      AR CGR 20.120(1)(a): "No wagers may be accepted or paid by
+      any Licensee / book on: Any amateur sport or athletic event
+      OTHER THAN: (1) Olympic sporting or athletic events
+      sanctioned by the International Olympic Committee, subject
+      to limitation by the Commission or the Commission's
+      designee in the Commission's sole and absolute discretion,
+      and (2) Collegiate sporting or athletic events."  Amateur
+      wagering blocked except Olympic + collegiate.
+    cites: ["AR-CGR-20.120(1)(a)"]
+    threshold_provenance: AR CGR 20.120(1)(a) — amateur sporting event wagering ban (Olympic + collegiate exceptions)
+    condition_dsl: |
+      drawdown.event_category == 'amateur_non_olympic_non_collegiate'
+    reads: [drawdown.event_category]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-AR-009
+    name: ar_no_collegiate_coach_or_participant_wager
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      AR CGR 20.120(1)(b): "No wagers may be accepted or paid by
+      any Licensee / book on: Any collegiate sport or athletic
+      event which the licensee knows or reasonably should know,
+      is being placed by, or on behalf of a coach or participant
+      in that collegiate event.  Each licensee shall take
+      reasonable steps to prevent the circumvention of this Rule."
+      Joins TN/NC/VT collegiate-coach proposition framework.
+    cites: ["AR-CGR-20.120(1)(b)"]
+    threshold_provenance: AR CGR 20.120(1)(b) — collegiate coach/participant wagering ban
+    condition_dsl: |
+      person.is_coach_or_participant_in_collegiate_event == true
+    reads: [person.is_coach_or_participant_in_collegiate_event]
+    mutates: [feature.session_active]
+
+  - id: R-AR-010
+    name: ar_no_election_wager
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      AR CGR 20.120(1)(c): "No wagers may be accepted or paid by
+      any Licensee / book on: The outcome of any election for any
+      public office both within and without the State of
+      Arkansas."  UNIQUE explicit election wagering ban in
+      dataset, covering both AR and out-of-state elections.
+    cites: ["AR-CGR-20.120(1)(c)"]
+    threshold_provenance: AR CGR 20.120(1)(c) — UNIQUE election (any office, anywhere) wagering ban
+    condition_dsl: |
+      drawdown.event_category == 'public_office_election'
+    reads: [drawdown.event_category]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-AR-011
+    name: ar_no_virtual_or_past_event_wager
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      AR CGR 20.010(21): "Sports events upon which wagers may be
+      accepted under these Rules shall only include athletic
+      sports events conducted live by human athletes (including
+      race car drivers), and shall not include any virtual or
+      simulated event, or event conducted in the past and
+      rebroadcast for wagering purposes."  UNIQUE explicit live-
+      human-only sports event requirement.
+    cites: ["AR-CGR-20.010(21)"]
+    threshold_provenance: AR CGR 20.010(21) — UNIQUE live-human-only sports event requirement
+    condition_dsl: |
+      drawdown.event_category == 'virtual_simulated_or_rebroadcast'
+    reads: [drawdown.event_category]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-AR-012
+    name: ar_no_overdraft_wager
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      AR CGR 20.145(4): account wagering systems shall "prohibit a
+      book from accepting an account wager, or a series of account
+      wagers, in an amount in excess of the available balance of
+      the wagering account."  Wagers exceeding balance must be
+      blocked.
+    cites: ["AR-CGR-20.145(4)"]
+    threshold_provenance: AR CGR 20.145(4) — no wager in excess of available account balance
+    condition_dsl: |
+      drawdown.would_overdraft_account == true
+    reads: [drawdown.would_overdraft_account]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-AR-013
+    name: ar_one_account_per_operator
+    tier: 1
+    effect: freeze
+    priority: 95
+    description: >
+      AR CGR 5.120(2)(a): "An operator shall ensure...That an
+      individual registered as an authorized player holds only
+      one interactive gaming account with the operator."
+      Detected duplicate accounts must be frozen.
+    cites: ["AR-CGR-5.120(2)(a)"]
+    threshold_provenance: AR CGR 5.120(2)(a) — one interactive gaming account per operator
+    condition_dsl: |
+      feature.duplicate_account_count >= 1
+    reads: [feature.duplicate_account_count]
+    mutates: [feature.session_active]
+
+  - id: R-AR-014
+    name: ar_no_unilateral_operator_void_without_commission_approval
+    tier: 1
+    effect: require_review
+    priority: 100
+    description: >
+      AR CGR 20.115: "A book may not unilaterally rescind any
+      wager without the prior written approval of the Commission
+      unless the wager was placed due to clear error by the book,
+      as defined in the book's internal control system.  Any
+      wager rescinded due to clear error by the book is subject
+      to subsequent review by the Commission."  Joins OH/WY
+      no-self-void pattern.
+    cites: ["AR-CGR-20.115"]
+    threshold_provenance: AR CGR 20.115 — operator wager void requires Commission written approval
+    condition_dsl: |
+      drawdown.operator_initiated_void == true
+    reads: [drawdown.operator_initiated_void]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-AR-015
+    name: ar_no_anti_structuring_wagers
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      AR CGR 20.063: "A book, its officers, employees or agents
+      shall not encourage or instruct the patron to structure or
+      attempt to structure wagers...A book, its officers,
+      employees or agents shall not knowingly assist a patron in
+      structuring or attempting to structure wagers."  Structured
+      wagers = "willfully conduct or attempt to conduct a series
+      of wagers in any amount, at one or more books, on one or
+      more days in any manner as to willfully evade or circumvent
+      the recording and reporting requirements of Rule 20.061."
+      UNIQUE explicit anti-structuring provision in dataset.
+    cites: ["AR-CGR-20.063"]
+    threshold_provenance: AR CGR 20.063 — UNIQUE explicit anti-structuring wagers prohibition (BSA-aligned)
+    condition_dsl: |
+      feature.suspected_structured_wager_pattern == true
+    reads: [feature.suspected_structured_wager_pattern]
+    mutates: [feature.requires_compliance_review]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-AR-030
+    name: ar_se_minimum_30day_period
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      AR CGR 5.130(1)(d): "Provisions precluding an individual who
+      has self-excluded from being allowed to again engage in
+      interactive gaming until a reasonable amount of time of NOT
+      LESS THAN 30 DAYS has passed since the individual self-
+      excluded."  UNIQUE 30-day minimum self-exclusion period in
+      dataset (vs 72-hour minimum cluster of VA/MA/ME/KY/OH/NC/
+      VT/WY).
+    cites: ["AR-CGR-5.130(1)(d)"]
+    threshold_provenance: AR CGR 5.130(1)(d) — UNIQUE 30-day minimum SE period
+    condition_dsl: |
+      limit_change.requested_self_exclusion_hours < 720
+    reads: [limit_change.requested_self_exclusion_hours]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-AR-031
+    name: ar_pre_verification_deposit_5000_cap
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      AR CGR 5.110(5)(a): "Within 30 days of the registration of
+      the authorized player, the operator shall verify the
+      information provided by the individual...Until such
+      verification has occurred: (a) The authorized player may
+      not deposit more than $5,000 in his or her interactive
+      gaming account; and (b) The authorized player may not
+      withdraw any funds from his or her interactive gaming
+      account."  UNIQUE 30-day pre-verification deposit cap +
+      no-withdrawal restriction.
+    cites: ["AR-CGR-5.110(5)"]
+    threshold_provenance: AR CGR 5.110(5) — UNIQUE pre-verification $5K deposit cap + no withdrawals
+    condition_dsl: |
+      feature.pre_verification_cumulative_deposit_dollars > 5000
+    reads: [feature.pre_verification_cumulative_deposit_dollars]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-032
+    name: ar_failed_verification_30d_winnings_retained
+    tier: 2
+    effect: freeze
+    priority: 80
+    description: >
+      AR CGR 5.110(6): "If verification of the information provided
+      pursuant to subsection 2 has not occurred within 30 days,
+      the operator shall: (a) Immediately suspend the interactive
+      gaming account and not allow any further interactive gaming;
+      (b) Retain any winnings attributable to the authorized
+      player; and (c) Refund the balance of deposits made to the
+      interactive gaming account to the source of such deposit or
+      by issuance of a check and then permanently close the
+      account."  CGR 5.110(3)(e): patron acknowledges this
+      consequence at registration.  UNIQUE explicit "no-right-to-
+      winnings" if 30-day verification fails.
+    cites: ["AR-CGR-5.110(6)", "AR-CGR-5.110(3)(e)"]
+    threshold_provenance: AR CGR 5.110(6) — UNIQUE 30-day verification deadline + winnings-retained sanction
+    condition_dsl: |
+      feature.account_unverified_days_since_registration > 30
+    reads: [feature.account_unverified_days_since_registration]
+    mutates: [feature.session_active]
+
+  - id: R-AR-033
+    name: ar_account_funds_25pct_reserve_for_interactive
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      AR CGR 5.125: "In addition to the reserve required by these
+      Rules, and other requirements that may be imposed by these
+      Rules, the operator shall maintain cash in the sum of the
+      following: 1. 25% of the total amount of authorized players'
+      funds held in interactive gaming accounts, excluding those
+      funds that are not redeemable for cash; and 2. The full
+      amount of any progressive jackpots related to interactive
+      gaming."  UNIQUE 25%-of-player-funds reserve formula in
+      dataset.
+    cites: ["AR-CGR-5.125"]
+    threshold_provenance: AR CGR 5.125 — UNIQUE 25%-of-player-funds + progressive-jackpot reserve formula
+    condition_dsl: |
+      feature.interactive_gaming_reserve_deficiency_dollars > 0
+    reads: [feature.interactive_gaming_reserve_deficiency_dollars]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-034
+    name: ar_book_25k_or_formula_reserve
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      AR CGR 20.040(1)(a): "Each book shall at all times maintain
+      a reserve of NOT LESS THAN THE GREATER OF $25,000 or the
+      sum of the following amounts: (1) Amounts held by the book
+      for the account of patrons; (2) Amounts accepted by the
+      book as wagers on contingencies whose outcomes have not
+      been determined; and (3) Amounts owed but unpaid by the
+      book on winning wagers through the period established by
+      the book for honoring winning wagers."
+    cites: ["AR-CGR-20.040(1)(a)"]
+    threshold_provenance: AR CGR 20.040(1)(a) — sports book reserve = greater of $25K or formula
+    condition_dsl: |
+      feature.book_reserve_deficiency_dollars > 0
+    reads: [feature.book_reserve_deficiency_dollars]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-035
+    name: ar_wager_10k_id_record_report
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      AR CGR 20.061: "Prior to accepting any nonpari-mutuel wager
+      in excess of $10,000 or making a payout in excess of
+      $10,000 on a nonpari-mutuel winning wager the book shall:
+      (a) Obtain the patron's name; (b) Obtain the patron's
+      permanent address; (c) Obtain the patron's social security
+      number or passport number; (d) Obtain one of the following
+      identification credentials...; (e) Examine the
+      identification credential."  Plus 5-year record retention +
+      Book Wagering Report submitted to Commission no later than
+      15 days after end of month.  Joins MA $10K threshold.
+    cites: ["AR-CGR-20.061"]
+    threshold_provenance: AR CGR 20.061 — $10K wager/payout identification + recordkeeping + monthly report
+    condition_dsl: |
+      drawdown.amount > 10000
+    reads: [drawdown.amount]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-AR-036
+    name: ar_multi_wager_5k_log_threshold
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      AR CGR 20.062(2): "Each book shall record in a wagering
+      multiple transaction log all nonpari-mutuel wagers in
+      excess of $5,000, or in smaller amounts that aggregate in
+      excess of $5,000 when any single officer, employee, or
+      agent of the book has actual knowledge of the wagers...
+      between the book and a patron or a person who the book
+      knows or has reason to know is the patron's confederate or
+      agent.  This record shall be made for nonpari-mutuel wagers
+      occurring during a designated 24-hour period, within a
+      monitoring area."  UNIQUE $5K wagering-multiple-transaction
+      aggregation threshold.
+    cites: ["AR-CGR-20.062"]
+    threshold_provenance: AR CGR 20.062 — UNIQUE $5K wagering-multiple-transaction-log threshold
+    condition_dsl: |
+      feature.cumulative_wager_24hr_dollars >= 5000
+    reads: [feature.cumulative_wager_24hr_dollars]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-037
+    name: ar_suspicious_transaction_report_5k_30d
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      AR CGR 20.121(2): book shall file with Commission a report
+      of any suspicious transaction "if it involves or aggregates
+      to more than $5,000 in funds or other assets."  20.121(3):
+      "report shall be filed no later than 30 calendar days after
+      the initial detection by the licensee of facts that may
+      constitute a basis for filing such a report.  In situations
+      involving violations that require immediate attention, the
+      licensee shall immediately notify, by telephone, the
+      Commission in addition to timely filing a report."  5-year
+      retention.
+    cites: ["AR-CGR-20.121(2)", "AR-CGR-20.121(3)", "AR-CGR-20.121(4)"]
+    threshold_provenance: AR CGR 20.121 — $5K suspicious transaction report + 30-day filing SLA + 5-year retention
+    condition_dsl: |
+      feature.suspicious_transaction_unreported_days > 30
+    reads: [feature.suspicious_transaction_unreported_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-038
+    name: ar_winning_ticket_30d_validity
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      AR CGR 20.080(3): "Books shall honor winning betting tickets
+      for 30 days after the conclusion of the event wagered upon
+      unless a longer period is established by the book.  The
+      book shall state the redemption period on each betting
+      ticket, in house rules and on notices conspicuously placed
+      about the licensed premises.  Payment by mail may be made
+      only after presentment of the betting ticket and all
+      identification information and documentation required by
+      state or federal law, and must be made not later than 10
+      days after presentment."
+    cites: ["AR-CGR-20.080(3)"]
+    threshold_provenance: AR CGR 20.080(3) — 30-day winning-ticket validity + 10-day mail-payment SLA
+    condition_dsl: |
+      feature.expired_winning_ticket_days_since_event > 30
+    reads: [feature.expired_winning_ticket_days_since_event]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-039
+    name: ar_max_2_online_platforms_per_licensee
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      AR CGR 20.020(4): "Each casino licensee, in its discretion
+      and with the approval of the Arkansas Racing Commission,
+      may provide NO MORE THAN TWO individually branded online
+      sports platforms and accompanying mobile applications."
+      UNIQUE 2-platform-per-licensee cap in dataset.
+    cites: ["AR-CGR-20.020(4)"]
+    threshold_provenance: AR CGR 20.020(4) — UNIQUE 2-platform-per-licensee cap on online sports platforms
+    condition_dsl: |
+      feature.licensee_branded_online_platforms_count > 2
+    reads: [feature.licensee_branded_online_platforms_count]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-040
+    name: ar_majority_revenue_must_stay_with_licensee
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      AR CGR 20.010(13): "Operation of an online sports pool shall
+      be prohibited in circumstances in which a majority of the
+      net casino gaming receipts, as defined in Amendment 100,
+      from the online sports pool is paid to a third-party vendor
+      assisting in the operation of the sports pool."  UNIQUE
+      majority-revenue-must-stay-with-licensee rule.
+    cites: ["AR-CGR-20.010(13)"]
+    threshold_provenance: AR CGR 20.010(13) — UNIQUE majority-revenue-must-stay-with-licensee rule
+    condition_dsl: |
+      feature.third_party_vendor_revenue_share_pct > 50
+    reads: [feature.third_party_vendor_revenue_share_pct]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-041
+    name: ar_in_state_physical_sportsbook_required_first
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      AR CGR 20.010(13): "In order to operate an online sports
+      pool, a casino licensee must FIRST OPERATE AND CONTINUE TO
+      OPERATE A SPORTS POOL FROM THE CASINO LICENSEE'S PREMISES."
+      UNIQUE in-state-physical-presence-required-first rule.
+      Online operations without physical sports pool = compliance
+      violation.
+    cites: ["AR-CGR-20.010(13)"]
+    threshold_provenance: AR CGR 20.010(13) — UNIQUE physical sports pool prerequisite for online operations
+    condition_dsl: |
+      feature.online_sports_pool_active_without_physical_premises == true
+    reads: [feature.online_sports_pool_active_without_physical_premises]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-042
+    name: ar_kiosk_500_variance_72h_report
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      AR CGR 20.060(1): "Any variance of $500.00 or more shall be
+      documented by the accounting department and reported in
+      writing to the Commission within 72 hours of the end of the
+      gaming day during which the variance was discovered.  The
+      report shall indicate the cause of the variance and shall
+      contain any documentation required to support the stated
+      explanation."  UNIQUE 72-hour kiosk-variance reporting SLA.
+    cites: ["AR-CGR-20.060(1)"]
+    threshold_provenance: AR CGR 20.060(1) — UNIQUE 72-hour kiosk-variance ≥$500 reporting SLA
+    condition_dsl: |
+      feature.kiosk_variance_500_unreported_hours > 72
+    reads: [feature.kiosk_variance_500_unreported_hours]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-043
+    name: ar_wagering_communications_60d_retention
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      AR CGR 20.140(7): "In addition to the posting of the wager
+      in the computerized bookmaking system, all wagering
+      communications shall be electronically recorded and retained
+      for a period of 60 days.  The method of recording the wager
+      must be approved by the Commission.  Such recordings must
+      be made immediately available to any Commission agent upon
+      request."  UNIQUE 60-day electronic-recording retention.
+    cites: ["AR-CGR-20.140(7)"]
+    threshold_provenance: AR CGR 20.140(7) — UNIQUE 60-day wagering-communication electronic-recording retention
+    condition_dsl: |
+      feature.wagering_communication_retention_days < 60
+    reads: [feature.wagering_communication_retention_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-044
+    name: ar_six_component_rg_limits_required
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      AR CGR 5.120(4): "An operator shall ensure that an
+      authorized player has the ability, through the authorized
+      player's interactive gaming account, to select responsible
+      gambling options that include without limitation: (a) Loss
+      limits...; (b) Deposit limits...; (c) Tournament limits...;
+      (d) Buy in limit...; (e) Play time limits...; and (f) Time
+      based exclusion from gambling settings."  UNIQUE
+      comprehensive 6-component RG-limit catalogue (most other
+      states have 3-4 limit types).
+    cites: ["AR-CGR-5.120(4)"]
+    threshold_provenance: AR CGR 5.120(4) — UNIQUE comprehensive 6-component RG limit catalogue
+    condition_dsl: |
+      feature.rg_limit_categories_offered_count < 6
+    reads: [feature.rg_limit_categories_offered_count]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-045
+    name: ar_mobile_gaming_revolving_fund_20k
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      AR CGR 4.220(3)(d): "At the request of the Commission, an
+      operator shall deposit with the Commission and thereafter
+      maintain a revolving fund in an amount of $20,000 unless a
+      lower amount is approved by the Commission, which shall be
+      used to ensure compliance of the system with applicable
+      laws and regulations."  UNIQUE explicit $20K compliance-
+      fund deposit requirement.
+    cites: ["AR-CGR-4.220(3)(d)"]
+    threshold_provenance: AR CGR 4.220(3)(d) — UNIQUE $20K mobile-gaming revolving compliance fund
+    condition_dsl: |
+      feature.mobile_gaming_revolving_fund_dollars < 20000
+    reads: [feature.mobile_gaming_revolving_fund_dollars]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-046
+    name: ar_no_inter_operator_poker_network_unauthorized
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      AR CGR 5.140(1)(e): operators shall NOT accept or facilitate
+      a wager "Using an inter-operator poker network except as
+      otherwise allowed by the Commission."  Use of unauthorized
+      inter-operator pool blocks wager.
+    cites: ["AR-CGR-5.140(1)(e)"]
+    threshold_provenance: AR CGR 5.140(1)(e) — inter-operator poker network requires explicit Commission approval
+    condition_dsl: |
+      feature.inter_operator_poker_network_unauthorized == true
+    reads: [feature.inter_operator_poker_network_unauthorized]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AR-047
+    name: ar_no_owner_director_employee_wager
+    tier: 2
+    effect: revoke
+    priority: 90
+    description: >
+      AR CGR 5.140(1)(f): operators shall NOT accept or facilitate
+      a wager "From any officer, director, owner or key employee
+      of such an operator or its affiliates."  Insider wagers
+      must be blocked.
+    cites: ["AR-CGR-5.140(1)(f)"]
+    threshold_provenance: AR CGR 5.140(1)(f) — operator officer/director/owner/key-employee wager prohibition
+    condition_dsl: |
+      person.role == 'operator_insider'
+    reads: [person.role]
+    mutates: [feature.session_active]
+
+  - id: R-AR-048
+    name: ar_pii_breach_notification_to_commission
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      AR CGR 5.070(10)(e): operator's internal controls for PII
+      protection must include "Procedures to be used in the event
+      the operator determines that a breach of data security has
+      occurred, including required notification to the on-site
+      DF&A representatives."  Breach notification mandate to
+      DFA/Commission.
+    cites: ["AR-CGR-5.070(10)(e)"]
+    threshold_provenance: AR CGR 5.070(10)(e) — PII breach notification to DFA representatives required
+    condition_dsl: |
+      feature.pii_breach_unnotified_to_dfa == true
+    reads: [feature.pii_breach_unnotified_to_dfa]
+    mutates: [feature.requires_compliance_review]

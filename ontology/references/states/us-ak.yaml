@@ -1,0 +1,91 @@
+# =====================================================================
+# Alaska — Citation reference catalog
+# Jurisdiction: US-AK
+# Purpose: Authoritative citation anchors for every rule in
+#          ontology/rules/states/us-ak.yaml.
+# =====================================================================
+
+reference_sets:
+
+  ak_statutes_title_11_chapter_66_article_2_gambling_offenses:
+    instrument: "Alaska Statutes Title 11 Chapter 66 Article 2 — Gambling Offenses"
+    short_name: "AS §§ 11.66.200 to 11.66.290"
+    raw_text: "ontology/regulations/us-ak/raw/ak_constitutional_and_statutory_consolidated.md"
+    sections_cited:
+      - id: "AK-Stat-11.66.200"
+        topic: "Gambling — first offense violation; Class B misdemeanor for second and subsequent offenses; affirmative defense for player in social game"
+      - id: "AK-Stat-11.66.210"
+        topic: "Promoting Gambling in the First Degree — Class C FELONY for promoting/profiting from unlawful gambling enterprise; STRONGEST operator-side criminal exposure in AK framework"
+      - id: "AK-Stat-11.66.220"
+        topic: "Promoting Gambling in the Second Degree — Class A misdemeanor for promoting unlawful gambling activity below enterprise scale"
+      - id: "AK-Stat-11.66.230"
+        topic: "Possession of Gambling Records in the First Degree — Class A misdemeanor"
+      - id: "AK-Stat-11.66.240"
+        topic: "Possession of Gambling Records in the Second Degree — Class B misdemeanor"
+      - id: "AK-Stat-11.66.260"
+        topic: "Possession of a Gambling Device — Class A misdemeanor; affirmative defense for social-game-only gambling devices"
+      - id: "AK-Stat-11.66.280"
+        topic: "Definitions — gambling, gambling enterprise, social game (defined as 'gambling in a home where no house player, house bank, or house odds exist and where there is no house income from the operation of the game'), player, advances unlawful gambling activity, profits from unlawful gambling activity"
+
+  ak_statutes_title_5_chapter_15_games_of_chance:
+    instrument: "Alaska Statutes Title 5 Chapter 15 — Games of Chance and Contests of Skill"
+    short_name: "AS §§ 05.15.010 to 05.15.690"
+    raw_text: "ontology/regulations/us-ak/raw/ak_constitutional_and_statutory_consolidated.md"
+    sections_cited:
+      - id: "AK-Stat-05.15.010"
+        topic: "Department of Revenue to Administer Chapter — Tax Division, Charitable Gaming Group"
+      - id: "AK-Stat-05.15.020"
+        topic: "Authorized purposes (educational/political/civic/public/charitable/patriotic/religious)"
+      - id: "AK-Stat-05.15.030"
+        topic: "UNIQUE 21+ enumerated authorized game types — bingo + raffles + lotteries + pull-tabs + ice classics + race classics + rain classics + goose classics + mercury classics + deep freeze classics + canned salmon classics + salmon classics + king salmon classics + dog mushers' contests + snow machine classics + fish derbies + moose derbies + animal classics + snow classics + Calcutta pools + contests of skill — UNIQUE statutory enumeration in U.S. dataset"
+      - id: "AK-Stat-05.15.060"
+        topic: "Regulations — DoR may examine books and records of permittee/operator/registered vendor/licensed manufacturer/distributor"
+      - id: "AK-Stat-05.15.090"
+        topic: "Permits required — one calendar year validity"
+      - id: "AK-Stat-05.15.100"
+        topic: "Qualified organizations — municipalities + civic/service organizations + religious/charitable/fraternal/veterans/labor organizations + political parties + dog mushers' associations + fishing derby associations + similar nonprofits"
+      - id: "AK-Stat-05.15.620"
+        topic: "Local prohibition of charitable gaming — UNIQUE municipal opt-out / regulation authority for charitable gaming within municipal boundaries"
+      - id: "AK-Stat-05.15.640"
+        topic: "Restrictions on use of broadcasting; online gaming — UNIQUE explicit broadcasting + internet-broadcasting + online-gaming advertising restrictions for charitable gaming; online ticket sales authorized only per HB366 framework with specific limitations"
+      - id: "AK-Stat-05.15.690"
+        topic: "Definitions — UNIQUE statutory assignment of specific operating organizations to specific state-specific games (e.g., Nenana Ice Classic operated by specific organization since 1959; Kuskokwim Ice Classic by Bethel Community Services Foundation; Kenai River Ice Classic by Kenai/Soldotna Rotary Clubs; Yukon River Ice Classic by City of Fort Yukon; Alaska-Soviet Ice Classic by CAMAI Inc + City of Diomede; Big Lake Ice Classic by Houston JR-SR High School Booster Club + Big Lake Chamber of Commerce; salmon classics by United Fishermen of Alaska / Seward Chamber of Commerce / Sterling Area Senior Citizens / Bristol Bay Native Corporation Education Foundation)"
+
+  ak_administrative_code_charitable_gaming:
+    instrument: "6 AAC Chapter 60 — Alaska Administrative Code, Charitable Gaming Regulations"
+    short_name: "6 AAC Ch 60"
+    sections_cited:
+      - id: "AK-AAC-6-60"
+        topic: "Charitable gaming administrative regulations promulgated by Alaska Department of Revenue Tax Division Charitable Gaming Group"
+
+  federal_ancsa_alaska_native_claims_settlement_act:
+    instrument: "Alaska Native Claims Settlement Act (ANCSA) of 1971, 43 U.S.C. § 1601 et seq."
+    short_name: "Federal ANCSA"
+    adoption: "Enacted December 18, 1971; revoked virtually all Alaska Native reservations except Annette Island Reserve (Tsimshian/Metlakatla)"
+    sections_cited:
+      - id: "Federal-ANCSA-43-USC-1601-et-seq"
+        topic: "Comprehensive statute settling all Alaska Native land claims; revoked virtually all Alaska Native reservations; transferred tribal lands to fee-simple ownership by Alaska Native village corporations and regional corporations; effectively eliminated 'Indian country' status for most Alaska Native lands"
+
+  alaska_v_native_village_of_venetie_supreme_court_precedent:
+    instrument: "Alaska v. Native Village of Venetie Tribal Government, 522 U.S. 520 (1998)"
+    short_name: "Alaska v. Venetie (1998)"
+    adoption: "U.S. Supreme Court decided February 25, 1998; unanimous opinion authored by Justice Thomas"
+    sections_cited:
+      - id: "Alaska-v-Venetie-522-US-520-1998"
+        topic: "U.S. Supreme Court holding: 1.8 million acres owned in fee simple by Native Village of Venetie Tribal Government per ANCSA is NOT 'Indian country' under federal law. Indian country requires either federal reservation OR federal 'dependent Indian community' (with federal set-aside + federal superintendence). ANCSA fee land lacks both. Practical effect on IGRA: tribal Class III gaming under IGRA requires gaming on 'Indian lands' (25 U.S.C. § 2710(d)(1)); most Alaska Native village lands are NOT 'Indian lands' under federal law per Venetie; therefore IGRA Class III gaming is FEDERALLY PRECLUDED on most Alaska Native village lands. UNIQUE Supreme-Court-precedent-driven preclusion of tribal gaming in dataset."
+
+  federal_igra_class_ii_class_iii_framework:
+    instrument: "Federal Indian Gaming Regulatory Act (IGRA) — 25 U.S.C. § 2710"
+    short_name: "Federal IGRA"
+    sections_cited:
+      - id: "Federal-25-USC-2710(b)"
+        topic: "Class II tribal gaming permitted on Indian lands without state compact when state 'permits such gaming for any purpose by any person, organization or entity.' Annette Island Reserve (Metlakatla / Tsimshian) is the SOLE remaining federal reservation in Alaska with theoretical IGRA Class II eligibility."
+      - id: "Federal-25-USC-2710(d)(1)"
+        topic: "Class III tribal gaming requires (a) tribal-state compact AND (b) gaming on 'Indian lands.' Per Alaska v. Venetie (1998), most Alaska Native village lands are NOT 'Indian lands' — therefore Class III gaming federally precluded on most Alaska Native village lands."
+
+  annette_island_reserve_metlakatla_tsimshian_unique_carve_out:
+    instrument: "Annette Island Reserve — Metlakatla Indian Community / Tsimshian Tribe (sole remaining Alaska federal reservation)"
+    short_name: "Annette Island Reserve"
+    sections_cited:
+      - id: "Annette-Island-Reserve-Metlakatla"
+        topic: "UNIQUE only remaining federal reservation in Alaska, preserved from ANCSA revocation. Theoretical IGRA Class II gaming carve-out applies as 'Indian lands' under federal law. Class III tribal gaming would require tribal-state compact (never negotiated). UNIQUE in dataset."

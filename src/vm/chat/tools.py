@@ -4,13 +4,14 @@ Every tool returns a JSON-serialisable dict. The LLM picks one based on
 the user's question, calls it, and gets back structured data it can
 synthesise into a natural-language response.
 
-Eight tools designed for testing/debugging the rules engine:
+Tools designed for testing/debugging the rules engine:
 
   list_personas             — enumerate the seeded demo personas
   get_facility              — current credit facility for a person
   recent_limit_events       — last N audit rows for a facility
   explain_decision          — backward-traverse a limit_event into ECOA notice
   simulate_authorise        — dry-run a drawdown without committing
+  list_rules                — full rule catalogue grouped/filtered (the "what rules?" tool)
   search_rules              — keyword-match across rules
   get_rule                  — full :Rule + edges (READS/CARRIES/CITES/GOVERNED_BY)
   shadow_report             — counts + distribution for a rule in shadow
@@ -200,6 +201,138 @@ def simulate_authorise(person_name_or_id: str, amount: float) -> dict:
     }
 
 
+_GROUP_KEYS = {
+    "tier", "effect", "status", "provenance", "jurisdiction", "category",
+}
+
+
+def _category_for(rule: dict) -> str:
+    """Heuristic bucket for a rule based on its primary citation + effect."""
+    prov = (rule.get("provenance") or "").lower()
+    cites = " ".join(rule.get("cites") or []).lower()
+    name  = (rule.get("name") or "").lower()
+    blob  = f"{prov} {cites} {name}"
+    if "kyc" in blob or "sanctions" in blob or "ofac" in blob:    return "Identity / KYC / sanctions"
+    if "sar" in blob or "aml" in blob or "structur" in blob:      return "AML / structuring / SAR"
+    if "self_exclu" in blob or "self-exclu" in blob or "rg_" in blob \
+       or "nice_ng248" in blob or "responsible" in blob:          return "Responsible gambling / self-exclusion"
+    if "loss" in blob or "chase" in blob or "deposit_after" in blob: return "Loss-chase / deposit-after-loss"
+    if "velocity" in blob or "burst" in blob or "frequen" in blob: return "Velocity / play-frequency"
+    if "afford" in blob or "income" in blob:                      return "Affordability / income"
+    if "pep" in blob:                                             return "PEP screening"
+    return "Other / behavioural"
+
+
+def list_rules(group_by: str = "category",
+               status: str | None = None,
+               tier: str | None = None,
+               jurisdiction: str | None = None,
+               include_details: bool = False,
+               include_dsl: bool = False,
+               limit: int = 50) -> dict:
+    """Catalogue snapshot of all loaded rules.
+
+    By default returns only aggregate counts + per-group rule IDs/names —
+    NOT descriptions, NOT provenance, NOT DSL. This stays well under the
+    LLM context window even with thousands of rules. To inspect specific
+    rules, follow up with get_rule(rule_id) or search_rules(query).
+
+    Args:
+      group_by:    {category, tier, effect, status, provenance, jurisdiction}
+      status:      optional filter — "active" | "shadow" | "draft"
+      tier:        optional filter — "1" | "2" | "3"
+      jurisdiction: optional filter — "US-NJ" | "US-FED" | etc. (substring match)
+      include_details: include description + provenance + cites per rule (default false)
+      include_dsl: include raw condition_dsl per rule (default false)
+      limit:       max rules per group when include_details=true (default 50)
+    """
+    if group_by not in _GROUP_KEYS:
+        group_by = "category"
+
+    g = _falkor()
+    where = ["r.workspace = $ws"]
+    params: dict = {"ws": WORKSPACE}
+    if status:
+        where.append("toLower(r.status) = $status"); params["status"] = status.lower()
+    if tier:
+        where.append("toString(r.tier) = $tier");    params["tier"]   = str(tier)
+    if jurisdiction:
+        where.append("ANY(j IN r.jurisdiction_scope WHERE toLower(j) CONTAINS $juris)")
+        params["juris"] = jurisdiction.lower()
+
+    # Always fetch the lightweight fields needed for grouping + counting.
+    fields = (
+        "r.id AS id, r.name AS name, r.tier AS tier, r.effect AS effect, "
+        "r.priority AS priority, r.status AS status, "
+        "r.threshold_provenance AS provenance, "
+        "r.jurisdiction_scope AS jurisdiction"
+    )
+    if include_details:
+        fields += ", r.description AS description"
+    if include_dsl:
+        fields += ", r.condition_dsl AS condition_dsl"
+
+    rows = _rows(g.query(
+        f"MATCH (r:Rule) WHERE {' AND '.join(where)} "
+        f"RETURN {fields} "
+        f"ORDER BY r.tier ASC, r.priority DESC, r.id ASC",
+        params,
+    ))
+
+    # Group
+    groups: dict[str, list[dict]] = {}
+    for r in rows:
+        if group_by == "jurisdiction":
+            # jurisdiction_scope is a list — fan out one entry per jurisdiction
+            for j in (r.get("jurisdiction") or ["—"]):
+                groups.setdefault(str(j), []).append(r)
+        else:
+            key = _category_for(r) if group_by == "category" else (r.get(group_by) or "—")
+            groups.setdefault(str(key), []).append(r)
+
+    def _count(field):
+        out: dict = {}
+        for r in rows:
+            v = r.get(field) or "—"
+            if isinstance(v, list):
+                for x in (v or ["—"]):
+                    out[str(x)] = out.get(str(x), 0) + 1
+            else:
+                out[str(v)] = out.get(str(v), 0) + 1
+        return out
+
+    # SUMMARY mode (default): per-group return only id+name list to keep
+    # response under ~10 KB even with 1500+ rules. Caller can drill in via
+    # get_rule(id) or search_rules(query).
+    summary_groups = {}
+    for k in sorted(groups):
+        items = groups[k]
+        if include_details:
+            summary_groups[k] = items[:limit]
+            if len(items) > limit:
+                summary_groups[k].append({"_truncated": len(items) - limit})
+        else:
+            summary_groups[k] = {
+                "count": len(items),
+                "rule_ids": [r["id"] for r in items[:limit]],
+                "truncated": max(0, len(items) - limit),
+            }
+
+    return {
+        "total":   len(rows),
+        "filter":  {"status": status, "tier": tier, "jurisdiction": jurisdiction},
+        "group_by": group_by,
+        "summary_only": not include_details,
+        "groups":  summary_groups,
+        "counts": {
+            "by_status":       _count("status"),
+            "by_tier":         _count("tier"),
+            "by_effect":       _count("effect"),
+            "by_jurisdiction": _count("jurisdiction"),
+        },
+    }
+
+
 def search_rules(query: str, limit: int = 10) -> dict:
     """Case-insensitive keyword search across rule name + description + DSL.
     Uses CONTAINS (FalkorDB has no =~ regex operator)."""
@@ -332,6 +465,46 @@ TOOLS: dict[str, dict[str, Any]] = {
                         "person_name_or_id": {"type": "string"},
                         "amount": {"type": "number"}},
                     "required": ["person_name_or_id", "amount"]},
+            },
+        },
+    },
+    "list_rules": {
+        "fn": list_rules,
+        "schema": {
+            "type": "function",
+            "function": {
+                "name": "list_rules",
+                "description": (
+                    "Catalogue snapshot of all loaded rules. By default returns "
+                    "ONLY counts + per-group rule IDs (no descriptions). Use this "
+                    "for inventory questions like 'what rules do you have', "
+                    "'what jurisdictions are covered', 'how many AML rules', "
+                    "'what's in shadow vs active'. To inspect a specific rule, "
+                    "follow up with get_rule(id). To find rules by topic, "
+                    "use search_rules(query) instead. Set include_details=true "
+                    "ONLY when the user asks for full descriptions of a narrow "
+                    "filtered subset (combine with status / tier / jurisdiction)."
+                ),
+                "parameters": {"type": "object",
+                    "properties": {
+                        "group_by": {"type": "string",
+                                     "enum": ["category", "tier", "effect", "status",
+                                              "provenance", "jurisdiction"],
+                                     "default": "category",
+                                     "description": "Axis to bucket rules along. Use 'jurisdiction' to answer 'where are you compliant'."},
+                        "status":   {"type": "string", "enum": ["active", "shadow", "draft"],
+                                     "description": "Optional: only rules in this lifecycle status."},
+                        "tier":     {"type": "string", "enum": ["1", "2", "3"],
+                                     "description": "Optional: only rules at this evaluator tier."},
+                        "jurisdiction": {"type": "string",
+                                         "description": "Optional substring filter on jurisdiction_scope (e.g. 'US-NJ', 'US-FED')."},
+                        "include_details": {"type": "boolean", "default": False,
+                                            "description": "If true, include description + provenance per rule. ONLY use after narrowing with filters; will be capped by `limit`."},
+                        "include_dsl": {"type": "boolean", "default": False,
+                                        "description": "If true and include_details is true, also include raw condition DSL per rule."},
+                        "limit":    {"type": "integer", "default": 50,
+                                     "description": "Max rules per group when include_details=true."}},
+                    "required": []},
             },
         },
     },

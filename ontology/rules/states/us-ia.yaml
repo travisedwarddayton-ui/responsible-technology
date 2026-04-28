@@ -1,0 +1,253 @@
+# Iowa (US-IA) — Rules engine library
+#
+# Source: 491 IAC Chapter 13 — Sports Wagering
+# Authority: Iowa Racing and Gaming Commission (IRGC)
+# Parent statute: Iowa Code Ch. 99F (Gambling)
+# Raw documents: ontology/regulations/us-ia/raw/
+#
+# Sections fetched: 491-13.2 (Conduct of all sports wagering — full),
+# 491-13.3 (Approval of sports wagers), 491-13.4 (Designated wagering area).
+# Cross-references: Iowa Code 99F.4(22) (statewide self-exclusion);
+# 491-5.4(12) (commission self-exclusion processes).
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31T00:00:00Z
+  jurisdiction_scope: [US-IA]
+  operator_scope: []
+  segment_scope: []
+
+rules:
+
+  # ── Tier 1 — Hard regulatory invariants ─────────────────────────────────
+
+  - id: R-IA-001
+    name: ia_age_under_21_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.age < 21
+    threshold_provenance: ia_iac_491_13_2_3
+    description: >
+      Per 491 IAC 13.2(3) "Wagers are limited to persons aged 21 or
+      older on commission-approved activities under Iowa Code chapter
+      99F." Reinforced by 13.2(7)(b) requiring controls to "identify
+      and suspend accounts opened for persons under 21."
+    reads: [person.age]
+    mutates: []
+    carries: [IA_UNDER_21]
+    cites: [ia_iac_491_13]
+
+  - id: R-IA-002
+    name: ia_under_21_account_suspend
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.age < 21
+       && facility.product_type in ['sports_wagering_account', 'igaming_account']
+    threshold_provenance: ia_iac_491_13_2_7_b
+    description: >
+      Per 491 IAC 13.2(7)(b) controls "must identify and suspend
+      accounts opened for persons under 21." Account-existence
+      prohibition (stronger than wager-time block) — revoke any
+      sports-wagering facility associated with an under-21 person.
+    reads: [person.age, facility.product_type]
+    mutates: [credit.facility]
+    carries: [IA_UNDER_21_ACCOUNT]
+    cites: [ia_iac_491_13]
+
+  - id: R-IA-003
+    name: ia_self_excluded_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.ia_self_exclusion_list_match == true
+       || (person.self_excluded_until != null
+            && person.self_excluded_until > now())
+    threshold_provenance: ia_iac_491_13_2_7_h_2
+    description: >
+      Per 491 IAC 13.2(7)(h)(2) operators must comply with commission
+      self-exclusion processes under Iowa Code section 99F.4(22) and
+      491-subrule 5.4(12). Revoke facility on any active self-
+      exclusion list match.
+    reads: [person.ia_self_exclusion_list_match, person.self_excluded_until]
+    mutates: [credit.facility]
+    carries: [IA_SELF_EXCLUDED]
+    cites: [ia_iac_491_13]
+
+  - id: R-IA-004
+    name: ia_sports_industry_insider_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.sports_industry_role in
+        ['coach', 'athletic_trainer', 'official', 'player',
+         'direct_involvement_in_event']
+       && drawdown.event_relates_to_persons_role == true
+    threshold_provenance: ia_iac_491_13_2_7_a
+    description: >
+      Per 491 IAC 13.2(7)(a) controls must "prohibit wagering by
+      coaches, athletic trainers, officials, players, or those with
+      direct involvement in authorized sporting events." Cross-checked
+      via prohibited-persons list per the same subsection.
+    reads: [person.sports_industry_role, drawdown.event_relates_to_persons_role]
+    mutates: []
+    carries: [IA_SPORTS_INDUSTRY_INSIDER]
+    cites: [ia_iac_491_13]
+
+  # ── Tier 1 — Match fixing / suspicious activity (§13.2(7)(d)) ──────────
+
+  - id: R-IA-010
+    name: ia_match_fixing_signal
+    tier: 1
+    effect: block_drawdown
+    priority: 950
+    condition_dsl: |
+      feature.match_fixing_signal == true
+    threshold_provenance: ia_iac_491_13_2_7_d
+    description: >
+      Per 491 IAC 13.2(7)(d) the operator must report "any abnormal
+      wagering activity or patterns that may indicate a concern about
+      the integrity of an authorized sporting event ... including but
+      not limited to match fixing." Block + queue for compliance.
+    reads: [feature.match_fixing_signal]
+    mutates: []
+    carries: [IA_MATCH_FIXING]
+    cites: [ia_iac_491_13]
+
+  - id: R-IA-011
+    name: ia_money_laundering_signal
+    tier: 1
+    effect: block_drawdown
+    priority: 950
+    condition_dsl: |
+      feature.money_laundering_signal == true
+       || feature.illegal_funds_signal == true
+    threshold_provenance: ia_iac_491_13_2_7_d
+    description: >
+      Per 491 IAC 13.2(7)(d) the operator must report "use of funds
+      derived from illegal activity, wagers to conceal or launder
+      funds derived from illegal activity."
+    reads: [feature.money_laundering_signal, feature.illegal_funds_signal]
+    mutates: []
+    carries: [IA_MONEY_LAUNDERING]
+    cites: [ia_iac_491_13]
+
+  - id: R-IA-012
+    name: ia_proxy_agent_wagering_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.is_proxy_wager == true
+       || drawdown.is_agent_wager == true
+    threshold_provenance: ia_iac_491_13_2_7_d
+    description: >
+      Per 491 IAC 13.2(7)(d) the operator must report "use of agents
+      to place wagers." Combined with the implicit prohibition on
+      proxy wagering as a conduit for prohibited persons, block any
+      proxy/agent wager.
+    reads: [drawdown.is_proxy_wager, drawdown.is_agent_wager]
+    mutates: []
+    carries: [IA_PROXY_AGENT_WAGER]
+    cites: [ia_iac_491_13]
+
+  - id: R-IA-013
+    name: ia_account_sharing_signal
+    tier: 1
+    effect: revoke
+    priority: 950
+    condition_dsl: |
+      feature.account_sharing_signal == true
+    threshold_provenance: ia_iac_491_13_2_7_d
+    description: >
+      Per 491 IAC 13.2(7)(d) the operator must report "account
+      sharing" as suspicious. Combined with §13.2(4)(b)(1) requiring
+      account-sharing-prohibition notice at login, revoke on any
+      confirmed sharing signal.
+    reads: [feature.account_sharing_signal]
+    mutates: [credit.facility]
+    carries: [IA_ACCOUNT_SHARING]
+    cites: [ia_iac_491_13]
+
+  - id: R-IA-014
+    name: ia_false_id_signal
+    tier: 1
+    effect: revoke
+    priority: 950
+    condition_dsl: |
+      feature.false_id_signal == true
+       || person.id_verification_failed_attempts >= 3
+    threshold_provenance: ia_iac_491_13_2_7_d
+    description: >
+      Per 491 IAC 13.2(7)(d) the operator must report "use of false
+      identification." Revoke on confirmed false-ID signal or 3+
+      failed verification attempts (operator threshold).
+    reads: [feature.false_id_signal, person.id_verification_failed_attempts]
+    mutates: [credit.facility]
+    carries: [IA_FALSE_ID]
+    cites: [ia_iac_491_13]
+
+  - id: R-IA-015
+    name: ia_cheating_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      feature.cheating_signal == true
+    threshold_provenance: ia_iac_491_13_2_2_c
+    description: >
+      Per 491 IAC 13.2(2)(c) operators must not "permitting, failing
+      to discover with reasonable inquiry, or failing to prevent
+      cheating." Block on any confirmed cheating signal.
+    reads: [feature.cheating_signal]
+    mutates: []
+    carries: [IA_CHEATING]
+    cites: [ia_iac_491_13]
+
+  # ── Tier 2 — Abandoned account dormancy (§13.2(9)) ─────────────────────
+
+  - id: R-IA-020
+    name: ia_dormant_account_3_years
+    tier: 2
+    effect: revoke
+    priority: 500
+    condition_dsl: |
+      feature.days_since_last_patron_activity >= 1095
+    threshold_provenance: ia_iac_491_13_2_9_b
+    description: >
+      Per 491 IAC 13.2(9)(b) "Accounts are abandoned after three
+      years without account holder activity, including wagering,
+      deposits, or withdrawals." Subject to Iowa Code Ch. 556 (escheat
+      of abandoned property). Revoke on dormancy.
+    reads: [feature.days_since_last_patron_activity]
+    mutates: [credit.facility]
+    carries: [IA_DORMANT_3YR]
+    cites: [ia_iac_491_13]
+
+  - id: R-IA-021
+    name: ia_inactive_account_no_fees
+    tier: 2
+    effect: alert
+    priority: 600
+    condition_dsl: |
+      facility.status == 'inactive'
+       && limit_change.field == 'maintenance_fee'
+       && limit_change.amount > 0
+    threshold_provenance: ia_iac_491_13_2_9_c
+    description: >
+      Per 491 IAC 13.2(9)(c) "No licensee or advance deposit sports
+      wagering operator shall charge an administration fee or
+      maintenance fee for any inactive player account derived from
+      state of Iowa residents at any time for any reason." Alert on
+      any maintenance/admin fee attempted on an inactive IA account.
+    reads: [facility.status, limit_change.field, limit_change.amount]
+    mutates: []
+    carries: [IA_INACTIVE_FEE_PROHIBITED]
+    cites: [ia_iac_491_13]

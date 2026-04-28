@@ -1,0 +1,788 @@
+# =====================================================================
+# Montana — Rules engine YAML
+# Jurisdiction: US-MT  (Montana State Lottery and Sports Wagering
+#                       Commission, within Department of Administration)
+# Primary sources:
+#   - Mont. Code Ann. § 23-7 (State Lottery and Sports Wagering),
+#     enacted by HB 725 of 2019 (Chapter 284, Laws of 2019; signed
+#     May 3, 2019)
+#     - § 23-7-103 — Definitions (sports wagering, sports wagering
+#       account, sports wagering license, sports wagering facility,
+#       sports wagering equipment)
+#     - § 23-7-201 — Commission creation
+#     - § 23-7-202 — Powers and duties of Commission (rulemaking
+#       authority for sports wagering)
+#     - § 23-7-301 — Sales agent licensing
+#     - § 23-7-302 — Sales restrictions (min age 18 + NO CREDIT
+#       PURCHASE + prohibited persons)
+#     - § 23-7-411 — Audit and investigative cooperation
+#   - Administrative Rules of Montana ARM Title 2 Chapter 63
+#     Subchapter 13 (Sports Wagering) — adopted via MAR Notice
+#     No. 2-63-580; effective December 7, 2019
+#     - 2.63.1301 Sports Wagering Accounts
+#     - 2.63.1302 Age Verification (NEW RULE IV as proposed)
+#     - 2.63.1304 Self-Exclusion Program
+#     - 2.63.1305 Responsible Gaming
+#   - ARM 2.63.204 General Provisions (sports wagering parameters)
+#   - ARM 2.63.401 Sales Agent Places of Sale (sports wagering
+#     eligibility — gambling-operator + alcoholic-beverage license)
+#   - ARM 2.63.1005 Notification of suspicious activity
+#   - ARM 2.63.1201 Prizes (sports wager ticket redemption)
+# Authority: Montana State Lottery and Sports Wagering Commission
+#   (within Montana Department of Administration), montanalottery.com
+# Live operations: Sports Bet Montana launched March 9, 2020 (lottery-
+#   monopoly model; sole platform operator: Intralot/Sports Bet
+#   Montana). MT was the third state with a lottery-monopoly model
+#   (joins DE/NH/OR).
+# Raw text reproduced under: ontology/regulations/us-mt/raw/
+# Notes:
+#   - MT statutory min age is 18 (Mont. Code § 23-7-302(2) +
+#     ARM 2.63.1302(3)) — joins NH/KY/WY = 4th state in dataset
+#     with sub-21 statutory threshold.
+#   - MT LOTTERY-MONOPOLY model (joins DE/NH/OR) — only the
+#     Montana Lottery operates sports wagering; sole contracted
+#     platform operator is Intralot's Sports Bet Montana.
+#   - MT ON-PREMISES MOBILE ONLY model — § 23-7-103 defines
+#     "sports wagering license" as authorization to operate sports
+#     wagering through equipment "including digital platforms
+#     operating within a single facility's physical location" =
+#     joins MS = 2nd state in dataset with on-premises-only mobile
+#     restriction.  Sports wagering may only be offered at sales-
+#     agent locations with both a gambling-operator license (Mont.
+#     Code § 23-5-177) AND an appropriate alcoholic beverage
+#     license (Mont. Code § 23-5-119) (ARM 2.63.401(2)).
+#   - MT EXPLICITLY PROHIBITS CREDIT PURCHASE — Mont. Code § 23-7-
+#     302(3): "Lottery products cannot be purchased on credit, only
+#     with cash, check, or debit card."  This is BROADER than the
+#     credit-card-funding ban cluster (TN/MA/VT) — MT bans ALL
+#     credit including consumer credit + credit card + operator
+#     marker.  In the explicit-credit-prohibition cluster MT joins
+#     PA/DE/TN/VA/MA/ME/NC/VT/AR = 10th state.
+#   - MT explicit prohibited-persons category: commissioners,
+#     lottery directors and staff, gaming suppliers, auditors,
+#     investigators, AND members of their households (Mont. Code
+#     § 23-7-302(4)) — UNIQUE explicit "household members" addition
+#     in dataset.
+#   - MT 18-MONTH dormancy with auto-suspension AND auto-closure +
+#     funds returned to player (ARM 2.63.1301(8)(a) + (14)) — MT
+#     UNIQUE LOWEST dormancy threshold in dataset (lower than KY's
+#     2-year previous low).  Player may only create new account
+#     after suspended account is closed by lottery.
+#   - MT UNIQUE ACH-fraud-failure suspension trigger with carve-out
+#     for previously-successful depositors (ARM 2.63.1301(8)(d)) —
+#     no other state has this nuance.
+#   - MT ANONYMOUS WAGERS PERMITTED only at sports wagering
+#     facility (ARM 2.63.1301(2)) — UNIQUE in dataset.  Operator
+#     of facility must still verify player's eligibility (e.g.
+#     age) before accepting.
+#   - MT NO MULTI-ACCOUNT FUNDS TRANSFER (ARM 2.63.1301(13)) —
+#     UNIQUE in dataset.
+#   - MT ONE-ACCOUNT-PER-PLAYER rule (ARM 2.63.1301(6)) — joins
+#     PA/MI/CO/MA/AZ/etc. cluster.
+#   - MT 3 RG limit categories (deposit/spending/time) per ARM
+#     2.63.1305(1) — vs AR's 6, MD's 4.
+#   - MT $600 ticket-redemption threshold for required photo ID
+#     (ARM 2.63.1201(1)(b)) — distinct from $5K-$10K transaction
+#     identification thresholds in casino-states.
+#   - MT NO statewide Geofence framework (because mobile is on-
+#     premises only; the casino property + alcoholic beverage
+#     license premises IS the geofence).
+#   - MT NO state-server mandate (the lottery contractually
+#     operates the central system; in-state hosting is implicit
+#     given the lottery-monopoly model).
+#   - MT NO independent third-party RG audit cadence (vs MA 3-year
+#     and KY 5-year).
+#   - MT NO advertising chapter as exhaustive as NC/VT.
+#   - MT NO explicit sports integrity 12-hour SLA (vs MS 12-hour
+#     bidirectional).
+#   - MT NO explicit suspicious wager $5K threshold (vs MS/AR/LA
+#     $5K).  General "suspicious activity" reporting via ARM
+#     2.63.1005(2) covers prize-coercion, attempt-to-influence
+#     via fraud/coercion/equipment, and persons seeking technical
+#     info — broader than the wager-amount-based MS framework.
+#   - MT NO explicit collegiate coach/participant prop ban (vs
+#     TN/NC/VT/AR/MS).
+#   - MT NO explicit election wagering ban (vs AR/MS) — but
+#     Mont. Code § 23-7-302(5) prohibits use of elected officials'
+#     names on tickets/wagers (similar but narrower).
+#   - MT director must adopt 11 mandatory game parameters (ARM
+#     2.63.204(6)): holding, participation, min/max wager limits,
+#     bet acceptance, bet cancellation, event results, winning
+#     bets, payouts, max winnings, disputes/complaints, sports/
+#     bet types — UNIQUE explicit director-set parameter
+#     framework in dataset.
+#   - MT REQUIRES dispute resolution + ACH clearance + promo
+#     clearance BEFORE withdrawal release (ARM 2.63.1301(12)) —
+#     joins NC withdrawal-fraud-hold framework.
+#   - MT CARRIES FORWARD account closure — player CANNOT create
+#     new account until prior closed account is closed by lottery
+#     (ARM 2.63.1301(14)(c)) — preventing dormancy-evasion-by-
+#     reopen.
+#   - MT NO operator-credit prohibition rule needed beyond § 23-7-
+#     302(3) which already bans all forms of credit purchase.
+#   - MT integrity-monitoring: lottery monitors and reviews ALL
+#     transaction activity for system integrity + criminal
+#     violations (ARM 2.63.1005(4)) — UNIQUE explicit blanket
+#     transaction monitoring mandate.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-MT]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-MT-001
+    name: mt_minimum_age_18
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Mont. Code Ann. § 23-7-302(2) provides "Tickets, chances,
+      wagers, or bets may not be sold to or purchased by persons
+      under 18 years of age."  ARM 2.63.1301(4)(b) requires the
+      lottery to verify the player is 18 years of age or older by
+      physical or electronic means before establishing a sports
+      wagering account.  ARM 2.63.1302(1)-(3) requires sales agent
+      and lottery age verification.  ARM 2.63.1305(5) reinforces
+      that players under 18 are prohibited.  Joins NH/KY/WY = 4th
+      sub-21 state in dataset.
+    cites: ["MT-Code-23-7-302(2)", "MT-ARM-2.63.1301(4)(b)", "MT-ARM-2.63.1302", "MT-ARM-2.63.1305(5)"]
+    threshold_provenance: "Mont. Code Ann. § 23-7-302(2) — sub-21 statutory threshold"
+    condition_dsl: |
+      person.age < 18
+    reads: [person.age]
+    mutates: []
+
+  - id: R-MT-002
+    name: mt_no_credit_purchase
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Mont. Code Ann. § 23-7-302(3) provides that lottery products
+      (which include sports wagers per § 23-7-103) "cannot be
+      purchased on credit, only with cash, check, or debit card,
+      subject to daily withdrawal limits."  This is BROADER than
+      the credit-card-funding ban cluster (TN/MA/VT) — MT bans ALL
+      credit including consumer credit + credit card + operator
+      marker.  Joins PA/DE/TN/VA/MA/ME/NC/VT/AR = 10th state in
+      explicit-credit-prohibition cluster.
+    cites: ["MT-Code-23-7-302(3)"]
+    threshold_provenance: "Mont. Code § 23-7-302(3) — no credit purchase of lottery products"
+    condition_dsl: |
+      drawdown.funding_source == 'credit_in_any_form'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-MT-003
+    name: mt_lottery_monopoly_only
+    tier: 1
+    effect: revoke
+    priority: 98
+    description: >
+      Mont. Code Ann. § 23-7-103 defines "Sports wagering" as
+      conducted by the state lottery.  Only the Montana State
+      Lottery and Sports Wagering Commission (per § 23-7-201) and
+      its contracted sales agents (per § 23-7-301) may offer
+      sports wagering in Montana.  MT joins DE/NH/OR = 4th
+      lottery-monopoly state.  Sole operating platform: Sports Bet
+      Montana (Intralot).
+    cites: ["MT-Code-23-7-103", "MT-Code-23-7-201", "MT-Code-23-7-301"]
+    threshold_provenance: "Mont. Code § 23-7-103/201/301 — lottery-monopoly model"
+    condition_dsl: |
+      drawdown.operator_is_montana_lottery == false
+    reads: [drawdown.operator_is_montana_lottery]
+    mutates: []
+
+  - id: R-MT-004
+    name: mt_on_premises_only_mobile_gaming
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      Mont. Code Ann. § 23-7-103 defines "Sports wagering license"
+      as authorization to operate sports wagering through
+      equipment, "including digital platforms operating within a
+      single facility's physical location."  ARM 2.63.401(2)
+      requires that sports wagering may be offered only at a
+      place of business that holds both a gambling operator
+      license (Mont. Code § 23-5-177) AND an appropriate
+      alcoholic beverage license (Mont. Code § 23-5-119).  Mobile
+      wagering only available within the licensed sales-agent
+      facility.  Joins MS on-premises-only mobile = 2nd state in
+      dataset.
+    cites: ["MT-Code-23-7-103", "MT-ARM-2.63.401(2)"]
+    threshold_provenance: "Mont. Code § 23-7-103 — single-facility-only digital platform restriction"
+    condition_dsl: |
+      feature.location_within_licensed_sports_facility == false
+    reads: [feature.location_within_licensed_sports_facility]
+    mutates: []
+
+  - id: R-MT-005
+    name: mt_one_account_per_player
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      ARM 2.63.1301(6) provides "A player is allowed only one
+      sports wagering account."  Statement of Reasonable
+      Necessity explains the rule "discourages potential
+      fraudulent use of an account by another player who may not
+      be eligible to wager."
+    cites: ["MT-ARM-2.63.1301(6)"]
+    threshold_provenance: "ARM 2.63.1301(6) — one-account-per-player rule"
+    condition_dsl: |
+      feature.duplicate_account_count >= 1
+    reads: [feature.duplicate_account_count]
+    mutates: []
+
+  - id: R-MT-006
+    name: mt_no_proxy_or_unauthorized_account_access
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      ARM 2.63.1301(5) provides "Unauthorized access to, or use
+      of, a player's sports wagering account by a person other
+      than the player for whom the sports wagering account was
+      established is prohibited."  ARM 2.63.1301(4)(f)(ii)
+      requires the player to acknowledge that the player is
+      prohibited from allowing any other person to access or use
+      their sports wagering account.
+    cites: ["MT-ARM-2.63.1301(5)", "MT-ARM-2.63.1301(4)(f)(ii)"]
+    threshold_provenance: "ARM 2.63.1301(5)"
+    condition_dsl: |
+      drawdown.bettor_type == 'unauthorized_or_proxy_account_access'
+    reads: [drawdown.bettor_type]
+    mutates: []
+
+  - id: R-MT-007
+    name: mt_no_self_excluded_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      ARM 2.63.1301(4)(c) requires the lottery to verify the
+      player is not self-excluded before establishing a sports
+      wagering account.  ARM 2.63.1304(3) provides "A program
+      participant may not create a sports wagering account and
+      may not collect any winnings or recover any losses
+      resulting from any sports wagers under the lottery's
+      control."
+    cites: ["MT-ARM-2.63.1301(4)(c)", "MT-ARM-2.63.1304(3)"]
+    threshold_provenance: "ARM 2.63.1304(3)"
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: []
+
+  - id: R-MT-008
+    name: mt_se_must_forfeit_rewards_and_points
+    tier: 1
+    effect: freeze
+    priority: 88
+    description: >
+      ARM 2.63.1304(4) provides "The program participant must
+      forfeit all rewards or points earned through any player
+      reward or other promotional programs offered by the
+      lottery."  Joins LA/KS/MS/NC/OH winnings-surrender cluster
+      with explicit rewards/points scope.
+    cites: ["MT-ARM-2.63.1304(4)"]
+    threshold_provenance: "ARM 2.63.1304(4) — SE forfeiture of all rewards/points"
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: []
+
+  - id: R-MT-009
+    name: mt_prohibited_persons_lottery_insiders_and_household
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Mont. Code Ann. § 23-7-302(4) prohibits commissioners,
+      lottery directors and staff, gaming suppliers conducting
+      business with the state lottery, their officers and
+      employees, auditors and investigators, AND MEMBERS OF THEIR
+      HOUSEHOLDS from purchasing tickets/chances/wagers.  ARM
+      2.63.1301(4)(d) reinforces by requiring lottery to verify
+      player is not prohibited under § 23-7-302(4).  UNIQUE
+      explicit "household members" addition in prohibited-persons
+      definition.
+    cites: ["MT-Code-23-7-302(4)", "MT-ARM-2.63.1301(4)(d)"]
+    threshold_provenance: "Mont. Code § 23-7-302(4) — prohibited persons + household members"
+    condition_dsl: |
+      person.role == 'lottery_insider_or_household_member'
+    reads: [person.role]
+    mutates: []
+
+  - id: R-MT-010
+    name: mt_no_multi_account_funds_transfer
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      ARM 2.63.1301(13) provides "A player may not transfer funds
+      or rewards between or among sports wagering accounts."
+      UNIQUE in dataset — explicit prohibition on multi-account
+      fund/reward transfers.
+    cites: ["MT-ARM-2.63.1301(13)"]
+    threshold_provenance: "ARM 2.63.1301(13)"
+    condition_dsl: |
+      drawdown.is_inter_account_transfer == true
+    reads: [drawdown.is_inter_account_transfer]
+    mutates: []
+
+  - id: R-MT-011
+    name: mt_anonymous_wagers_only_at_facility
+    tier: 1
+    effect: block_drawdown
+    priority: 88
+    description: >
+      ARM 2.63.1301(1) provides "Only players who have
+      established a sports wagering account as defined in 23-7-
+      103, MCA, may engage in mobile sports wagering."  ARM
+      2.63.1301(2) carves out: "The lottery may accept anonymous
+      wagers at a sports wagering facility."  Anonymous wagers
+      are PROHIBITED in mobile sports wagering channel; PERMITTED
+      only at the in-person sports wagering facility.  Operator
+      of facility must still verify eligibility (age) before
+      accepting.
+    cites: ["MT-ARM-2.63.1301(1)", "MT-ARM-2.63.1301(2)"]
+    threshold_provenance: "ARM 2.63.1301(1)-(2)"
+    condition_dsl: |
+      drawdown.is_anonymous_mobile_wager == true
+    reads: [drawdown.is_anonymous_mobile_wager]
+    mutates: []
+
+  - id: R-MT-012
+    name: mt_account_must_pass_id_age_se_prohibited_check
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      ARM 2.63.1301(4) requires the lottery to verify ALL of: (a)
+      identity by physical or electronic means; (b) age 18+; (c)
+      not self-excluded; (d) not prohibited under § 23-7-302(4)
+      MCA before establishing a sports wagering account.  Account
+      creation must be denied if any of these checks fails.
+    cites: ["MT-ARM-2.63.1301(4)"]
+    threshold_provenance: "ARM 2.63.1301(4) — full pre-account checks"
+    condition_dsl: |
+      feature.account_pre_creation_checks_passed == false
+    reads: [feature.account_pre_creation_checks_passed]
+    mutates: []
+
+  - id: R-MT-013
+    name: mt_promotional_rewards_must_clear_before_withdrawal
+    tier: 1
+    effect: block_drawdown
+    priority: 85
+    description: >
+      ARM 2.63.1301(12) provides "Sports wagering account funds
+      may not be withdrawn unless all conditions are met,
+      including: (a) successful resolution of player dispute or
+      investigation; (b) the ACH funding transaction clears or
+      the chargeback period ends; and (c) the funding of lottery-
+      provided promotional rewards clears."  Joins NC withdrawal-
+      fraud-hold framework.
+    cites: ["MT-ARM-2.63.1301(12)"]
+    threshold_provenance: "ARM 2.63.1301(12)"
+    condition_dsl: |
+      feature.withdrawal_holds_unsatisfied == true
+    reads: [feature.withdrawal_holds_unsatisfied]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational rules
+  # -------------------------------------------------------------------
+
+  - id: R-MT-030
+    name: mt_18_month_dormancy_auto_suspension
+    tier: 2
+    effect: freeze
+    priority: 78
+    description: >
+      ARM 2.63.1301(8)(a) provides the lottery shall suspend a
+      sports wagering account if a preponderance of evidence
+      indicates "the account has not been used to make any
+      wagers for a consecutive 18-month period."  ARM
+      2.63.1301(14) escalates to AUTO-CLOSURE: "The lottery
+      shall suspend AND CLOSE a sports wagering account if the
+      account has not been used to make any wagers for a
+      consecutive 18-month period."  Funds returned to player.
+      MT 18-month UNIQUE LOWEST dormancy threshold in dataset
+      (lower than KY's 2-year previous low).  18-month rationale:
+      "to allow a player the opportunity to only wager on an
+      annual event such as the World Series."
+    cites: ["MT-ARM-2.63.1301(8)(a)", "MT-ARM-2.63.1301(14)"]
+    threshold_provenance: "ARM 2.63.1301(8)(a) + (14) — 18-month dormancy auto-suspension + closure"
+    condition_dsl: |
+      feature.account_dormant_days >= 540
+    reads: [feature.account_dormant_days]
+    mutates: []
+
+  - id: R-MT-031
+    name: mt_dormancy_closed_account_blocks_new_account
+    tier: 2
+    effect: revoke
+    priority: 78
+    description: >
+      ARM 2.63.1301(14)(c) provides "the player may only create
+      a new sports wagering account after the suspended account
+      is closed by the lottery."  Prevents dormancy-evasion-by-
+      reopen.
+    cites: ["MT-ARM-2.63.1301(14)(c)"]
+    threshold_provenance: "ARM 2.63.1301(14)(c)"
+    condition_dsl: |
+      feature.attempting_new_account_with_unclosed_dormant_predecessor == true
+    reads: [feature.attempting_new_account_with_unclosed_dormant_predecessor]
+    mutates: []
+
+  - id: R-MT-032
+    name: mt_negative_balance_account_suspension
+    tier: 2
+    effect: freeze
+    priority: 75
+    description: >
+      ARM 2.63.1301(8)(c) requires the lottery to suspend a
+      sports wagering account if a preponderance of evidence
+      indicates "a negative account balance."
+    cites: ["MT-ARM-2.63.1301(8)(c)"]
+    threshold_provenance: "ARM 2.63.1301(8)(c)"
+    condition_dsl: |
+      feature.account_balance_dollars < 0
+    reads: [feature.account_balance_dollars]
+    mutates: []
+
+  - id: R-MT-033
+    name: mt_illegal_activity_account_suspension
+    tier: 2
+    effect: freeze
+    priority: 80
+    description: >
+      ARM 2.63.1301(8)(b) requires the lottery to suspend a
+      sports wagering account if a preponderance of evidence
+      indicates "illegal activity."
+    cites: ["MT-ARM-2.63.1301(8)(b)"]
+    threshold_provenance: "ARM 2.63.1301(8)(b)"
+    condition_dsl: |
+      feature.illegal_activity_indicator == true
+    reads: [feature.illegal_activity_indicator]
+    mutates: []
+
+  - id: R-MT-034
+    name: mt_ach_fraud_failure_account_suspension_with_carveout
+    tier: 2
+    effect: freeze
+    priority: 75
+    description: >
+      ARM 2.63.1301(8)(d) requires the lottery to suspend a
+      sports wagering account if a preponderance of evidence
+      indicates "fraudulent or multiple failed automated
+      clearing house (ACH) deposit attempts; however, a failed
+      ACH deposit attempt may not be considered fraudulent if
+      the player has successfully deposited funds via an ACH
+      transfer on a previous occasion with no outstanding
+      chargebacks."  UNIQUE in dataset — ACH-fraud carve-out for
+      previously-successful depositors.
+    cites: ["MT-ARM-2.63.1301(8)(d)"]
+    threshold_provenance: "ARM 2.63.1301(8)(d) — ACH-fraud with previously-successful carve-out"
+    condition_dsl: |
+      feature.ach_fraud_pattern_no_prior_success == true
+    reads: [feature.ach_fraud_pattern_no_prior_success]
+    mutates: []
+
+  - id: R-MT-035
+    name: mt_terms_violation_account_suspension
+    tier: 2
+    effect: freeze
+    priority: 70
+    description: >
+      ARM 2.63.1301(8)(f) requires the lottery to suspend a
+      sports wagering account if a preponderance of evidence
+      indicates "a violation of the terms and conditions of the
+      sports wagering account that are posted on
+      montanalottery.com and the mobile application."
+    cites: ["MT-ARM-2.63.1301(8)(f)"]
+    threshold_provenance: "ARM 2.63.1301(8)(f)"
+    condition_dsl: |
+      feature.terms_violation_indicator == true
+    reads: [feature.terms_violation_indicator]
+    mutates: []
+
+  - id: R-MT-036
+    name: mt_account_in_error_or_violation_suspension
+    tier: 2
+    effect: freeze
+    priority: 75
+    description: >
+      ARM 2.63.1301(8)(e) requires the lottery to suspend a
+      sports wagering account if a preponderance of evidence
+      indicates "the account was issued in error or in violation
+      of statute or rule."
+    cites: ["MT-ARM-2.63.1301(8)(e)"]
+    threshold_provenance: "ARM 2.63.1301(8)(e)"
+    condition_dsl: |
+      feature.account_issued_in_error_or_violation == true
+    reads: [feature.account_issued_in_error_or_violation]
+    mutates: []
+
+  - id: R-MT-037
+    name: mt_suspended_account_no_wagering
+    tier: 2
+    effect: block_drawdown
+    priority: 85
+    description: >
+      ARM 2.63.1301(9) provides "When a sports wagering account
+      is suspended, the player may not: (a) wager; (b) deposit
+      funds; (c) withdraw funds, unless the reason for the
+      suspension would not prohibit a withdrawal; (d) change
+      their sports wagering account; or (e) remove the sports
+      wagering account from the system."
+    cites: ["MT-ARM-2.63.1301(9)"]
+    threshold_provenance: "ARM 2.63.1301(9)"
+    condition_dsl: |
+      feature.account_suspended == true
+    reads: [feature.account_suspended]
+    mutates: []
+
+  - id: R-MT-038
+    name: mt_3_rg_limit_categories_required
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARM 2.63.1305(1) requires the lottery to provide players
+      choices in their sports wagering account to select
+      responsible gaming options, including self-limiting
+      options such as: (a) DEPOSIT LIMIT (daily/weekly/monthly);
+      (b) SPENDING LIMIT (daily/weekly/monthly) — funds-at-risk
+      cap; (c) TIME-BASED LIMIT (daily) — measured hourly from
+      log-in to log-off.  Distinct: spending limit ≠ deposit
+      limit (spending = funds at risk; deposit = funds added).
+      MT has 3 RG limit categories vs AR's 6.
+    cites: ["MT-ARM-2.63.1305(1)"]
+    threshold_provenance: "ARM 2.63.1305(1) — 3-component RG limit catalogue"
+    condition_dsl: |
+      feature.rg_limit_categories_offered_count < 3
+    reads: [feature.rg_limit_categories_offered_count]
+    mutates: []
+
+  - id: R-MT-039
+    name: mt_id_document_number_recordkeeping
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARM 2.63.1301(4)(e) requires the lottery to "record the
+      document number of the government-issued identification
+      credentials examined, or other methodology for remote,
+      multi-sourced authentication, which may include third-
+      party and governmental databases, as approved by the
+      director."
+    cites: ["MT-ARM-2.63.1301(4)(e)"]
+    threshold_provenance: "ARM 2.63.1301(4)(e)"
+    condition_dsl: |
+      feature.id_document_number_recorded == false
+    reads: [feature.id_document_number_recorded]
+    mutates: []
+
+  - id: R-MT-040
+    name: mt_t_and_c_acceptance_required
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARM 2.63.1301(4)(f) requires the lottery to record the
+      player's: (i) acceptance of the terms and conditions and
+      privacy policy; and (ii) acknowledgment that the
+      information provided is accurate and that the player is
+      prohibited from allowing any other person to access or
+      use their sports wagering account.
+    cites: ["MT-ARM-2.63.1301(4)(f)"]
+    threshold_provenance: "ARM 2.63.1301(4)(f)"
+    condition_dsl: |
+      feature.terms_conditions_privacy_acknowledgment_recorded == false
+    reads: [feature.terms_conditions_privacy_acknowledgment_recorded]
+    mutates: []
+
+  - id: R-MT-041
+    name: mt_withdrawal_methods_restricted
+    tier: 2
+    effect: block_drawdown
+    priority: 70
+    description: >
+      ARM 2.63.1301(11) restricts withdrawal methods to: (a)
+      wagers; (b) check or wire transfer payable to the player
+      (issued directly or delivered to the player's address on
+      file); (c) credits to the player's debit card; (d) a
+      transaction using sports wagering equipment; or (e) any
+      other means approved by the lottery.  Statement of
+      Reasonable Necessity: "These limited methods discourage
+      use by someone other than the verified player and prevents
+      criminal activity, such as money laundering."
+    cites: ["MT-ARM-2.63.1301(11)"]
+    threshold_provenance: "ARM 2.63.1301(11)"
+    condition_dsl: |
+      drawdown.withdrawal_method_unauthorized == true
+    reads: [drawdown.withdrawal_method_unauthorized]
+    mutates: []
+
+  - id: R-MT-042
+    name: mt_director_set_game_parameters
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARM 2.63.204(6) requires the director to adopt parameters
+      for sports wagering games covering 11 mandatory categories:
+      (a) holding fixed odds wagering; (b) bettor participation;
+      (c) min/max wager limits; (d) bet acceptance; (e) bet
+      cancellation; (f) event results; (g) winning bets; (h)
+      winnings payouts; (i) maximum winnings; (j) disputes and
+      complaints; (k) sports and bet types.  Parameters available
+      at montanalottery.com and the mobile app.  All new games +
+      parameter changes presented to commission quarterly for
+      approval.  UNIQUE explicit director-set parameter framework.
+    cites: ["MT-ARM-2.63.204(6)"]
+    threshold_provenance: "ARM 2.63.204(6) — 11-category director-set game parameters"
+    condition_dsl: |
+      feature.director_set_parameters_categories_count < 11
+    reads: [feature.director_set_parameters_categories_count]
+    mutates: []
+
+  - id: R-MT-043
+    name: mt_sales_agent_alcohol_and_gambling_license_required
+    tier: 2
+    effect: revoke
+    priority: 80
+    description: >
+      ARM 2.63.401(2) requires sports wagering may be offered
+      ONLY at a place of business that: (b) is under the control
+      of a person in possession of a gambling operator license as
+      defined in Mont. Code § 23-5-177; (c) whose owner has the
+      appropriate alcoholic beverage license as defined in Mont.
+      Code § 23-5-119; (d) has a unique address; (e) is not
+      engaged in business exclusively as a sports wagering sales
+      agent; (f) is financially responsible; (g) is accessible
+      and meets ADA standards; (h) whose owner has not been
+      convicted of a felony or gambling-related offense; (i)
+      whose owner does not have a financial interest in any
+      gaming supplier; (j) whose owner is not a person prohibited
+      from receiving a license under § 23-7-301.  UNIQUE dual-
+      license requirement (gambling + alcohol) in dataset.
+    cites: ["MT-ARM-2.63.401(2)"]
+    threshold_provenance: "ARM 2.63.401(2) — dual gambling-operator + alcoholic-beverage license"
+    condition_dsl: |
+      feature.sales_agent_dual_license_status_compliant == false
+    reads: [feature.sales_agent_dual_license_status_compliant]
+    mutates: []
+
+  - id: R-MT-044
+    name: mt_lottery_blanket_transaction_monitoring
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      ARM 2.63.1005(4) provides "The lottery shall monitor and
+      review transaction activity to ensure system integrity and
+      for potential criminal violations."  UNIQUE explicit
+      blanket transaction monitoring mandate in dataset (vs
+      transaction-amount-threshold-based monitoring in casino-
+      states).
+    cites: ["MT-ARM-2.63.1005(4)"]
+    threshold_provenance: "ARM 2.63.1005(4) — blanket transaction monitoring"
+    condition_dsl: |
+      feature.lottery_transaction_monitoring_active == false
+    reads: [feature.lottery_transaction_monitoring_active]
+    mutates: []
+
+  - id: R-MT-045
+    name: mt_sales_agent_suspicious_activity_reporting
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      ARM 2.63.1005(2) requires sales agents to contact the
+      lottery to report any suspicious activity that could
+      affect the integrity of the lottery, including but not
+      limited to: (a) an offer of compensation from another
+      person to claim a lottery prize or wager winnings; (b) any
+      attempt to influence winning a prize through the use of
+      coercion, fraud, deception, or tampering with equipment
+      and materials; or (c) persons seeking technical
+      information regarding the operation of lottery equipment.
+    cites: ["MT-ARM-2.63.1005(2)"]
+    threshold_provenance: "ARM 2.63.1005(2)"
+    condition_dsl: |
+      feature.sales_agent_suspicious_activity_unreported == true
+    reads: [feature.sales_agent_suspicious_activity_unreported]
+    mutates: []
+
+  - id: R-MT-046
+    name: mt_600_dollar_ticket_redemption_id_threshold
+    tier: 2
+    effect: require_review
+    priority: 70
+    description: >
+      ARM 2.63.1201(1) provides winning lottery and sports wager
+      tickets will be redeemed: (a) by any sales agent for
+      tickets less than $600; or (b) if the ticket value is
+      $600 or more, by presenting the ticket, a claim form, AND
+      VALID, UNEXPIRED PHOTO IDENTIFICATION to the lottery.
+      Acceptable ID includes driver license, government-issued
+      ID, military ID, passport, permanent resident card, VA
+      medical benefits card, tribal government-issued ID.
+    cites: ["MT-ARM-2.63.1201(1)"]
+    threshold_provenance: "ARM 2.63.1201(1)(b) — $600 ID-required redemption threshold"
+    condition_dsl: |
+      drawdown.ticket_redemption_amount >= 600
+    reads: [drawdown.ticket_redemption_amount]
+    mutates: []
+
+  - id: R-MT-047
+    name: mt_no_elected_official_names_on_wagers
+    tier: 2
+    effect: block_drawdown
+    priority: 70
+    description: >
+      Mont. Code Ann. § 23-7-302(5) provides "The names of
+      elected officials may not appear on any ticket, chance,
+      wager, or bet."  Narrower than the explicit election
+      wagering ban (AR/MS) — focuses on official names appearing
+      on tickets/wagers.
+    cites: ["MT-Code-23-7-302(5)"]
+    threshold_provenance: "Mont. Code § 23-7-302(5)"
+    condition_dsl: |
+      drawdown.contains_elected_official_name == true
+    reads: [drawdown.contains_elected_official_name]
+    mutates: []
+
+  - id: R-MT-048
+    name: mt_se_removal_only_via_montanalottery_dot_com
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARM 2.63.1304(5) provides "A person who has self-excluded
+      may request removal from the self-exclusion program by
+      following the procedure outlined at montanalottery.com."
+      MT has NO automatic SE removal beyond expiration of the
+      player-set period (covered by ARM 2.63.1301(10)(a)) and
+      NO minimum SE period explicitly set (joins MA voluntary-
+      duration framework).
+    cites: ["MT-ARM-2.63.1304(5)"]
+    threshold_provenance: "ARM 2.63.1304(5)"
+    condition_dsl: |
+      feature.se_removal_via_unauthorized_channel == true
+    reads: [feature.se_removal_via_unauthorized_channel]
+    mutates: []

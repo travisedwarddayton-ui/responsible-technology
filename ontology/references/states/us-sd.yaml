@@ -1,0 +1,138 @@
+references:
+
+  - id: sd_const_amend_b_2020
+    source: sd_const_amend_b_2020
+    title: South Dakota Constitution Amendment B of 2020 — Sports Wagering at Deadwood
+    publisher: State of South Dakota (voter-enacted constitutional amendment)
+    jurisdiction: US-SD
+    parent_statute: South Dakota Constitution Article III, § 25 (Casino Gaming) — as amended by 2020 Amendment B (voter-approved November 3, 2020)
+    url: https://sdsos.gov/elections-voting/upcoming-elections/general-information/2020-ballot-questions.aspx
+    summary: >
+      Voter-approved November 3, 2020 constitutional amendment
+      authorizing sports wagering at Deadwood casinos and tribal
+      compacts.  Effective July 1, 2021.  First SD retail
+      sportsbook live September 9, 2021 at Deadwood Hotel &
+      Gaming.  HB 1106 of 2024 (statewide mobile expansion) was
+      rejected by SD voters in November 2024 ballot.  As of
+      April 2026 sports wagering is limited to Deadwood + tribal.
+    sections_cited:
+      - SD-Const-Art-III-Sec-25(11)   — Sports wagering at Deadwood casinos + tribal compacts
+
+  - id: sd_code_42_7b
+    source: sd_code_42_7b
+    title: SDCL Title 42 Chapter 7B — Limited Card Games and Slot Machines (sports wagering provisions)
+    publisher: South Dakota Codified Laws
+    jurisdiction: US-SD
+    parent_statute: SDCL § 42-7B (as amended by 2021 SD Session Laws Chapter 196 implementing Constitutional Amendment B)
+    url: https://sdlegislature.gov/Statutes/42-7B
+    summary: >
+      Statutory framework implementing Constitutional Amendment B.
+      § 42-7B-3 establishes the Commission on Gaming.  § 42-7B-7
+      grants Commission rulemaking authority.  § 42-7B-11
+      establishes Commission powers.  § 42-7B-14 sets maximum
+      wager limits.  § 42-7B-43 authorizes sports wagering.
+      § 42-7B-45 makes EXTENSION OF CREDIT A FELONY.  § 42-7B-61
+      establishes the statutory exclusion list.  § 42-7B-79
+      defines the PERMITTED BOUNDARY for wagering (Deadwood
+      casino premises) — confines mobile to on-premises only.
+      § 42-7B-82 enumerates statutory prohibited events.
+      § 42-7B-83 defines persons prohibited from sports wagering.
+    sections_cited:
+      - SD-Code-42-7B-3       — Commission on Gaming creation
+      - SD-Code-42-7B-7       — Commission rulemaking authority
+      - SD-Code-42-7B-11      — Commission powers
+      - SD-Code-42-7B-14      — Maximum wager limits
+      - SD-Code-42-7B-28      — Wagering taxes
+      - SD-Code-42-7B-28.1    — Tax distribution
+      - SD-Code-42-7B-28.2    — Tax distribution (con't)
+      - SD-Code-42-7B-43      — General sports wagering authorization
+      - SD-Code-42-7B-45      — UNIQUE FELONY credit-extension prohibition
+      - SD-Code-42-7B-61      — Statutory exclusion list
+      - SD-Code-42-7B-76      — Records authority
+      - SD-Code-42-7B-79      — UNIQUE Permitted boundary (Deadwood casino premises)
+      - SD-Code-42-7B-82      — Statutory prohibited events
+      - SD-Code-42-7B-83      — Persons prohibited from sports wagering
+
+  - id: sd_arsd_20_18_35
+    source: sd_arsd_20_18_35
+    title: South Dakota Administrative Rules ARSD Article 20:18 Chapters 20:18:35 + 20:18:35.01 — Sports Wagering Operations + Testing/Approval
+    publisher: South Dakota Commission on Gaming (within Department of Revenue)
+    jurisdiction: US-SD
+    parent_statute: SDCL § 42-7B-7 (Commission rulemaking authority)
+    url: https://dor.sd.gov/media/idggoqug/rule-book-dec-8-2021.pdf
+    summary: >
+      Comprehensive sports wagering regulatory framework adopted
+      via 48 SDR 14, effective August 22, 2021; amended via 48
+      SDR 61, effective December 8, 2021; updated via 49 SDR ___,
+      effective August 9, 2022.  Chapter 20:18:35 (42 sections)
+      covers operational requirements: definitions (incl.
+      BROADEST 9-category prohibited-person taxonomy in dataset),
+      internal control procedures, authorized/prohibited events
+      (incl. UNIQUE horse/dog/fantasy/injury bans), patron
+      protection information (incl. UNIQUE underage facilitator
+      criminal-liability disclosure), wagering rules, allowable
+      bets, refusing/cancelling bets (incl. PROHIBITED-PERSON
+      WAGER FUNDS CONFISCATION + no-self-void cluster), layoff
+      wagers (with disclosure), bonus/promotional framework
+      (incl. cancellation rights + no-winnings-cap-after-promo-
+      met), BSA compliance (5-year retention), integrity
+      monitoring (5-year retention), reserve framework ($25K-
+      or-formula + UNIQUE no-automatic-funds-transfer + UNIQUE
+      monthly attestation), retention of records (3-year
+      general / 90-day ticket vouchers), 2-year independent
+      internal control audit (UNIQUE cadence), 180-day annual
+      financial audit, self-exclusion plan with monthly
+      voluntary-exclusion reporting (UNIQUE), provider error
+      indemnification.  Chapter 20:18:35.01 (12 sections) covers
+      sports wagering testing/approval/changes including the
+      UNIQUE in-Deadwood primary server mandate (20:18:35.01:04),
+      90-day post-commencement integrity & security assessment +
+      annual cadence + 30-day report SLA, ISMS framework, and
+      UNIQUE explicit GLI-33 v1.1 + GLI-CMP v1.0 incorporation
+      by reference.
+    sections_cited:
+      - SD-ARSD-20:18:12.01:23     — Age of participants (general gaming)
+      - SD-ARSD-20:18:35:01        — Definitions (BROADEST 9-category prohibited-person taxonomy)
+      - SD-ARSD-20:18:35:01(21)(A) — SDCL § 42-7B-61 exclusion list integration
+      - SD-ARSD-20:18:35:01(21)(B) — Under age 21
+      - SD-ARSD-20:18:35:01(21)(C) — Commission employee/appointee
+      - SD-ARSD-20:18:35:01(21)(D) — Outside permitted boundary (mobile=on-premises)
+      - SD-ARSD-20:18:35:01(21)(E) — Wagering on behalf of another
+      - SD-ARSD-20:18:35:01(21)(H) — Suspended-account user
+      - SD-ARSD-20:18:35:02        — Internal control procedures (20-item)
+      - SD-ARSD-20:18:35:02(6)     — $10K payout enhanced controls
+      - SD-ARSD-20:18:35:02(7)     — 24-hour anti-structuring detection
+      - SD-ARSD-20:18:35:07        — Prohibited practices (horse/dog, under-18, fantasy, injury, completed)
+      - SD-ARSD-20:18:35:07(a)     — Horse and dog races prohibited (UNIQUE)
+      - SD-ARSD-20:18:35:07(b)     — Under-18-majority athletes prohibited
+      - SD-ARSD-20:18:35:07(c)     — Fantasy sports contest prohibited (UNIQUE)
+      - SD-ARSD-20:18:35:07(d)     — Athlete injury proposition prohibited (joins TN/LA)
+      - SD-ARSD-20:18:35:07(e)     — Completed-event wagers prohibited
+      - SD-ARSD-20:18:35:10        — Patron protection information
+      - SD-ARSD-20:18:35:10(2)     — UNIQUE underage facilitator criminal-liability disclosure
+      - SD-ARSD-20:18:35:11        — Wagering rules (17-item disclosure framework)
+      - SD-ARSD-20:18:35:12        — UNIQUE no-lines-or-odds-to-favor-specific-patron
+      - SD-ARSD-20:18:35:13        — Allowable bets (no credit listed)
+      - SD-ARSD-20:18:35:14        — No unposted-proposition wagers
+      - SD-ARSD-20:18:35:15        — UNIQUE prohibited-person funds confiscation + no self-void
+      - SD-ARSD-20:18:35:17        — Layoff wagers (disclosure required, no in-state restriction)
+      - SD-ARSD-20:18:35:21        — Bonus/promotional wagering framework
+      - SD-ARSD-20:18:35:21(3)-(5) — UNIQUE cancellation-rights framework
+      - SD-ARSD-20:18:35:21(6)     — UNIQUE no-winnings-cap-after-promo-terms-met
+      - SD-ARSD-20:18:35:23        — BSA compliance + 5-year retention
+      - SD-ARSD-20:18:35:27        — Integrity monitoring 5-year record retention
+      - SD-ARSD-20:18:35:31        — Integrity monitoring personnel + notification
+      - SD-ARSD-20:18:35:34        — Reserve requirement
+      - SD-ARSD-20:18:35:35        — Form of reserve
+      - SD-ARSD-20:18:35:36        — UNIQUE no-automatic-funds-transfer + monthly attestation + $25K-or-formula
+      - SD-ARSD-20:18:35:38        — 3-year general retention / 90-day ticket vouchers
+      - SD-ARSD-20:18:35:39        — UNIQUE 2-year independent internal control audit + 6-month corrective-action follow-up
+      - SD-ARSD-20:18:35:40        — 180-day annual financial audit
+      - SD-ARSD-20:18:35:41        — UNIQUE monthly voluntary-exclusion reporting
+      - SD-ARSD-20:18:35:42        — UNIQUE provider-error indemnification
+      - SD-ARSD-20:18:35.01:02     — UNIQUE GLI-33 v1.1 incorporation by reference
+      - SD-ARSD-20:18:35.01:03     — UNIQUE GLI-CMP v1.0 change management reference
+      - SD-ARSD-20:18:35.01:04     — UNIQUE in-Deadwood primary-server mandate
+      - SD-ARSD-20:18:35.01:06     — 90-day post-commencement integrity & security assessment + annual
+      - SD-ARSD-20:18:35.01:08     — 30-day report SLA + ISO/IEC/NIST/PCI leveraging
+      - SD-ARSD-20:18:35.01:11     — Information Security Management System (ISMS)

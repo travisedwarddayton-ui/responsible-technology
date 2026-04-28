@@ -1,0 +1,83 @@
+# =====================================================================
+# Rhode Island — Citation reference catalog
+# Jurisdiction: US-RI
+# Purpose: Authoritative citation anchors for every rule in
+#          ontology/rules/states/us-ri.yaml.
+# Generated: 2026-04-28 (RI repair iteration; supersedes 2026-04-28
+#             partial baseline)
+# =====================================================================
+
+reference_sets:
+
+  ri_lottery_rules_and_regulations_part_iv_igaming_2024:
+    instrument: "Rhode Island Lottery Rules and Regulations PART IV — iGAMING (effective 2024-03-01)"
+    short_name: "RI Lottery Rules §§ 20.41-20.54"
+    raw_text: "ontology/regulations/us-ri/raw/ri_consolidated_igaming_sources.md (consolidated) + ontology/regulations/us-ri/raw/ri_lottery_rules_full_extracted.txt (6,683-line pdftotext extraction)"
+    publisher: "Rhode Island Lottery (Division within RI Department of Revenue)"
+    canonical_url: "https://www.rilot.com/content/dam/interactive/ilottery/pdfs/about-us/RILotteryRules.pdf"
+    fetched_status: "pdf_text_extracted_via_pdftotext_2026-04-28"
+    sections_cited:
+      - id: "RI-Lottery-Rules-20.41"
+        topic: "iGaming Definitions — UNIQUE 21+ minimum age + UNIQUE 'hosting facility'-as-locus-of-bet legal-fiction framework + UNIQUE Unusual Betting Activity definition (abnormal wager-size + abnormal volume + abnormal velocity)"
+      - id: "RI-Lottery-Rules-20.42"
+        topic: "iGaming General Provisions — UNIQUE 21+ no-refund-of-amount-bet framework + UNIQUE $10K next-banking-day-delay + UNIQUE 1-year winning-wager redemption-or-revert-to-State-Lottery-Fund framework"
+      - id: "RI-Lottery-Rules-20.43"
+        topic: "iGaming Requirements and Conditions — UNIQUE in-Rhode-Island-only geofence with out-of-state account-management carve-out + UNIQUE KYC age-and-identity verification mandate + federal+state+local compliance + W-2G + AML reporting + employee proxy/agent/unlawful-purpose wager prohibition + operator-discretionary account refusal/wager voiding/closure framework + 6-category insurance coverage mandate"
+      - id: "RI-Lottery-Rules-20.45"
+        topic: "iGaming Game Content — third-party Independent Testing Laboratory certification mandate (operator-borne cost)"
+      - id: "RI-Lottery-Rules-20.46"
+        topic: "iGaming Studio — UNIQUE Lincoln Gaming Facility Studio requirement for Online Table Games + UNIQUE Division-approved resiliency-plan failover-location framework"
+      - id: "RI-Lottery-Rules-20.47"
+        topic: "iGaming Accounting Procedures — segregated trust funds in Division's name + Auditor General + counsel approval"
+      - id: "RI-Lottery-Rules-20.48"
+        topic: "iGaming Financial Reporting and Requirements — daily/weekly proceeds remittance + CTR + AML + SAR + tax withholding + W-2G compliance"
+      - id: "RI-Lottery-Rules-20.49"
+        topic: "iGaming Integrity and Security — Unusual Betting Activity immediate-reporting mandate + UNIQUE Director may unilaterally suspend wagering or cancel wagers"
+      - id: "RI-Lottery-Rules-20.50"
+        topic: "iGaming Account Requirements — UNIQUE no-player-to-player-transfer prohibition + UNIQUE 16-month login-suspension framework + UNIQUE 3-year dormancy-and-abandonment with explicit cross-reference to RI Unclaimed Property Act § 33-21.1-1 + no-overdraft framework + 5-year 6-category record retention SLA"
+      - id: "RI-Lottery-Rules-20.51"
+        topic: "iGaming Account Set Up — pre-creation excluded-or-prohibited-list check + UNIQUE last-4-SSN mandatory registration field + Confirmation Process for KYC failure (motor vehicle operator's license OR ID card OR passport) + UNIQUE OFAC-watchlist hard-block on KYC override + one-account-per-player constraint"
+      - id: "RI-Lottery-Rules-20.52"
+        topic: "iGaming Account Funding Guidelines — debit + ACH + Division-approved methods only; no deposits into suspended/closed accounts"
+      - id: "RI-Lottery-Rules-20.53"
+        topic: "iGaming Platform Requirements — UNIQUE Player-set responsible-gambling-limit reduction-only-after-expiration framework (covers deposit + wager + time + time-out + self-exclusion limits)"
+      - id: "RI-Lottery-Rules-20.54"
+        topic: "iGaming Confidentiality of Player Information"
+
+  ri_general_laws_chapter_42_61_2_video_lottery_table_games_sports_wagering_igaming:
+    instrument: "Rhode Island General Laws Chapter 42-61.2 — Video Lottery Games, Table Games and Sports Wagering"
+    short_name: "RI Gen. Laws Ch. 42-61.2"
+    raw_text: "ontology/regulations/us-ri/raw/ri_consolidated_igaming_sources.md"
+    publisher: "Rhode Island General Assembly"
+    canonical_url: "https://webserver.rilegislature.gov/Statutes/TITLE42/42-61.2/"
+    sections_cited:
+      - id: "RI-Stat-42-61.2-3.4"
+        topic: "iGaming Regulation — UNIQUE 21+ statutory floor + age-prohibition account-existence framework + Division Director rule-making authority for iGaming + iGaming defined as casino gaming inclusive of online slot games + online table games + scope exclusion (NOT sports wagering / pari-mutuel / off-track / jai alai / pelota)"
+      - id: "RI-Stat-42-61.2-14"
+        topic: "Compulsive and Problem Gambling Programs — UNIQUE $200,000-annual-Bally's-reimbursement-floor with full-funding-of-actual-demand operator-funded RG framework"
+      - id: "RI-Stat-42-61.2-17"
+        topic: "General Requirements for iGaming"
+      - id: "RI-Stat-33-21.1-1"
+        topic: "Rhode Island Unclaimed Property Act — cross-referenced from RI Lottery Rules § 20.50(D) for 3-year iGaming-account-dormancy-and-abandonment framework"
+
+  ri_2024_h_7572_igaming_enabling_legislation:
+    instrument: "Rhode Island 2024 H 7572 — iGaming enabling legislation"
+    short_name: "RI 2024 H 7572"
+    canonical_url: "https://webserver.rilegislature.gov/BillText24/HouseText24/H7572.pdf"
+    sections_cited:
+      - id: "RI-2024-H-7572"
+        topic: "Original RI iGaming enabling legislation enacted 2023; effective 2024-03-01 launch at Bally's Twin River Lincoln; codified at RI Gen. Laws § 42-61.2-3.4"
+
+  ri_2025_pending_legislation:
+    instrument: "Rhode Island 2025 Pending Gaming Legislation"
+    short_name: "RI 2025 H 5643 + H 6388"
+    sections_cited:
+      - id: "RI-2025-Pending-Bills"
+        topic: "2025 H 5643 + H 6388 + S 0344 — gaming amendments PENDING; track for changes to iGaming framework"
+
+  ri_market_structure_bally_corporation_sole_operator:
+    instrument: "Rhode Island iGaming Market Structure — Bally's Corporation (Bally Interactive) sole operator"
+    short_name: "RI Market Structure"
+    sections_cited:
+      - id: "RI-Market-Structure-Bally-Sole-Operator"
+        topic: "UNIQUE state-monopoly iGaming framework with sole-private-operator model — Bally's Corporation only via Bally Interactive subsidiary; no operator-licensing competitive market; hosting facilities at Bally's Twin River Lincoln + Bally's Tiverton; iGaming launched March 1, 2024; UNIQUE in U.S. dataset for combined state-monopoly + sole-private-operator framework"

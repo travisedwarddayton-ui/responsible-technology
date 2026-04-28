@@ -1,0 +1,399 @@
+# =====================================================================
+# New Hampshire — Rules engine YAML
+# Jurisdiction: US-NH  (NH Lottery Commission, mobile-only sports
+#   wagering — single-agent monopoly model; DraftKings is the sole
+#   contracted mobile sports-wagering agent at present, statute caps
+#   at 5 simultaneous mobile agents)
+# Primary sources:
+#   - RSA Chapter 287-I (Sports Betting; effective July 12, 2019,
+#     Laws of 2019 c. 215 §1)
+#   - N.H. Admin. Code Lot 3000 (Rules for Sports Wagering;
+#     Volume XL Number 24, filed June 11, 2020)
+# Authority: New Hampshire Lottery Commission. Compliance Division
+#   landing page: https://www.compliance.lottery.nh.gov/rules-regulations
+# Raw text reproduced under: ontology/regulations/us-nh/raw/
+# Notes:
+#   - NH's MINIMUM AGE = 18 (UNIQUE — every other completed state
+#     uses 21).  RSA 287-I:1(II) defines "Authorized sports bettor"
+#     as 18+; pending HB728 (2025) would raise to 21 effective
+#     2026-01-01 but is NOT yet enacted as of this build.  Engine
+#     uses 18 with a comment marker for the pending change.
+#   - Lot 3000 is intentionally THIN — operational detail (deposit
+#     limits, supervisor pre-auth, withdrawal SLA, AML thresholds,
+#     advertising specifics) is delegated to the agent's house
+#     rules approved by the Commission.  This YAML captures only
+#     what the regulation itself states.
+#   - NH operates DUAL state-maintained central databases
+#     (prohibited sports bettors per Lot 3003.01(i); self-excluded
+#     per Lot 3003.05(b)) — both confidential per RSA 91-A.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-NH]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants (statute / explicit prohibition)
+  # -------------------------------------------------------------------
+
+  - id: R-NH-001
+    name: nh_minimum_age_18
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      NH's statutory minimum age for sports wagering is 18.  RSA
+      287-I:1(II) defines "Authorized sports bettor" as "an
+      individual 18 years of age or older."  RSA 287-I:1(X)(h)
+      defines anyone "under the age of 18" as a Prohibited Sports
+      Bettor.  Lot 3003.01(b): "Individuals under the age of 18
+      shall be prohibited from creating a wagering account,
+      wagering, and collecting winning wagers."  This is the LOWEST
+      threshold among the completed states and a UNIQUE NH
+      characteristic until HB728 takes effect.
+    cites: ["RSA-287-I:1(II)", "RSA-287-I:1(X)(h)", "Lot-3003.01(a)(2)", "Lot-3003.01(b)"]
+    threshold_provenance: RSA-287-I:1(II) — minimum age 18 (NH-unique; all other completed states are 21)
+    condition_dsl: |
+      person.age < 18
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-NH-002
+    name: nh_geofence_state_only
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Wagers may only be placed when the bettor is "physically
+      present in the state of New Hampshire" (Lot 3003.01(a)(1);
+      RSA 287-I:7(III)).  RSA 287-I:10(III) prohibits accepting
+      wagers from bettors physically outside NH.  Lot 3003.01(c)
+      makes any out-of-state wagers "null and void."
+    cites: ["RSA-287-I:7(III)", "RSA-287-I:10(III)", "Lot-3003.01(a)(1)", "Lot-3003.01(c)"]
+    threshold_provenance: RSA-287-I:10(III); Lot-3003.01(c) — out-of-state wagers null and void
+    condition_dsl: |
+      feature.geo_state != 'US-NH'
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-NH-003
+    name: nh_prohibited_sports_bettor_block
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      RSA 287-I:1(X) defines Prohibited Sports Bettors broadly:
+      Commission members/employees + household family (a);
+      principals/employees of any agent (b); contractors of
+      Commission/agents related to wagering (c); contractors/
+      employees of out-of-state wagering entities holding non-
+      public info on the wager (d); athletes whose governing body
+      oversees the wager (e); team agents/owners/employees,
+      umpires/refs/coaches, union/governing-body officials related
+      to the wager (f); proxies (g); under-18 (h).  RSA 287-I:10(I)
+      bars accepting OR PAYING related wagers.  Lot 3003.01(d):
+      no agent shall knowingly accept or pay wagers to a
+      Prohibited Sports Bettor.  Operators must report identified
+      prohibited bettors to Commission's central database
+      (Lot 3003.01(i)).
+    cites: ["RSA-287-I:1(X)", "RSA-287-I:10(I)", "Lot-3003.01(d)", "Lot-3003.01(i)"]
+    threshold_provenance: RSA-287-I:10(I); Lot-3003.01(d)
+    condition_dsl: |
+      person.is_prohibited_participant == true
+    reads: [person.is_prohibited_participant]
+    mutates: [person.is_active]
+
+  - id: R-NH-004
+    name: nh_proxy_wagering_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "Any individual placing a wager as an agent of or proxy for
+      a prohibited sports bettor" is itself a Prohibited Sports
+      Bettor (RSA 287-I:1(X)(g)).  Lot 3003.01(e): "All accepted
+      and processed wagers shall be deemed to have been accepted
+      from the individual placing the wager only, and not on
+      behalf of any entity" — proxy and entity wagering both
+      blocked.
+    cites: ["RSA-287-I:1(X)(g)", "Lot-3003.01(e)"]
+    threshold_provenance: RSA-287-I:1(X)(g); Lot-3003.01(e)
+    condition_dsl: |
+      drawdown.is_proxy_wager == true
+    reads: [drawdown.is_proxy_wager]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-NH-005
+    name: nh_entity_wagering_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Companion to R-NH-004.  Lot 3003.01(e): "All accepted and
+      processed wagers shall be deemed to have been accepted from
+      the individual placing the wager only, and not on behalf of
+      any entity."  Entity-on-behalf-of wagers must be blocked.
+      Matches CO 7.6(15).
+    cites: ["Lot-3003.01(e)"]
+    threshold_provenance: Lot-3003.01(e)
+    condition_dsl: |
+      drawdown.bettor_type == 'entity'
+    reads: [drawdown.bettor_type]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-NH-006
+    name: nh_self_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Each agent must publish self-exclusion options as part of
+      its responsible-gaming plan (Lot 3003.05(a)(3)).  Each agent
+      reports its SE list to the Commission for the central
+      database (Lot 3003.05(b)); database is confidential per RSA
+      91-A (Lot 3003.05(c)).  Self-excluded individuals may not
+      wager on any agent's platform once registered to the central
+      database.
+    cites: ["Lot-3003.05(a)(3)", "Lot-3003.05(b)"]
+    threshold_provenance: Lot-3003.05(b) — central state-maintained SE database
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-NH-007
+    name: nh_no_wagers_violating_law
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      "No agent or employee of an agent shall accept a wager from
+      a person who the agent or employee knows or reasonably
+      should know is placing the wager in violation of state or
+      federal law" (Lot 3003.01(f)).  Catches OFAC/sanctions
+      hits, structuring patterns, illegal-source funds.
+    cites: ["Lot-3003.01(f)"]
+    threshold_provenance: Lot-3003.01(f)
+    condition_dsl: |
+      feature.wager_violates_state_or_federal_law == true
+    reads: [feature.wager_violates_state_or_federal_law]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-NH-008
+    name: nh_no_collegiate_in_state_or_played_in_state
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Per RSA 287-I:1(XI) and 287-I:10(II), no wagers permitted on
+      "Prohibited Sports Events" — defined as:
+      (a) collegiate event with NH-located college team
+      participating;
+      (b) collegiate event taking place in NH;
+      with the carve-out that wagers ARE permitted on collegiate
+      tournament games involving NH teams IF the wager outcome is
+      based on the OUTCOME OF ALL GAMES WITHIN THE TOURNAMENT.
+      Lot 3003.02(o) restates this prohibition.
+    cites: ["RSA-287-I:1(XI)(a)", "RSA-287-I:1(XI)(b)", "RSA-287-I:10(II)", "Lot-3003.02(o)"]
+    threshold_provenance: RSA-287-I:1(XI)(a),(b)
+    condition_dsl: |
+      drawdown.event_type == 'collegiate_nh_team_or_in_nh'
+    reads: [drawdown.event_type]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-NH-009
+    name: nh_no_high_school_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      RSA 287-I:1(XI)(c): "Any high school sports event in any
+      location" is a Prohibited Sports Event.  RSA 287-I:10(II)
+      prohibits accepting wagers on prohibited events.  This
+      applies regardless of where the high-school event takes
+      place.
+    cites: ["RSA-287-I:1(XI)(c)", "RSA-287-I:10(II)"]
+    threshold_provenance: RSA-287-I:1(XI)(c)
+    condition_dsl: |
+      drawdown.event_type == 'high_school'
+    reads: [drawdown.event_type]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-NH-010
+    name: nh_no_amateur_under_18_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      RSA 287-I:1(XI)(d): "Any amateur sports event where the
+      participants are primarily under the age of 18" is a
+      Prohibited Sports Event.  RSA 287-I:10(II) prohibits
+      acceptance.
+    cites: ["RSA-287-I:1(XI)(d)", "RSA-287-I:10(II)"]
+    threshold_provenance: RSA-287-I:1(XI)(d)
+    condition_dsl: |
+      drawdown.event_type == 'amateur_under_18_majority'
+    reads: [drawdown.event_type]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-NH-011
+    name: nh_no_unauthorized_agent_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      "Wagers shall only be placed through agents authorized by
+      contract or agreement with the commission to conduct sports
+      wagering" (Lot 3003.02(a)).  Statute caps simultaneous
+      mobile agents at 5 (RSA 287-I:7).  Off-list operator
+      drawdowns must be blocked.
+    cites: ["RSA-287-I:7", "Lot-3003.02(a)"]
+    threshold_provenance: Lot-3003.02(a)
+    condition_dsl: |
+      feature.operator_is_nh_authorized_agent == false
+    reads: [feature.operator_is_nh_authorized_agent]
+    mutates: [drawdown.is_allowed]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-NH-020
+    name: nh_self_imposed_limits_required
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      RSA 287-I:7(IV) requires "wager limits for daily, weekly,
+      and monthly amounts consistent with the best practices in
+      addressing problem gambling" be made available.  The
+      operator's RG plan must include "house-imposed player
+      limits" and self-exclusion options (Lot 3003.05(a)(2),(3)).
+      No statutory minimum cooling-off period or notice-period for
+      decreases is set in NH regulation; engine uses the operator-
+      RG-plan-published rule (subject to Commission approval).
+    cites: ["RSA-287-I:7(IV)", "Lot-3003.05(a)(2)", "Lot-3003.05(a)(3)"]
+    threshold_provenance: RSA-287-I:7(IV) (operator-published thresholds; engine flags decrease for review)
+    condition_dsl: |
+      limit_change.direction == 'decrease_severity'
+    reads: [limit_change.direction]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-NH-021
+    name: nh_unclaimed_winnings_90day
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      "Winnings remaining unclaimed beyond 90 days following the
+      claim period must be treated as gross gaming revenue and
+      distributed per the agent's commission agreements"
+      (Lot 3003.04(a)).  Triggers escheat-to-revenue treatment;
+      at 90 days operator must reclassify and the patron loses
+      claim.
+    cites: ["Lot-3003.04(a)"]
+    threshold_provenance: Lot-3003.04(a) — 90-day unclaimed-winnings escheat
+    condition_dsl: |
+      feature.unclaimed_winnings_days_pending > 90
+    reads: [feature.unclaimed_winnings_days_pending]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NH-022
+    name: nh_dormancy_5_year_abandonment
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      "Player accounts inactive and unclaimed by their owner for
+      over 5 years are presumed abandoned" per RSA 471-C:2(I) and
+      Lot 3003.04(b).  Abandoned accounts go to NH abandoned-
+      property regime (RSA 471-C; Lot 3003.04(c)).  Matches VA's
+      5-year dormancy.
+    cites: ["Lot-3003.04(b)", "Lot-3003.04(c)", "RSA-471-C:2(I)"]
+    threshold_provenance: Lot-3003.04(b) — 5-year dormancy / presumed abandonment
+    condition_dsl: |
+      feature.account_dormant_days >= 1825
+    reads: [feature.account_dormant_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NH-023
+    name: nh_no_inactive_account_fees_for_residents
+    tier: 2
+    effect: revoke
+    priority: 75
+    description: >
+      "Agents cannot impose administration or maintenance fees on
+      inactive player accounts belonging to New Hampshire
+      residents under any circumstance" (Lot 3003.04(d)).  Any
+      proposed fee on a NH-resident inactive account must be
+      blocked.  Joins IA as second state with explicit no-
+      inactivity-fee rule.
+    cites: ["Lot-3003.04(d)"]
+    threshold_provenance: Lot-3003.04(d) — UNIQUE (with IA) absolute no-inactivity-fee for NH residents
+    condition_dsl: |
+      drawdown.is_inactivity_or_maintenance_fee_on_nh_resident == true
+    reads: [drawdown.is_inactivity_or_maintenance_fee_on_nh_resident]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-NH-024
+    name: nh_ticket_alteration_requires_both_party_consent
+    tier: 2
+    effect: require_review
+    priority: 70
+    description: >
+      "Once a wager is accepted by both parties, the betting
+      ticket shall not be altered or voided except with the
+      approval of both parties" (Lot 3003.02(g)).  Operator
+      cannot unilaterally void or alter a settled ticket.
+      Multi-event wagers in progress also require both-party
+      consent for refunds/changes (Lot 3003.02(h)).
+    cites: ["Lot-3003.02(g)", "Lot-3003.02(h)"]
+    threshold_provenance: Lot-3003.02(g)
+    condition_dsl: |
+      drawdown.is_unilateral_ticket_alter_or_void == true
+    reads: [drawdown.is_unilateral_ticket_alter_or_void]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-NH-025
+    name: nh_director_may_restrict_event_wagering
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Per RSA 287-I:13, the director possesses authority to
+      "restrict, limit, or exclude wagering on a sports event"
+      when deemed necessary to protect sports integrity.  When
+      such a directive is issued, wagers on the affected event
+      must be intercepted and queued for compliance review.
+    cites: ["RSA-287-I:13"]
+    threshold_provenance: RSA-287-I:13 — director-issued event restriction authority
+    condition_dsl: |
+      feature.event_under_director_restriction == true
+    reads: [feature.event_under_director_restriction]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-NH-026
+    name: nh_commission_final_eligibility_determination
+    tier: 2
+    effect: require_review
+    priority: 70
+    description: >
+      "In the event that there is a dispute as to whether an
+      individual is deemed a prohibited sports bettor, the
+      commission shall make a final determination on the
+      eligibility of the individual to wager" (Lot 3003.01(g));
+      determination "shall be applicable to all agents within the
+      State" (Lot 3003.01(h)(2)).  Disputed prohibited-bettor
+      flags must hold the account in review pending Commission
+      determination.
+    cites: ["Lot-3003.01(g)", "Lot-3003.01(h)(2)"]
+    threshold_provenance: Lot-3003.01(g),(h) — Commission-binding final eligibility determination
+    condition_dsl: |
+      feature.prohibited_bettor_dispute_pending == true
+    reads: [feature.prohibited_bettor_dispute_pending]
+    mutates: [feature.requires_compliance_review]

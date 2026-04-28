@@ -1,0 +1,35 @@
+references:
+
+  - id: il_iac_11_1900
+    source: il_iac_11_1900
+    title: 11 Ill. Adm. Code Part 1900 — Sports Wagering
+    publisher: Illinois Gaming Board
+    jurisdiction: US-IL
+    parent_statute: 230 ILCS 45 — Sports Wagering Act of 2019
+    url: https://www.law.cornell.edu/regulations/illinois/title-11/part-1900
+    summary: >
+      Illinois's regulation governing sports wagering. Covers
+      licensing, taxation, prohibited wagering activity (including
+      uniquely-Illinois 5-block radius rule for sports-facility
+      wagers), patron account establishment + funding + adjustments,
+      sports wagering system requirements (servers in IL, 10-year
+      retention, 24-hour self-authentication), self-exclusion (delegates
+      to 86 IAC 3000.750).
+    sections_cited:
+      - 1900.1120(a)(1) — minimum age 21
+      - 1900.1120(a)(2) — IL physical-presence requirement
+      - 1900.1120(a)(3) — UNIQUE: 5-block radius from sports facility
+      - 1900.1120(a)(4) — self-exclusion list block
+      - 1900.1120(a)(5) — sports industry professional block
+      - 1900.1120(a)(6) — licensee key-person/employee block
+      - 1900.1120(b)(1)-(4) — prohibited wager categories (minor league,
+        IL collegiate, school-sponsored, majority-under-18)
+      - 1900.1220(a)    — internet wagering requires established account
+      - 1900.1220(c)    — single account per master licensee
+      - 1900.1220(e)(5) — $3K kiosk withdrawal cap
+      - 1900.1220(h)    — $500 supervisory pre-auth threshold
+      - 1900.1220(k)    — re-verify on suspected compromise
+      - 1900.1450(e)    — IL physical server location requirement
+      - 1900.1450(g)    — 10-year wagering data retention
+      - 1900.1450(i)    — 24-hour self-authentication
+      - 1900.1710       — self-exclusion (delegates to 86 IAC 3000.750)

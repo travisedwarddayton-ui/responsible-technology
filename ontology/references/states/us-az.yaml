@@ -1,0 +1,88 @@
+references:
+
+  - id: az_adg_r19_4
+    source: az_adg_r19_4
+    title: Ariz. Admin. Code Title 19, Chapter 4, Article 1 — Event Wagering (R19-4-101 to R19-4-153)
+    publisher: Arizona Department of Gaming (ADG)
+    jurisdiction: US-AZ
+    parent_statute: A.R.S. § 5-1301 et seq. (Event Wagering Act, 2021; Title 5 / Chapter 12)
+    url: https://www.law.cornell.edu/regulations/arizona/title-19/chapter-4
+    summary: >
+      Arizona's Event Wagering rules (53 sections), administered
+      by ADG.  Major engine-relevant provisions:
+      §117 (geofence — pre-wager + recurring checks; real-time
+      Dept access); §118 (GLI-33 v1.1 binding; no later amendments);
+      §119 (single system per operator, max 2 platforms);
+      §123 (3-tier change management; geolocation change = HIGH);
+      §126 (15-month system recertification);
+      §127 (120-day initial + annual integrity assessment incl.
+      ISO-27001 policy review);
+      §128 (forms of payment EXPLICITLY include credit cards;
+      UNIQUE TANF/EBT-card prohibition in retail);
+      §130 (mobile requires verified account; no proxy or
+      for-compensation wagering; no predetermined-outcome
+      wagering; unilateral cancel requires Dept approval; 1-year
+      ticket honor; abandoned ticket funds → DOR);
+      §133 (KYC + single account per patron + reverify on
+      compromise OR suspicious activity);
+      §135 (7-day post-verification withdrawal SLA; 3-year
+      dormancy → close; 120-day unsuccessful contact → escheat);
+      §136 (promotions — pre-implementation Dept notice; cannot
+      lock patron's own funds);
+      §141 (annual internal audit + 6-month follow-up);
+      §145 (72-hour breach reporting);
+      §150 (UNIQUE bilingual EN+ES retail signage; helpline on
+      ALL ads; SE list confidential);
+      §152 (5-year record retention).
+    sections_cited:
+      - R19-4-104          — license categories (5-yr operator, 2-yr employee/MSP/supplier)
+      - R19-4-117(B)       — geolocation check pre-wager
+      - R19-4-117(C)       — recurring geolocation checks throughout session
+      - R19-4-117(D)       — block when patron not in AZ
+      - R19-4-117(F)       — Dept real-time geofence data access
+      - R19-4-117(G)       — unauthorized-location wager attempts logged
+      - R19-4-118          — GLI-33 v1.1 binding (no later amendments)
+      - R19-4-119(B)       — one event wagering system per operator
+      - R19-4-119(C)       — max two platforms (second requires Dept approval)
+      - R19-4-123(3)(a)(iii)— UNIQUE: geolocation-services change classified HIGH impact
+      - R19-4-123(3)(a)(iv)— PII handling change classified HIGH impact
+      - R19-4-126(A)       — 15-month system recertification cadence
+      - R19-4-127(A)       — 120-day initial + annual integrity assessment (ISO-27001 policy review)
+      - R19-4-128(A)       — payment methods EXPLICITLY include credit cards (vs. TN/MA bans)
+      - R19-4-128(B)       — UNIQUE TANF/EBT card prohibition in retail wagering area
+      - R19-4-130(A)(2)    — mobile wagers require verified player account
+      - R19-4-130(B)       — no proxy/for-compensation wagers; no in-violation-of-law wagers
+      - R19-4-130(C)       — no predetermined-outcome wagers
+      - R19-4-130(F)       — unilateral cancel requires prior Dept approval
+      - R19-4-130(L)       — 1-year minimum ticket-honor window
+      - R19-4-130(M)       — abandoned ticket funds remitted to AZ DOR
+      - R19-4-133(B)       — verify age AND identity before wagering
+      - R19-4-133(D)       — single player account and username per patron
+      - R19-4-133(G)       — re-verify on identity compromise OR suspicious activity
+      - R19-4-134(11)      — statewide problem-gambling helpline phone+text+website in T&Cs
+      - R19-4-135(A)       — every adjustment authorized + periodically reviewed by independent employee (no $ threshold)
+      - R19-4-135(B)       — 7-day post-verification withdrawal SLA
+      - R19-4-135(C)       — 3-year dormancy → operator must close
+      - R19-4-135(D)       — 120-day unsuccessful contact → escheat to AZ DOR
+      - R19-4-136(B)       — promo pre-implementation Dept notification
+      - R19-4-136(E)       — promos cannot restrict withdrawal of patron's own funds/winnings
+      - R19-4-141(C)       — annual internal audit
+      - R19-4-141(E)       — 6-month follow-up on noncompliance
+      - R19-4-143(I)       — 7-day surveillance recording retention
+      - R19-4-143(J)       — 1-year retention for suspicious-activity recordings
+      - R19-4-145(B)       — 72-hour breach/violation reporting in writing
+      - R19-4-150(A)(1)    — UNIQUE bilingual EN+ES retail RG signage
+      - R19-4-150(A)(3)    — helpline contact info on ALL ads (TV/radio/internet/print/billboard)
+      - R19-4-150(B)       — SE list confidential; sharing with suppliers requires Dept written approval
+      - R19-4-152          — 5-year general record retention
+    cross_references:
+      - ARS-5-1301         — Event Wagering Act definitions (incl. minimum age 21)
+      - ARS-46-297         — TANF program reference (cross-referenced by R19-4-128(B))
+      - ARS-44-307         — abandoned property remittance to DOR (cross-referenced by R19-4-130(M), R19-4-135(D))
+      - ARS-44-307(E)      — operator unclaimed-funds-return obligation
+    extraction_note: >
+      AZ explicitly PERMITS credit-card deposits per R19-4-128(A);
+      operator-extended credit ("Virtual Marker") is not enumerated
+      and would require Department written approval as an "other
+      form of payment" under R19-4-128(A) closing clause.
+      Adverse to PA/DE/TN/VA/MA in the engine.

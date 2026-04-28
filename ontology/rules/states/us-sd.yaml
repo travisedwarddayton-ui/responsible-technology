@@ -1,0 +1,833 @@
+# =====================================================================
+# South Dakota — Rules engine YAML
+# Jurisdiction: US-SD  (South Dakota Commission on Gaming, within
+#                       Department of Revenue)
+# Primary sources:
+#   - South Dakota Constitution Amendment B of 2020 (Casino-based
+#     sports wagering at Deadwood + tribal compacts; voter-approved
+#     November 3, 2020)
+#   - SDCL Title 42 Chapter 7B — Limited Card Games and Slot Machines
+#     (as amended for sports wagering; effective July 1, 2021)
+#     - § 42-7B-7: Commission rulemaking authority
+#     - § 42-7B-11: Commission powers
+#     - § 42-7B-14: Maximum wager limits
+#     - § 42-7B-43: General sports wagering authorization
+#     - § 42-7B-45: Extension of credit prohibited — Violation as
+#       felony (criminal)
+#     - § 42-7B-61: List of excluded persons (statutory exclusion)
+#     - § 42-7B-79: Permitted boundary (Deadwood casino premises)
+#     - § 42-7B-82: Statutory prohibited events
+#     - § 42-7B-83: Persons prohibited from sports wagering
+#   - ARSD Article 20:18 Chapters 20:18:35 + 20:18:35.01 — Sports
+#     Wagering Operations (adopted via 48 SDR 14, effective Aug 22,
+#     2021; amended via 48 SDR 61, effective Dec 8, 2021)
+#     - 20:18:35:01-42 — Operational requirements
+#     - 20:18:35.01:01-12 — Testing, approval, change management
+#   - ARSD 20:18:12.01:23 — Age of participants (general)
+# Authority: South Dakota Commission on Gaming, regulator landing
+#   dor.sd.gov/businesses/gaming/.  Commission is within Department
+#   of Revenue, established by SDCL § 42-7B-3.
+# Live operations: Retail sports wagering live September 9, 2021
+#   at Deadwood Hotel & Gaming.  As of April 2026 SPORTS WAGERING
+#   IS LIMITED TO DEADWOOD (24 commercial casinos) + tribal
+#   compacts.  NO STATEWIDE MOBILE — mobile sports wagering only
+#   permitted within "permitted boundary" (Deadwood casino
+#   premises) per SDCL 42-7B-79.  HB 1106 of 2024 (statewide
+#   mobile) was rejected by voters in November 2024 ballot;
+#   HB 1108 of 2026 (mobile authorization) failed in committee.
+# Raw text reproduced under: ontology/regulations/us-sd/raw/
+# Notes:
+#   - SD STATUTORY MIN AGE 21 (per Prohibited Person definition
+#     20:18:35:01(21)(B); reinforced at 20:18:35:10(2) +
+#     20:18:12.01:23) — joins the 21+ majority cluster.
+#   - SD UNIQUE in-Deadwood server mandate — sports wagering
+#     services provider shall locate the PRIMARY SERVER and other
+#     equipment responsible for the acceptance of patron wagers
+#     IN A SECURE LOCATION WITHIN THE CITY OF DEADWOOD (20:18:35.
+#     01:04).  STRONGEST physical-location server mandate in
+#     dataset (vs in-state mandates in KS/KY/NC/VT/WY).
+#   - SD ON-PREMISES MOBILE ONLY — wagering only within "permitted
+#     boundary" pursuant to SDCL 42-7B-79 (Deadwood casino
+#     premises) — joins MS/MT = 3rd state in dataset with on-
+#     premises-only mobile.
+#   - SD UNIQUE prohibited-events catalogue (20:18:35:07): horse/
+#     dog races (UNIQUE), athletes-under-18 events, fantasy
+#     sports contests (UNIQUE), athlete injury (joins TN/LA),
+#     completed events.
+#   - SD UNIQUE explicit prohibited-person wager FUNDS
+#     CONFISCATION + delivery to Commission (20:18:35:15) — joins
+#     NC ineligible-person confiscation cluster.
+#   - SD no-self-void without prior Commission written approval
+#     (20:18:35:15) — joins OH/WY/AR/MS no-self-void cluster
+#     (now 5 states).
+#   - SD UNIQUE explicit GLI-33 v1.1 incorporation by reference
+#     (20:18:35.01:02) AND UNIQUE GLI-CMP Change Management
+#     Program Guide v1.0 reference for change controls
+#     (20:18:35.01:03(2)(A)).
+#   - SD UNIQUE 2-YEAR independent internal control audit cadence
+#     (20:18:35:39) — vs ME 1-yr, MA 3-yr, KY 5-yr.
+#   - SD UNIQUE 6-month corrective action follow-up SLA
+#     (20:18:35:39(6)).
+#   - SD UNIQUE 90-day post-commencement integrity & security
+#     assessment + annual cadence (20:18:35.01:06).
+#   - SD UNIQUE 30-day report-to-secretary SLA for security
+#     assessment (20:18:35.01:08).
+#   - SD UNIQUE explicit ISO/IEC/NIST/PCI standards leveraging
+#     permitted in security assessment (20:18:35.01:08).
+#   - SD UNIQUE 5-year retention for BSA + integrity monitoring
+#     records (20:18:35:23 + 20:18:35:27) — vs 3-year general
+#     records (20:18:35:38).
+#   - SD UNIQUE explicit no-automatic-funds-transfer rule
+#     (20:18:35:36) preventing operator from circumventing
+#     reserve requirement via patron account drains.
+#   - SD UNIQUE monthly reserve attestation (20:18:35:36).
+#   - SD UNIQUE monthly reporting of voluntarily-excluded persons
+#     (20:18:35:41).
+#   - SD UNIQUE bonus/promo cancellation rights (20:18:35:21(3)-
+#     (5)) + UNIQUE no-winnings-cap-after-promo-terms-met
+#     (20:18:35:21(6)) — joins WY no-payout-cap-on-winning-wager
+#     pattern.
+#   - SD UNIQUE wager-rules approval requirement (20:18:35:11) —
+#     17-item required disclosure framework (similar to MS Rule
+#     3.2 but more detailed).
+#   - SD UNIQUE explicit anti-favoritism rule for lines/odds —
+#     20:18:35:12 prohibits setting lines or odds or offering
+#     wagering propositions designed to ensure a patron will win
+#     (UNLESS in connection with bonus/promo per 20:18:35:21).
+#   - SD criminal credit-extension prohibition: SDCL 42-7B-45
+#     makes extension of credit a FELONY (joins PA/DE/TN/VA/MA/
+#     ME/NC/VT/AR/MT explicit-credit-prohibition cluster as 11th
+#     state — UNIQUE felony designation).
+#   - SD provider-error reimbursement: sports wagering services
+#     provider responsible for reimbursing licensee for bets
+#     paid as a result of provider error (20:18:35:42) — UNIQUE
+#     explicit indemnification pattern in dataset.
+#   - SD layoff wagers permitted with disclosure (20:18:35:17) —
+#     no in-state-only restriction (vs MS in-state-only).
+#   - SD allowable bet funding sources (20:18:35:13): cash,
+#     vouchers, cash equivalent, bonus/promotional credit, value
+#     gaming chips, wagering account funds, commission-approved
+#     other.  NO credit (consistent with § 42-7B-45 felony ban).
+#   - SD prohibited-person taxonomy (20:18:35:01(21)) is the
+#     BROADEST 9-category catalogue in dataset: SDCL exclusion
+#     list + under-21 + Commission employee/appointee + outside
+#     permitted boundary + proxy + § 42-7B-83 violator + general
+#     law violator + suspended-account user + contested-case
+#     determination.
+#   - SD NO geofence-velocity rules (because mobile = on-premises
+#     only).
+#   - SD NO advertising chapter as exhaustive as NC/VT.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-SD]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-SD-001
+    name: sd_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      ARSD 20:18:35:01(21)(B) defines "Prohibited person" as
+      including "Is under the age of 21".  ARSD 20:18:35:10(2)
+      requires patron protection information to notify that
+      "underage gambling is a criminal offense and that anyone
+      who facilitates an individual under the age of 21 to place
+      a sports bet has committed a criminal offense and must be
+      prohibited from sports wagering."  ARSD 20:18:12.01:23
+      generally prohibits persons under 21 from gambling.  Any
+      person under 21 attempting to wager must be blocked.
+    cites: ["SD-ARSD-20:18:35:01(21)(B)", "SD-ARSD-20:18:35:10(2)", "SD-ARSD-20:18:12.01:23"]
+    threshold_provenance: "ARSD 20:18:35:01(21)(B) — prohibited person definition"
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: []
+
+  - id: R-SD-002
+    name: sd_no_credit_extension_felony
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      SDCL § 42-7B-45 makes extension of credit a FELONY
+      (criminal).  ARSD 20:18:35:13 enumerates allowable bet
+      funding sources: cash/vouchers, cash equivalent, bonus/
+      promotional credit, value gaming chips, wagering account
+      funds, commission-approved other.  NO consumer credit, NO
+      operator marker, NO credit card explicitly listed.  Joins
+      the explicit-credit-prohibition cluster (PA/DE/TN/VA/MA/ME/
+      NC/VT/AR/MT) as 11th state — UNIQUE felony designation.
+    cites: ["SD-Code-42-7B-45", "SD-ARSD-20:18:35:13"]
+    threshold_provenance: "SDCL § 42-7B-45 — felony credit-extension prohibition"
+    condition_dsl: |
+      drawdown.funding_source == 'operator_credit'
+    reads: [drawdown.funding_source]
+    mutates: []
+
+  - id: R-SD-003
+    name: sd_on_premises_only_mobile_within_permitted_boundary
+    tier: 1
+    effect: block_drawdown
+    priority: 99
+    description: >
+      ARSD 20:18:35:01(21)(D) defines "Prohibited person" as
+      including "Is wagering while not in the permitted boundary
+      pursuant to SDCL 42-7B-79."  SDCL 42-7B-79 confines mobile
+      sports wagering to the licensed sports wagering area within
+      Deadwood casino premises.  Joins MS/MT = 3rd state in
+      dataset with on-premises-only mobile.  HB 1106 of 2024
+      (statewide mobile) was rejected by voters in November 2024.
+    cites: ["SD-ARSD-20:18:35:01(21)(D)", "SD-Code-42-7B-79"]
+    threshold_provenance: "SDCL § 42-7B-79 — permitted boundary"
+    condition_dsl: |
+      feature.location_within_permitted_boundary == false
+    reads: [feature.location_within_permitted_boundary]
+    mutates: []
+
+  - id: R-SD-004
+    name: sd_in_deadwood_primary_server_mandate
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      ARSD 20:18:35.01:04 requires the sports wagering services
+      provider to locate the PRIMARY SERVER and other equipment
+      responsible for the acceptance of patron wagers IN A
+      SECURE LOCATION WITHIN THE CITY OF DEADWOOD.  Location
+      must have adequate security, 24-hour surveillance, and be
+      licensed and approved by the executive secretary or
+      designee.  STRONGEST physical-location server mandate in
+      dataset — vs in-state mandates in KS/KY/NC/VT/WY this is
+      sub-state, in-city.
+    cites: ["SD-ARSD-20:18:35.01:04"]
+    threshold_provenance: "ARSD 20:18:35.01:04 — in-Deadwood server mandate"
+    condition_dsl: |
+      feature.primary_server_within_deadwood == false
+    reads: [feature.primary_server_within_deadwood]
+    mutates: []
+
+  - id: R-SD-005
+    name: sd_no_proxy_or_messenger_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      ARSD 20:18:35:01(21)(E) defines "Prohibited person" as
+      including "Is wagering on behalf of another."  Operators
+      must prevent proxy/messenger wagering.
+    cites: ["SD-ARSD-20:18:35:01(21)(E)"]
+    threshold_provenance: "ARSD 20:18:35:01(21)(E)"
+    condition_dsl: |
+      drawdown.bettor_type == 'messenger_or_proxy_for_compensation'
+    reads: [drawdown.bettor_type]
+    mutates: []
+
+  - id: R-SD-006
+    name: sd_no_completed_event_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      ARSD 20:18:35:07(e) prohibits sports bets on "Any event or
+      wager type whose outcome has already been determined and
+      is publicly known."
+    cites: ["SD-ARSD-20:18:35:07(e)"]
+    threshold_provenance: "ARSD 20:18:35:07(e)"
+    condition_dsl: |
+      drawdown.event_status == 'completed'
+    reads: [drawdown.event_status]
+    mutates: []
+
+  - id: R-SD-007
+    name: sd_no_unposted_proposition_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 85
+    description: >
+      ARSD 20:18:35:14 provides "A licensee or sports wagering
+      services provider may not accept a sports bet on an event
+      unless a wagering proposition is posted on the sports
+      wagering system."
+    cites: ["SD-ARSD-20:18:35:14"]
+    threshold_provenance: "ARSD 20:18:35:14"
+    condition_dsl: |
+      drawdown.proposition_posted == false
+    reads: [drawdown.proposition_posted]
+    mutates: []
+
+  - id: R-SD-008
+    name: sd_no_under_18_athlete_event_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      ARSD 20:18:35:07(b) prohibits sports bets on "Any event or
+      where the majority of the athletes or competitors in the
+      sporting event are under the age of 18 years."  Narrower
+      than the amateur-event ban in MS/AR — focuses on age of
+      majority of competitors.
+    cites: ["SD-ARSD-20:18:35:07(b)"]
+    threshold_provenance: "ARSD 20:18:35:07(b)"
+    condition_dsl: |
+      drawdown.event_majority_competitors_under_18 == true
+    reads: [drawdown.event_majority_competitors_under_18]
+    mutates: []
+
+  - id: R-SD-009
+    name: sd_no_horse_dog_race_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 88
+    description: >
+      ARSD 20:18:35:07(a) prohibits sports bets on horse and dog
+      races.  UNIQUE explicit horse/dog race prohibition in
+      sports wagering chapter (separate from pari-mutuel
+      regulation).
+    cites: ["SD-ARSD-20:18:35:07(a)"]
+    threshold_provenance: "ARSD 20:18:35:07(a)"
+    condition_dsl: |
+      drawdown.event_category == 'horse_or_dog_race'
+    reads: [drawdown.event_category]
+    mutates: []
+
+  - id: R-SD-010
+    name: sd_no_fantasy_sports_contest_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 88
+    description: >
+      ARSD 20:18:35:07(c) prohibits sports bets on a fantasy
+      sports contest.  UNIQUE explicit fantasy-sports-contest
+      prohibition in dataset.
+    cites: ["SD-ARSD-20:18:35:07(c)"]
+    threshold_provenance: "ARSD 20:18:35:07(c)"
+    condition_dsl: |
+      drawdown.event_category == 'fantasy_sports_contest'
+    reads: [drawdown.event_category]
+    mutates: []
+
+  - id: R-SD-011
+    name: sd_no_athlete_injury_proposition_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 88
+    description: >
+      ARSD 20:18:35:07(d) prohibits sports bets on "The injury
+      of an athlete or competitor in an event."  Joins TN/LA
+      injury proposition wagering ban cluster.
+    cites: ["SD-ARSD-20:18:35:07(d)"]
+    threshold_provenance: "ARSD 20:18:35:07(d)"
+    condition_dsl: |
+      drawdown.event_category == 'athlete_injury_proposition'
+    reads: [drawdown.event_category]
+    mutates: []
+
+  - id: R-SD-012
+    name: sd_no_self_excluded_or_statutory_excluded_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      ARSD 20:18:35:01(21)(A) defines "Prohibited person" as
+      including persons placed on the SDCL § 42-7B-61 exclusion
+      list.  ARSD 20:18:35:41 requires licensees to develop and
+      enforce a self-exclusion plan.  ARSD 20:18:35:15 requires
+      cancellation of any sports bet made by a prohibited person
+      and confiscation/delivery of funds to commission.
+    cites: ["SD-ARSD-20:18:35:01(21)(A)", "SD-Code-42-7B-61", "SD-ARSD-20:18:35:41"]
+    threshold_provenance: "ARSD 20:18:35:01(21)(A)"
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: []
+
+  - id: R-SD-013
+    name: sd_no_unilateral_void_without_commission_written_approval
+    tier: 1
+    effect: block_drawdown
+    priority: 88
+    description: >
+      ARSD 20:18:35:15 provides "Except as otherwise provided in
+      this chapter, a licensee or sports wagering services
+      provider MAY NOT UNILATERALLY CANCEL AN ACCEPTED SPORTS
+      BET WITHOUT PRIOR WRITTEN APPROVAL OF THE COMMISSION."
+      Joins OH/WY/AR/MS no-self-void cluster (now 5 states).
+    cites: ["SD-ARSD-20:18:35:15"]
+    threshold_provenance: "ARSD 20:18:35:15"
+    condition_dsl: |
+      drawdown.operator_initiated_void == true
+    reads: [drawdown.operator_initiated_void]
+    mutates: []
+
+  - id: R-SD-014
+    name: sd_no_lines_or_odds_to_favor_specific_patron
+    tier: 1
+    effect: block_drawdown
+    priority: 88
+    description: >
+      ARSD 20:18:35:12 prohibits a licensee or sports wagering
+      services provider from setting lines or odds or offering
+      wagering propositions designed for the purposes of
+      ensuring that a patron will win a sports bet or a series
+      of sports bets, UNLESS the lines, odds, or wagering
+      propositions are offered in connection with a bonus or
+      promotional offer per § 20:18:35:21.  Joins MS Rule
+      3.13(c)-(d) anti-favoritism cluster.
+    cites: ["SD-ARSD-20:18:35:12"]
+    threshold_provenance: "ARSD 20:18:35:12"
+    condition_dsl: |
+      drawdown.proposition_designed_to_favor_specific_patron == true
+    reads: [drawdown.proposition_designed_to_favor_specific_patron]
+    mutates: []
+
+  - id: R-SD-015
+    name: sd_no_commission_employee_appointee_wagering
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      ARSD 20:18:35:01(21)(C) defines "Prohibited person" as
+      including "Is an employee of, or appointee to, the South
+      Dakota Gaming Commission."  Operators must verify and
+      block.
+    cites: ["SD-ARSD-20:18:35:01(21)(C)"]
+    threshold_provenance: "ARSD 20:18:35:01(21)(C)"
+    condition_dsl: |
+      person.role == 'sd_gaming_commission_employee_or_appointee'
+    reads: [person.role]
+    mutates: []
+
+  - id: R-SD-016
+    name: sd_no_suspended_account_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 88
+    description: >
+      ARSD 20:18:35:01(21)(H) defines "Prohibited person" as
+      including "Is employing a wagering account in a suspended
+      mode."  Suspended-account holders may not place wagers.
+    cites: ["SD-ARSD-20:18:35:01(21)(H)"]
+    threshold_provenance: "ARSD 20:18:35:01(21)(H)"
+    condition_dsl: |
+      feature.account_suspended == true
+    reads: [feature.account_suspended]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational rules
+  # -------------------------------------------------------------------
+
+  - id: R-SD-030
+    name: sd_prohibited_person_wager_funds_confiscated
+    tier: 2
+    effect: freeze
+    priority: 80
+    description: >
+      ARSD 20:18:35:15 requires a licensee or sports wagering
+      services provider to CANCEL A SPORTS BET MADE BY A
+      PROHIBITED PERSON, CONFISCATE THE FUNDS AND DELIVER THE
+      FUNDS TO THE COMMISSION.  Joins NC ineligible-person
+      confiscation + LA/KS/MS/MT/OH winnings-surrender cluster.
+    cites: ["SD-ARSD-20:18:35:15"]
+    threshold_provenance: "ARSD 20:18:35:15"
+    condition_dsl: |
+      feature.prohibited_person_wager_funds_unconfiscated == true
+    reads: [feature.prohibited_person_wager_funds_unconfiscated]
+    mutates: []
+
+  - id: R-SD-031
+    name: sd_25K_or_formula_book_reserve
+    tier: 2
+    effect: require_review
+    priority: 78
+    description: >
+      ARSD 20:18:35:36 requires the reserve to be NOT LESS THAN
+      THE GREATER OF $25,000 OR the sum of: (1) daily ending
+      cashable balance of all patrons' wagering accounts; (2)
+      pending withdrawals; (3) amounts accepted on sports bets
+      whose outcomes have not been determined; and (4) amounts
+      owed but unpaid on winning sports bets through the
+      established redemption period.
+    cites: ["SD-ARSD-20:18:35:36"]
+    threshold_provenance: "ARSD 20:18:35:36 — $25K-or-formula minimum"
+    condition_dsl: |
+      feature.book_reserve_deficiency_dollars > 0
+    reads: [feature.book_reserve_deficiency_dollars]
+    mutates: []
+
+  - id: R-SD-032
+    name: sd_no_automatic_wagering_account_funds_transfer
+    tier: 2
+    effect: block_drawdown
+    priority: 80
+    description: >
+      ARSD 20:18:35:36 provides "Funds held in wagering accounts
+      may not be automatically transferred by a licensee or
+      sports wagering services provider.  A licensee or sports
+      wagering services provider may not require a patron to
+      transfer funds from his or her wagering account in order
+      to circumvent this rule."  UNIQUE explicit no-automatic-
+      funds-transfer rule (preventing reserve-circumvention via
+      patron account drains).
+    cites: ["SD-ARSD-20:18:35:36"]
+    threshold_provenance: "ARSD 20:18:35:36"
+    condition_dsl: |
+      drawdown.automatic_account_transfer_attempt == true
+    reads: [drawdown.automatic_account_transfer_attempt]
+    mutates: []
+
+  - id: R-SD-033
+    name: sd_monthly_reserve_attestation_required
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARSD 20:18:35:36 provides "Unless otherwise directed by
+      the commission, a licensee or sports wagering services
+      provider shall file a MONTHLY ATTESTATION with the
+      commission, in the form and manner prescribed by the
+      commission through internal control procedures, that
+      funds have been safeguarded under this section."  UNIQUE
+      monthly reserve attestation cadence.
+    cites: ["SD-ARSD-20:18:35:36"]
+    threshold_provenance: "ARSD 20:18:35:36 — monthly reserve attestation"
+    condition_dsl: |
+      feature.reserve_attestation_age_days > 30
+    reads: [feature.reserve_attestation_age_days]
+    mutates: []
+
+  - id: R-SD-034
+    name: sd_2_year_independent_internal_control_audit
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      ARSD 20:18:35:39 requires licensees to have internal
+      control procedures independently audited AT LEAST ONCE
+      EVERY TWO YEARS with the results documented in a written
+      report.  Audit must include licensee's compliance with
+      SDCL chapter 42-7B and chapter 20:18:35, including those
+      adopted in appendix A of GLI-33.  UNIQUE 2-year cadence
+      (vs ME 1-year, MA 3-year, KY 5-year).
+    cites: ["SD-ARSD-20:18:35:39"]
+    threshold_provenance: "ARSD 20:18:35:39 — 2-year audit cadence"
+    condition_dsl: |
+      feature.days_since_last_independent_internal_control_audit > 730
+    reads: [feature.days_since_last_independent_internal_control_audit]
+    mutates: []
+
+  - id: R-SD-035
+    name: sd_6_month_corrective_action_followup
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARSD 20:18:35:39(6) requires "Follow-up observation and
+      examinations must verify that corrective action has been
+      taken regarding all instances of noncompliance cited by
+      the independent audits, or by the commission.  The
+      verification must be performed WITHIN SIX MONTHS following
+      the date of notification."  UNIQUE 6-month corrective-
+      action follow-up SLA.
+    cites: ["SD-ARSD-20:18:35:39(6)"]
+    threshold_provenance: "ARSD 20:18:35:39(6)"
+    condition_dsl: |
+      feature.audit_corrective_action_overdue_days > 180
+    reads: [feature.audit_corrective_action_overdue_days]
+    mutates: []
+
+  - id: R-SD-036
+    name: sd_180_day_annual_financial_audit
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARSD 20:18:35:40 requires a financial audit by certified
+      public accountants authorized to practice in SD, provided
+      to the commission each year WITHIN 180 DAYS of the
+      licensee's fiscal year.
+    cites: ["SD-ARSD-20:18:35:40"]
+    threshold_provenance: "ARSD 20:18:35:40 — 180-day annual financial audit"
+    condition_dsl: |
+      feature.annual_financial_audit_overdue_days > 180
+    reads: [feature.annual_financial_audit_overdue_days]
+    mutates: []
+
+  - id: R-SD-037
+    name: sd_90day_post_commencement_integrity_security_assessment
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      ARSD 20:18:35.01:06 requires the system integrity and
+      security risk assessment to be conducted NO LATER THAN
+      90 DAYS AFTER COMMENCING OPERATIONS and ANNUALLY
+      thereafter.  Joins KY/OH/NC/VT/WY 90-day cadence cluster.
+    cites: ["SD-ARSD-20:18:35.01:06"]
+    threshold_provenance: "ARSD 20:18:35.01:06 — 90-day initial + annual"
+    condition_dsl: |
+      feature.days_since_last_integrity_security_assessment > 365
+    reads: [feature.days_since_last_integrity_security_assessment]
+    mutates: []
+
+  - id: R-SD-038
+    name: sd_30day_security_assessment_report_sla
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARSD 20:18:35.01:08 requires "The full independent
+      information technology security professional's report on
+      the assessment must be submitted to the executive
+      secretary NO LATER THAN 30 DAYS AFTER THE ASSESSMENT IS
+      CONDUCTED."  Joins KY/OH/NC/VT/WY 30-day cadence cluster.
+    cites: ["SD-ARSD-20:18:35.01:08"]
+    threshold_provenance: "ARSD 20:18:35.01:08 — 30-day report SLA"
+    condition_dsl: |
+      feature.security_assessment_report_overdue_days > 30
+    reads: [feature.security_assessment_report_overdue_days]
+    mutates: []
+
+  - id: R-SD-039
+    name: sd_5_year_bsa_record_retention
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARSD 20:18:35:23 requires a licensee or sports wagering
+      services provider to maintain records related to BSA
+      compliance, including all currency transaction reports,
+      suspicious activity reports, and any supporting
+      documentation, FOR A MINIMUM OF FIVE YEARS.  ARSD
+      20:18:35:27 reinforces 5-year retention for event
+      integrity monitoring records.  Joins AR 5-year suspicious-
+      transaction retention cluster.
+    cites: ["SD-ARSD-20:18:35:23", "SD-ARSD-20:18:35:27"]
+    threshold_provenance: "ARSD 20:18:35:23 + 27 — 5-year retention"
+    condition_dsl: |
+      feature.bsa_or_integrity_record_retention_age_days < 1825
+    reads: [feature.bsa_or_integrity_record_retention_age_days]
+    mutates: []
+
+  - id: R-SD-040
+    name: sd_3_year_general_record_retention
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      ARSD 20:18:35:38 provides "Unless otherwise expressed, all
+      records required by this chapter must be maintained for
+      THREE YEARS.  Redeemed sports wagering tickets and sports
+      wagering vouchers shall be retained for a period of 90
+      DAYS from the date of redemption."
+    cites: ["SD-ARSD-20:18:35:38"]
+    threshold_provenance: "ARSD 20:18:35:38"
+    condition_dsl: |
+      feature.book_record_retention_age_days < 1095
+    reads: [feature.book_record_retention_age_days]
+    mutates: []
+
+  - id: R-SD-041
+    name: sd_monthly_voluntarily_excluded_persons_reporting
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARSD 20:18:35:41 requires the SE plan to "include monthly
+      reporting of voluntarily excluded persons."  UNIQUE
+      monthly cadence (vs OH/KY weekly, NC 72-hour SFTP).
+    cites: ["SD-ARSD-20:18:35:41"]
+    threshold_provenance: "ARSD 20:18:35:41 — monthly voluntary-exclusion reporting"
+    condition_dsl: |
+      feature.voluntary_exclusion_reporting_overdue_days > 30
+    reads: [feature.voluntary_exclusion_reporting_overdue_days]
+    mutates: []
+
+  - id: R-SD-042
+    name: sd_10K_payout_internal_control
+    tier: 2
+    effect: require_review
+    priority: 78
+    description: >
+      ARSD 20:18:35:02(6) requires internal controls to include
+      "Accepting wagers and issuing pay outs, plus any
+      additional controls for issuing pay outs in excess of
+      $10,000."  Operator must apply enhanced controls at
+      $10K threshold (joins MS/AR/MA $10K identification
+      cluster).
+    cites: ["SD-ARSD-20:18:35:02(6)"]
+    threshold_provenance: "ARSD 20:18:35:02(6)"
+    condition_dsl: |
+      drawdown.amount > 10000
+    reads: [drawdown.amount]
+    mutates: []
+
+  - id: R-SD-043
+    name: sd_24h_multi_wager_anti_structuring_internal_control
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      ARSD 20:18:35:02(7) requires internal controls to include
+      "Accepting multiple wagers from one patron in a 24-hour
+      cycle, including a process to identify patron
+      structuring of wagers to circumvent recording and
+      reporting requirements."  Joins AR/MS anti-structuring
+      cluster (now 3 states).
+    cites: ["SD-ARSD-20:18:35:02(7)"]
+    threshold_provenance: "ARSD 20:18:35:02(7) — 24-hour anti-structuring"
+    condition_dsl: |
+      feature.suspected_structured_wager_pattern == true
+    reads: [feature.suspected_structured_wager_pattern]
+    mutates: []
+
+  - id: R-SD-044
+    name: sd_no_winnings_cap_after_promo_terms_met
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARSD 20:18:35:21(6) provides "Once a patron has met the
+      terms of a bonus or promotional offer, a licensee or
+      sports wagering services provider may NOT LIMIT WINNINGS
+      earned by the patron while participating in the offer."
+      Joins WY no-cap-on-bonus-winnings-after-terms-met
+      cluster.
+    cites: ["SD-ARSD-20:18:35:21(6)"]
+    threshold_provenance: "ARSD 20:18:35:21(6)"
+    condition_dsl: |
+      drawdown.promo_winnings_capped_after_terms_met == true
+    reads: [drawdown.promo_winnings_capped_after_terms_met]
+    mutates: []
+
+  - id: R-SD-045
+    name: sd_promo_cancellation_rights_disclosure
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      ARSD 20:18:35:21(3)-(5) requires a licensee to provide a
+      clear and conspicuous method for a patron to cancel
+      participation in a bonus or promotional offer that
+      utilizes restricted wagering credits.  Upon cancellation,
+      licensee must inform patron of unrestricted funds returned
+      and restricted credits removed.  UNIQUE explicit
+      cancellation-rights framework.
+    cites: ["SD-ARSD-20:18:35:21(3)", "SD-ARSD-20:18:35:21(4)", "SD-ARSD-20:18:35:21(5)"]
+    threshold_provenance: "ARSD 20:18:35:21(3)-(5)"
+    condition_dsl: |
+      feature.promo_cancellation_disclosure_compliant == false
+    reads: [feature.promo_cancellation_disclosure_compliant]
+    mutates: []
+
+  - id: R-SD-046
+    name: sd_layoff_wager_disclosure_required
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARSD 20:18:35:17 requires "When placing a layoff wager,
+      the licensee or sports wagering services provider placing
+      a layoff wager shall disclose its identity to the
+      licensee or sports wagering services provider accepting
+      the layoff wager."  Joins MS Rule 3.10 disclosure
+      requirement (without MS in-state-only restriction).
+    cites: ["SD-ARSD-20:18:35:17"]
+    threshold_provenance: "ARSD 20:18:35:17"
+    condition_dsl: |
+      drawdown.layoff_wager_identity_undisclosed == true
+    reads: [drawdown.layoff_wager_identity_undisclosed]
+    mutates: []
+
+  - id: R-SD-047
+    name: sd_provider_error_reimbursement_required
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      ARSD 20:18:35:42 provides "Unless otherwise approved by
+      the commission, a sports wagering services provider shall
+      be responsible for reimbursing a licensee for bets paid
+      by the licensee as a result of the error or omission of
+      the sports wagering services provider."  UNIQUE explicit
+      provider-error indemnification pattern.
+    cites: ["SD-ARSD-20:18:35:42"]
+    threshold_provenance: "ARSD 20:18:35:42"
+    condition_dsl: |
+      feature.provider_error_reimbursement_owed == true
+    reads: [feature.provider_error_reimbursement_owed]
+    mutates: []
+
+  - id: R-SD-048
+    name: sd_gli_33_v1_1_compliance_required
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      ARSD 20:18:35.01:02 requires licensees and sports
+      wagering services providers to comply with, and the
+      commission ADOPTS AND INCORPORATES BY REFERENCE, the
+      Gaming Laboratories International, LLC Standard GLI-33:
+      Standards for Event Wagering Systems, v1.1, and its
+      Appendices.  ARSD 20:18:35.01:03 requires change control
+      processes developed in accordance with GLI-CMP Change
+      Management Program Guide v1.0.  UNIQUE explicit GLI-33
+      AND GLI-CMP incorporation by reference in dataset.
+    cites: ["SD-ARSD-20:18:35.01:02", "SD-ARSD-20:18:35.01:03(2)(A)"]
+    threshold_provenance: "ARSD 20:18:35.01:02 — GLI-33 v1.1 incorporation by reference"
+    condition_dsl: |
+      feature.gli_33_compliance_status == false
+    reads: [feature.gli_33_compliance_status]
+    mutates: []
+
+  - id: R-SD-049
+    name: sd_internal_controls_30day_pre_commencement_15day_change_notice
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      ARSD 20:18:35:02 requires either the licensee or sports
+      wagering services provider (or both) to submit a
+      description of internal controls to the commission AT
+      LEAST 30 DAYS BEFORE sports wagering operations are to
+      commence.  Changes to previously-approved internal
+      controls must be submitted AT LEAST 15 DAYS BEFORE the
+      changes are to become effective unless otherwise
+      directed by the executive secretary.
+    cites: ["SD-ARSD-20:18:35:02"]
+    threshold_provenance: "ARSD 20:18:35:02 — 30-day pre-commencement / 15-day change notice"
+    condition_dsl: |
+      feature.internal_controls_change_notice_overdue == true
+    reads: [feature.internal_controls_change_notice_overdue]
+    mutates: []
+
+  - id: R-SD-050
+    name: sd_underage_facilitator_criminal_liability
+    tier: 2
+    effect: revoke
+    priority: 85
+    description: >
+      ARSD 20:18:35:10(2) requires patron protection
+      information to disclose that "underage gambling is a
+      criminal offense and that ANYONE WHO FACILITATES AN
+      INDIVIDUAL UNDER THE AGE OF 21 TO PLACE A SPORTS BET HAS
+      COMMITTED A CRIMINAL OFFENSE and must be prohibited from
+      sports wagering."  UNIQUE explicit facilitator criminal
+      liability framing in dataset.
+    cites: ["SD-ARSD-20:18:35:10(2)"]
+    threshold_provenance: "ARSD 20:18:35:10(2) — underage facilitator criminal liability"
+    condition_dsl: |
+      person.role == 'underage_facilitator'
+    reads: [person.role]
+    mutates: []

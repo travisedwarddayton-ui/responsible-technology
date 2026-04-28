@@ -1,0 +1,501 @@
+# =====================================================================
+# Arizona — Rules engine YAML
+# Jurisdiction: US-AZ  (Arizona Department of Gaming, "event wagering"
+#   — mobile + retail; tribal + commercial parallel licensing)
+# Primary sources:
+#   - A.R.S. § 5-1301 et seq. (Event Wagering Act, 2021;
+#     Title 5 / Chapter 12)
+#   - Ariz. Admin. Code Title 19 / Chapter 4 / Article 1
+#     (R19-4-101 to R19-4-153 — Event Wagering Rules; effective
+#     July 26, 2021; amended April 15, 2022)
+# Authority: Arizona Department of Gaming (ADG).  Regulator landing:
+#   https://gaming.az.gov
+# Raw text reproduced under: ontology/regulations/us-az/raw/
+# Notes:
+#   - AZ uses the term "Event Wager" (broader than just sports),
+#     but the rule chapter is for sports event wagering.  Operators
+#     are called "Responsible Parties" in the rules.
+#   - **AZ EXPLICITLY ALLOWS credit-card deposits** (R19-4-128(A)).
+#     This is OPPOSITE of TN/MA.  AZ does NOT have an explicit
+#     operator-credit prohibition in the rules; Virtual Marker
+#     compatibility for AZ depends on whether the operator's
+#     internal-control system catalogues operator-extended credit
+#     as a permitted "other form of payment" approved in writing
+#     by the Department.
+#   - **AZ uniquely prohibits TANF EBT card use** in retail
+#     wagering areas (R19-4-128(B)) — the only welfare-EBT
+#     blocking rule in the dataset.
+#   - **AZ requires bilingual (English + Spanish) RG signage**
+#     at retail entrances/exits (R19-4-150(A)(1)) — the only
+#     state with explicit Spanish-language mandate so far.
+#   - GLI-33 v1.1 is the binding technical standard frozen at the
+#     2019-05-14 publication (R19-4-118 — "not including any
+#     later amendments or additions").
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-AZ]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-AZ-001
+    name: az_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Bettors must be 21 or older.  R19-4-133(B) requires age
+      verification "before allowing that patron to utilize a player
+      account to place event wagers."  A.R.S. § 5-1301 (definitions)
+      sets minimum participation age at 21.  Underage attempts must
+      be revoked at account level.
+    cites: ["ARS-5-1301", "R19-4-133(B)"]
+    threshold_provenance: ARS-5-1301; R19-4-133(B)
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-AZ-002
+    name: az_geofence_state_only
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "If a geolocation check determines that a patron is not located
+      in the State, the patron shall be blocked from placing event
+      wagers on the event wagering platform" (R19-4-117(D)).  The
+      geofence system must perform a geolocation check PRIOR to
+      placement (B) AND recurring checks throughout the session (C).
+      Real-time geofence data must be available to the Department
+      (F).
+    cites: ["R19-4-117(B)", "R19-4-117(C)", "R19-4-117(D)", "R19-4-117(F)"]
+    threshold_provenance: R19-4-117(D)
+    condition_dsl: |
+      feature.geo_state != 'US-AZ'
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-AZ-003
+    name: az_proxy_or_for_compensation_wager_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Wagers cannot be accepted "from a person who is placing the
+      event wager for the benefit of another for compensation"
+      (R19-4-130(B)).  Both proxy and paid-courier wagering models
+      are blocked.
+    cites: ["R19-4-130(B)"]
+    threshold_provenance: R19-4-130(B)
+    condition_dsl: |
+      drawdown.is_proxy_wager == true
+    reads: [drawdown.is_proxy_wager]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-AZ-004
+    name: az_no_wagers_violating_law
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Wagers cannot be accepted from persons "placing the event
+      wager in violation of state or federal law" (R19-4-130(B)).
+      Captures OFAC/sanctions, structuring patterns, illegal-source
+      funds, prohibited-event attempts.
+    cites: ["R19-4-130(B)"]
+    threshold_provenance: R19-4-130(B)
+    condition_dsl: |
+      feature.wager_violates_state_or_federal_law == true
+    reads: [feature.wager_violates_state_or_federal_law]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-AZ-005
+    name: az_no_predetermined_outcome_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "Wagers on events with predetermined outcomes are prohibited"
+      (R19-4-130(C)).  Captures fixed/scripted-outcome attempts.
+    cites: ["R19-4-130(C)"]
+    threshold_provenance: R19-4-130(C)
+    condition_dsl: |
+      drawdown.event_has_predetermined_outcome == true
+    reads: [drawdown.event_has_predetermined_outcome]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-AZ-006
+    name: az_single_account_per_patron
+    tier: 1
+    effect: freeze
+    priority: 95
+    description: >
+      "Responsible parties shall prohibit a patron from having more
+      than one player account and username" (R19-4-133(D)).
+      Detected duplicate accounts must be frozen pending operator
+      good-faith determination.
+    cites: ["R19-4-133(D)"]
+    threshold_provenance: R19-4-133(D)
+    condition_dsl: |
+      feature.duplicate_account_count >= 1
+    reads: [feature.duplicate_account_count]
+    mutates: [feature.session_active]
+
+  - id: R-AZ-007
+    name: az_mobile_requires_verified_account
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "Mobile event wagers require verified player account access"
+      (R19-4-130(A)(2)).  Only retail/kiosk allows anonymous wagers
+      (R19-4-130(A)(1)); any mobile wager attempt without verified
+      account must be blocked.
+    cites: ["R19-4-130(A)(1)", "R19-4-130(A)(2)"]
+    threshold_provenance: R19-4-130(A)(2)
+    condition_dsl: |
+      feature.mobile_wager_with_unverified_account == true
+    reads: [feature.mobile_wager_with_unverified_account]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-AZ-008
+    name: az_tanf_ebt_funding_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "In the retail wagering area, the responsible party shall not
+      allow a patron to conduct an electronic benefit transfer card
+      transaction from a program intended to provide temporary
+      assistance for needy families pursuant to A.R.S. § 46-297"
+      (R19-4-128(B)).  UNIQUE in dataset: explicit welfare-EBT
+      block.  Other states either don't address EBT or rely on
+      EBT processors' own restrictions.
+    cites: ["R19-4-128(B)", "ARS-46-297"]
+    threshold_provenance: R19-4-128(B) — UNIQUE TANF/EBT funding ban (retail)
+    condition_dsl: |
+      deposit.method == 'tanf_ebt_card'
+    reads: [deposit.method]
+    mutates: [deposit.is_allowed]
+
+  - id: R-AZ-009
+    name: az_self_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      AZ maintains a Department-controlled self-exclusion list
+      (R19-4-150(B) — list confidential, sharing requires Department
+      written approval).  Self-excluded individuals' wagers must be
+      blocked.  R19-4-150(A) requires retail signage and platform/
+      kiosk RG messaging directing to helpline.
+    cites: ["R19-4-150(A)", "R19-4-150(B)"]
+    threshold_provenance: R19-4-150(B) — Department-controlled SE list
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-AZ-010
+    name: az_unilateral_wager_cancel_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      Operator may cancel wagers ONLY for "obvious error as defined
+      in the responsible party's internal control system"
+      (R19-4-130(E)).  "Unilateral cancellation requires prior
+      written Department approval" (R19-4-130(F)).  Unilateral
+      mid-event voids without Department sign-off must be blocked.
+    cites: ["R19-4-130(E)", "R19-4-130(F)"]
+    threshold_provenance: R19-4-130(F)
+    condition_dsl: |
+      drawdown.is_unilateral_wager_cancel_without_dept_approval == true
+    reads: [drawdown.is_unilateral_wager_cancel_without_dept_approval]
+    mutates: [drawdown.is_allowed]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-AZ-020
+    name: az_identity_compromise_reverify
+    tier: 2
+    effect: freeze
+    priority: 85
+    description: >
+      "Responsible parties shall re-verify a patron's identification
+      upon reasonable suspicion that the patron's identification has
+      been compromised or the player account has been misused, or
+      upon any suspicious activity involving the patron or player
+      account" (R19-4-133(G)).  Re-verify trigger covers BOTH
+      identity-compromise AND suspicious-activity flags.
+    cites: ["R19-4-133(G)"]
+    threshold_provenance: R19-4-133(G)
+    condition_dsl: |
+      feature.identity_compromise_suspected == true
+    reads: [feature.identity_compromise_suspected]
+    mutates: [feature.session_active]
+
+  - id: R-AZ-021
+    name: az_account_adjustments_independent_review
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      "All adjustments to a player account shall be authorized by
+      the responsible party and periodically reviewed by an employee
+      independent of the adjustment" (R19-4-135(A)).  AZ does NOT
+      set a $ threshold — every adjustment requires authorisation +
+      independent periodic review.  Engine flags ALL adjustments
+      for the periodic-review queue.
+    cites: ["R19-4-135(A)"]
+    threshold_provenance: R19-4-135(A) — no $ threshold; ALL adjustments require independent review
+    condition_dsl: |
+      drawdown.is_account_adjustment == true
+    reads: [drawdown.is_account_adjustment]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-AZ-022
+    name: az_withdrawal_7_day_sla
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      "The responsible party must honor withdrawal requests within
+      seven days after verification" (R19-4-135(B)).  Operator may
+      decline only for fraud investigation with notice + prompt
+      investigation + report.  Pending withdrawals beyond 7 days
+      (without fraud investigation) trigger compliance escalation.
+    cites: ["R19-4-135(B)"]
+    threshold_provenance: R19-4-135(B) — 7-day post-verification withdrawal SLA
+    condition_dsl: |
+      drawdown.withdrawal_business_days_pending > 7
+    reads: [drawdown.withdrawal_business_days_pending]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-AZ-023
+    name: az_dormancy_3yr_close
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      "A dormant account shall be closed by the responsible party
+      if no login activity occurs for three years" (R19-4-135(C)).
+      Operator must attempt to return unclaimed funds per A.R.S.
+      § 44-307(E).  3-year dormancy matches CO/IN/IA/MA.
+    cites: ["R19-4-135(C)", "ARS-44-307(E)"]
+    threshold_provenance: R19-4-135(C) — 3-year dormancy → closure
+    condition_dsl: |
+      feature.account_dormant_days >= 1095
+    reads: [feature.account_dormant_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AZ-024
+    name: az_120day_unsuccessful_contact_escheat
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      "After 120 days of unsuccessful contact attempts, dormant
+      account funds are presumed abandoned and shall be remitted to
+      the Arizona Department of Revenue as required by A.R.S.
+      § 44-307" (R19-4-135(D)).  Triggers escheat process at the
+      120-day post-dormancy unsuccessful-contact mark.
+    cites: ["R19-4-135(D)", "ARS-44-307"]
+    threshold_provenance: R19-4-135(D) — 120-day unsuccessful-contact → escheat to DOR
+    condition_dsl: |
+      feature.dormant_unsuccessful_contact_days >= 120
+    reads: [feature.dormant_unsuccessful_contact_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AZ-025
+    name: az_winning_ticket_1yr_honor
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      "Winning tickets shall be honored for at least one year after
+      the conclusion of the event or events unless otherwise
+      approved by the Department" (R19-4-130(L)).  Tickets unredeemed
+      after 1 year may be voided per operator IC + R19-4-130(M)
+      (abandoned ticket funds remitted to AZ DOR).
+    cites: ["R19-4-130(L)", "R19-4-130(M)"]
+    threshold_provenance: R19-4-130(L) — 1-year minimum ticket-honor window
+    condition_dsl: |
+      feature.winning_ticket_unredeemed_days > 365
+    reads: [feature.winning_ticket_unredeemed_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AZ-026
+    name: az_promo_no_withdraw_restriction_on_own_funds
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      "Promotions and/or bonuses shall not restrict the patron from
+      withdrawing their own funds, or withdrawing winnings from
+      wagers placed using their own funds" (R19-4-136(E)).  Promo
+      T&Cs that lock or hold patron's own deposit must be flagged.
+    cites: ["R19-4-136(E)"]
+    threshold_provenance: R19-4-136(E)
+    condition_dsl: |
+      feature.promo_locks_patron_own_funds_withdrawal == true
+    reads: [feature.promo_locks_patron_own_funds_withdrawal]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AZ-027
+    name: az_promo_pre_implementation_notification
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      "The responsible party shall submit a written notification to
+      the Department for a promotion and/or bonus prior to
+      implementation" (R19-4-136(B)).  Promotions launching without
+      filed Department notification trigger compliance escalation.
+    cites: ["R19-4-136(B)"]
+    threshold_provenance: R19-4-136(B)
+    condition_dsl: |
+      feature.promo_launched_without_dept_notification == true
+    reads: [feature.promo_launched_without_dept_notification]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AZ-028
+    name: az_advertising_helpline_required
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      "Include responsible gaming messaging with crisis helpline
+      contact information on all event wagering advertisements
+      across television, radio, internet, print, and billboards"
+      (R19-4-150(A)(3)).  Outbound ads missing helpline disclosure
+      must be flagged.  Retail signage at all public entrances/
+      exits required in BOTH English AND Spanish (R19-4-150(A)(1)).
+    cites: ["R19-4-150(A)(1)", "R19-4-150(A)(3)"]
+    threshold_provenance: R19-4-150(A)(1) — UNIQUE bilingual EN+ES retail signage; R19-4-150(A)(3) — helpline on all ads
+    condition_dsl: |
+      feature.outbound_advertising_missing_helpline_or_age == true
+    reads: [feature.outbound_advertising_missing_helpline_or_age]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AZ-029
+    name: az_breach_or_violation_72h_reporting
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Any violation/suspected violation, security breach, breach of
+      confidentiality of patron PII, or other Department-required
+      activity must be reported "in writing within 72 hours of
+      discovery" (R19-4-145(B)).
+    cites: ["R19-4-145(A)", "R19-4-145(B)"]
+    threshold_provenance: R19-4-145(B) — 72-hour breach/violation reporting SLA
+    condition_dsl: |
+      feature.unreported_breach_or_violation_hours_pending > 72
+    reads: [feature.unreported_breach_or_violation_hours_pending]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AZ-030
+    name: az_annual_internal_audit_required
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      "An internal audit shall be performed at least annually with
+      the results documented in a written report which shall be
+      available to the Department" (R19-4-141(C)).  Follow-up
+      observations within 6 months of noncompliance notification
+      (R19-4-141(E)).
+    cites: ["R19-4-141(C)", "R19-4-141(E)"]
+    threshold_provenance: R19-4-141(C) — annual internal audit; R19-4-141(E) — 6-month follow-up
+    condition_dsl: |
+      feature.internal_audit_days_since_last >= 365
+    reads: [feature.internal_audit_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AZ-031
+    name: az_integrity_assessment_120d_initial_then_annual
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Integrity-and-security assessment within 120 days of operations
+      start, then yearly (R19-4-127(A)).  Includes vulnerability
+      assessment, penetration test, ISO-27001 policy review, firewall
+      review.  Report submitted to Department within 30 days after
+      completion (R19-4-127(B)).
+    cites: ["R19-4-127(A)", "R19-4-127(B)"]
+    threshold_provenance: R19-4-127(A) — initial 120d + annual
+    condition_dsl: |
+      feature.integrity_assessment_days_since_last >= 365
+    reads: [feature.integrity_assessment_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AZ-032
+    name: az_system_recertification_15month
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Independent test laboratory recertification at least once
+      every 15 months (R19-4-126(A)) — deferrable if no changes
+      in the prior 15-month window; restart at 15 months from
+      testing date if a Level-3 (high impact) change required
+      comprehensive testing.  Cert report submitted to Department
+      within 3 days of recertification (R19-4-126(B)).
+    cites: ["R19-4-126(A)", "R19-4-126(B)"]
+    threshold_provenance: R19-4-126(A) — 15-month recertification cadence
+    condition_dsl: |
+      feature.system_recertification_days_since_last >= 450
+    reads: [feature.system_recertification_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AZ-033
+    name: az_geolocation_change_requires_dept_approval
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Per R19-4-123(3)(a)(iii), changes that impact geolocation
+      services are HIGH impact (Level 3) — operator may NOT
+      implement without prior written Department approval; Dept
+      provides 5-day written response.  Captures the case where a
+      geo provider swap or geofence engine change is rolled to
+      production without Dept sign-off.
+    cites: ["R19-4-123(3)(a)(iii)"]
+    threshold_provenance: R19-4-123(3)(a)(iii) — geolocation change is HIGH impact requiring Dept approval
+    condition_dsl: |
+      feature.geo_change_deployed_without_dept_approval == true
+    reads: [feature.geo_change_deployed_without_dept_approval]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-AZ-034
+    name: az_record_retention_5yr
+    tier: 2
+    effect: alert
+    priority: 45
+    description: >
+      All books, records, and data relating to the operation and
+      management of event wagering "are maintained for at least
+      five years from the date of creation" (R19-4-152).  Earlier
+      destruction allowed only with Department written approval.
+      Surveillance recordings retained 7 days minimum (R19-4-143(I));
+      suspicious-activity recordings retained ≥1 year
+      (R19-4-143(J)).
+    cites: ["R19-4-152", "R19-4-143(I)", "R19-4-143(J)"]
+    threshold_provenance: R19-4-152 — 5-year general; R19-4-143 — 7-day/1-year surveillance
+    condition_dsl: |
+      feature.record_retention_violation_detected == true
+    reads: [feature.record_retention_violation_detected]
+    mutates: [feature.requires_compliance_review]

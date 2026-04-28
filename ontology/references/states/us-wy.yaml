@@ -1,0 +1,168 @@
+references:
+
+  - id: wy_osw_finalrules_title9_ch24
+    source: wy_osw_finalrules_title9_ch24
+    title: Wyoming Gaming Commission Online Sports Wagering Final Rules + Wyo. Stat. Title 9 Chapter 24 Article 1
+    publisher: Wyoming Gaming Commission
+    jurisdiction: US-WY
+    parent_statute: Wyo. Stat. Ann. Title 9, Chapter 24, Article 1 — Online Sports Wagering (House Enrolled Act 50, HB 133 of 2021, signed April 5, 2021)
+    url: https://gamblingcompliance.vixio.com/sites/default/files/2021-08/Online%20Sports%20Wagering%20Final%20Rules%20(regular%20process).pdf
+    summary: >
+      Wyoming's online sports wagering regulatory framework with
+      operations live September 2021.  Wyo. Stat. Title 9 Ch. 24
+      Art. 1 (Online Sports Wagering Act, HB 133 of 2021) authorizes
+      the Wyoming Gaming Commission to regulate.  The Commission
+      promulgated 9 chapters of Final Rules effective ~September 1,
+      2021 (deadline mandated by 2021 Wyo. Sess. Laws Ch. 100 §3).
+      WY's STATUTORY MINIMUM AGE is 18 (joins NH and KY = 3rd state
+      with sub-21 statutory threshold).  WY EXPLICITLY PERMITS
+      CREDIT CARD FUNDING (Ch 6 §7(b)(vii)) — joins AZ/MD = 3rd
+      permitted state in dataset.  WY mandates IN-STATE PRIMARY
+      SERVERS (Ch 5 §4) — joins KS/KY/NC/VT = 5th in-state-server
+      state.  WY excludes Indian Lands from authorized geographic
+      boundaries (Ch 5 §3) — joins NC explicit Indian-Lands carve-
+      out.  WY has UNIQUE explicit "no payout-cap on winning wager"
+      rule (Ch 4 §3(c)(xii)).  WY has UNIQUE explicit "no winnings-
+      cap on completed bonus" rule (Ch 4 §8(d)).  WY has UNIQUE
+      explicit Information Security Management System (ISMS)
+      requirement (Ch 5 §7).  WY has UNIQUE explicit decedent
+      estate provision (Ch 6 §16).  WY has UNIQUE 14-calendar-day
+      patron-statement-dispute window (Ch 6 §11).  WY has UNIQUE
+      explicit monthly suspended-account list to Commission (Ch 6
+      §13(e)).  WY has UNIQUE 5-business-day final-fund-issuance
+      SLA on dormancy account closure (Ch 6 §15).  WY has UNIQUE
+      10-business-day patron-update SLA during withdrawal fraud-
+      investigation hold (Ch 6 §9(e)(ii)) — between OH/NC/VT 14-day
+      cadence.  WY joins KY/OH/NC/VT 90-day initial + annual
+      integrity/security assessment cadence (Ch 5 §5; 30-day report
+      SLA).  WY joins TN/VT 3-failed-login-30-min lock + MFA unlock
+      pattern (Ch 6 §5(e)).  WY joins NC/VT 72-hour SE/IE list
+      internal-refresh cadence (Ch 8 §4(e)).  WY joins VT 45-day
+      SE losses + winnings remit-to-Commission SLA (Ch 8 §4(f)(iv)-
+      (v)).  WY joins VT 2-tier EFT failure block-then-suspend
+      escalation (Ch 6 §8).  WY joins MA loosen-requires-period-
+      expiry-PLUS-reaffirm pattern (Ch 6 §12(a)).  WY joins NC/VT
+      wager+funds confiscation framework (Ch 4 §4(f)).  WY joins
+      OH no-self-void pattern (Ch 4 §4(g)).  WY's geolocation rule
+      (Ch 5 §3) does NOT explicitly specify recheck cadence — only
+      requires "reasonably detect" + "monitor and block" (vs KY/NC/
+      VT explicit 70 mph and 20-min cadences).  WY has NO explicit
+      operator-credit-extension prohibition rule (silent — joins
+      majority-silent pattern, NOT the PA/DE/TN/VA/MA/ME/NC/VT
+      explicit-prohibition cluster).  WY has the simplest advertising
+      rule in dataset (Ch 8 §5 — 3 sentences vs NC/VT multi-section
+      frameworks): only requires deceptive-ad ban + minor warning +
+      RG/SE info disclosure.
+    sections_cited:
+      - Wyo-Stat-9-24-101            — definitions
+      - Wyo-Stat-9-24-102(b)         — Commission rule-making authority for OSW
+      - Wyo-Stat-9-24-104            — taxes and fees
+      - Wyo-Stat-9-24-105            — minimum age 18 + prohibited bettors
+      - Wyo-Stat-9-24-106            — self-exclusion authority
+      - WY-OSW-Ch-1                  — General Provisions / Definitions
+      - WY-OSW-Ch-2                  — Permits/Permittees
+      - WY-OSW-Ch-3                  — Taxes and Payments
+      - WY-OSW-Ch-4-§1               — authorized/prohibited events + wager types
+      - WY-OSW-Ch-4-§2               — sports governing body restriction request (10-day pre-event)
+      - WY-OSW-Ch-4-§3(c)(xii)       — UNIQUE no payout-cap on winning wager
+      - WY-OSW-Ch-4-§4(b)            — no wager in excess of account balance
+      - WY-OSW-Ch-4-§4(d)            — no operator-rigged lines/odds/propositions
+      - WY-OSW-Ch-4-§4(f)            — wager cancel + funds confiscation for prohibited/restricted-in-violation
+      - WY-OSW-Ch-4-§4(g)            — operator may not unilaterally cancel without Commission written approval
+      - WY-OSW-Ch-4-§5               — prohibited persons reasonable-efforts framework
+      - WY-OSW-Ch-4-§6               — layoff wagers + Commission reporting mandatory
+      - WY-OSW-Ch-4-§7               — tournaments/contests/pools (master-list approval)
+      - WY-OSW-Ch-4-§8               — bonus/promotional wagering rules
+      - WY-OSW-Ch-4-§8(d)            — UNIQUE no-cap on winnings after bonus terms met
+      - WY-OSW-Ch-4-§10              — BSA compliance
+      - WY-OSW-Ch-5-§1               — GLI-33 standards explicitly incorporated by reference
+      - WY-OSW-Ch-5-§2               — pre-operations + annual ITL certification
+      - WY-OSW-Ch-5-§2(c)            — change control per GLI-CMP Guide
+      - WY-OSW-Ch-5-§2(d)            — annual full ITL re-certification
+      - WY-OSW-Ch-5-§3               — geofence (WY-only physical presence; Indian Lands carve-out)
+      - WY-OSW-Ch-5-§4               — WY in-state primary server mandate
+      - WY-OSW-Ch-5-§5               — 90-day initial + annual integrity/security assessment; 30-day report SLA
+      - WY-OSW-Ch-5-§5(d)            — within-1-year prior-assessment reuse permitted (ISO/IEC 27001/27017/27018, NIST CSF, PCI-DSS)
+      - WY-OSW-Ch-5-§7               — UNIQUE explicit ISMS framework requirement
+      - WY-OSW-Ch-5-§9               — incorporation by reference of GLI-33 + GLI-CMP Guide
+      - WY-OSW-Ch-6-§1(a)            — minimum age 18 + non-transferable account
+      - WY-OSW-Ch-6-§1(c)(i)         — registration denied if birth date indicates under 18
+      - WY-OSW-Ch-6-§1(e)(iii)       — encrypted PII storage (govt ID + credentials + financial)
+      - WY-OSW-Ch-6-§1(f)            — MFA required for credential/registration/financial-account changes
+      - WY-OSW-Ch-6-§2               — age/identity verification by Commission-approved national independent reference company
+      - WY-OSW-Ch-6-§5(c)            — MFA required for credential reset
+      - WY-OSW-Ch-6-§5(e)            — 3-failed-login-30-min lock + MFA unlock
+      - WY-OSW-Ch-6-§7(b)(vii)       — credit cards explicitly enumerated as approved deposit method
+      - WY-OSW-Ch-6-§8               — 2-tier EFT block (5/10-min temp + 5-additional/10-min full suspend)
+      - WY-OSW-Ch-6-§9(d)            — 5-business-day withdrawal SLA
+      - WY-OSW-Ch-6-§9(e)(ii)        — UNIQUE 10-business-day patron-update SLA during withdrawal fraud hold
+      - WY-OSW-Ch-6-§10              — $500 supervisor pre-auth threshold
+      - WY-OSW-Ch-6-§11              — UNIQUE 14-day patron-statement-dispute window
+      - WY-OSW-Ch-6-§12(a)           — no loosen until expiration + reaffirm required
+      - WY-OSW-Ch-6-§13(b)(i)        — 72-hour minimum self-block
+      - WY-OSW-Ch-6-§13(e)           — UNIQUE monthly suspended-account list to Commission
+      - WY-OSW-Ch-6-§14              — account closure + refund remaining balance per internal controls
+      - WY-OSW-Ch-6-§15              — 3-year dormancy + UNIQUE 5-BD final-fund-issuance SLA
+      - WY-OSW-Ch-6-§16              — UNIQUE explicit decedent-estate fund-release provision
+      - WY-OSW-Ch-6-§17              — AML monitoring required
+      - WY-OSW-Ch-6-§19              — PII security
+      - WY-OSW-Ch-7                  — Audit and Internal Controls
+      - WY-OSW-Ch-8-§1               — Responsible Gaming Plan (annual + at permit renewal + within 10 BD of changes)
+      - WY-OSW-Ch-8-§2               — Self-Exclusion Program
+      - WY-OSW-Ch-8-§3               — Involuntary Exclusion List (cheaters, threats, court-ordered, gambling felons)
+      - WY-OSW-Ch-8-§4(e)            — 72-hour SE/IE list internal-refresh cadence
+      - WY-OSW-Ch-8-§4(f)(iv)        — UNIQUE 45-day SE-loss remit-to-Commission SLA
+      - WY-OSW-Ch-8-§4(f)(v)         — UNIQUE 45-day SE-winnings remit-to-Commission SLA
+      - WY-OSW-Ch-8-§4(f)(vi)        — refund SE/IE remaining balance
+      - WY-OSW-Ch-8-§4(f)(vii)       — no targeted promo to SE/IE
+      - WY-OSW-Ch-8-§5               — advertising (deceptive-ad ban + minor warning + RG/SE info)
+      - WY-OSW-Ch-9                  — Disciplinary Actions and Hearings
+    cross_references:
+      - WY-HB-133                    — Online Sports Wagering Act of 2021
+      - WY-HEA-50                    — House Enrolled Act 50 (signed April 5, 2021)
+      - 2021-Wyo-Sess-Laws-Ch-100    — session law setting Sept 1, 2021 rule deadline
+      - GLI-33-Standards-v1.1        — Gaming Laboratories International Event Wagering Systems Standards (cited Ch 5 §1, §9)
+      - GLI-CMP-Guide-v1.0           — Gaming Laboratories International Change Management Program Guide (cited Ch 5 §2, §9)
+      - ISO-IEC-27001                — referenced for prior-assessment reuse
+      - ISO-IEC-27017                — referenced for prior-assessment reuse
+      - ISO-IEC-27018                — referenced for prior-assessment reuse
+      - NIST-CSF                     — Cybersecurity Framework (referenced Ch 5 §5(d))
+      - PCI-DSS                      — Payment Card Industry Data Security Standards (referenced Ch 5 §5(d))
+      - 31-USC-5311                  — Bank Secrecy Act (cited Ch 4 §10)
+    extraction_note: >
+      Wyoming's most distinguishing structural choices are: (1)
+      STATUTORY MINIMUM AGE 18 per Wyo. Stat. § 9-24-105 — joins
+      NH and KY as 3rd sub-21 state in dataset; (2) EXPLICIT
+      credit-card funding permission via Ch 6 §7(b)(vii) — joins
+      AZ/MD as 3rd permitted state; (3) UNIQUE no-payout-cap-on-
+      winning-wager rule (Ch 4 §3(c)(xii)) — operator may cap
+      maximum payout only by capping wager amount, not by reducing
+      winning payout; (4) UNIQUE no-cap-on-bonus-winnings rule
+      after terms met (Ch 4 §8(d)); (5) UNIQUE explicit ISMS
+      framework requirement (Ch 5 §7) — most other states use
+      generic "industry standards" framing; (6) UNIQUE explicit
+      decedent estate provision (Ch 6 §16); (7) UNIQUE 14-calendar-
+      day patron-statement-dispute window (Ch 6 §11); (8) UNIQUE
+      monthly suspended-account list to Commission (Ch 6 §13(e));
+      (9) UNIQUE 5-business-day final-fund-issuance SLA on
+      dormancy closure (Ch 6 §15); (10) UNIQUE 10-business-day
+      patron-update SLA during withdrawal fraud hold (Ch 6 §9(e)
+      (ii)).  WY joins KS/KY/NC/VT = 5th in-state-primary-server
+      state.  WY joins NC explicit Indian-Lands carve-out from
+      authorized geofence boundaries.  WY joins KY/OH/NC/VT 90-day
+      initial + annual integrity/security assessment cadence.  WY
+      joins TN/VT 3-failed-login-30-min lock + MFA unlock pattern.
+      WY joins NC/VT 72-hour SE/IE list internal-refresh cadence.
+      WY joins VT 45-day SE losses + winnings remit-to-Commission
+      SLA.  WY joins VT 2-tier EFT failure block-then-suspend
+      escalation.  WY joins MA loosen-requires-period-expiry-PLUS-
+      reaffirm pattern.  WY joins NC/VT wager+funds confiscation
+      framework.  WY joins OH no-self-void pattern.  WY has NO
+      explicit operator-credit-extension prohibition rule (silent
+      — joining the majority-silent pattern).  WY's advertising
+      rule is the simplest in dataset (Ch 8 §5 — 3 sentences) with
+      no per-channel restrictions, no school carve-out, no audience-
+      percentage threshold.  WY's geolocation rule does NOT
+      explicitly specify a recheck cadence — only requires
+      "reasonably detect" + "monitor and block" (vs KY/NC/VT
+      explicit 20-min static and 70-mph mobile cadences).

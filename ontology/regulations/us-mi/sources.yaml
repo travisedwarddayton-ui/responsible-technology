@@ -1,0 +1,30 @@
+jurisdiction: US-MI
+state_name: Michigan
+regulator:
+  acronym: MGCB
+  full_name: Michigan Gaming Control Board
+  website: https://www.michigan.gov/mgcb
+  parent_act: Lawful Internet Gaming Act, 2019 PA 152 (MCL 432.301-322)
+
+primary_authorities:
+  - id: mi_macode_432_part4_7
+    title: Mich. Admin. Code R 432.611-676 — Internet Gaming Rules
+    type: state_regulation
+    publisher: Michigan Office of Administrative Hearings and Rules
+    effective: 2020-12-02   # 2020 MR 22
+    canonical_url: https://www.law.cornell.edu/regulations/michigan/department-treasury/michigan-gaming-control-board/internet-gaming
+    parts:
+      - {num: 1, title: General Provisions,                               sections: "R 432.611-618"}
+      - {num: 2, title: "Licensing: Operator, Supplier, Occupational",   sections: "R 432.621-629a"}
+      - {num: 3, title: Technical Standards,                              sections: "R 432.631-639d"}
+      - {num: 4, title: Authorized Participant Internet Wagers,           sections: "R 432.641-649"}
+      - {num: 5, title: Internet Wagering Accounts,                       sections: "R 432.651-659"}
+      - {num: 6, title: Audit and Internal Controls,                      sections: "R 432.661-668"}
+      - {num: 7, title: Responsible Gaming; Prohibited Person,            sections: "R 432.671-676"}
+
+note_credit_extension: |
+  Unlike PA §812a.7(b), the MI internet gaming rules fetched in this iteration
+  do NOT contain an explicit operator credit-extension prohibition. R 432.647
+  only mandates negative-balance prevention. Part 5 funding sections (R 432.652-657)
+  were not yet fetched and should be reviewed in a follow-up iteration to
+  confirm whether MI silently permits operator credit or addresses it elsewhere.

@@ -1,0 +1,127 @@
+references:
+
+  - id: la_lgcb_lac_42_vi
+    source: la_lgcb_lac_42_vi
+    title: LAC Title 42, Part VI — Sports Wagering
+    publisher: Louisiana Gaming Control Board (LGCB) / Louisiana State Police, Casino Gaming Division
+    jurisdiction: US-LA
+    parent_statute: La. R.S. 27:601-622 (Sports Wagering Act, 2021); La. R.S. 27:1 et seq. (Louisiana Gaming Control Law)
+    url: https://www.law.cornell.edu/regulations/louisiana/title-42/part-VI
+    summary: >
+      Louisiana's sports-wagering rule chapter (7 chapters,
+      §VI-101 to §VI-1303), effective January 1, 2022.  Major
+      operational sections: §501 (operator requirements,
+      $100K minimum reserve, AML, W-2G); §503 (privacy + secure
+      erasure on decommission + session re-auth); §505
+      (UNIQUE parish-by-parish geofence + full-cycle in-LA wager
+      transfer requirement + proxy/VPN/Tor block + immediate
+      division reporting of prohibited-parish wagers); §507
+      (account registration, age 21, individuals only NO
+      entities); §509 (single account/operator, no patron-to-
+      patron transfer, no negative balance, 5-business-day
+      withdrawal SLA); §511 (UNIQUE: credit explicitly PERMITTED
+      via cross-reference to §III-2729 marker rules); §513
+      (NO inactivity charges, NO no-deposit charges); §523 (no
+      injury/penalty/discipline prop bets, no intoxicated wager,
+      anti-structuring, $10K wager record, 180-day ticket
+      redemption); §525 (integrity monitoring with independent
+      provider sharing, annual report).
+    sections_cited:
+      - LAC-42-VI-501(D)   — prohibited players (gaming employees, suitability-finding holders, platform-provider employees, operations-involved licensee employees)
+      - LAC-42-VI-501(F)   — required procedures (incl. $100K minimum reserve)
+      - LAC-42-VI-501(G)   — withheld winnings → Problem Gambling Fund
+      - LAC-42-VI-503(C)   — UNIQUE secure-erasure on device decommission
+      - LAC-42-VI-503(E)(3)— immediate winnings deposit
+      - LAC-42-VI-503(E)(5)— player can permanently close account anytime
+      - LAC-42-VI-503(F)   — 5-year complaint records retention
+      - LAC-42-VI-503(G)   — terminated session requires re-authentication
+      - LAC-42-VI-505(A)   — UNIQUE parish-prohibited geofence enforcement
+      - LAC-42-VI-505(B)   — minimum geo+detection protocols (RDP, rootkit, virtualization, proxy, VPN, spoofing)
+      - LAC-42-VI-505(C)   — proxy / disguise / location-mask wager block
+      - LAC-42-VI-505(E)   — immediate division notification of prohibited-parish wagers
+      - LAC-42-VI-505(F)   — UNIQUE full-cycle in-LA wager transfer requirement
+      - LAC-42-VI-507(B)   — minimum age 21 + parental control procedures
+      - LAC-42-VI-507(D)   — UNIQUE individuals only — no entities
+      - LAC-42-VI-509(A)(1)— single account / username per player per operator
+      - LAC-42-VI-509(A)(2)— suspend duplicate-account violators (incl. via proxy person)
+      - LAC-42-VI-509(A)(5)— player may permanently close account anytime
+      - LAC-42-VI-509(A)(7)— no patron-to-patron fund transfers
+      - LAC-42-VI-509(A)(8)— no negative-balance wager/withdrawal
+      - LAC-42-VI-509(A)(9)— 5-business-day withdrawal SLA
+      - LAC-42-VI-511(A)   — UNIQUE: credit explicitly PERMITTED via cross-reference to §III-2729
+      - LAC-42-VI-513(A)   — no inactivity charges
+      - LAC-42-VI-513(B)   — no no-deposit penalty charges
+      - LAC-42-VI-513(C)   — unclaimed-property law for inactive accounts
+      - LAC-42-VI-523(B)   — anti-structuring + no intoxicated wagering + $10K wager records
+      - LAC-42-VI-523(D)   — no injury/penalty/discipline prop bets (broader than TN)
+      - LAC-42-VI-523(E)   — 180-day ticket redemption window
+      - LAC-42-VI-525(A)-(E)— integrity monitoring with independent-provider sharing + annual report
+      - LAC-42-VI-525(F)   — operator may cancel suspicious-wager-related wagers after board approval
+
+  - id: la_lgcb_lac_42_iii_self_exclusion
+    source: la_lgcb_lac_42_iii_self_exclusion
+    title: LAC Title 42, Part III §301 + §304 — Problem Gambling + Self-Exclusion (cross-cutting)
+    publisher: Louisiana Gaming Control Board
+    jurisdiction: US-LA
+    parent_statute: La. R.S. 27:27.1
+    url: https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-42-SS-III-304
+    summary: >
+      LA's cross-cutting problem-gambling and SE framework that
+      applies to sports wagering operators alongside casino /
+      riverboat / video poker.  Key UNIQUE features: MANDATORY
+      5-year minimum self-exclusion period; SE-period winnings
+      escheat to State of Louisiana (Problem Gambling Fund); SE
+      removal requires hearing + qualified mental-health
+      professional letter; $25,000 per-occurrence sanction for
+      operator failure to exclude.
+    sections_cited:
+      - LAC-42-III-301(B)   — written problem-gambling materials posted/provided
+      - LAC-42-III-301(C)   — toll-free helpline signage required
+      - LAC-42-III-301(D)   — $1,000/day non-compliance penalty
+      - LAC-42-III-301(E)(1)— comprehensive PG program contents (incl. credit prevention for SE persons)
+      - LAC-42-III-301(E)(3)— patron self-limitation features for credit, check cashing, marketing access
+      - LAC-42-III-301(H)   — escalating penalties ($1k daily / $5k-$10k-$20k offense)
+      - LAC-42-III-304(C)(3)— UNIQUE mandatory 5-year minimum SE period
+      - LAC-42-III-304(C)(4)(c)— UNIQUE SE-period winnings escheated to State of LA
+      - LAC-42-III-304(D)(3)— Division publishes SE list updates within 2 business days
+      - LAC-42-III-304(D)(4)— Operator must propagate SE list updates within 5 business days
+      - LAC-42-III-304(E)(1)(b)— refuse wagers / deny gaming privileges to SE persons
+      - LAC-42-III-304(E)(1)(c)— deny credit/check-cashing/club/mail/marketing/comps/junket to SE persons
+      - LAC-42-III-304(E)(4)(b)— immediate SE platform exclusion + division notification on detection
+      - LAC-42-III-304(E)(7)— no SE-period winnings paid; no losses recovered
+      - LAC-42-III-304(F)(2)— $25,000 per-occurrence SE-failure sanction
+      - LAC-42-III-304(G)(1)— removal request only after 5-year expiration; written request to Board for hearing
+      - LAC-42-III-304(G)(2)— removal requires qualified mental-health professional recommendation; hearing officer may require independent second opinion
+
+  - id: la_lgcb_lac_42_iii_2729
+    source: la_lgcb_lac_42_iii_2729
+    title: LAC Title 42, Part III §2729 — Internal Controls; Cage, Vault and Credit (cross-referenced by §VI-511)
+    publisher: Louisiana Gaming Control Board
+    jurisdiction: US-LA
+    parent_statute: La. R.S. 27:15, 24
+    url: https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-42-SS-III-2729
+    summary: >
+      LA's general gaming-credit framework, applied to sports
+      wagering by §VI-511(A).  Provides the marker / credit-
+      issuance regime: availability verification, valid ID,
+      credit-history checks (credit agencies, prior creditors,
+      financial institutions, transaction records, other
+      licensees), triplicate pre-numbered marker forms, 10-day
+      lost-marker reporting, quarterly independent audits.  This
+      is what makes LA a credit-PERMITTED state for sports
+      wagering — favorable to operator-extended credit products.
+    sections_cited:
+      - LAC-42-III-2729(I)-(O) — credit issuance procedures (availability, ID, history checks)
+      - LAC-42-III-2729(P)-(V) — marker requirements (triplicate forms, sequencing)
+      - LAC-42-III-2729(W)-(LL)— lost-marker investigation, 10-day notification, quarterly audit
+    cross_references:
+      - LAC-42-III-2811     — privacy / patron-data protection (referenced by §VI-509(A)(6))
+      - La. R.S. 27:608     — sports wagering platform limitations
+      - La. R.S. 27:609     — electronic wagering / kiosk / mobile wagering
+      - La. R.S. 27:611     — layoff bets
+    extraction_note: >
+      Louisiana is one of the few completed states that EXPLICITLY
+      ALLOWS operator-extended credit ("Virtual Marker") for
+      sports wagering — favorable to the credit product subject
+      to §III-2729 marker compliance.  Contrast with PA, DE, TN,
+      VA, MA which all explicitly prohibit operator credit.

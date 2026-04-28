@@ -1,0 +1,33 @@
+references:
+
+  - id: ia_iac_491_13
+    source: ia_iac_491_13
+    title: 491 IAC Chapter 13 — Sports Wagering
+    publisher: Iowa Racing and Gaming Commission
+    jurisdiction: US-IA
+    parent_statute: Iowa Code Ch. 99F (Gambling)
+    url: https://www.law.cornell.edu/regulations/iowa/Iowa-Admin-Code-r-491-13-2
+    summary: >
+      Iowa's regulation governing sports wagering (both retail and
+      advance-deposit/online). Major provisions: 13.2 conduct + internal
+      controls (age 21, prohibited persons, suspicious activity reporting
+      including match-fixing/ML/proxy/account-sharing/false-ID,
+      problem-gambling controls referencing Iowa Code 99F.4(22),
+      3-year abandoned-account threshold with no-fee rule for IA
+      residents); 13.3 wager approval; 13.4 designated wagering
+      area. Cross-references Iowa Code Ch. 556 (unclaimed property)
+      and 491-5.4(12) (commission self-exclusion processes).
+    sections_cited:
+      - 13.2(2)(c)    — cheating prevention
+      - 13.2(3)       — minimum age 21
+      - 13.2(4)(b)(1) — account-sharing prohibition disclosure
+      - 13.2(7)(a)    — coach/trainer/official/player wagering ban
+      - 13.2(7)(b)    — suspend under-21 accounts
+      - 13.2(7)(d)    — match-fixing / ML / proxy / sharing / false-ID reporting
+      - 13.2(7)(h)(2) — self-exclusion compliance (Iowa Code 99F.4(22))
+      - 13.2(9)(b)    — 3-year abandoned-account threshold
+      - 13.2(9)(c)    — UNIQUE: no maintenance/admin fees on inactive IA-resident accounts
+    cross_references:
+      - Iowa Code 99F.4(22) — statewide self-exclusion list
+      - Iowa Code Ch. 556 — unclaimed property
+      - 491-5.4(12) — commission self-exclusion processes

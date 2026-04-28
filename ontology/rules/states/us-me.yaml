@@ -1,0 +1,564 @@
+# =====================================================================
+# Maine — Rules engine YAML
+# Jurisdiction: US-ME  (Maine Gambling Control Unit, Department of
+#   Public Safety; mobile + retail sports wagering — mobile master
+#   licenses are issued exclusively to the four federally recognized
+#   Wabanaki tribes per 8 M.R.S. § 1209)
+# Primary sources:
+#   - 8 M.R.S. § 1201 et seq. (Maine Sports Wagering Act, 2022; LD 585)
+#   - 8 M.R.S. § 1217 (sports wagering winnings interception for
+#     child support debt)
+#   - Code Me. R. Title 16 §§ 633/634 (GCU Sports Wagering Rules
+#     Chapters 50-67; effective Nov 1, 2023)
+#     - Ch 60 (Sports Wagering Accounts)
+#     - Ch 62 (Geolocation and Remote Access)
+#     - Ch 63 (Responsible Wagering Program)
+#     - Ch 64 (Advertising and Promotions)
+#     - Ch 67 (Involuntary Placement on Unauthorized Persons List)
+# Authority: Maine Gambling Control Unit (GCU).  Regulator landing:
+#   https://www.maine.gov/dps/gcu/sports-wagering
+# Raw text reproduced under: ontology/regulations/us-me/raw/
+# Notes:
+#   - ME has the dataset's UNIQUE LOWEST $250 supervisor pre-auth
+#     threshold (Ch 60 §10).
+#   - ME has the dataset's UNIQUE LOWEST 15-minute inactivity
+#     timeout (Ch 60 §15) — half of TN's 30-min.
+#   - ME EXPLICITLY PROHIBITS operator credit (Ch 60 §14: "Providing
+#     credit to patron sports wagering accounts is strictly
+#     prohibited") — joins PA, DE, TN, VA, MA as 6th state with
+#     explicit operator-credit ban.
+#   - ME has UNIQUE velocity-aware geofence cadence (Ch 62 §3(B)(2)(b))
+#     — recheck interval based on patron proximity to border with
+#     assumed 65 mph velocity.
+#   - ME has UNIQUE auto-terminating SE durations (1/3/5 yr;
+#     Ch 63 §2(H)) — distinct from CO's no-auto-removal model.
+#     LIFETIME exclusion option requires 10-year wait before removal
+#     request (Ch 63 §2(J)).
+#   - ME has UNIQUE child-support-debt winnings interception
+#     (Ch 63 §2(I); 8 M.R.S. § 1217).
+#   - ME has UNIQUE alcohol/tobacco depiction ban in advertising
+#     (Ch 64 §3(C)).
+#   - ME has UNIQUE explicit RG-message font-size requirement
+#     (Ch 63 §6 — at least same as majority of webpage text).
+#   - ME has UNIQUE segregated-patron-funds account with DAILY
+#     attestation to Director (Ch 60 §18).
+#   - ME has UNIQUE OFAC-restricted-region activity classified as
+#     "high risk transaction" requiring additional protections
+#     (Ch 60 §17(E)).
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-ME]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-ME-001
+    name: me_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Code Me. R. Ch 60 §5(E) requires operator to "verify that
+      the patron is 21 years old or older, not on the unauthorized
+      list, or otherwise prohibited from participation in sports
+      wagering" before account establishment.  Reinforced by Ch 60
+      §5(H) — patron acknowledgment that legal age is 21.
+    cites: ["ME-Ch-60-§5(E)", "ME-Ch-60-§5(H)", "8MRS-1201"]
+    threshold_provenance: Code Me. R. Ch 60 §5(E)
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-ME-002
+    name: me_geofence_state_only
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Code Me. R. Ch 62 §1: "A mobile operator or management
+      services provider shall only accept mobile wagers from
+      patrons that have been affirmatively located as being
+      physically present in the State of Maine at the time of
+      their wager."  Ch 62 §2: geolocation system to detect
+      physical location and block unauthorized access.
+    cites: ["ME-Ch-62-§1", "ME-Ch-62-§2"]
+    threshold_provenance: Code Me. R. Ch 62 §1
+    condition_dsl: |
+      feature.geo_state != 'US-ME'
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-ME-003
+    name: me_unauthorized_list_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Patrons on Maine GCU Unauthorized List cannot wager.  GCU
+      maintains the official list (Ch 63 §3); operators notified of
+      additions/deletions via password-protected email/fax;
+      monthly full list distribution.  Maine Voluntary Exclusion
+      durations are 1/3/5 years (Ch 63 §2(H)) with AUTOMATIC
+      termination on expiration (last day of month of original
+      request) — UNIQUE pattern distinct from CO/LA's
+      petition-required removal.
+    cites: ["ME-Ch-63-§2(H)", "ME-Ch-63-§3"]
+    threshold_provenance: Code Me. R. Ch 63 §2(H), §3
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-ME-004
+    name: me_no_promo_to_unauthorized
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Ch 63 §2(E) requires "procedures designed to prevent
+      promotional materials or communications from being directed
+      specifically to individuals who have been added to the
+      unauthorized list, applied a restriction on their account or
+      who have requested that they not receive such materials or
+      communications."  Ch 64 §3(K): "Sports wagering advertising
+      must not specifically target sports wagering patrons who have
+      a gambling addiction, including sports wagering patrons who
+      have requested to be restricted from play temporarily or
+      excluded formally."
+    cites: ["ME-Ch-63-§2(E)", "ME-Ch-64-§3(K)"]
+    threshold_provenance: Code Me. R. Ch 63 §2(E); Ch 64 §3(K)
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.promo_eligible]
+
+  - id: R-ME-005
+    name: me_single_account_per_operator
+    tier: 1
+    effect: freeze
+    priority: 95
+    description: >
+      Ch 60 §6: "A patron shall have only one sports wagering
+      account for each operator or management services provider."
+      §6(D): "The operator shall implement procedures to terminate
+      all accounts of any patron that establishes or seeks to
+      establish more than one account, whether directly or by use
+      of another person as proxy.  The operator shall also
+      implement capabilities to detect and prevent proxy wagering
+      from occurring on the sports wagering system."
+    cites: ["ME-Ch-60-§6", "ME-Ch-60-§6(D)"]
+    threshold_provenance: Code Me. R. Ch 60 §6
+    condition_dsl: |
+      feature.duplicate_account_count >= 1
+    reads: [feature.duplicate_account_count]
+    mutates: [feature.session_active]
+
+  - id: R-ME-006
+    name: me_proxy_wagering_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Ch 60 §6(D) requires operators to "implement capabilities to
+      detect and prevent proxy wagering from occurring on the sports
+      wagering system."  Ch 60 §5(H): patron acknowledgment that
+      they cannot allow others to use their account, with violation
+      triggering involuntary unauthorized-list placement.
+    cites: ["ME-Ch-60-§5(H)", "ME-Ch-60-§6(D)"]
+    threshold_provenance: Code Me. R. Ch 60 §6(D)
+    condition_dsl: |
+      drawdown.is_proxy_wager == true
+    reads: [drawdown.is_proxy_wager]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-ME-007
+    name: me_patron_to_patron_transfer_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Ch 60 §8: "An operator or management services provider shall
+      not permit a patron to transfer funds to another patron."
+    cites: ["ME-Ch-60-§8"]
+    threshold_provenance: Code Me. R. Ch 60 §8
+    condition_dsl: |
+      deposit.source == 'patron_transfer'
+    reads: [deposit.source]
+    mutates: [deposit.is_allowed]
+
+  - id: R-ME-008
+    name: me_no_credit_extension_by_operator
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Ch 60 §14: **"Providing credit to patron sports wagering
+      accounts is strictly prohibited."**  Joins PA, DE, TN, VA,
+      MA as 6th state with explicit operator-credit prohibition.
+      Operator-extended credit (Virtual Marker) is structurally
+      adverse to ME engine scope; deposit attempts via
+      operator_credit must be revoked.
+    cites: ["ME-Ch-60-§14"]
+    threshold_provenance: Code Me. R. Ch 60 §14 — explicit operator-credit ban
+    condition_dsl: |
+      deposit.method == 'operator_credit'
+    reads: [deposit.method]
+    mutates: [deposit.is_allowed]
+
+  - id: R-ME-009
+    name: me_no_negative_balance
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      Ch 60 §11: "An operator's sports wagering system must employ
+      a mechanism that can detect and prevent any wagering or
+      withdrawal activity by a patron that would result in a
+      negative balance in that patron's account."
+    cites: ["ME-Ch-60-§11"]
+    threshold_provenance: Code Me. R. Ch 60 §11
+    condition_dsl: |
+      feature.account_balance + drawdown.amount < 0
+    reads: [feature.account_balance, drawdown.amount]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-ME-010
+    name: me_segregated_patron_funds_account
+    tier: 1
+    effect: alert
+    priority: 90
+    description: >
+      Ch 60 §18: "An operator shall maintain a segregated account
+      separate from all other operating accounts to ensure the
+      security of funds held in patron sports wagering accounts.
+      The balance maintained in the segregated account shall be
+      greater than or equal to the sum of the daily ending
+      cashable balance of all patron sports wagering accounts,
+      funds on game, and pending withdrawals."  **Daily attestation
+      to Director required** (UNIQUE in dataset).  Engine flags
+      commingling or attestation failures.
+    cites: ["ME-Ch-60-§18"]
+    threshold_provenance: Code Me. R. Ch 60 §18 — UNIQUE daily attestation
+    condition_dsl: |
+      feature.player_funds_commingled == true
+    reads: [feature.player_funds_commingled]
+    mutates: [feature.requires_compliance_review]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-ME-020
+    name: me_self_imposed_suspension_72h_minimum
+    tier: 2
+    effect: block_drawdown
+    priority: 80
+    description: >
+      Ch 60 §27(A): account suspension on patron request "for a
+      specified period of time, which must not be less than
+      seventy-two hours" (matches VA, MA).
+    cites: ["ME-Ch-60-§27(A)"]
+    threshold_provenance: Code Me. R. Ch 60 §27(A) — 72-hour minimum self-suspension
+    condition_dsl: |
+      limit_change.requested_self_exclusion_hours < 72
+    reads: [limit_change.requested_self_exclusion_hours]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-ME-021
+    name: me_supervisor_pre_auth_250
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      Ch 60 §10: "All adjustments to sports wagering accounts for
+      amounts of $250.00 or under shall be periodically reviewed
+      by audit personnel.  All adjustments over $250.00 shall be
+      authorized by supervisory personnel prior to being entered
+      and such activity shall be reported to the Director
+      monthly."  **UNIQUE LOWEST $250 supervisor-pre-auth
+      threshold in the dataset** (vs. typical $500 in WV/PA/CT/IL/
+      CO/TN/MA/MD).
+    cites: ["ME-Ch-60-§10"]
+    threshold_provenance: Code Me. R. Ch 60 §10 — UNIQUE $250 supervisor-pre-auth (LOWEST)
+    condition_dsl: |
+      drawdown.adjustment_amount > 250
+    reads: [drawdown.adjustment_amount]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-ME-022
+    name: me_session_inactivity_15min_reauth
+    tier: 2
+    effect: freeze
+    priority: 70
+    description: >
+      Ch 60 §15: **"Sports wagering systems shall require a patron
+      after fifteen minutes of user inactivity, as measured by the
+      electronic wagering system, to re-enter his or her username
+      and password manually or through biometric authentication, or
+      any other method approved by the Department."**  UNIQUE
+      LOWEST 15-min inactivity timeout in the dataset (vs. TN
+      30-min, others longer).
+    cites: ["ME-Ch-60-§15"]
+    threshold_provenance: Code Me. R. Ch 60 §15 — UNIQUE 15-minute inactivity timeout (LOWEST)
+    condition_dsl: |
+      feature.session_inactive_minutes > 15
+    reads: [feature.session_inactive_minutes]
+    mutates: [feature.session_active]
+
+  - id: R-ME-023
+    name: me_mfa_required_at_account_establishment
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      Ch 60 §5(D): "Require the patron to establish a password and
+      multi-factor authentication or other access security feature
+      as approved by the Director and advise the patron of the
+      ability to utilize 'strong authentication' login protection."
+      MFA is mandatory at account establishment; Ch 60 §17
+      "high risk transactions" must use additional protections.
+    cites: ["ME-Ch-60-§5(D)", "ME-Ch-60-§17"]
+    threshold_provenance: Code Me. R. Ch 60 §5(D) — MFA mandatory at registration
+    condition_dsl: |
+      feature.account_established_without_mfa == true
+    reads: [feature.account_established_without_mfa]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-ME-024
+    name: me_high_risk_transactions_protections
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      Ch 60 §17: **"High risk transactions"** require biometrics/
+      device fingerprinting/location intelligence/fraud detection.
+      Categories:
+        A. Modification of contact information
+        B. Addition of new funding method or modification of existing
+        C. Addition or modification of withdrawal method
+        D. Withdrawal of certain amount (operator may set per-patron)
+        E. Activity from an OFAC restricted region
+      UNIQUE explicit catalogue and OFAC-region treatment.
+    cites: ["ME-Ch-60-§17"]
+    threshold_provenance: Code Me. R. Ch 60 §17 — UNIQUE high-risk transaction catalogue incl. OFAC
+    condition_dsl: |
+      feature.high_risk_transaction_without_protections == true
+    reads: [feature.high_risk_transaction_without_protections]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-ME-025
+    name: me_ofac_restricted_region_activity_alert
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      Ch 60 §17(E): activity from an OFAC restricted region is a
+      "high risk transaction" requiring additional protections.
+      UNIQUE in dataset — explicit OFAC-region call-out.  Engine
+      flags any wager/deposit/withdrawal originating from OFAC-
+      sanctioned region for compliance review.
+    cites: ["ME-Ch-60-§17(E)"]
+    threshold_provenance: Code Me. R. Ch 60 §17(E) — UNIQUE OFAC-region call-out
+    condition_dsl: |
+      feature.activity_from_ofac_restricted_region == true
+    reads: [feature.activity_from_ofac_restricted_region]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-ME-026
+    name: me_geofence_recheck_velocity_aware
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      Ch 62 §3(B)(2): geolocation rechecks during session:
+        (a) Static connections: 20-minute recheck cadence (5 min
+            within 1 mile of border) — matches TN
+        (b) **Mobile connections: recheck interval based on patron
+            proximity to border with assumed 65 mph velocity OR
+            demonstrated average roadway/path velocity; interval
+            shall not exceed 20 minutes**  UNIQUE velocity-aware
+            cadence in the dataset.
+      §3(B)(4): up to 5 rechecks within 5 min permitted if location
+      momentarily lost (static-only); thereafter wagering must
+      cease.
+    cites: ["ME-Ch-62-§3(B)(2)", "ME-Ch-62-§3(B)(4)"]
+    threshold_provenance: Code Me. R. Ch 62 §3(B)(2) — UNIQUE velocity-aware mobile-connection geofence cadence
+    condition_dsl: |
+      feature.geofence_recheck_overdue == true
+    reads: [feature.geofence_recheck_overdue]
+    mutates: [feature.session_active]
+
+  - id: R-ME-027
+    name: me_identity_compromise_reverify
+    tier: 2
+    effect: freeze
+    priority: 85
+    description: >
+      Ch 60 §19: "An operator or management services provider shall
+      periodically re-verify a patron's identification upon
+      reasonable suspicion that the patron's identification has
+      been compromised."
+    cites: ["ME-Ch-60-§19"]
+    threshold_provenance: Code Me. R. Ch 60 §19
+    condition_dsl: |
+      feature.identity_compromise_suspected == true
+    reads: [feature.identity_compromise_suspected]
+    mutates: [feature.session_active]
+
+  - id: R-ME-028
+    name: me_child_support_winnings_interception
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      Ch 63 §2(I): RG plan must include "procedures for the
+      interception of sports wagering winnings to pay child support
+      debt as required in Title 8, Chapter 35, §1217."  **UNIQUE in
+      dataset** — explicit child-support-debt offset against
+      sports wagering winnings.  Operator must withhold winnings
+      for patrons with outstanding child-support debt and route to
+      Maine DHHS.
+    cites: ["ME-Ch-63-§2(I)", "8MRS-1217"]
+    threshold_provenance: Code Me. R. Ch 63 §2(I); 8 M.R.S. § 1217 — UNIQUE child-support winnings interception
+    condition_dsl: |
+      feature.patron_has_child_support_debt_intercept == true
+    reads: [feature.patron_has_child_support_debt_intercept]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-ME-029
+    name: me_se_lifetime_10yr_wait_for_removal
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Ch 63 §2(J): "Upon completion of one of the three terms in
+      (H.) a person may request lifetime and shall be required to
+      complete ten years before being able to request removal from
+      the list which shall be in writing and submitted to the
+      Director."  UNIQUE 10-year lifetime-SE removal-request
+      window.  Engine flags removal attempts before 10-year mark.
+    cites: ["ME-Ch-63-§2(J)"]
+    threshold_provenance: Code Me. R. Ch 63 §2(J) — UNIQUE 10-year lifetime-SE removal wait
+    condition_dsl: |
+      feature.lifetime_se_removal_attempt_before_10yr == true
+    reads: [feature.lifetime_se_removal_attempt_before_10yr]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-ME-030
+    name: me_advertising_helpline_age_disclaimer_required
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      Ch 64 §3(I): "Sports wagering advertising must include a
+      disclaimer as follows: 'Persons under 21 years of age may
+      not participate in sports wagering' and the **1-800 GAMBLER
+      hotline phone number** shall be included for assistance."
+      Ch 63 §5: 1-800 GAMBLER required on website/app/ads.
+      Ch 63 §6: RG-message font size at least same as majority of
+      webpage text.
+    cites: ["ME-Ch-63-§5", "ME-Ch-63-§6", "ME-Ch-64-§3(I)"]
+    threshold_provenance: Code Me. R. Ch 63 §5; Ch 64 §3(I) — 1-800 GAMBLER mandatory
+    condition_dsl: |
+      feature.outbound_advertising_missing_helpline_or_age == true
+    reads: [feature.outbound_advertising_missing_helpline_or_age]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-ME-031
+    name: me_advertising_no_alcohol_tobacco_depiction
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Ch 64 §3(C): **"Depictions of the use of alcohol and tobacco
+      are prohibited."**  UNIQUE in dataset — first state with
+      explicit alcohol/tobacco-depiction ban in sports wagering
+      advertising.
+    cites: ["ME-Ch-64-§3(C)"]
+    threshold_provenance: Code Me. R. Ch 64 §3(C) — UNIQUE alcohol/tobacco depiction ban
+    condition_dsl: |
+      feature.advertising_depicts_alcohol_or_tobacco == true
+    reads: [feature.advertising_depicts_alcohol_or_tobacco]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-ME-032
+    name: me_advertising_no_risk_free_or_guarantee
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Ch 64 §3(A),(B): "Inaccurate or misleading statements
+      regarding the likelihood of winning are prohibited"; "Guarantees
+      of success, riches or gambling winnings are prohibited."
+      Ch 64 §6(D): bonus/promo "Not be described as risk free if
+      the patron needs to incur any loss or risk the patron's own
+      money to use or withdraw winnings from the risk-free bet."
+    cites: ["ME-Ch-64-§3(A)", "ME-Ch-64-§3(B)", "ME-Ch-64-§6(D)"]
+    threshold_provenance: Code Me. R. Ch 64 §3(A),(B); §6(D)
+    condition_dsl: |
+      feature.advertising_contains_prohibited_claim == true
+    reads: [feature.advertising_contains_prohibited_claim]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-ME-033
+    name: me_advertising_no_minor_appeal_imagery
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Ch 64 §3(D): "The use of cartoon characters, professional or
+      Olympic athletes, celebrities, entertainers, images, symbols
+      and or language designed to appeal specifically to those
+      under 21 years old is prohibited."  Ch 64 §3(E)–(H): no
+      depictions of under-21 wagering; no Maine college/university
+      campus advertising; no flyers/in-person signups for under-21;
+      no SW logo on under-21 products.
+    cites: ["ME-Ch-64-§3(D)", "ME-Ch-64-§3(E)", "ME-Ch-64-§3(F)", "ME-Ch-64-§3(G)", "ME-Ch-64-§3(H)"]
+    threshold_provenance: Code Me. R. Ch 64 §3(D)
+    condition_dsl: |
+      feature.advertising_targets_minors_or_schools == true
+    reads: [feature.advertising_targets_minors_or_schools]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-ME-034
+    name: me_promo_no_withdraw_restriction_on_own_funds
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Ch 64 §6(E): bonuses "Not restrict the patron from withdrawing
+      the patron's own funds or withdrawing winnings from bets
+      placed using the patron's own funds."
+    cites: ["ME-Ch-64-§6(E)"]
+    threshold_provenance: Code Me. R. Ch 64 §6(E)
+    condition_dsl: |
+      feature.promo_locks_patron_own_funds_withdrawal == true
+    reads: [feature.promo_locks_patron_own_funds_withdrawal]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-ME-035
+    name: me_500k_bond_required
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      Ch 60 §21: operators shall obtain a $500,000 bond.  Bond will
+      be used to fund the reserve.  Reserve maintained in cash,
+      cash equivalents, or irrevocable letter of credit (Ch 60 §22)
+      ≥ outstanding sports-wagering account liability (Ch 60 §23).
+      §25: 24-hour deficiency notification SLA to Unit auditor.
+    cites: ["ME-Ch-60-§21", "ME-Ch-60-§22", "ME-Ch-60-§23", "ME-Ch-60-§25"]
+    threshold_provenance: Code Me. R. Ch 60 §21 — $500K bond
+    condition_dsl: |
+      feature.operator_bond_below_500k == true
+    reads: [feature.operator_bond_below_500k]
+    mutates: [feature.requires_compliance_review]

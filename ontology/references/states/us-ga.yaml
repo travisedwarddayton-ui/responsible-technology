@@ -1,0 +1,82 @@
+# =====================================================================
+# Georgia — Citation reference catalog
+# Jurisdiction: US-GA
+# Purpose: Authoritative citation anchors for every rule in
+#          ontology/rules/states/us-ga.yaml.
+# =====================================================================
+
+reference_sets:
+
+  ga_constitution:
+    instrument: "Georgia Constitution Article I § II ¶ VIII — Lottery for Education"
+    short_name: "Georgia Const. Art. I § II ¶ VIII"
+    adoption: "1992 voter-ratified amendment (ratified November 3, 1992)"
+    raw_text: "ontology/regulations/us-ga/raw/ga_constitutional_and_statutory_consolidated.md"
+    sections_cited:
+      - id: "GA-Const-Art-I-Sec-II-Para-VIII"
+        topic: "UNIQUE constitutional triple-prohibition: 'Except as herein specifically provided in this Paragraph VIII, all lotteries, and the sale of lottery tickets, and all forms of pari-mutuel betting and casino gambling are hereby prohibited; and this prohibition shall be enforced by penal laws.' UNIQUE explicit constitutional pari-mutuel prohibition. Constitutional carve-out for state lottery operated by Georgia Lottery Corporation with proceeds dedicated to HOPE Scholarship + Pre-K Program. Supplement-not-supplant clause."
+
+  ga_code_title_16_chapter_12_article_2_gambling_and_related_offenses:
+    instrument: "Official Code of Georgia Annotated (O.C.G.A.) Title 16 Chapter 12 Article 2 — Gambling and Related Offenses"
+    short_name: "O.C.G.A. §§ 16-12-20 to 16-12-63"
+    raw_text: "ontology/regulations/us-ga/raw/ga_constitutional_and_statutory_consolidated.md"
+    sections_cited:
+      - id: "GA-Code-16-12-20"
+        topic: "Definitions — 'Bet' = agreement that, dependent upon chance even though accompanied by some skill, one stands to win or lose something of value; Lottery, Gambling Device, Gambling Place, Bookmaking, Numbers Game, etc."
+      - id: "GA-Code-16-12-21"
+        topic: "Gambling — misdemeanor; covers (1) bet upon partial or final result of any game or contest or upon performance of any participant (DIRECTLY captures sports wagering) + (2) bet upon political nomination/appointment/election or success of nominee/appointee/candidate + (3) plays and bets for money or other thing of value at any game played with cards/dice/balls"
+      - id: "GA-Code-16-12-22"
+        topic: "Commercial Gambling — FELONY 1-5 years imprisonment AND/OR fine up to $20,000; covers (1) operating gambling place + (2) receives/records/forwards bet + (3) custodian of value bet for gain + (4) commodity-futures-as-gambling; STRONG operator-side criminal exposure"
+      - id: "GA-Code-16-12-22.1"
+        topic: "Raffles operated by nonprofit, tax-exempt organizations — UNIQUE county-sheriff licensing authority with $100 annual fee (waivable); eligibility limited to nonprofit tax-exempt churches/schools/civic organizations + 501(c) organizations + bona fide nonprofit organizations approved by sheriff; penalty for unlicensed raffle = commercial gambling felony + $10K fine for second offense"
+      - id: "GA-Code-16-12-23"
+        topic: "Keeping a Gambling Place — misdemeanor of high and aggravated nature"
+      - id: "GA-Code-16-12-24"
+        topic: "Possession of Gambling Device — misdemeanor"
+      - id: "GA-Code-16-12-32"
+        topic: "Forfeiture of Property Used in Gambling — civil forfeiture authority"
+      - id: "GA-Code-16-12-35"
+        topic: "Coin Operated Amusement Machines (COAMs) — Exception to Gambling. UNIQUE statutory exception for skill-based amusement machines with cash-payout prohibition (§ 16-12-35(g)). Cardinal prohibition: paying CASH as reward triggers commercial gambling felony + keeping gambling place + possession of gambling device."
+      - id: "GA-Code-16-12-37"
+        topic: "Charitable Bingo (Part 2) — Georgia Secretary of State licensing authority for nonprofit organization bingo operations; RARE dual-regulator framework with sheriff for raffles"
+
+  ga_code_title_50_chapter_27_lottery_for_education:
+    instrument: "O.C.G.A. Title 50 Chapter 27 — Lottery for Education"
+    short_name: "O.C.G.A. §§ 50-27-1 to 50-27-104"
+    raw_text: "ontology/regulations/us-ga/raw/ga_constitutional_and_statutory_consolidated.md"
+    sections_cited:
+      - id: "GA-Code-50-27-1"
+        topic: "Georgia Lottery Corporation enabling statute — public-private corporation operating state lottery; exclusive state-lottery operator"
+      - id: "GA-Code-50-27-70"
+        topic: "Coin Operated Amusement Machines (COAMs) — Article 3 legislative findings; GLC regulatory authority over COAMs; HOPE Scholarship + Pre-K funding"
+      - id: "GA-Code-50-27-78"
+        topic: "Annual permit fee + permit sticker requirement for COAMs"
+      - id: "GA-Code-50-27-86"
+        topic: "UNIQUE local-government menu-based ordinance authority — local government to adopt any combination of a list of ordinance provisions for COAM operation"
+      - id: "GA-Code-Title-50-Ch-27-Art-1-3"
+        topic: "Title 50 Chapter 27 — Article 1 (Georgia Lottery Corporation) + Article 3 (Coin Operated Amusement Machines); HOPE Scholarship + Pre-K Program proceeds dedication; Class A vs Class B COAM classification by reward type"
+
+  ga_2025_2026_hb910_pending_legislation:
+    instrument: "Georgia 2025-2026 HB 910 — Online Sports Betting via Georgia Lottery Corporation (PENDING)"
+    short_name: "GA 2025 HB 910"
+    note: "PENDING legislation as of 2026-04-28. Would authorize online sports betting via Georgia Lottery Corporation amendment WITHOUT constitutional amendment (theory: sports betting falls within existing state-lottery carve-out under Art. I § II ¶ VIII). Up to 18 operators (5 GA professional sports teams + 13 GLC-procured)."
+    sections_cited:
+      - id: "GA-2025-HB910-Pending"
+        topic: "UNIQUE 'sports-betting-as-state-lottery-form' statutory-only legalization theory + UNIQUE 18-operator-cap framework (5 GA pro sports teams = Atlanta Hawks + Falcons + Braves + United FC + Dream + 13 GLC-procured); status: no progress in 2025; awaiting 2026 session"
+
+  ga_2023_2024_sb386_failed_legislation:
+    instrument: "Georgia 2023-2024 SB 386 — Sports Betting Constitutional Amendment (FAILED)"
+    short_name: "GA 2023-2024 SB 386"
+    sections_cited:
+      - id: "GA-2024-SB386-Failed"
+        topic: "Constitutional-amendment approach to sports betting authorization; failed"
+
+  federal_indian_removal_act_and_trail_of_tears_historical_context:
+    instrument: "Federal Indian Removal Act of 1830 + Cherokee Trail of Tears (1838-1839) — Historical Context Precluding IGRA Tribal Framework in Georgia"
+    short_name: "Federal Indian Removal Act + Trail of Tears"
+    note: "Historical context only — no operative federal statutory or treaty framework presently applies to Georgia tribal gaming because all federally-recognized tribes were forcibly removed from GA. Cherokee Nation + United Keetoowah Band Cherokee Indians + Eastern Band Cherokee Indians + Muscogee (Creek) Nation now reside in OK + NC."
+    sections_cited:
+      - id: "Federal-Indian-Removal-Act-1830"
+        topic: "1830 federal statute authorizing forced removal of southeastern tribes; signed by Georgia native Andrew Jackson"
+      - id: "Federal-Trail-of-Tears-1838"
+        topic: "1838-1839 forced relocation of Cherokee Nation from GA to Indian Territory (modern OK); UNIQUE in dataset for forced-tribal-removal historical context precluding IGRA framework"

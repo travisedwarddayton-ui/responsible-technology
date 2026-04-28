@@ -1,0 +1,86 @@
+references:
+
+  - id: va_lottery_11vac5_80
+    source: va_lottery_11vac5_80
+    title: 11VAC5-80 — Sports Betting Consumer Protection Program (effective Oct 12, 2020)
+    publisher: Virginia Lottery Board / Virginia Lottery Department
+    jurisdiction: US-VA
+    parent_statute: Va. Code §§ 58.1-4030 to 58.1-4047 (Sports Betting); § 58.1-4007; § 58.1-4015.1 (voluntary exclusion)
+    url: https://law.lis.virginia.gov/admincode/title11/agency5/chapter80/
+    summary: >
+      Virginia's mobile-only sports-betting rule chapter, organised
+      as a "Consumer Protection Program."  Major sections used for
+      runtime decisions: §40 (geofence — VA-only physical presence);
+      §50 (age 21 verification + parental controls); §70 (Excluded
+      Individuals — Department maintains BOTH the Lottery Exclusion
+      List AND a separate self-exclusion list, both distributed to
+      operators); §80 (corporate RG policies — National Problem
+      Gambling Helpline number required); §90 (platform-feature
+      requirements: prominent SE link, time-passage indicator,
+      cooling-off, no-myth UX, no-mislead promos, age-verify notice,
+      ACCESS TO CREDIT IS PROHIBITED, fund-transfers + auto-deposits
+      prohibited or restricted, credits-as-cash display); §100
+      (segregated-trust player funds + reserves + 5/10-day withdrawal
+      SLA + 7-day closed-account payout + 5-year dormancy +
+      PII-sharing limits); §110 (single account per platform +
+      no-proxy-server + geographically-inconsistent-simultaneous-
+      login prevention); §120 (at-risk protections — minimum 72-hour
+      self-exclusion, no-loosen-before-expiration, marketing-to-
+      excluded ban, at-risk identification systems, training,
+      interaction database); §130 (standalone "permit holder shall
+      not extend credit to a sports bettor"); §140 (90-day max
+      promo-implementation + full-disclosure); §150-160 (advertising
+      restrictions including average-net-winnings disclosure rule
+      and no-targeting-at-risk-cohort).
+    sections_cited:
+      - 11VAC5-80-20(A)    — sports bettors' bill of rights link
+      - 11VAC5-80-20(B)    — cannot require waiver of legal recourse
+      - 11VAC5-80-40       — VA-only geofence
+      - 11VAC5-80-50(A)    — age 21 verification
+      - 11VAC5-80-50(B)    — return funds wagered by minors; terminate accounts
+      - 11VAC5-80-50(C)    — parental control procedures
+      - 11VAC5-80-70(A)(2) — Department-maintained Lottery Exclusion List + self-excluded list distributed to operators
+      - 11VAC5-80-70(B)(1) — immediate ban of § 58.1-4041 violators across all operator platforms
+      - 11VAC5-80-70(B)(2) — terminate existing promotional agreements with violators
+      - 11VAC5-80-80(A)    — RG logo + RG page link required
+      - 11VAC5-80-80(B)(1) — UNIQUE phrasing: National Problem Gambling Helpline message required
+      - 11VAC5-80-80(B)(2) — operator declaration of RG commitment
+      - 11VAC5-80-90(1)    — prominent SE program link
+      - 11VAC5-80-90(2)    — passage-of-time indicator
+      - 11VAC5-80-90(3)    — cooling-off mechanism
+      - 11VAC5-80-90(4)    — no UX reinforcing gambling myths
+      - 11VAC5-80-90(7)    — age-verification notice on platform
+      - 11VAC5-80-90(8)    — ACCESS TO CREDIT IS PROHIBITED (platform-feature)
+      - 11VAC5-80-90(9)    — fund transfers and automatic deposits prohibited or restricted
+      - 11VAC5-80-90(10)   — credits and spending displayed as cash
+      - 11VAC5-80-100(B)   — PII third-party sharing restricted to dept/law-enforcement/credit-agencies (or consent)
+      - 11VAC5-80-100(C)   — segregated-trust account or special-purpose entity for player funds
+      - 11VAC5-80-100(D)   — reserves cover settled + outstanding unsettled bets
+      - 11VAC5-80-100(E)   — 5-or-10-day withdrawal SLA (operator-published) unless fraud investigation
+      - 11VAC5-80-100(F)   — closed-account winnings within 7 days unless fraud investigation
+      - 11VAC5-80-100(G)   — 5-year dormancy → presumed abandoned, remitted to State Treasurer
+      - 11VAC5-80-110(A)   — single account / username per platform
+      - 11VAC5-80-110(C)   — terminate multi-account holders (incl. via proxy person)
+      - 11VAC5-80-110(D)   — no proxy-server use to misrepresent location
+      - 11VAC5-80-110(E)   — geolocation must prevent simultaneous logins from geographically inconsistent locations
+      - 11VAC5-80-120(A)   — minimum 72-hour self-exclusion; deposit/betting/smaller-wager limits
+      - 11VAC5-80-120(B)   — UNIQUE: tighten anytime, cannot loosen until expiration
+      - 11VAC5-80-120(C)   — no marketing to prohibited individuals
+      - 11VAC5-80-120(E)   — employee training on at-risk/problem betting identification
+      - 11VAC5-80-120(H)   — at-risk player identification systems for staff intervention
+      - 11VAC5-80-120(I)   — interaction database with documented protocols
+      - 11VAC5-80-130      — STANDALONE: "A permit holder shall not extend credit to a sports bettor"
+      - 11VAC5-80-140(A)   — full and accurate disclosure of all promo terms
+      - 11VAC5-80-140(B)   — UNIQUE: 90-day max promo-implementation
+      - 11VAC5-80-150(B)   — no minors/students/schools imagery in ads
+      - 11VAC5-80-150(C)   — no minor/collegiate/school endorsement claims
+      - 11VAC5-80-150(D)   — no targeting of at-risk cohort look-alikes in advertising
+      - 11VAC5-80-150(G)   — UNIQUE: misleading-if-no-net-winnings-comparator advertising rule
+      - 11VAC5-80-160      — no advertising to minors / at schools / school sporting events
+    cross_references:
+      - VA-Code-58.1-4007  — Lottery Department powers
+      - VA-Code-58.1-4015.1 — voluntary exclusion programme
+      - VA-Code-58.1-4030  — Sports Betting Act, definitions
+      - VA-Code-58.1-4041  — prohibited participants (athletes, coaches, officials, non-public-info holders)
+      - 11VAC5-70          — newer 2025 Sports Betting omnibus (cross-referenced; not yet incorporated into engine)
+      - 11VAC5-90-190      — sports-betting cross-reference in Casino Gaming chapter

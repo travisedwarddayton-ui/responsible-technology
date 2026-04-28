@@ -1,0 +1,307 @@
+# West Virginia (US-WV) — Rules engine library
+# Source: W.Va. Code R. tit. 179, ser. 179-10 — West Virginia Lottery
+#         Interactive Wagering Rule
+# Authority: West Virginia Lottery Commission (WVLC)
+# Parent statute: West Virginia Lottery Interactive Wagering Act (HB 2934)
+# Raw documents: ontology/regulations/us-wv/raw/
+#
+# Sections fetched: §3 (general requirements), §5 (internal controls /
+# patron protection / 15-min reauth / federal SAR), §7 (patron wagers /
+# accounts / ACH fraud / adjustments / dormancy), §13 (geolocation),
+# §20 (operator branding limits — informational, no runtime rules).
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31T00:00:00Z
+  jurisdiction_scope: [US-WV]
+  operator_scope: []
+  segment_scope: []
+
+rules:
+
+  # ── Tier 1 — Hard regulatory invariants (location, age, identity) ──────
+
+  - id: R-WV-001
+    name: wv_age_under_21_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.age < 21
+    threshold_provenance: wv_csr_179_10_3_5
+    description: >
+      Per W.Va. Code R. § 179-10-3.5 the operator "shall only accept
+      wagers from patrons who are 21 years of age or older." Reinforced
+      by §179-10-7.2.5 (verify 21+ at registration) and §179-10-7.2.8
+      (record acknowledgment of 21-year minimum age).
+    reads: [person.age]
+    mutates: []
+    carries: [WV_UNDER_21]
+    cites: [wv_csr_179_10]
+
+  - id: R-WV-002
+    name: wv_geolocation_outside_state_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.geolocation_state != 'WV'
+       && drawdown.reciprocal_jurisdiction_authorized != true
+    threshold_provenance: wv_csr_179_10_13_2
+    description: >
+      Per W.Va. Code R. § 179-10-13.2 "The geolocation system shall
+      ensure that any patron is located within the boundaries of the
+      State of West Virginia when placing any wager and shall be
+      equipped to dynamically monitor the patron's location and block
+      unauthorized attempts ... throughout the duration of the patron
+      session." Hard block on any wager from outside WV unless
+      authorised by reciprocal agreement under W.Va. Code § 29-22E-14
+      (per §179-10-3.4).
+    reads: [drawdown.geolocation_state, drawdown.reciprocal_jurisdiction_authorized]
+    mutates: []
+    carries: [WV_OUTSIDE_STATE]
+    cites: [wv_csr_179_10]
+
+  - id: R-WV-003
+    name: wv_self_excluded_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.self_excluded_until != null
+       && person.self_excluded_until > now()
+    threshold_provenance: wv_csr_179_10_7_2_5
+    description: >
+      Per W.Va. Code R. § 179-10-7.2.5 the operator must verify the
+      patron is "not self-excluded." Revoke facility on any active
+      self-exclusion entry.
+    reads: [person.self_excluded_until]
+    mutates: [credit.facility]
+    carries: [WV_SELF_EXCLUDED]
+    cites: [wv_csr_179_10]
+
+  - id: R-WV-004
+    name: wv_identity_unverified_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.identity_verified == false
+       || person.kyc_status in ['rejected', 'expired', 'pending']
+    threshold_provenance: wv_csr_179_10_7_2_3
+    description: >
+      Per W.Va. Code R. § 179-10-7.2.3 the operator must verify patron
+      identity using "remote multi-sourced authentication" methods
+      approved by the Commission. Block any wager from an unverified
+      account.
+    reads: [person.identity_verified, person.kyc_status]
+    mutates: []
+    carries: [WV_KYC_UNVERIFIED]
+    cites: [wv_csr_179_10]
+
+  - id: R-WV-005
+    name: wv_licensed_individual_wager_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.licensed_individual_role in
+        ['casino_employee_at_operator', 'msp_employee_at_operator',
+         'commission_employee', 'occupational_licensee_at_operator']
+    threshold_provenance: wv_csr_179_10_7_1
+    description: >
+      Per W.Va. Code R. § 179-10-7.1 "Casino employees and certain
+      licensees cannot establish accounts or wager on systems where
+      they work. Commission employees are prohibited from wagering on
+      any West Virginia interactive gaming system, except for
+      director-approved testing accounts."
+    reads: [person.licensed_individual_role]
+    mutates: []
+    carries: [WV_LICENSED_INDIVIDUAL_PROHIBITED]
+    cites: [wv_csr_179_10]
+
+  - id: R-WV-006
+    name: wv_single_account_per_msp
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.active_account_count_per_msp > 1
+    threshold_provenance: wv_csr_179_10_7_3
+    description: >
+      Per W.Va. Code R. § 179-10-7.3 "Patrons may maintain only one
+      account per management service provider. Each account shall be
+      non-transferable, unique to the patron, and distinct from other
+      operator accounts." Revoke on multi-account-per-MSP detection.
+    reads: [person.active_account_count_per_msp]
+    mutates: [credit.facility]
+    carries: [WV_MULTIPLE_ACCOUNTS_PER_MSP]
+    cites: [wv_csr_179_10]
+
+  - id: R-WV-007
+    name: wv_bot_play_block
+    tier: 1
+    effect: revoke
+    priority: 950
+    condition_dsl: |
+      feature.bot_play_signal == true
+       || feature.automated_software_signal == true
+    threshold_provenance: wv_csr_179_10_5_6_3_e
+    description: >
+      Per W.Va. Code R. § 179-10-5.6.3.e operators must include in
+      T&C "Any prohibition against utilizing automated computerized
+      software or other equivalent mechanism, such as a 'bot,' to
+      engage in play." Revoke on any bot/automated-play signal.
+    reads: [feature.bot_play_signal, feature.automated_software_signal]
+    mutates: [credit.facility]
+    carries: [WV_BOT_PLAY]
+    cites: [wv_csr_179_10]
+
+  - id: R-WV-008
+    name: wv_geolocation_tampering_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      feature.geolocation_tampering_signal == true
+       || feature.cheating_signal == true
+    threshold_provenance: wv_csr_179_10_5_6_3_f
+    description: >
+      Per W.Va. Code R. § 179-10-5.6.3.f operators must include
+      T&C "Any prohibition against cheating and geolocation tampering."
+      Revoke on any tamper or cheat signal.
+    reads: [feature.geolocation_tampering_signal, feature.cheating_signal]
+    mutates: [credit.facility]
+    carries: [WV_GEOLOCATION_TAMPER]
+    cites: [wv_csr_179_10]
+
+  # ── Tier 2 — Account-funding / fraud-prevention rules ──────────────────
+
+  - id: R-WV-010
+    name: wv_ach_5_failures_temp_block
+    tier: 2
+    effect: freeze
+    priority: 850
+    condition_dsl: |
+      feature.ach_failed_attempts_10min >= 5
+       && feature.ach_failed_attempts_10min < 10
+    threshold_provenance: wv_csr_179_10_7_5
+    description: >
+      Per W.Va. Code R. § 179-10-7.5 "Following five consecutive
+      failed attempts within 10 minutes, operators shall temporarily
+      block accounts for fraud investigation." Freeze the facility for
+      investigation.
+    reads: [feature.ach_failed_attempts_10min]
+    mutates: [credit.facility]
+    carries: [WV_ACH_FRAUD_5]
+    cites: [wv_csr_179_10]
+
+  - id: R-WV-011
+    name: wv_ach_10_failures_suspend
+    tier: 2
+    effect: revoke
+    priority: 950
+    condition_dsl: |
+      feature.ach_failed_attempts_10min >= 10
+    threshold_provenance: wv_csr_179_10_7_5
+    description: >
+      Per W.Va. Code R. § 179-10-7.5 "After five additional consecutive
+      failures within 10 minutes [i.e. 10 total], accounts shall be
+      suspended." Revoke after the second tranche.
+    reads: [feature.ach_failed_attempts_10min]
+    mutates: [credit.facility]
+    carries: [WV_ACH_FRAUD_10]
+    cites: [wv_csr_179_10]
+
+  - id: R-WV-012
+    name: wv_patron_to_patron_transfer_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.transfer_to_other_patron == true
+    threshold_provenance: wv_csr_179_10_7_8
+    description: >
+      Per W.Va. Code R. § 179-10-7.8 "Operators cannot permit patrons
+      to transfer funds to other patrons." Block any patron-to-patron
+      fund transfer.
+    reads: [drawdown.transfer_to_other_patron]
+    mutates: []
+    carries: [WV_PATRON_TRANSFER]
+    cites: [wv_csr_179_10]
+
+  - id: R-WV-013
+    name: wv_adjustment_over_500_supervisory
+    tier: 2
+    effect: require_review
+    priority: 600
+    condition_dsl: |
+      limit_change.field == 'account_adjustment'
+       && limit_change.amount > 500
+    threshold_provenance: wv_csr_179_10_7_9
+    description: >
+      Per W.Va. Code R. § 179-10-7.9 adjustments of $500 or less require
+      supervisory review per internal controls; "Larger adjustments
+      require prior authorization." Route over-$500 adjustments to
+      supervisor pre-authorisation queue.
+    reads: [limit_change.field, limit_change.amount]
+    mutates: []
+    carries: [WV_ADJUSTMENT_OVER_500]
+    cites: [wv_csr_179_10]
+
+  - id: R-WV-014
+    name: wv_identity_compromise_reverify
+    tier: 2
+    effect: freeze
+    priority: 800
+    condition_dsl: |
+      feature.identity_compromise_signal == true
+    threshold_provenance: wv_csr_179_10_7_13
+    description: >
+      Per W.Va. Code R. § 179-10-7.13 "Operators must re-verify patron
+      identification upon reasonable suspicion of compromise." Freeze
+      and queue for re-verification.
+    reads: [feature.identity_compromise_signal]
+    mutates: [credit.facility]
+    carries: [WV_IDENTITY_COMPROMISE]
+    cites: [wv_csr_179_10]
+
+  - id: R-WV-015
+    name: wv_dormant_account_16_months
+    tier: 2
+    effect: freeze
+    priority: 500
+    condition_dsl: |
+      feature.days_since_last_patron_activity > 480
+    threshold_provenance: wv_csr_179_10_7_15
+    description: >
+      Per W.Va. Code R. § 179-10-7.15 dormant accounts (no activity
+      for 16 months ≈ 480 days) must comply with WV Uniform Unclaimed
+      Property Act. Freeze + initiate dormancy workflow.
+    reads: [feature.days_since_last_patron_activity]
+    mutates: [credit.facility]
+    carries: [WV_DORMANT_16MO]
+    cites: [wv_csr_179_10]
+
+  # ── Tier 2 — BSA / federal SAR (cited by §5.18) ────────────────────────
+
+  - id: R-WV-020
+    name: wv_federal_sar_threshold
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      deposit.amount >= 10000
+       || feature.cash_transactions_24h_total >= 10000
+    threshold_provenance: wv_csr_179_10_5_18
+    description: >
+      Per W.Va. Code R. § 179-10-5.18 the operator must "comply with
+      all federal requirements including, but not limited to,
+      suspicious activity reporting and W2-G reporting." Triggers BSA
+      CTR / SAR pipeline at the $10K federal threshold.
+    reads: [deposit.amount, feature.cash_transactions_24h_total]
+    mutates: []
+    carries: [WV_FED_SAR_THRESHOLD]
+    cites: [wv_csr_179_10]

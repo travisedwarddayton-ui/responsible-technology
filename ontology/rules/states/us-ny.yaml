@@ -1,0 +1,282 @@
+# New York (US-NY) — Rules engine library
+#
+# Sources:
+#   - 9 NYCRR Part 5329 — Sports Wagering (NYSGC, Subtitle T)
+#       §5329.10 Sports pool system requirements
+#       §5329.17 Manner of placing wager
+#       §5329.19 Wagering restrictions
+#   - 9 NYCRR Part 5402 — Problem Gambling / Self-exclusion
+#       §5402.3 Self-exclusion list
+#   - 9 NYCRR Part 5327 — Excluded Persons
+#       §5327.1 Maintenance of the excluded persons list
+#   - PML §1367-A — Mobile Sports Wagering (statutory)
+# Authority: New York State Gaming Commission (NYSGC)
+# Raw documents: ontology/regulations/us-ny/raw/
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31T00:00:00Z
+  jurisdiction_scope: [US-NY]
+  operator_scope: []
+  segment_scope: []
+
+rules:
+
+  # ── Tier 1 — Hard regulatory invariants (age, exclusion, geolocation) ──
+
+  - id: R-NY-001
+    name: ny_age_under_21_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.age < 21
+    threshold_provenance: ny_9nycrr_5329_19_a
+    description: >
+      Per 9 NYCRR § 5329.19(a) "No person under 21 years of age may
+      place a wager with an operator, as required by Racing,
+      Pari-Mutuel Wagering and Breeding Law section 1367(3)(d)."
+      PML § 1367-A reaffirms "A person placing a wager shall be at
+      least twenty-one years of age."
+    reads: [person.age]
+    mutates: []
+    carries: [NY_UNDER_21]
+    cites: [ny_9nycrr_5329, ny_pml_1367_a]
+
+  - id: R-NY-002
+    name: ny_excluded_persons_list_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.ny_excluded_persons_list_match == true
+    threshold_provenance: ny_9nycrr_5327_1_b
+    description: >
+      Per 9 NYCRR § 5327.1(b) "Each gaming facility licensee shall
+      exclude from its premises any person who such gaming facility
+      licensee knows meets the exclusion criteria of Racing,
+      Pari-Mutuel Wagering and Breeding Law section 1342 and section
+      5327.2 of this Part." Revoke facility on excluded-persons list
+      match.
+    reads: [person.ny_excluded_persons_list_match]
+    mutates: [credit.facility]
+    carries: [NY_EXCLUDED_PERSON]
+    cites: [ny_9nycrr_5327]
+
+  - id: R-NY-003
+    name: ny_self_excluded_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.self_excluded_until != null
+       && person.self_excluded_until > now()
+    threshold_provenance: ny_9nycrr_5402_3_e
+    description: >
+      Per 9 NYCRR § 5402.3(e) "A self-excluded person shall not,
+      directly or indirectly, collect in any manner any winnings or
+      recover any losses arising as a result of any gaming activity
+      ... conducted during the period of time that such person is on
+      the commission's self-exclusion list." Revoke facility on any
+      active SE entry.
+    reads: [person.self_excluded_until]
+    mutates: [credit.facility]
+    carries: [NY_SELF_EXCLUDED]
+    cites: [ny_9nycrr_5402]
+
+  - id: R-NY-004
+    name: ny_self_excluded_winnings_forfeit
+    tier: 1
+    effect: revoke
+    priority: 950
+    condition_dsl: |
+      person.self_excluded_until != null
+       && person.self_excluded_until > now()
+       && facility.outstanding_balance < 0
+    threshold_provenance: ny_9nycrr_5402_3_f
+    description: >
+      Per 9 NYCRR § 5402.3(f) "Winnings of a self-excluded person shall
+      be subject to forfeiture to the commission." Combined with
+      §5402.3(g) presumption that any winnings issued to or redeemed
+      by a self-excluded person constitute forfeitable winnings.
+      Trigger forfeiture workflow when SE-list person carries a
+      positive balance (negative outstanding_balance = winnings owed
+      to player).
+    reads: [person.self_excluded_until, facility.outstanding_balance]
+    mutates: [credit.facility]
+    carries: [NY_SELF_EXCLUDED_FORFEIT]
+    cites: [ny_9nycrr_5402]
+
+  - id: R-NY-005
+    name: ny_geolocation_outside_state_mobile_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.product_type in ['mobile_sports_wager', 'sports_wager']
+       && drawdown.geolocation_state != 'NY'
+    threshold_provenance: ny_pml_1367_a_ii
+    description: >
+      Per PML § 1367-A(ii) "Each mobile sports wagering operator must
+      adopt appropriate safeguards to ensure, to a reasonable degree
+      of certainty, that authorized sports bettors are physically
+      located within the state when engaging in mobile sports
+      wagering." Hard geolocation gate.
+    reads: [drawdown.product_type, drawdown.geolocation_state]
+    mutates: []
+    carries: [NY_OUTSIDE_STATE_MOBILE_SPORTS]
+    cites: [ny_pml_1367_a]
+
+  # ── Tier 1 — Prohibited persons + integrity (§5329.19) ─────────────────
+
+  - id: R-NY-010
+    name: ny_prohibited_sports_pool_participant_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.prohibited_sports_pool_participant == true
+    threshold_provenance: ny_9nycrr_5329_19_b
+    description: >
+      Per 9 NYCRR § 5329.19(b) "An operator shall not knowingly accept
+      any wager from any prohibited sports pool participant. Such
+      individuals cannot make wagers or collect winnings, and those
+      wagers are void."
+    reads: [person.prohibited_sports_pool_participant]
+    mutates: []
+    carries: [NY_PROHIBITED_SPORTS_PARTICIPANT]
+    cites: [ny_9nycrr_5329]
+
+  - id: R-NY-011
+    name: ny_sports_team_owner_10pct_self_event_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.sports_governing_body_ownership_pct >= 10.0
+       && drawdown.team_owned_by_person == true
+    threshold_provenance: ny_9nycrr_5329_19_b
+    description: >
+      Per 9 NYCRR § 5329.19(b) "Any person who is a direct or indirect
+      legal or beneficial owner of 10 percent or greater of a sports
+      governing body or any of such body's member teams shall not
+      place or accept wagers on a sports event in which any member
+      team of such sports governing body participates."
+    reads: [person.sports_governing_body_ownership_pct, drawdown.team_owned_by_person]
+    mutates: []
+    carries: [NY_TEAM_OWNER_10PCT]
+    cites: [ny_9nycrr_5329]
+
+  - id: R-NY-012
+    name: ny_proxy_runner_payment_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.is_proxy_collection == true
+       || drawdown.is_runner_collection == true
+    threshold_provenance: ny_9nycrr_5329_19_c
+    description: >
+      Per 9 NYCRR § 5329.19(c) "An operator shall not make payment on
+      a winning wager to a person who the operator knows or reasonably
+      should know is collecting the payment on behalf of another for
+      monetary consideration." Block proxy / runner payment.
+    reads: [drawdown.is_proxy_collection, drawdown.is_runner_collection]
+    mutates: []
+    carries: [NY_PROXY_RUNNER_PAYMENT]
+    cites: [ny_9nycrr_5329]
+
+  - id: R-NY-013
+    name: ny_proxy_business_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.collection_for_profit == true
+       || drawdown.collection_business_enterprise == true
+    threshold_provenance: ny_9nycrr_5329_19_c
+    description: >
+      Per 9 NYCRR § 5329.19(c) payment is restricted when the
+      recipient "is engaging in such activity for profit or as a
+      business enterprise."
+    reads: [drawdown.collection_for_profit, drawdown.collection_business_enterprise]
+    mutates: []
+    carries: [NY_PROFIT_BUSINESS_COLLECTION]
+    cites: [ny_9nycrr_5329]
+
+  - id: R-NY-014
+    name: ny_payment_id_required
+    tier: 2
+    effect: require_review
+    priority: 800
+    condition_dsl: |
+      drawdown.payment_request == true
+       && person.id_provided == false
+    threshold_provenance: ny_9nycrr_5329_19_c
+    description: >
+      Per 9 NYCRR § 5329.19(c) "Operators may withhold payment of a
+      winning wager if a customer refuses to supply identification or
+      any other documentation required by this Part." Hold payment
+      pending ID provision.
+    reads: [drawdown.payment_request, person.id_provided]
+    mutates: []
+    carries: [NY_PAYMENT_NO_ID]
+    cites: [ny_9nycrr_5329]
+
+  # ── Tier 2 — System-imposed thresholds (§5329.10) ──────────────────────
+
+  - id: R-NY-020
+    name: ny_supervisor_threshold_10k_wager
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      drawdown.amount > 10000
+    threshold_provenance: ny_9nycrr_5329_10_i
+    description: >
+      Per 9 NYCRR § 5329.10(i) systems must "preventing any sports
+      pool wager in excess of $10,000 ... until authorized by a
+      supervisor." Route any wager over $10K to supervisor
+      pre-authorisation queue.
+    reads: [drawdown.amount]
+    mutates: []
+    carries: [NY_WAGER_OVER_10K_SUPERVISOR]
+    cites: [ny_9nycrr_5329]
+
+  - id: R-NY-021
+    name: ny_supervisor_threshold_10k_payout
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      drawdown.payout_amount > 10000
+    threshold_provenance: ny_9nycrr_5329_10_i
+    description: >
+      Per 9 NYCRR § 5329.10(i) systems must prevent "making a payout
+      in excess of $10,000 until authorized by a supervisor." Route
+      any payout over $10K to supervisor pre-authorisation queue.
+    reads: [drawdown.payout_amount]
+    mutates: []
+    carries: [NY_PAYOUT_OVER_10K_SUPERVISOR]
+    cites: [ny_9nycrr_5329]
+
+  - id: R-NY-022
+    name: ny_past_posting_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.event_outcome_known_at_wager_time == true
+       || drawdown.is_past_post == true
+    threshold_provenance: ny_9nycrr_5329_10_k
+    description: >
+      Per 9 NYCRR § 5329.10(k) "A sports pool system shall prevent
+      past posting of wagers and the voiding or cancellation of
+      wagers after the outcome of an event is known." Hard block on
+      past-post or post-outcome wager attempts.
+    reads: [drawdown.event_outcome_known_at_wager_time, drawdown.is_past_post]
+    mutates: []
+    carries: [NY_PAST_POST]
+    cites: [ny_9nycrr_5329]

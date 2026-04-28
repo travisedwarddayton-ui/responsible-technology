@@ -1,0 +1,74 @@
+# =====================================================================
+# Utah — Citation reference catalog
+# Jurisdiction: US-UT
+# Purpose: Authoritative citation anchors for every rule in
+#          ontology/rules/states/us-ut.yaml.
+# =====================================================================
+
+reference_sets:
+
+  ut_constitution:
+    instrument: "Utah Constitution Article VI § 27 — Games of chance not authorized"
+    short_name: "Utah Const. Art. VI § 27"
+    adoption: "Original 1895 Utah Constitution; ratified November 5, 1895; effective January 4, 1896 on statehood; never amended"
+    raw_text: "ontology/regulations/us-ut/raw/ut_constitutional_and_statutory_consolidated.md"
+    sections_cited:
+      - id: "UT-Const-Art-VI-Sec-27"
+        topic: "STRONGEST + OLDEST U.S. constitutional gambling prohibition: 'The Legislature shall not authorize any game of chance, lottery or gift enterprise under any pretense or for any purpose.' Three-element categorical ban (chance + lottery + gift enterprise) with purpose-blocking 'under any pretense or for any purpose' clause"
+
+  ut_code_title_76_chapter_9_part_14_gambling:
+    instrument: "Utah Code Title 76 Chapter 9 Part 14 — Gambling (effective May 7, 2025; renumbered from Title 76 Chapter 10 Part 11 by HB 21 of 2025)"
+    short_name: "Utah Code §§ 76-9-1401 to 76-9-1412"
+    adoption: "Recodified 5/7/2025 by HB 21 of 2025 (Criminal Code Recodification and Cross References, enrolled). Substantive content preserved from former Title 76 Chapter 10 Part 11 (sections 76-10-1101 through 76-10-1110)."
+    raw_text: "ontology/regulations/us-ut/raw/ut_constitutional_and_statutory_consolidated.md"
+    sections_cited:
+      - id: "UT-Code-76-9-1401"
+        topic: "Definitions (eff 5/7/2025) — Amusement device, Fringe gambling (de facto gambling/lottery/fringe-gaming-device by business in exchange for value, with promotional-ancillary + amusement-device + vending-machine carve-outs), Fringe gaming device (with UNIQUE explicit anti-circumvention hook capturing devices that 'seek to avoid application or circumvent this part or Utah Const. Art. VI § 27'), Gambling (chance-element + value-on-outcome agreement; includes lottery), Lottery, Online gambling, Skill-based game, Sweepstakes, Video gaming device"
+      - id: "UT-Code-76-9-1402"
+        topic: "Participating in gambling — class B misdemeanor; class A misdemeanor on prior conviction. Covers gambling, fringe gambling, and online gambling participation. NO statutory safe harbor for private/social/home/charitable gambling."
+      - id: "UT-Code-76-9-1403"
+        topic: "Recodified gambling provision (renumbered from former Title 76 Ch 10 Part 11)"
+      - id: "UT-Code-76-9-1404"
+        topic: "Online gambling promotion (eff 5/7/2025) — STRONGEST operator-side criminal exposure in U.S. dataset. 'An actor commits online gambling promotion if the actor intentionally provides or offers to provide a form of online gambling to an individual in this state. A violation of this section is a third degree felony.' Triggered regardless of operator's home jurisdiction or licensing status."
+      - id: "UT-Code-76-9-1405"
+        topic: "General gambling promotion — third-degree felony framework for non-online gambling promotion"
+      - id: "UT-Code-76-9-1406"
+        topic: "Recodified gambling-promotion provision (renumbered from former 76-10-1103)"
+      - id: "UT-Code-76-9-1407"
+        topic: "Possessing a gambling device or record — knowing possession with intent to use in gambling/fringe-gambling = class A misd; 3rd degree felony on prior conviction (renumbered from former 76-10-1105)"
+      - id: "UT-Code-76-9-1408"
+        topic: "Deriving a benefit from a fringe gaming device — actor permits fringe gaming device on/in real or personal property owned/rented/under control (renumbered from former 76-10-1110)"
+      - id: "UT-Code-76-9-1409"
+        topic: "Recodified gambling provision (renumbered from former 76-10-1104.5)"
+      - id: "UT-Code-76-9-1412"
+        topic: "UNIQUE private right of action for gambling-loss recovery — actionable independently of Utah Attorney General prosecutorial discretion"
+
+  ut_code_title_24_uniform_forfeiture_procedures_act:
+    instrument: "Utah Code Title 24 Chapter 1 — Utah Uniform Forfeiture Procedures Act (cross-incorporated by Title 76 Ch 9 Part 14 for gambling-device forfeiture)"
+    short_name: "Utah Code Title 24 Ch 1"
+    sections_cited:
+      - id: "UT-Code-Title-24-Ch-1"
+        topic: "Magistrate-authorized seizure + forfeiture proceedings for any device/equipment used or kept for gambling. Cross-incorporated by Title 76 Ch 9 Part 14."
+
+  ut_recodification_authority:
+    instrument: "Utah HB 21 of 2025 — Criminal Code Recodification and Cross References (enrolled)"
+    short_name: "Utah HB 21 (2025 Gen. Sess.)"
+    adoption: "Enrolled and effective May 7, 2025"
+    sections_cited:
+      - id: "UT-HB21-2025"
+        topic: "Authority for renumbering of Utah gambling provisions from former Title 76 Chapter 10 Part 11 (sections 76-10-1101 through 76-10-1110) to current Title 76 Chapter 9 Part 14 (sections 76-9-1401 through 76-9-1412). Substantive content preserved. Both citation framings remain authoritative anchors for pre-May-2025 + post-May-2025 enforcement."
+
+  ut_pending_legislation_tracking:
+    instrument: "Utah HB 243 of 2026 — Proposition Bet Prohibition (PENDING; tracked for awareness)"
+    short_name: "Utah HB 243 (2026 Gen. Sess.)"
+    note: "NOT YET EFFECTIVE as of 2026-04-28. Defines 'proposition bet' as 'a gambling bet on an individual action, statistic, occurrence or non-occurrence.' Targets prediction-market loophole exploitation. Tracked for early-warning of enforcement-scope expansion."
+    sections_cited:
+      - id: "UT-HB243-2026"
+        topic: "Pending explicit proposition-bet prohibition; prediction-market scope expansion"
+
+  federal_igra_class_iii_state_authorization_precondition:
+    instrument: "Federal Indian Gaming Regulatory Act (IGRA) — 25 U.S.C. § 2710(d)(1)(B) (Class III tribal gaming state-authorization precondition)"
+    short_name: "Federal IGRA — 25 U.S.C. § 2710(d)(1)(B)"
+    sections_cited:
+      - id: "Federal-25-USC-2710(d)(1)(B)"
+        topic: "Class III tribal gaming requires state authorization 'for any purpose by any person, organization, or entity.' Utah's absolute Constitutional + statutory prohibition (Art. VI § 27 + Code §§ 76-9-1402 + 76-9-1404) means UT does NOT permit Class III gaming for any purpose — therefore Class III tribal gaming is FEDERALLY PRECLUDED on all 8 federally-recognized UT tribal reservations. UT is UNIQUE in dataset as a state hosting federally-recognized tribes (Goshute, Navajo Nation UT portion, Paiute, San Juan Southern Paiute, Skull Valley Band of Goshute, Ute, Ute Mountain UT portion, Northwestern Band of Shoshone Nation) WITHOUT any Class III tribal-state gaming compact framework."

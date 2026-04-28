@@ -1,0 +1,451 @@
+# =====================================================================
+# US Federal Cross-Cutting Layer — Virtual Marker rules engine bundle
+# Jurisdiction: US-FED (cross-cutting layer applicable to all 50 states)
+# Generated: 2026-04-28
+# Source-grounded: 31 USC §§ 5311-5336 (BSA) + 31 USC § 5324 (Structuring)
+#                  + 31 CFR Parts 1010 + 1020 + 1021 (FinCEN) + 15 USC § 1691
+#                  (ECOA) + 12 CFR Pt. 1002 (Reg B) + 15 USC § 1681 (FCRA)
+#                  + 15 USC § 1693 (EFTA) + 12 CFR Pt. 1005 (Reg E)
+#                  + 15 USC §§ 6801-6809 (GLBA Title V) + 16 CFR Pt. 314
+#                  (FTC Safeguards Rule) + 31 CFR Pt. 501 (OFAC) + 25 USC
+#                  §§ 2701-2721 (IGRA) + 18 USC § 1084 (Wire Act) + 31 USC
+#                  §§ 5361-5367 (UIGEA) + 12 CFR Pt. 233 (Reg GG) + 26 USC
+#                  § 6041 + IRS Form W-2G
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: "2026-12-31"
+  jurisdiction_scope: ["US-FED"]
+
+rules:
+
+  # =========================================================
+  # TIER 1 — HARD PROHIBITION RULES (mandatory federal compliance)
+  # =========================================================
+
+  - id: R-FED-001
+    name: BSA § 5313 + 31 CFR § 1021.311 — flag $10,000+ currency transaction for CTR filing
+    tier: 1
+    effect: require_review
+    priority: 1100
+    condition_dsl: "feature.is_fed_10000_currency_transaction == true"
+    threshold_provenance: "31 USC § 5313(a) (BSA) + 31 CFR § 1021.311 (Casino CTR): financial institutions / casinos must file Currency Transaction Report (Form 112) for any currency transaction OVER $10,000 in single gaming day (daily aggregate). Filing deadline: 15 calendar days after transaction. UNIVERSAL across all 50 states."
+    description: "Flag $10,000+ currency transaction (single OR aggregate within gaming day) for mandatory CTR filing within 15 calendar days; FinCEN Form 112; UNIVERSAL federal mandate."
+    cites: ["Federal-31-USC-5313", "Federal-31-CFR-1021.311", "Federal-31-CFR-1010.311"]
+    reads: ["feature.is_fed_10000_currency_transaction"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-002
+    name: BSA + 31 CFR § 1021.320 — flag $5,000+ aggregate suspicious transaction for SAR filing
+    tier: 1
+    effect: require_review
+    priority: 1099
+    condition_dsl: "feature.is_fed_5000_suspicious_transaction == true"
+    threshold_provenance: "31 CFR § 1021.320(a)(2): casino must file SAR for suspicious transactions involving $5,000+ aggregate (transaction conducted or attempted by, at, or through a casino) where casino knows, suspects, or has reason to suspect transaction (i) involves funds derived from illegal activity OR (ii) is designed to evade BSA OR (iii) has no business or apparent lawful purpose OR (iv) involves use of casino to facilitate criminal activity. UNIVERSAL across all 50 states."
+    description: "Flag $5,000+ aggregate suspicious transaction (4-prong knows/suspects/has-reason-to-suspect framework) for mandatory SAR filing; UNIVERSAL federal mandate; covers funds-from-illegal-activity OR BSA-evasion OR no-business-purpose OR criminal-facilitation triggers."
+    cites: ["Federal-31-CFR-1021.320"]
+    reads: ["feature.is_fed_5000_suspicious_transaction"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-003
+    name: BSA + 31 CFR § 1021.320(b)(3) — alert on SAR filing deadline (30 calendar days; 60-day max)
+    tier: 1
+    effect: alert
+    priority: 1098
+    condition_dsl: "feature.is_fed_sar_approaching_30_day_deadline == true"
+    threshold_provenance: "31 CFR § 1021.320(b)(3): 'A SAR shall be filed no later than 30 calendar days after the date of the initial detection by the casino of facts that may constitute a basis for filing a SAR. If no suspect is identified on the date of such initial detection, a casino may delay filing a SAR for an additional 30 calendar days to identify a suspect, but in no case shall reporting be delayed more than 60 calendar days after the date of such initial detection.'"
+    description: "Alert on SAR approaching 30-calendar-day filing deadline from initial detection; 60-calendar-day absolute maximum if no-suspect-identified-on-initial-detection extension applies."
+    cites: ["Federal-31-CFR-1021.320"]
+    reads: ["feature.is_fed_sar_approaching_30_day_deadline"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-004
+    name: BSA § 5324 — block structured-transaction pattern (criminal felony 5-year-max imprisonment)
+    tier: 1
+    effect: block_drawdown
+    priority: 1097
+    condition_dsl: "feature.is_fed_structuring_pattern == true"
+    threshold_provenance: "31 USC § 5324(a): 'No person shall, for the purpose of evading the reporting requirements of section 5313(a) ... structure or assist in structuring, or attempt to structure or assist in structuring, any transaction with one or more domestic financial institutions.' § 5324(d) penalty: ≤5 years imprisonment standard; ≤10 years + $500K fine for pattern of illegal activity involving more than $100,000 in 12-month period. Ratzlaf v. United States, 510 U.S. 135 (1994) mens rea requirement; subsequently superseded by Money Laundering Suppression Act of 1994 amendments removing willfulness element."
+    description: "Block transactions matching structuring pattern (multiple sub-$10K transactions to evade CTR filing OR multiple sub-$5K transactions to evade SAR filing); criminal felony 5-year-max imprisonment standard penalty + 10-year enhanced for $100K-12-month-pattern."
+    cites: ["Federal-31-USC-5324", "Federal-Ratzlaf-v-US-510-US-135-1994"]
+    reads: ["feature.is_fed_structuring_pattern"]
+    mutates: ["drawdown.status"]
+
+  - id: R-FED-005
+    name: ECOA § 1691(a) + Reg B § 1002.4 — block credit decision on prohibited basis (9 protected categories)
+    tier: 1
+    effect: block_drawdown
+    priority: 1096
+    condition_dsl: "feature.is_fed_ecoa_prohibited_basis_credit_decision == true"
+    threshold_provenance: "15 USC § 1691(a): 'It shall be unlawful for any creditor to discriminate against any applicant, with respect to any aspect of a credit transaction — (1) on the basis of race, color, religion, national origin, sex or marital status, or age (provided the applicant has the capacity to contract); (2) because all or part of the applicant's income derives from any public assistance program; or (3) because the applicant has in good faith exercised any right under this chapter.' 12 CFR Pt. 1002 (Reg B) implements ECOA. UNIVERSAL across all 50 states."
+    description: "Block credit decision (limit increase / decrease / extension / revocation) made on prohibited ECOA basis: race + color + religion + national origin + sex + marital status + age + public-assistance-income + good-faith-exercise-of-CCPA-right. UNIVERSAL federal mandate."
+    cites: ["Federal-15-USC-1691", "Federal-12-CFR-1002.4"]
+    reads: ["feature.is_fed_ecoa_prohibited_basis_credit_decision"]
+    mutates: ["drawdown.status"]
+
+  - id: R-FED-006
+    name: ECOA + Reg B § 1002.9 — flag adverse-action decision approaching 30-day notice deadline
+    tier: 1
+    effect: alert
+    priority: 1095
+    condition_dsl: "feature.is_fed_ecoa_adverse_action_30_day_deadline == true"
+    threshold_provenance: "12 CFR § 1002.9 (Reg B): adverse action notice within 30 days of completed application. Notice must include: (1) statement of action + (2) name and address of creditor + (3) ECOA notice + (4) statement of specific reasons OR notice of right to specific reasons within 60 days of request."
+    description: "Alert on credit adverse-action decision approaching 30-day notice deadline; 4-element notice mandate: action statement + creditor identity + ECOA notice + specific-reasons-or-notice-of-right-to-reasons."
+    cites: ["Federal-12-CFR-1002.9"]
+    reads: ["feature.is_fed_ecoa_adverse_action_30_day_deadline"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-007
+    name: FCRA § 1681m — flag adverse-action notice mandate when consumer report informs credit decision
+    tier: 1
+    effect: require_review
+    priority: 1094
+    condition_dsl: "feature.is_fed_fcra_consumer_report_adverse_action == true"
+    threshold_provenance: "15 USC § 1681m(a): adverse action based in whole or in part on information contained in consumer report requires (1) oral/written/electronic notice + (2) numerical credit score disclosure + (3) CRA name/address/telephone + statement that CRA did not make decision + (4) notice of right to free report + notice of right to dispute. § 1681n willful noncompliance: actual damages or $100-$1,000 + punitive damages. § 1681o negligent noncompliance: actual damages."
+    description: "Flag adverse-action notice mandate when consumer report (FCRA § 1681a(d)) informs credit decision; 5-element notice: (1) action notice + (2) credit score disclosure + (3) CRA contact + (4) free-report right + (5) dispute right."
+    cites: ["Federal-15-USC-1681m", "Federal-15-USC-1681n", "Federal-15-USC-1681o"]
+    reads: ["feature.is_fed_fcra_consumer_report_adverse_action"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-008
+    name: FCRA § 1681b — block consumer report request without permissible purpose
+    tier: 1
+    effect: block_drawdown
+    priority: 1093
+    condition_dsl: "feature.is_fed_fcra_no_permissible_purpose == true"
+    threshold_provenance: "15 USC § 1681b: consumer reports may only be furnished for: (1) court order or federal grand jury subpoena + (2) written instructions of consumer + (3) credit / employment / insurance / business need / governmental licensing / child support enforcement. Civil penalty + criminal penalty for impermissible use."
+    description: "Block consumer report request lacking permissible purpose under FCRA § 1681b; civil + criminal exposure for impermissible use."
+    cites: ["Federal-15-USC-1681b"]
+    reads: ["feature.is_fed_fcra_no_permissible_purpose"]
+    mutates: ["drawdown.status"]
+
+  - id: R-FED-009
+    name: Reg E § 1005.11 — flag EFT error-notice approaching 10-business-day investigation OR provisional credit deadline
+    tier: 1
+    effect: alert
+    priority: 1092
+    condition_dsl: "feature.is_fed_reg_e_10_day_investigation_deadline == true"
+    threshold_provenance: "12 CFR § 1005.11(c): 10-business-day investigation deadline OR provisional credit + 45-day extended investigation. Provisional credit timeline: 10 business days standard. Extended: 45 days established accounts; 90 days new accounts (≤30 days old) or POS / foreign-initiated transactions. Investigation must begin promptly — cannot delay pending consumer documentation."
+    description: "Alert on EFT error-notice approaching 10-business-day investigation deadline; provisional credit + 45-day (or 90-day) extended investigation framework; investigation cannot be delayed pending consumer documentation."
+    cites: ["Federal-12-CFR-1005.11"]
+    reads: ["feature.is_fed_reg_e_10_day_investigation_deadline"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-010
+    name: Reg E § 1005.6 — flag tiered consumer liability framework for unauthorized EFT
+    tier: 1
+    effect: alert
+    priority: 1091
+    condition_dsl: "feature.is_fed_reg_e_unauthorized_eft_liability == true"
+    threshold_provenance: "12 CFR § 1005.6 tiered consumer liability framework: (a) ≤2 business days from learning of loss/theft of access device: max $50; (b) >2 business days but ≤60 days from statement transmission: max $500; (c) >60 days from statement transmission: unlimited liability for transfers occurring after 60-day window. UNIQUE in dataset: 'negligence by the consumer cannot be used as the basis for imposing greater liability than is permissible under Regulation E.'"
+    description: "Flag unauthorized EFT for tiered consumer-liability assessment: $50 max (≤2 business days) / $500 max (≤60 days from statement) / unlimited (>60 days from statement); negligence cannot be used as basis for greater liability."
+    cites: ["Federal-12-CFR-1005.6"]
+    reads: ["feature.is_fed_reg_e_unauthorized_eft_liability"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-011
+    name: Reg E § 1005.11(b) — alert on EFT error-notice approaching 60-day notice window deadline
+    tier: 1
+    effect: alert
+    priority: 1090
+    condition_dsl: "feature.is_fed_reg_e_60_day_notice_window == true"
+    threshold_provenance: "12 CFR § 1005.11(b)(1): 'An institution is not required to comply with the requirements of this section for any notice of error from the consumer that is received by the institution later than 60 days from the date on which the periodic statement first reflecting the error is sent.' Where consumer's assertion of error involves unauthorized EFT, institution must comply with § 1005.6 before imposing any liability."
+    description: "Alert on EFT error-notice approaching 60-day notice window from periodic statement first reflecting error; post-60-day notices outside Reg E error-resolution mandate but unauthorized-EFT § 1005.6 liability framework still applies."
+    cites: ["Federal-12-CFR-1005.11", "Federal-12-CFR-1005.6"]
+    reads: ["feature.is_fed_reg_e_60_day_notice_window"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-012
+    name: GLBA § 6802 — block NPI disclosure to nonaffiliated 3rd party without prior opt-out notice
+    tier: 1
+    effect: block_drawdown
+    priority: 1089
+    condition_dsl: "feature.is_fed_glba_nonaffiliated_npi_disclosure_no_opt_out == true"
+    threshold_provenance: "15 USC § 6802(b)(1)(B): financial institution may not disclose NPI to nonaffiliated 3rd party unless consumer has been provided with clear and conspicuous opt-out notice + reasonable opportunity to direct that NPI not be disclosed. Carve-outs for service providers + joint marketing under § 6802(b)(2). 15 USC § 6809(4) defines NPI: 'personally identifiable financial information (i) provided by a consumer to a financial institution; (ii) resulting from any transaction with the consumer or any service performed for the consumer; or (iii) otherwise obtained by the financial institution.'"
+    description: "Block NPI disclosure to nonaffiliated 3rd party without prior opt-out notice + reasonable opportunity to opt out; service-provider + joint-marketing carve-outs under § 6802(b)(2)."
+    cites: ["Federal-15-USC-6802", "Federal-15-USC-6809"]
+    reads: ["feature.is_fed_glba_nonaffiliated_npi_disclosure_no_opt_out"]
+    mutates: ["drawdown.status"]
+
+  - id: R-FED-013
+    name: GLBA § 6801 + 16 CFR Pt. 314 — flag missing 9-element information security program
+    tier: 1
+    effect: alert
+    priority: 1088
+    condition_dsl: "feature.is_fed_glba_safeguards_rule_compliance_gap == true"
+    threshold_provenance: "15 USC § 6801(b): 'each agency or authority described in section 6805(a) of this title ... shall establish appropriate standards for the financial institutions subject to their jurisdiction relating to administrative, technical, and physical safeguards.' 16 CFR Pt. 314 (FTC Safeguards Rule, 2003 + 2021 amendments) — 9-element information security program: (1) designate qualified individual + (2) risk assessment + (3) safeguards (access controls / data inventory / encryption / secure development / MFA / data disposal / change management / monitoring) + (4) testing + (5) personnel training + (6) service-provider oversight + (7) program adjustment + (8) incident response + (9) board reporting."
+    description: "Alert on GLBA Safeguards Rule 9-element information security program compliance gap; covers all financial institutions per § 6805(a) regulator jurisdiction."
+    cites: ["Federal-15-USC-6801", "Federal-16-CFR-314"]
+    reads: ["feature.is_fed_glba_safeguards_rule_compliance_gap"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-014
+    name: OFAC — block any transaction with SDN-listed person (universal sanctions screening mandate)
+    tier: 1
+    effect: revoke
+    priority: 1100
+    condition_dsl: "person.sanctions_flag == true"
+    threshold_provenance: "31 CFR Pt. 501 (OFAC Reporting, Procedures and Penalties Regulations): U.S. persons prohibited from engaging in any transactions with Specially Designated Nationals (SDNs) and must block any property in their possession or under their control in which an SDN has an interest. SDN List updated frequently at irregular intervals. Civil penalty: up to $250K or 2x transaction amount per violation. Criminal penalty: up to $1M + 20 years imprisonment per violation. UNIVERSAL across all 50 states + applicable to U.S. persons globally."
+    description: "Revoke credit facility + block all transactions on any SDN-listed person; UNIVERSAL OFAC sanctions mandate; up to $1M + 20 years criminal exposure for violations."
+    cites: ["Federal-31-CFR-501", "Federal-OFAC-SDN-List"]
+    reads: ["person.sanctions_flag"]
+    mutates: ["credit.facility"]
+
+  - id: R-FED-015
+    name: OFAC § 501.603 — flag blocked-property report approaching 10-business-day deadline
+    tier: 1
+    effect: alert
+    priority: 1086
+    condition_dsl: "feature.is_fed_ofac_blocked_property_10_day_deadline == true"
+    threshold_provenance: "31 CFR § 501.603 (OFAC Reports on blocked transactions and rejected transactions): financial institutions must report blocked property + rejected transactions to OFAC within 10 business days of the action; annual blocked property report by September 30 covering June 30 of current year holdings."
+    description: "Alert on OFAC blocked-property or rejected-transaction report approaching 10-business-day filing deadline; annual blocked-property report due September 30 covering June 30 holdings."
+    cites: ["Federal-31-CFR-501.603"]
+    reads: ["feature.is_fed_ofac_blocked_property_10_day_deadline"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-016
+    name: IGRA § 2710(d) — block Class III tribal gaming operation without state compact
+    tier: 1
+    effect: block_drawdown
+    priority: 1085
+    condition_dsl: "feature.is_fed_igra_class_iii_without_compact == true"
+    threshold_provenance: "25 USC § 2710(d)(1): 'Class III gaming activities shall be lawful on Indian lands only if such activities are — (A) authorized by an ordinance or resolution that ... is approved by the Chairman, (B) located in a State that permits such gaming for any purpose by any person, organization, or entity, and (C) conducted in conformance with a Tribal-State compact entered into by the Indian tribe and the State under paragraph (3) that is in effect.' Seminole Tribe of Florida v. Florida, 517 U.S. 44 (1996) — SCOTUS held Indian tribes cannot sue states in federal court for failure to negotiate Class III compacts in good faith."
+    description: "Block Class III tribal gaming activity (slot machines + casino games + banking card games + sports wagering) without: (1) tribal ordinance NIGC-Chair-approved + (2) state-permits-such-gaming + (3) IGRA Tribal-State Class III compact in effect."
+    cites: ["Federal-25-USC-2710", "Federal-Seminole-Tribe-v-Florida-1996"]
+    reads: ["feature.is_fed_igra_class_iii_without_compact"]
+    mutates: ["drawdown.status"]
+
+  - id: R-FED-017
+    name: Wire Act § 1084 — block interstate sports betting wire transmission absent state-level authorization
+    tier: 1
+    effect: block_drawdown
+    priority: 1084
+    condition_dsl: "feature.is_fed_wire_act_interstate_sports_betting == true"
+    threshold_provenance: "18 USC § 1084(a): 'Whoever being engaged in the business of betting or wagering knowingly uses a wire communication facility for the transmission in interstate or foreign commerce of bets or wagers or information assisting in the placing of bets or wagers on any sporting event or contest, or for the transmission of a wire communication which entitles the recipient to receive money or credit as a result of bets or wagers, or for information assisting in the placing of bets or wagers, shall be fined under this title or imprisoned not more than two years, or both.' 2011 DOJ OLC opinion limits Wire Act to sports betting. 2021 New Hampshire v. DOJ (1st Cir.) affirmed 2011 OLC interpretation."
+    description: "Block interstate / foreign-commerce wire transmission of bets / wagers / wagering information / wagering-credit transmission on sporting events absent: (1) state-level sports-betting authorization in BOTH origination state AND recipient state OR (2) tribal-IGRA compact framework. Up to 2 years imprisonment."
+    cites: ["Federal-18-USC-1084", "Federal-2011-DOJ-OLC-Wire-Act-Sports-Betting-Only", "Federal-NH-v-DOJ-2021-1st-Cir"]
+    reads: ["feature.is_fed_wire_act_interstate_sports_betting"]
+    mutates: ["drawdown.status"]
+
+  - id: R-FED-018
+    name: UIGEA § 5363 — block restricted Internet gambling transaction (payment-processor mandate)
+    tier: 1
+    effect: block_drawdown
+    priority: 1083
+    condition_dsl: "feature.is_fed_uigea_restricted_transaction == true"
+    threshold_provenance: "31 USC § 5363 (UIGEA): 'No person engaged in the business of betting or wagering may knowingly accept, in connection with the participation of another person in unlawful Internet gambling — (1) credit, or the proceeds of credit, extended to or on behalf of such other person ...; (2) an electronic fund transfer ...; (3) any check ...; or (4) the proceeds of any other form of financial transaction.' 12 CFR Pt. 233 (Reg GG) implements UIGEA — designated payment systems (ACH + check + wire transfer + credit card + money transmitting) must establish policies/procedures reasonably designed to prevent restricted transactions."
+    description: "Block restricted Internet gambling transactions (credit / EFT / check / financial transaction proceeds) per UIGEA + Reg GG; payment-processor mandate to prevent restricted transactions; cross-references state-law definition of unlawful Internet gambling."
+    cites: ["Federal-31-USC-5363", "Federal-12-CFR-233-Reg-GG"]
+    reads: ["feature.is_fed_uigea_restricted_transaction"]
+    mutates: ["drawdown.status"]
+
+  - id: R-FED-019
+    name: W-2G § 6041 + IRS Form W-2G — flag gambling winnings approaching tiered W-2G reporting thresholds
+    tier: 1
+    effect: require_review
+    priority: 1082
+    condition_dsl: "feature.is_fed_w2g_threshold_breach == true"
+    threshold_provenance: "26 USC § 6041 + IRS Form W-2G tiered W-2G reporting thresholds: (1) $1,200+ from bingo or slot machines (no withholding) + (2) $1,500+ from keno (winnings net of wager) + (3) $5,000+ from poker tournament (winnings net of buy-in) + (4) $600+ AND 300x wager from horse racing / dog racing / jai alai / sweepstakes / lottery / wagering pool + (5) $5,000+ from sweepstakes / wagering pool / lottery / other wagering transactions (with backup withholding 24% if no TIN). § 3402(q)(1): regular withholding 24% on certain gambling winnings of $5,000+."
+    description: "Flag gambling winnings approaching W-2G reporting thresholds: $600 racing/sweepstakes 300x / $1,200 slots-bingo / $1,500 keno / $5,000 poker tournament / $5,000 sweepstakes-with-24%-backup-withholding; 24% backup withholding if TIN not provided OR foreign person."
+    cites: ["Federal-26-USC-6041", "Federal-IRS-Form-W-2G", "Federal-26-USC-3402"]
+    reads: ["feature.is_fed_w2g_threshold_breach"]
+    mutates: ["alert.severity"]
+
+  # =========================================================
+  # TIER 2 — ENFORCEMENT / DETECTION ALERTS
+  # =========================================================
+
+  - id: R-FED-020
+    name: BSA § 1021.210 — flag casino AML program 5-pillar compliance gap
+    tier: 2
+    effect: alert
+    priority: 800
+    condition_dsl: "feature.is_fed_aml_5_pillar_compliance_gap == true"
+    threshold_provenance: "31 CFR § 1021.210: casino AML program must include: (1) system of internal controls + (2) internal or external independent testing + (3) designated BSA Compliance Officer + (4) training program for personnel + (5) procedures for using all available information to determine identity, perform CIP, and determine occurrence of suspicious or reportable activity."
+    description: "Alert on casino AML program 5-pillar compliance gap: internal controls + independent testing + BSA Compliance Officer + personnel training + customer-identification + suspicious-activity-detection procedures."
+    cites: ["Federal-31-CFR-1021.210"]
+    reads: ["feature.is_fed_aml_5_pillar_compliance_gap"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-021
+    name: BSA § 1021.320(d) + § 1021.410 — flag 5-year SAR + recordkeeping retention compliance
+    tier: 2
+    effect: alert
+    priority: 750
+    condition_dsl: "feature.is_fed_5_year_record_retention_compliance == true"
+    threshold_provenance: "31 CFR § 1021.320(d): 'A casino shall maintain a copy of any SAR filed and the original or business record equivalent of any supporting documentation for a period of five years from the date of filing the SAR.' § 1021.410: 5-year record-retention requirement for CTRs + customer identification + transaction logs."
+    description: "Alert on 5-year SAR + CTR + supporting documentation + transaction-log + customer-identification record retention compliance; covers SAR copies + original supporting documentation."
+    cites: ["Federal-31-CFR-1021.320", "Federal-31-CFR-1021.410"]
+    reads: ["feature.is_fed_5_year_record_retention_compliance"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-022
+    name: SAR confidentiality § 1021.320(e) — flag potential SAR-disclosure-to-suspect criminal exposure
+    tier: 2
+    effect: alert
+    priority: 720
+    condition_dsl: "feature.is_fed_sar_disclosure_to_suspect_pattern == true"
+    threshold_provenance: "31 CFR § 1021.320(e): SAR-confidentiality mandate prohibiting casinos from disclosing SAR filing to suspect; criminal penalty for disclosure under 31 USC § 5318(g)(2): fine up to $250K + ≤5 years imprisonment for willful disclosure of SAR or fact that SAR was filed."
+    description: "Alert on potential SAR-disclosure-to-suspect pattern; criminal penalty up to $250K + 5 years imprisonment for willful SAR disclosure; prohibits even acknowledgement that SAR was filed."
+    cites: ["Federal-31-CFR-1021.320", "Federal-31-USC-5318"]
+    reads: ["feature.is_fed_sar_disclosure_to_suspect_pattern"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-023
+    name: ECOA § 1002.6 — flag credit-decision model not empirically derived or statistically sound
+    tier: 2
+    effect: alert
+    priority: 700
+    condition_dsl: "feature.is_fed_ecoa_credit_model_not_empirically_derived == true"
+    threshold_provenance: "12 CFR § 1002.6 (Reg B): credit-worthiness evaluation must be empirically derived + demonstrably and statistically sound; 5-element technical framework for Empirically Derived Credit Scoring System: (1) developed for purpose of evaluating creditworthiness + (2) developed and validated using accepted statistical principles + (3) periodically revalidated + (4) adjusted as necessary + (5) not include prohibited basis as predictive variable except age (capacity to contract requirement)."
+    description: "Alert on credit-decision model not meeting Reg B § 1002.6 5-element empirically-derived-statistically-sound framework; cannot use prohibited basis as predictive variable except age (capacity to contract)."
+    cites: ["Federal-12-CFR-1002.6"]
+    reads: ["feature.is_fed_ecoa_credit_model_not_empirically_derived"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-024
+    name: FCRA § 1681i — flag consumer dispute approaching 30-day reinvestigation deadline
+    tier: 2
+    effect: alert
+    priority: 680
+    condition_dsl: "feature.is_fed_fcra_30_day_reinvestigation_deadline == true"
+    threshold_provenance: "15 USC § 1681i(a)(1)(A): consumer reporting agency must conduct reasonable reinvestigation to determine whether disputed information is inaccurate within 30 days from date of dispute notice; may extend to 45 days if consumer provides additional information during initial 30-day period."
+    description: "Alert on FCRA consumer dispute approaching 30-day reinvestigation deadline; 45-day extension if consumer provides additional information during initial 30-day period."
+    cites: ["Federal-15-USC-1681i"]
+    reads: ["feature.is_fed_fcra_30_day_reinvestigation_deadline"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-025
+    name: Reg E § 1005.7 — flag missing 14-element initial disclosures at account opening
+    tier: 2
+    effect: alert
+    priority: 660
+    condition_dsl: "feature.is_fed_reg_e_initial_disclosures_gap == true"
+    threshold_provenance: "12 CFR § 1005.7: initial-disclosure mandate at account-opening covering 14 items including: liability for unauthorized transfers + telephone number/address for error notice + business days + types of EFTs + fees + account types + summary of consumer's right to documentation + summary of error-resolution rights + ATM fee disclosures + privacy disclosures + change-in-terms notice + monitoring rights + other terms."
+    description: "Alert on missing or incomplete 14-element Reg E initial disclosures at account-opening; covers liability + error-notice contact + EFT types + fees + documentation + error-resolution rights + ATM fees + privacy disclosures."
+    cites: ["Federal-12-CFR-1005.7"]
+    reads: ["feature.is_fed_reg_e_initial_disclosures_gap"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-026
+    name: Reg E § 1005.8 — flag adverse change-in-terms notice approaching 21-day advance deadline
+    tier: 2
+    effect: alert
+    priority: 640
+    condition_dsl: "feature.is_fed_reg_e_21_day_change_notice_deadline == true"
+    threshold_provenance: "12 CFR § 1005.8(a): 21-day advance notice for adverse change in terms (fees / liability / types of EFT). Annual error-resolution notice mandate."
+    description: "Alert on adverse change-in-terms notice (fees / liability / EFT types) approaching 21-day advance-notice deadline; annual error-resolution notice mandate."
+    cites: ["Federal-12-CFR-1005.8"]
+    reads: ["feature.is_fed_reg_e_21_day_change_notice_deadline"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-027
+    name: GLBA § 6802(a) — flag missing initial + annual privacy notice for financial institution
+    tier: 2
+    effect: alert
+    priority: 620
+    condition_dsl: "feature.is_fed_glba_privacy_notice_compliance_gap == true"
+    threshold_provenance: "15 USC § 6802(a): financial institution shall provide clear/conspicuous disclosure to consumer (1) at time of establishing customer relationship + (2) annually thereafter; covers categories of NPI collected + categories of NPI disclosed + categories of affiliates and nonaffiliated 3rd parties + opt-out right."
+    description: "Alert on missing GLBA initial-establishment OR annual privacy notice; mandatory disclosure: NPI categories collected + categories disclosed + affiliates + 3rd parties + opt-out right."
+    cites: ["Federal-15-USC-6802"]
+    reads: ["feature.is_fed_glba_privacy_notice_compliance_gap"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-028
+    name: 16 CFR § 314.4 — flag GLBA Safeguards Rule MFA mandate compliance gap
+    tier: 2
+    effect: alert
+    priority: 600
+    condition_dsl: "feature.is_fed_safeguards_rule_mfa_gap == true"
+    threshold_provenance: "16 CFR § 314.4(c)(5) (FTC Safeguards Rule 2021 amendments effective 2023-06-09): 'Implement multi-factor authentication for any individual accessing any information system, unless your Qualified Individual has approved in writing the use of reasonably equivalent or more secure access controls.' MFA mandate covers all information systems containing customer information."
+    description: "Alert on GLBA Safeguards Rule MFA mandate compliance gap; MFA required for all information system access OR Qualified-Individual-approved equivalent or more secure access controls."
+    cites: ["Federal-16-CFR-314.4"]
+    reads: ["feature.is_fed_safeguards_rule_mfa_gap"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-029
+    name: 16 CFR § 314.4 — flag GLBA Safeguards Rule encryption-at-rest-and-in-transit compliance gap
+    tier: 2
+    effect: alert
+    priority: 580
+    condition_dsl: "feature.is_fed_safeguards_rule_encryption_gap == true"
+    threshold_provenance: "16 CFR § 314.4(c)(3) (FTC Safeguards Rule 2021 amendments): 'Encrypt all customer information held or transmitted by you both in transit over external networks and at rest. To the extent you determine that encryption of customer information, either in transit over external networks or at rest, is infeasible, you may instead secure such customer information using effective alternative compensating controls reviewed and approved by your Qualified Individual.'"
+    description: "Alert on GLBA Safeguards Rule encryption mandate compliance gap; encryption required for customer information at rest AND in transit OR Qualified-Individual-approved compensating controls."
+    cites: ["Federal-16-CFR-314.4"]
+    reads: ["feature.is_fed_safeguards_rule_encryption_gap"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-030
+    name: 16 CFR § 314.4 — flag GLBA Safeguards Rule incident-response-plan compliance gap
+    tier: 2
+    effect: alert
+    priority: 560
+    condition_dsl: "feature.is_fed_safeguards_rule_incident_response_gap == true"
+    threshold_provenance: "16 CFR § 314.4(h) (FTC Safeguards Rule 2021 amendments): incident-response plan mandate — written plan addressing: (1) goals + (2) internal processes for responding to security event + (3) clear roles, responsibilities, and levels of decision-making authority + (4) external + internal communications + information sharing + (5) requirements for remediation of identified weaknesses + (6) documentation and reporting + (7) post-event evaluation and revision of plan."
+    description: "Alert on GLBA Safeguards Rule incident-response-plan 7-element compliance gap; covers goals + internal processes + roles + communications + remediation + documentation + post-event evaluation."
+    cites: ["Federal-16-CFR-314.4"]
+    reads: ["feature.is_fed_safeguards_rule_incident_response_gap"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-031
+    name: 16 CFR § 314.5 — flag GLBA Safeguards Rule annual-board-report compliance for institutions with 5,000+ customers
+    tier: 2
+    effect: alert
+    priority: 540
+    condition_dsl: "feature.is_fed_safeguards_rule_annual_board_report_gap == true"
+    threshold_provenance: "16 CFR § 314.4(i) (FTC Safeguards Rule 2021 amendments): Qualified Individual must provide written report to board of directors or governing body at least annually covering (1) overall status of information security program and compliance + (2) material matters related to information security program. Required for financial institutions with 5,000+ customer information records."
+    description: "Alert on GLBA Safeguards Rule annual-board-report compliance gap; Qualified Individual must report annually to board of directors / governing body on information security program status + material matters; required for institutions with 5,000+ customer information records."
+    cites: ["Federal-16-CFR-314.4"]
+    reads: ["feature.is_fed_safeguards_rule_annual_board_report_gap"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-032
+    name: OFAC § 501.604 — alert on annual blocked-property report approaching September 30 deadline
+    tier: 2
+    effect: alert
+    priority: 520
+    condition_dsl: "feature.is_fed_ofac_annual_blocked_property_report_deadline == true"
+    threshold_provenance: "31 CFR § 501.603(b)(2): 'A report on all blocked property held as of June 30 of the current year must be filed annually by September 30.' Reports made on Form TD F 90-22.50 (Annual Report of Blocked Property)."
+    description: "Alert on OFAC annual blocked-property report approaching September 30 filing deadline; covers all blocked property held as of June 30 of current year; Form TD F 90-22.50."
+    cites: ["Federal-31-CFR-501.603"]
+    reads: ["feature.is_fed_ofac_annual_blocked_property_report_deadline"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-033
+    name: IGRA § 2710(b) — flag Class II tribal gaming activity outside tribal regulation framework
+    tier: 2
+    effect: alert
+    priority: 500
+    condition_dsl: "feature.is_fed_igra_class_ii_outside_tribal_regulation == true"
+    threshold_provenance: "25 USC § 2710(b): 'An Indian tribe may engage in, or license and regulate, class II gaming on Indian lands within such tribe's jurisdiction, if (A) such Indian gaming is located within a State that permits such gaming for any purpose by any person, organization or entity (and such gaming is not otherwise specifically prohibited on Indian lands by Federal law), and (B) the governing body of the Indian tribe adopts an ordinance or resolution which is approved by the Chairman.' Tribes possess primary regulatory authority for Class II gaming."
+    description: "Alert on Class II tribal gaming activity outside tribal regulation framework; covers bingo + electronic bingo aids + pull tabs + punch boards + tip jars + instant bingo + non-banked card games per § 2703(7)."
+    cites: ["Federal-25-USC-2710", "Federal-25-USC-2703"]
+    reads: ["feature.is_fed_igra_class_ii_outside_tribal_regulation"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-034
+    name: NIGC § 2706 — flag NIGC fee remittance compliance for tribal gaming operations
+    tier: 2
+    effect: alert
+    priority: 480
+    condition_dsl: "feature.is_fed_nigc_fee_remittance_compliance == true"
+    threshold_provenance: "25 USC § 2717: NIGC funded by fees assessed on Class II + Class III tribal gaming operations; annual fee rate set by NIGC up to maximum 0.080% of gross gaming revenue. NIGC funded entirely by tribal gaming fees (no taxpayer funding)."
+    description: "Alert on NIGC fee remittance compliance for Class II + Class III tribal gaming operations; up to 0.080% of gross gaming revenue annually."
+    cites: ["Federal-25-USC-2717"]
+    reads: ["feature.is_fed_nigc_fee_remittance_compliance"]
+    mutates: ["alert.severity"]
+
+  - id: R-FED-035
+    name: Reg GG § 233.5 — flag designated payment system without Reg GG policies/procedures
+    tier: 2
+    effect: alert
+    priority: 460
+    condition_dsl: "feature.is_fed_reg_gg_payment_system_compliance_gap == true"
+    threshold_provenance: "12 CFR § 233.5 (Reg GG, UIGEA implementation): designated payment systems (ACH + check + wire transfer + credit card + money transmitting) must establish and implement policies/procedures reasonably designed to prevent restricted transactions. 5 designated payment systems covered."
+    description: "Alert on designated payment system (ACH / check / wire / credit card / money transmitting) without Reg GG policies/procedures reasonably designed to prevent restricted transactions; covers all 5 designated payment systems."
+    cites: ["Federal-12-CFR-233.5"]
+    reads: ["feature.is_fed_reg_gg_payment_system_compliance_gap"]
+    mutates: ["alert.severity"]

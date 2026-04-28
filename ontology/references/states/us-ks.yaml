@@ -1,0 +1,99 @@
+references:
+
+  - id: ks_krgc_kar_112_201
+    source: ks_krgc_kar_112_201
+    title: K.A.R. Agency 112 Article 201 — Sports Wagering (T-112-10-17-23, eff. Aug 12 2022)
+    publisher: Kansas Racing and Gaming Commission (KRGC)
+    jurisdiction: US-KS
+    parent_statute: K.S.A. 74-8702 et seq. (Kansas Sports Wagering Act, 2022; SB 84); K.S.A. 74-8772 (financial requirements)
+    url: https://sos.ks.gov/publications/Register/Volume-42/Issues/Issue-44/11-02-23-51626.html
+    summary: >
+      Kansas's sports-wagering operational rule article (23
+      sections), administered by KRGC.  Effective Aug 12, 2022
+      under temporary regulations (T-112-10-17-23).  Sports
+      wagering authorised through 4 lottery gaming facility
+      managers (LGFMs) via interactive sports wagering platform
+      providers.  Major operational sections:
+      §201-1 (definitions incl. age 21, dormant 3yr, prohibited
+      participants); §201-2 ($500 cash-discrepancy reporting);
+      §201-3 (UNIQUE $500K minimum reserve — 5x LA's $100K);
+      §201-5 (Kansas-only location, 21+ verification);
+      §201-6 (UNIQUE $3,000 transaction-log threshold + $10K
+      aggregated cash CTR); §201-7 (anti-structuring); §201-8
+      (recordkeeping incl. IP addresses; UNIQUE PII-restriction
+      patron right); §201-9 (180-day ticket redemption; no
+      collector/proxy payouts); §201-10 (no unilateral wager
+      cancel without ED approval); §201-11 (24-hour written
+      suspicious-activity report); §201-13 (Kansas-origin
+      requirement; layoff wagers; 2-year communication
+      retention); §201-14 (UNIQUE 5-CALENDAR-day withdrawal SLA;
+      no patron-to-patron transfers; no overdrafts; no
+      post-confirmation modifications; 6-month statement
+      history; 3-year dormancy); §201-22 (VEP cross-reference —
+      voluntary exclusion participants excluded from sports
+      wagering, balance withdrawals permitted).
+    sections_cited:
+      - KAR-112-201-1     — definitions (age 21, dormant 3yr, prohibited participants)
+      - KAR-112-201-2     — $500 cash-count discrepancy reporting
+      - KAR-112-201-3     — UNIQUE $500,000 minimum operator reserve
+      - KAR-112-201-5     — Kansas-only location + 21+ age verification + payment methods
+      - KAR-112-201-6     — UNIQUE $3,000 transaction-log threshold + $10K aggregated cash CTR
+      - KAR-112-201-7     — anti-structuring prohibition
+      - KAR-112-201-8     — recordkeeping (IPs); UNIQUE patron PII-restriction right
+      - KAR-112-201-9     — 180-day ticket redemption + no collector/proxy payouts
+      - KAR-112-201-10    — no unilateral wager cancel without executive director approval
+      - KAR-112-201-11    — 24-hour WRITTEN suspicious-activity report SLA
+      - KAR-112-201-13    — Kansas-origin requirement + 2-year communication retention
+      - KAR-112-201-14    — UNIQUE 5-CALENDAR-day withdrawal SLA + no patron-to-patron + no overdraft + 6-month statement history + 3-year dormancy + 24-hour law-violation reporting
+      - KAR-112-201-19    — voucher 180-day expiration
+      - KAR-112-201-22    — VEP exclusion + immediate cessation, balance-withdrawal permitted
+
+  - id: ks_krgc_kar_112_112_responsible_gaming
+    source: ks_krgc_kar_112_112_responsible_gaming
+    title: K.A.R. Agency 112 Article 112 — Responsible Gaming (cross-cutting; applies to sports wagering via §201-22)
+    publisher: Kansas Racing and Gaming Commission
+    jurisdiction: US-KS
+    parent_statute: K.S.A. 74-8716 (KRGC RG authority)
+    url: https://www.law.cornell.edu/regulations/kansas/agency-112/article-112
+    summary: >
+      KS's cross-cutting RG framework, unified across casino +
+      sports wagering operations.  The Voluntary Exclusion
+      Program (VEP, post-2022-09-01) is state-managed and applies
+      across all KRGC-regulated wagering.  K.A.R. 112-112-6
+      mandates state surrender of SE-period winnings — parallel
+      to LA's escheat-to-state model.
+    sections_cited:
+      - KAR-112-112-1     — Office of responsible gambling
+      - KAR-112-112-3     — Responsible gambling plan
+      - KAR-112-112-4     — Self-exclusion list
+      - KAR-112-112-5     — Requirements for SE placement
+      - KAR-112-112-6     — UNIQUE: Mandatory surrenders to the state (parallel to LA escheat)
+      - KAR-112-112-7     — confidentiality of SE list
+      - KAR-112-112-8     — facility manager conduct re SE persons
+      - KAR-112-112-9     — procedure for SE removal
+
+  - id: ks_krgc_kar_112_others
+    source: ks_krgc_kar_112_others
+    title: K.A.R. Agency 112 Articles 111, 202, 203, 204 (related)
+    publisher: Kansas Racing and Gaming Commission
+    jurisdiction: US-KS
+    parent_statute: K.S.A. 74-8702 et seq.
+    url: https://www.law.cornell.edu/regulations/kansas/agency-112
+    summary: >
+      Article 111 (Involuntary Exclusions); Article 202 (Risk
+      Management); Article 203 (Interactive Platform — UNIQUE
+      Kansas-server-location mandate, GLI-33 binding); Article
+      204 (Audit — annual third-party integrity/security audits).
+    sections_cited:
+      - KAR-112-111-1 to -5 — involuntary exclusion list / inclusion / effect / facility duties / removal
+      - KAR-112-202        — risk management for contracted service providers
+      - KAR-112-203        — UNIQUE Kansas-server-location mandate; GLI-33 binding; geofence certification
+      - KAR-112-204        — annual third-party integrity/security audits + internal audit + CPA external audit
+    cross_references:
+      - K.S.A. 74-8772     — financial requirements (cited by KAR-112-201-3 reserve rule)
+      - Kansas Expanded Lottery Act — abandoned-property remittance for dormant accounts
+    extraction_note: >
+      KS Article 201 was promulgated as TEMPORARY regulations
+      (T-112-10-17-23) effective Aug 12, 2022.  Permanent
+      replacement regulations are in process.  Engine binds to
+      the temporary text as currently enforced.

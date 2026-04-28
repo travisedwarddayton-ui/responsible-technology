@@ -1,0 +1,81 @@
+references:
+
+  - id: ny_9nycrr_5329
+    source: ny_9nycrr_5329
+    title: 9 NYCRR Part 5329 — Sports Wagering
+    publisher: New York State Gaming Commission
+    jurisdiction: US-NY
+    parent_subtitle: 9 NYCRR Subtitle T (NYSGC) Chapter IV (Division of Gaming) Subchapter B (Casino Gaming)
+    url: https://regulations.justia.com/states/new-york/title-9/subtitle-t/chapter-iv/subchapter-b/part-5329/
+    summary: >
+      NY's regulation governing all sports wagering — both retail and
+      mobile. Covers vendor licensing, sports pool system requirements
+      (incl. $10K supervisor thresholds, past-posting prevention,
+      24-hour self-authentication, 10-year data retention), risk
+      management framework, manner of placing wagers, wager
+      restrictions (age 21+, prohibited persons, proxy/runner ban),
+      payouts.
+    sections_cited:
+      - 5329.10(d) — 10-year data retention
+      - 5329.10(i) — $10K supervisor pre-auth threshold (wager + payout)
+      - 5329.10(k) — past-posting prevention
+      - 5329.10(l) — 24-hour self-authentication of software
+      - 5329.17    — manner of placing wager
+      - 5329.19(a) — minimum age 21
+      - 5329.19(b) — prohibited persons + 10%+ team-owner ban
+      - 5329.19(c) — proxy/runner payment ban + ID-withhold authority
+      - 5329.19(d) — house-rule min/max wager
+
+  - id: ny_9nycrr_5402
+    source: ny_9nycrr_5402
+    title: 9 NYCRR Part 5402 — Self-Exclusion (Problem Gambling)
+    publisher: New York State Gaming Commission
+    jurisdiction: US-NY
+    url: https://www.law.cornell.edu/regulations/new-york/9-NYCRR-5402.3
+    summary: >
+      NY's self-exclusion regulation. Establishes the commission-
+      maintained statewide SE list (5-business-day propagation SLA),
+      operator duty to maintain a current copy, confidentiality
+      protections, prohibition on SE persons collecting winnings or
+      recovering losses, forfeiture of SE-period winnings to the
+      commission, automatic removal from lottery subscription
+      programs.
+    sections_cited:
+      - 5402.3(a) — 5-business-day propagation SLA
+      - 5402.3(c) — operator must maintain current copy
+      - 5402.3(d) — confidentiality
+      - 5402.3(e) — SE persons cannot collect winnings or recover losses
+      - 5402.3(f) — winnings forfeiture authorisation
+      - 5402.3(g) — presumption of forfeitable winnings
+
+  - id: ny_9nycrr_5327
+    source: ny_9nycrr_5327
+    title: 9 NYCRR Part 5327 — Excluded Persons
+    publisher: New York State Gaming Commission
+    jurisdiction: US-NY
+    url: https://www.law.cornell.edu/regulations/new-york/9-NYCRR-5327.1
+    summary: >
+      NY's commission-maintained excluded-persons list (distinct from
+      the self-exclusion list). Operators must exclude any person
+      meeting PML §1342 / §5327.2 exclusion criteria. List includes
+      name, aliases, physical description, DOB, photograph.
+    sections_cited:
+      - 5327.1(a) — commission-maintained list on website
+      - 5327.1(b) — operator duty to exclude
+
+  - id: ny_pml_1367_a
+    source: ny_pml_1367_a
+    title: NY Racing, Pari-Mutuel Wagering and Breeding Law § 1367-A — Mobile Sports Wagering
+    publisher: New York Legislature
+    jurisdiction: US-NY
+    url: https://www.nysenate.gov/legislation/laws/PML/1367-A
+    summary: >
+      NY's statutory framework for mobile sports wagering. Establishes
+      operator licensing (10-year terms, $25M one-time platform fee),
+      geolocation requirement (physical presence in NY required to a
+      reasonable degree of certainty), server-location fiction (wagers
+      considered placed at the operator's server in NY regardless of
+      bettor's actual location within NY), age 21+ requirement.
+    sections_cited:
+      - 1367-A(ii) — geolocation safeguards
+      - 1367-A     — age 21+ requirement (statutory)

@@ -1,0 +1,30 @@
+jurisdiction: US-PA
+state_name: Pennsylvania
+regulator:
+  acronym: PGCB
+  full_name: Pennsylvania Gaming Control Board
+  website: https://gamingcontrolboard.pa.gov/
+  contact: PGCBregs@pa.gov
+
+primary_authorities:
+  - id: 58_pa_code_812a
+    title: 58 Pa. Code Chapter 812a — Interactive Gaming Player Accounts
+    type: state_regulation
+    publisher: Pennsylvania Code & Bulletin
+    effective_through: 2024-12-28  # 54 Pa.B. 8622
+    canonical_url: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/058/chapter812a/chap812atoc.html
+    sections:
+      - {num: "812a.1",  title: "Definitions"}
+      - {num: "812a.2",  title: "Player account registration"}
+      - {num: "812a.3",  title: "Account security"}
+      - {num: "812a.4",  title: "Single account requirement"}
+      - {num: "812a.5",  title: "Account terms and conditions disclosures"}
+      - {num: "812a.6",  title: "Self-exclusion list"}
+      - {num: "812a.7",  title: "Player funding of accounts"}
+      - {num: "812a.8",  title: "Player loyalty programs"}
+      - {num: "812a.9",  title: "Player account controls"}
+      - {num: "812a.10", title: "Player withdrawals"}
+      - {num: "812a.11", title: "Player account statements"}
+      - {num: "812a.12", title: "Suspended accounts"}
+      - {num: "812a.13", title: "Dormant accounts"}
+      - {num: "812a.14", title: "Use of player data"}

@@ -1,0 +1,336 @@
+# =====================================================================
+# Rhode Island — Virtual Marker rules engine bundle
+# Jurisdiction: US-RI
+# Legal status: full_igaming (state-monopoly with sole-private-operator
+#               framework — Bally's Corporation via Bally Interactive
+#               subsidiary; hosting facilities at Bally's Twin River
+#               Lincoln + Bally's Tiverton; iGaming launched March 1 2024)
+# Generated: 2026-04-28 (RI repair iteration; supersedes 2026-04-28
+#             partial 3-rule baseline)
+# Source-grounded: Rhode Island Lottery Rules and Regulations PART IV
+#                  iGAMING §§ 20.41-20.54 + PART III SPORTS WAGERING
+#                  §§ 20.30-20.40 (PDF text-extracted via pdftotext from
+#                  rilot.com/content/dam/interactive/ilottery/pdfs/about-us/
+#                  RILotteryRules.pdf, 1.1MB, 6,683 lines extracted) +
+#                  RI Gen. Laws § 42-61.2-3.4 (iGaming regulation) +
+#                  § 42-61.2-14 (Compulsive and problem gambling programs)
+#                  + § 42-61.2-17 (General requirements for iGaming) +
+#                  2024 H 7572 enabling legislation
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 2  # superseded v1 partial 3-rule baseline
+  shadow_until: "2026-12-31"
+  jurisdiction_scope: ["US-RI"]
+
+rules:
+
+  # =========================================================
+  # TIER 1 — HARD PROHIBITION RULES
+  # =========================================================
+
+  - id: R-RI-001
+    name: RI 21+ minimum age — block under-21 iGaming drawdowns (statutory + regulatory)
+    tier: 1
+    effect: block_drawdown
+    priority: 1100
+    condition_dsl: "person.age < 21"
+    threshold_provenance: "RI Gen. Laws § 42-61.2-3.4: ''iGaming' means casino gaming ... made available to players who have reached twenty-one (21) years of age'; 'A patron under the age of twenty-one (21) is prohibited from having or using an online gaming account for iGaming.' RI Lottery Rules § 20.42(H): 'In the event a person under the age of twenty-one (21) attempts to place a wager or claim any iGaming winning payout, the iGaming Platform Vendor will treat the wager as void, and the person shall not be entitled to any winning iGaming payouts or a refund of the amount bet.' UNIQUE 21+ statutory + regulatory floor in U.S. dataset."
+    description: "Block all iGaming drawdowns by patrons under age 21; statute deems wager VOID + no refund; Rules § 20.42(H) explicit no-refund-of-amount-bet framework."
+    cites: ["RI-Stat-42-61.2-3.4", "RI-Lottery-Rules-20.42"]
+    reads: ["person.age"]
+    mutates: ["drawdown.status"]
+
+  - id: R-RI-002
+    name: RI § 42-61.2-3.4 — revoke under-21 iGaming account existence (account-existence prohibition)
+    tier: 1
+    effect: revoke
+    priority: 1099
+    condition_dsl: "feature.is_ri_under_21_with_igaming_account == true"
+    threshold_provenance: "RI Gen. Laws § 42-61.2-3.4: 'A patron under the age of twenty-one (21) is prohibited from having or using an online gaming account for iGaming.' Stronger than wager-time block — account existence itself is prohibited; revoke any iGaming-typed account associated with under-21 patron."
+    description: "Revoke iGaming account existence for patrons under 21; account-existence prohibition stronger than wager-time block."
+    cites: ["RI-Stat-42-61.2-3.4"]
+    reads: ["feature.is_ri_under_21_with_igaming_account"]
+    mutates: ["facility.status"]
+
+  - id: R-RI-003
+    name: RI § 20.43(A)+(B) — block iGaming drawdowns from outside RI state boundaries (geofence enforcement)
+    tier: 1
+    effect: block_drawdown
+    priority: 1098
+    condition_dsl: "feature.is_ri_player_outside_state_boundaries == true"
+    threshold_provenance: "RI Lottery Rules § 20.43(A): 'Such wagering shall be strictly limited to being within the boundaries of the State of Rhode Island.' § 20.43(B): 'The iGaming Platform Vendor must provide and implement so-called geofencing or geolocation technologies to prevent unauthorized iGaming beyond the boundaries of the State of Rhode Island. If the iGaming Platform determines that a Player is located outside of the State of Rhode Island, such Player shall be prohibited from placing an iGaming wager until a geolocation re-check is performed and confirms that the Player is within the State of Rhode Island.' UNIQUE in-Rhode-Island-only geofence with out-of-state account-management carve-out (account access for withdrawal/deposit/settings allowed but not wagering)."
+    description: "Block iGaming wager drawdowns when player geolocation is outside RI; geolocation re-check required before wager acceptance; out-of-state account-management (withdrawal/deposit/settings) allowed."
+    cites: ["RI-Lottery-Rules-20.43"]
+    reads: ["feature.is_ri_player_outside_state_boundaries"]
+    mutates: ["drawdown.status"]
+
+  - id: R-RI-004
+    name: RI § 20.51(D) — block iGaming wagers on KYC-failed accounts pre-Confirmation Process
+    tier: 1
+    effect: block_drawdown
+    priority: 1097
+    condition_dsl: "feature.is_ri_kyc_failed_pre_confirmation == true"
+    threshold_provenance: "RI Lottery Rules § 20.51(D): 'If a Player is not able to register using the online registration process due to a KYC failure, the iGaming Platform Vendor and/or Licensed Class III Gaming Retailer shall not allow that Player to make any wagers using the iGaming Account until the Player presents all of the necessary documentation required to verify the Player's identity or the Player completes any other method approved of the Division to verify the Player's identity (Confirmation Process).' Acceptable forms: government-issued motor vehicle operator's license, government-issued identification card, passport."
+    description: "Block iGaming wager drawdowns on accounts with KYC failure pending Confirmation Process completion (manual government-ID verification: motor vehicle operator's license OR ID card OR passport)."
+    cites: ["RI-Lottery-Rules-20.51"]
+    reads: ["feature.is_ri_kyc_failed_pre_confirmation"]
+    mutates: ["drawdown.status"]
+
+  - id: R-RI-005
+    name: RI § 20.51(E) — block KYC override for OFAC watchlist matches (no-override framework)
+    tier: 1
+    effect: block_drawdown
+    priority: 1096
+    condition_dsl: "feature.is_ri_ofac_watchlist_match == true"
+    threshold_provenance: "RI Lottery Rules § 20.51(E): 'The iGaming Platform Vendor and/or Licensed Class III Gaming Retailer shall not override the automated KYC failure for any Player who fails the KYC check due to the Player's inclusion on the OFAC (Office of Foreign Assets Control) watch list.' UNIQUE OFAC-watchlist hard-block on KYC override framework in dataset."
+    description: "Block KYC override + permanently prohibit account creation for any patron on OFAC watchlist; no-Confirmation-Process-eligibility for OFAC matches; UNIQUE OFAC-mandated no-override framework in dataset."
+    cites: ["RI-Lottery-Rules-20.51"]
+    reads: ["feature.is_ri_ofac_watchlist_match"]
+    mutates: ["drawdown.status"]
+
+  - id: R-RI-006
+    name: RI § 20.51(G) — block second iGaming account creation per patron (one-account-per-player)
+    tier: 1
+    effect: block_drawdown
+    priority: 1095
+    condition_dsl: "feature.is_ri_second_account_creation_attempt == true"
+    threshold_provenance: "RI Lottery Rules § 20.51(G): 'A Player shall be permitted to establish only one (1) iGaming Account.'"
+    description: "Block creation of more than one iGaming account per natural person; one-account-per-player constraint."
+    cites: ["RI-Lottery-Rules-20.51"]
+    reads: ["feature.is_ri_second_account_creation_attempt"]
+    mutates: ["facility.status"]
+
+  - id: R-RI-007
+    name: RI § 20.50(B) — block player-to-player iGaming account fund transfer
+    tier: 1
+    effect: block_drawdown
+    priority: 1094
+    condition_dsl: "feature.is_ri_player_to_player_account_transfer == true"
+    threshold_provenance: "RI Lottery Rules § 20.50(B): 'The iGaming Platform Vendor and/or Licensed Class III Gaming Retailer shall not allow a Player to electronically transfer funds from their iGaming Account to another Player's iGaming Account.' UNIQUE explicit no-player-to-player transfer prohibition in dataset."
+    description: "Block player-to-player iGaming account fund transfer; UNIQUE explicit no-P2P-transfer prohibition in dataset; prevents money-mule + structuring + laundering channel."
+    cites: ["RI-Lottery-Rules-20.50"]
+    reads: ["feature.is_ri_player_to_player_account_transfer"]
+    mutates: ["drawdown.status"]
+
+  - id: R-RI-008
+    name: RI § 20.50(E) — block iGaming account overdraft (except payment-processing-issue exception)
+    tier: 1
+    effect: block_drawdown
+    priority: 1093
+    condition_dsl: "feature.is_ri_account_overdraft_attempt == true"
+    threshold_provenance: "RI Lottery Rules § 20.50(E): 'The iGaming Platform Vendor and/or Licensed Class III Gaming Retailer shall not allow an iGaming Account to be overdrawn unless caused by payment processing issues outside the control of the iGaming Platform Vendor and/or Licensed Class III Gaming Retailer.'"
+    description: "Block iGaming account overdraft attempts; only payment-processing-issue overdrafts (outside operator control) permitted; ensures no-credit framework."
+    cites: ["RI-Lottery-Rules-20.50"]
+    reads: ["feature.is_ri_account_overdraft_attempt"]
+    mutates: ["drawdown.status"]
+
+  - id: R-RI-009
+    name: RI § 20.52(B) — block deposits into suspended or closed iGaming accounts
+    tier: 1
+    effect: block_drawdown
+    priority: 1092
+    condition_dsl: "feature.is_ri_deposit_into_suspended_or_closed_account == true"
+    threshold_provenance: "RI Lottery Rules § 20.52(B): 'Funds may not be deposited into a suspended or closed account.'"
+    description: "Block deposits into suspended or closed iGaming accounts; account-status-based deposit gate."
+    cites: ["RI-Lottery-Rules-20.52"]
+    reads: ["feature.is_ri_deposit_into_suspended_or_closed_account"]
+    mutates: ["deposit.status"]
+
+  - id: R-RI-010
+    name: RI § 20.51(A) — block iGaming account creation for excluded or prohibited persons
+    tier: 1
+    effect: block_drawdown
+    priority: 1091
+    condition_dsl: "feature.is_ri_on_excluded_or_prohibited_list == true"
+    threshold_provenance: "RI Lottery Rules § 20.51(A): 'After determining that a Player is not on the list of excluded persons or prohibited players maintained by the Facilities, the iGaming Platform Vendor and/or Licensed Class III Gaming Retailer may establish and allow the use of an iGaming Account for iGaming.'"
+    description: "Block iGaming account creation for persons on Bally's Twin River Lincoln + Bally's Tiverton excluded persons or prohibited players list; pre-creation list-check requirement."
+    cites: ["RI-Lottery-Rules-20.51"]
+    reads: ["feature.is_ri_on_excluded_or_prohibited_list"]
+    mutates: ["facility.status"]
+
+  - id: R-RI-011
+    name: RI § 20.43(E) — block proxy / agent / unlawful-purpose wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 1090
+    condition_dsl: "feature.is_ri_proxy_or_agent_wager == true"
+    threshold_provenance: "RI Lottery Rules § 20.43(E): 'No employee of the iGaming Platform Vendor and/or a Licensed Class III Gaming Retailer may accept a wager from a person who the iGaming Platform Vendor and/or Licensed Class III Gaming Retailer and/or the employee knows, or reasonably should know, is placing a wager for the benefit of another for compensation or is placing a wager in violation of State or Federal law.'"
+    description: "Block proxy / agent wagers placed for benefit of another for compensation OR wagers in violation of state or federal law; reasonable-knowledge standard."
+    cites: ["RI-Lottery-Rules-20.43"]
+    reads: ["feature.is_ri_proxy_or_agent_wager"]
+    mutates: ["drawdown.status"]
+
+  - id: R-RI-012
+    name: RI § 20.42(P) — flag $10,000+ deposit / withdrawal / payoff for next-banking-day delay
+    tier: 1
+    effect: require_review
+    priority: 1080
+    condition_dsl: "feature.is_ri_10k_deposit_withdrawal_or_payoff == true"
+    threshold_provenance: "RI Lottery Rules § 20.42(P): 'Deposits, withdrawals, and payoffs of ten thousand dollars ($10,000.00) or more may be delayed until the next banking day and/or may require the Player to present additional information to the iGaming Platform Vendor, iGaming Game Vendor, and/or Licensed Class III Gaming Retailer.' Joins federal $10K BSA CTR threshold cluster."
+    description: "Flag $10,000+ deposit / withdrawal / payoff for next-banking-day delay + additional-information presentation; aligns with federal $10K BSA CTR threshold."
+    cites: ["RI-Lottery-Rules-20.42"]
+    reads: ["feature.is_ri_10k_deposit_withdrawal_or_payoff"]
+    mutates: ["drawdown.status"]
+
+  # =========================================================
+  # TIER 2 — ENFORCEMENT / DETECTION ALERTS
+  # =========================================================
+
+  - id: R-RI-013
+    name: RI § 20.49(A) — alert on Unusual Betting Activity for Division reporting
+    tier: 2
+    effect: alert
+    priority: 800
+    condition_dsl: "feature.is_ri_unusual_betting_activity_pattern == true"
+    threshold_provenance: "RI Lottery Rules § 20.49(A): 'The iGaming Platform Vendor and/or Licensed Class III Gaming Retailer shall have controls in place to identify Unusual Betting Activity and immediately report such activity to the Division or its authorized representatives.' § 20.41(A)(10): 'Unusual Betting Activity means abnormal wagering activity exhibited by Players and deemed by the iGaming Platform Vendor, iGaming Game Vendor, or the Division as a potential indicator of suspicious activity. Such activity may include the size of a Player's wager or increased wagering and/or volume on a particular game or wager type.'"
+    description: "Alert on Unusual Betting Activity (abnormal wager-size + abnormal volume + abnormal velocity patterns) for IMMEDIATE reporting to RI Lottery Division; UNIQUE Director may unilaterally suspend wagering or cancel wagers per § 20.49(B)."
+    cites: ["RI-Lottery-Rules-20.41", "RI-Lottery-Rules-20.49"]
+    reads: ["feature.is_ri_unusual_betting_activity_pattern"]
+    mutates: ["alert.severity"]
+
+  - id: R-RI-014
+    name: RI § 20.50(C) — alert on iGaming account approaching 16-month login-suspension threshold
+    tier: 2
+    effect: alert
+    priority: 750
+    condition_dsl: "feature.is_ri_approaching_16_month_login_inactivity == true"
+    threshold_provenance: "RI Lottery Rules § 20.50(C): 'The iGaming Platform Vendor and/or Licensed Class III Gaming Retailer shall suspend an iGaming Account if the iGaming Account has not been used to make any logins for a consecutive sixteen (16) month period.' UNIQUE 16-month iGaming-account-login-suspension framework — STRICTER than typical 12-24 month inactivity standards in U.S. dataset."
+    description: "Alert on iGaming account approaching 16-month login-inactivity threshold; UNIQUE 16-month suspension framework requires re-verification of identity + government-issued picture ID for reactivation."
+    cites: ["RI-Lottery-Rules-20.50"]
+    reads: ["feature.is_ri_approaching_16_month_login_inactivity"]
+    mutates: ["alert.severity"]
+
+  - id: R-RI-015
+    name: RI § 20.50(D) — alert on iGaming account approaching 3-year dormancy / abandonment threshold
+    tier: 2
+    effect: alert
+    priority: 720
+    condition_dsl: "feature.is_ri_approaching_3_year_dormancy == true"
+    threshold_provenance: "RI Lottery Rules § 20.50(D): 'The iGaming Platform Vendor and/or Licensed Class III Gaming retailer shall treat an iGaming Account as dormant if there is no activity (no logins) for a period of three (3) years or more. Such iGaming Account shall be deemed abandoned under R.I. Gen. Laws § 33-21.1-1, et. seq. and treated in accordance thereunder.' UNIQUE 3-year iGaming-account-dormancy-and-abandonment framework with explicit cross-reference to RI Unclaimed Property Act."
+    description: "Alert on iGaming account approaching 3-year no-login threshold; account becomes dormant + abandoned under RI Unclaimed Property Act § 33-21.1-1; UNIQUE explicit unclaimed-property cross-reference in dataset."
+    cites: ["RI-Lottery-Rules-20.50", "RI-Stat-33-21.1-1"]
+    reads: ["feature.is_ri_approaching_3_year_dormancy"]
+    mutates: ["alert.severity"]
+
+  - id: R-RI-016
+    name: RI § 20.42(Q) — alert on iGaming winning wager approaching 1-year redemption-or-revert deadline
+    tier: 2
+    effect: alert
+    priority: 700
+    condition_dsl: "feature.is_ri_approaching_1_year_winning_wager_redemption_deadline == true"
+    threshold_provenance: "RI Lottery Rules § 20.42(Q): 'A winning iGaming wager is void one (1) year from the date of the win associated with such wager. Players must complete all requirements for the redemption of a winning iGaming wager during the one (1) year redemption period commencing with the determination of the result of the wager. Funds reserved for the payment of an expired winning iGaming wager shall automatically revert to the State Lottery Fund, and the winner shall have no claim thereto.' UNIQUE 1-year winning-wager redemption-or-revert-to-State-Lottery-Fund framework in dataset."
+    description: "Alert on iGaming winning wager approaching 1-year redemption deadline; UNIQUE 1-year void-and-revert framework in dataset; expired winnings automatically transferred to State Lottery Fund."
+    cites: ["RI-Lottery-Rules-20.42"]
+    reads: ["feature.is_ri_approaching_1_year_winning_wager_redemption_deadline"]
+    mutates: ["alert.severity"]
+
+  - id: R-RI-017
+    name: RI § 20.50(F) — flag 5-year iGaming account record retention SLA
+    tier: 2
+    effect: alert
+    priority: 680
+    condition_dsl: "feature.is_ri_5_year_record_retention_compliance_check == true"
+    threshold_provenance: "RI Lottery Rules § 20.50(F): 'The iGaming Platform Vendor and/or Licensed Class III Gaming Retailer shall record and maintain, for a period of at least five (5) years after creation, the following iGaming Account information: (1) all information used to register a Player and create the iGaming Account; (2) the method used to verify the information provided by a Player to establish the iGaming Account, including a description of the identification credential provided by a Player to confirm the Player's identity and its date of expiration, if applicable; (3) the date and time the iGaming Account is opened and terminated; (4) the date and time the iGaming Account is accessed by any person, including the Player or the iGaming Platform Vendor and/or Licensed Class III Gaming Retailer; (5) all deposits, withdrawals, credits, and debits; and (6) the Player's iGaming Account number.'"
+    description: "Alert on 5-year iGaming account record retention compliance for 6 enumerated record categories: registration info + verification method + open/close timestamps + access timestamps + transactions + account number."
+    cites: ["RI-Lottery-Rules-20.50"]
+    reads: ["feature.is_ri_5_year_record_retention_compliance_check"]
+    mutates: ["alert.severity"]
+
+  - id: R-RI-018
+    name: RI § 20.53(B) — flag responsible-gambling limit relaxation attempt before expiration
+    tier: 2
+    effect: alert
+    priority: 650
+    condition_dsl: "feature.is_ri_rg_limit_relaxation_pre_expiration == true"
+    threshold_provenance: "RI Lottery Rules § 20.53(B): 'The iGaming Platform must offer functionality that allows a Player to set up and use Responsible Gaming features including but not limited to deposit limits, wager limits, time limits, time out ability, and self-exclusion. The iGaming Platform Vendor and/or the iGaming Game Vendor and/or Licensed Class III Gaming Retailer shall ensure all specified limits are correctly implemented immediately or at the point in time clearly indicated by the Player. Once such limits are requested by a Player and implemented by the iGaming Platform Vendor and/or the iGaming Game Vendor and/or Licensed Class III Gaming Retailer, a reduction of the limits shall only be possible upon the expiration of the limit or as otherwise approved by the Division.' UNIQUE Player-set responsible-gambling-limit reduction-only-after-expiration framework in dataset."
+    description: "Alert on responsible-gambling limit relaxation attempt before expiration; UNIQUE in dataset for limits CAN be tightened immediately but CANNOT be relaxed except after expiration or RI Division approval; covers deposit limits + wager limits + time limits + time-out + self-exclusion."
+    cites: ["RI-Lottery-Rules-20.53"]
+    reads: ["feature.is_ri_rg_limit_relaxation_pre_expiration"]
+    mutates: ["alert.severity"]
+
+  - id: R-RI-019
+    name: RI § 20.45(E) — alert on Online Slot Game / Online Table Game offering without third-party ITL certification
+    tier: 2
+    effect: alert
+    priority: 620
+    condition_dsl: "feature.is_ri_uncertified_game_offering == true"
+    threshold_provenance: "RI Lottery Rules § 20.45(E): 'All Online Slot Games and Online Table Games must be tested and certified to meet, and continue to meet, the specifications of the Division. Such testing and certification must be by a third-party independent testing company approved by the Division.'"
+    description: "Alert on Online Slot Game / Online Table Game offering without third-party Independent Testing Laboratory certification approved by RI Division; cost of testing borne by iGaming operator/vendor."
+    cites: ["RI-Lottery-Rules-20.45"]
+    reads: ["feature.is_ri_uncertified_game_offering"]
+    mutates: ["alert.severity"]
+
+  - id: R-RI-020
+    name: RI § 20.46 — alert on Online Table Game offering without Lincoln Gaming Facility Studio + resiliency-plan failover
+    tier: 2
+    effect: alert
+    priority: 600
+    condition_dsl: "feature.is_ri_table_game_without_studio_compliance == true"
+    threshold_provenance: "RI Lottery Rules § 20.46(A): 'The iGaming Platform Vendor and/or Licensed Class III Gaming Retailer shall provide and maintain a secure, designated location within the Lincoln Gaming Facility that facilitates Online Table Games and related support services (Studio). The iGaming Platform Vendor and/or Licensed Class III Gaming Retailer shall establish a resiliency plan for the Studio to allow for the same functionality in a separate location approved by the Division.' UNIQUE Studio (Lincoln-Gaming-Facility-only) requirement for Online Table Games + UNIQUE Division-approved resiliency-plan failover-location framework in dataset."
+    description: "Alert on Online Table Game offering without Lincoln Gaming Facility Studio + Division-approved resiliency-plan failover-location compliance; UNIQUE in-state-physical-Studio mandate for live-dealer iGaming in dataset."
+    cites: ["RI-Lottery-Rules-20.46"]
+    reads: ["feature.is_ri_table_game_without_studio_compliance"]
+    mutates: ["alert.severity"]
+
+  - id: R-RI-021
+    name: RI § 20.48(E) — alert on suspicious activity report / W-2G / AML reporting compliance gap
+    tier: 2
+    effect: alert
+    priority: 580
+    condition_dsl: "feature.is_ri_aml_or_sar_or_w2g_reporting_gap == true"
+    threshold_provenance: "RI Lottery Rules § 20.48(E): 'The iGaming Platform Vendor and/or Licensed Class III Gaming Retailer shall comply with all prescribed Federal and State requirements for withholding, recording and reporting, including, without limitation, currency transaction reports, anti-money laundering, suspicious activity reports, tax withholdings, and those requirements relating to the transfer of funds withheld from Player winnings.' RI Lottery Rules § 20.43(D): 'must comply with all federal, state, and local requirements, including but not limited to suspicious activity or W-2G reporting.'"
+    description: "Alert on AML / SAR / CTR / W-2G / tax-withholding reporting compliance gap; explicit federal-and-state reporting incorporation in iGaming Rules."
+    cites: ["RI-Lottery-Rules-20.43", "RI-Lottery-Rules-20.48"]
+    reads: ["feature.is_ri_aml_or_sar_or_w2g_reporting_gap"]
+    mutates: ["alert.severity"]
+
+  - id: R-RI-022
+    name: RI § 42-61.2-14 — alert on $200K+ annual Bally's compulsive-gambling reimbursement floor monitoring
+    tier: 2
+    effect: alert
+    priority: 560
+    condition_dsl: "feature.is_ri_compulsive_gambling_funding_compliance_check == true"
+    threshold_provenance: "RI Gen. Laws § 42-61.2-14: 'Bally's must reimburse the State Lottery Division no less than $200,000 each year for compulsive and problem gambling programs, and Bally's has to fully fund whatever the demand is for problem gambling.' UNIQUE $200K-annual-reimbursement-floor with full-funding-of-actual-demand operator-funded RG framework in dataset."
+    description: "Alert on Bally's compulsive-gambling-program annual reimbursement compliance: $200,000 floor + full funding of actual demand; UNIQUE combined floor + full-demand-fund operator-funded RG framework in U.S. dataset."
+    cites: ["RI-Stat-42-61.2-14"]
+    reads: ["feature.is_ri_compulsive_gambling_funding_compliance_check"]
+    mutates: ["alert.severity"]
+
+  - id: R-RI-023
+    name: RI § 20.41(A)(1) — alert on hosting-facility-as-locus-of-bet legal-fiction verification
+    tier: 2
+    effect: alert
+    priority: 540
+    condition_dsl: "feature.is_ri_server_located_at_hosting_facility_check == true"
+    threshold_provenance: "RI Lottery Rules § 20.41(A)(1): 'All wagers on iGaming games shall be deemed to be placed and accepted, and iGaming games shall be deemed to be operated on the Division's behalf, at the Premises of a hosting Facility.' Joins FL Seminole Compact Part IV.A server-location-as-locus-of-bet hub-and-spoke cluster — wagers legally deemed placed at Bally's Twin River Lincoln OR Bally's Tiverton hosting facility regardless of patron's RI-side physical location."
+    description: "Alert on iGaming wagers verifying server-location-at-hosting-facility framework; UNIQUE in dataset for combining RI-side patron geofence (§ 20.43(B)) with hosting-facility-as-locus-of-bet legal-fiction (§ 20.41(A)(1)); wagers placed BY patron in any RI location are LEGALLY at Lincoln/Tiverton."
+    cites: ["RI-Lottery-Rules-20.41", "RI-Lottery-Rules-20.43"]
+    reads: ["feature.is_ri_server_located_at_hosting_facility_check"]
+    mutates: ["alert.severity"]
+
+  - id: R-RI-024
+    name: RI § 20.43(F)+(G) — alert on operator-discretionary account refusal / suspension / closure pattern monitoring
+    tier: 2
+    effect: alert
+    priority: 520
+    condition_dsl: "feature.is_ri_discretionary_account_action_pattern == true"
+    threshold_provenance: "RI Lottery Rules § 20.43(F): 'The iGaming Platform Vendor and/or a Licensed Class III Gaming Retailer shall have the right to refuse to establish an iGaming Account, refuse to accept deposits to an iGaming Account, refuse to accept all or part of any wager, or declare that any or all wagers may be voided.' § 20.43(G): 'Unless there is a pending investigation or Player dispute, the iGaming Platform Vendor and/or a Licensed Class III Gaming Retailer may suspend or close any iGaming Account at any time pursuant to the terms of the agreement ... when an iGaming Account is closed, the iGaming Platform Vendor and/or a Licensed Class III Gaming Retailer shall immediately return the balance of the iGaming Account at the time of said action.'"
+    description: "Alert on operator-discretionary account refusal / wager voiding / account suspension or closure pattern; immediate-balance-return requirement upon closure (subject to compliance with Rules + House Rules + Terms + Privacy + Cookie + Bonus Policy); pending-investigation OR player-dispute exception."
+    cites: ["RI-Lottery-Rules-20.43"]
+    reads: ["feature.is_ri_discretionary_account_action_pattern"]
+    mutates: ["alert.severity"]
+
+  - id: R-RI-025
+    name: RI § 20.51(B) — alert on iGaming registration without all four identity-verification fields
+    tier: 2
+    effect: alert
+    priority: 500
+    condition_dsl: "feature.is_ri_incomplete_registration_identity_fields == true"
+    threshold_provenance: "RI Lottery Rules § 20.51(B): 'As part of the online registration process, the iGaming Platform Vendor and/or Licensed Class III Gaming Retailer must obtain, record, and verify the Player's identity, date of birth, physical address, and last four (4) digits of the Player's Social Security Number.' UNIQUE last-4-SSN-mandatory iGaming registration field in dataset."
+    description: "Alert on iGaming registration without all 4 mandatory identity-verification fields: identity + date of birth + physical address + last-4 SSN; UNIQUE last-4-SSN mandatory field in dataset."
+    cites: ["RI-Lottery-Rules-20.51"]
+    reads: ["feature.is_ri_incomplete_registration_identity_fields"]
+    mutates: ["alert.severity"]

@@ -1,0 +1,484 @@
+# =====================================================================
+# Maryland — Rules engine YAML
+# Jurisdiction: US-MD  (Maryland Lottery and Gaming Control Commission,
+#   mobile + retail sports wagering)
+# Primary sources:
+#   - Md. Code, State Gov. Art. § 9-1E et seq. (Maryland Sports
+#     Wagering Act, 2021)
+#   - Md. Code, Bus. Reg. § 11-A
+#   - COMAR Title 36 Subtitle 10 (Sports Wagering Provisions;
+#     fully promulgated Jan 13, 2022; amended through Jul 25, 2022)
+#     - 36.10.01 (General Provisions / Definitions)
+#     - 36.10.10 (Responsible Gaming Plan; Voluntary Exclusion)
+#     - 36.10.11 (Mandatory Exclusion List)
+#     - 36.10.13 (Internal Controls Review)
+#     - 36.10.18 (Technical Standards — .03 Platform, .04
+#       Geolocation, .05 Bettor Accounts, .06 Information Security)
+# Authority: Maryland Lottery and Gaming Control Commission (MLGCC).
+#   Regulator landing page: https://www.mdgaming.com
+# Raw text reproduced under: ontology/regulations/us-md/raw/
+# Notes:
+#   - MD ALLOWS credit-card funding (36.10.18.05(H) explicitly lists
+#     "credit cards" as a permitted funding method).  Joins AZ as
+#     second state explicitly permitting credit-card deposits.
+#   - MD has the dataset's UNIQUE 12-hour software-validation
+#     failure notification SLA (36.10.18.03(O)).
+#   - MD has the dataset's LOWEST minimum self-suspension floor:
+#     24 HOURS (36.10.18.05(T)) — vs. VA/MA's 72-hour minimum.
+#   - MD operates DUAL state-maintained exclusion lists: Voluntary
+#     (COMAR 36.01.03 + 36.10.10) and Mandatory (36.10.11).
+#   - MD requires full-cycle in-state wager flow: "initiated,
+#     received, and otherwise made within the State" (.18.03(A)) —
+#     joins LA in this stricter framing.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-MD]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-MD-001
+    name: md_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      MD's mandatory age 21 derives from §9-1E and is reflected in
+      COMAR 36.10.10.03(A)(2)(f), which requires the "Underage
+      warning message" stating "No bettor under the age of 21 is
+      permitted to participate in sports wagering" be posted at
+      every customer entrance and on every advertisement.
+    cites: ["MD-StateGov-9-1E", "COMAR-36-10-10-03(A)(2)(f)", "COMAR-36-10-10-03(B)(1)"]
+    threshold_provenance: COMAR 36.10.10.03(A)(2)(f) — minimum age 21
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-MD-002
+    name: md_geofence_state_only_full_cycle
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "All sports wagers shall be initiated, received, and
+      otherwise made within the State unless otherwise licensed by
+      federal law" (COMAR 36.10.18.03(A)).  Geolocation must
+      "Block unauthorized attempts to place a sports wager when an
+      individual is not within the State" (36.10.18.04(D)(2)).
+      Full-cycle-in-state framing matches LA (LAC 42:VI-505(F))
+      and is stricter than place-of-bet-only states.
+    cites: ["COMAR-36-10-18-03(A)", "COMAR-36-10-18-04(C)", "COMAR-36-10-18-04(D)"]
+    threshold_provenance: COMAR 36.10.18.03(A); 36.10.18.04(D)
+    condition_dsl: |
+      feature.geo_state != 'US-MD'
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-MD-003
+    name: md_geofence_circumvention_block
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Geolocation must detect and block: remote desktop software,
+      rootkits, virtualization, and other Commission-identified
+      circumvention programs (COMAR 36.10.18.04(A)(1)-(4)).
+      Detected RDP/VPN/rootkit/virtualization sessions must be
+      blocked.
+    cites: ["COMAR-36-10-18-04(A)"]
+    threshold_provenance: COMAR 36.10.18.04(A) — explicit RDP/rootkit/virtualization detection
+    condition_dsl: |
+      feature.proxy_or_vpn_detected == true
+    reads: [feature.proxy_or_vpn_detected]
+    mutates: [feature.session_active]
+
+  - id: R-MD-004
+    name: md_voluntary_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Excluded individuals (per COMAR 36.10.10 voluntary list and
+      36.10.11 mandatory list) cannot enter wagering areas,
+      participate, or claim winnings (COMAR 36.10.10.02(A)(11)).
+      Operator must implement procedures for both retail-
+      detection (12) and platform-detection (13).  Voluntary
+      Exclusion list is state-maintained and operator-distributed.
+    cites: ["COMAR-36-10-10-02(A)(11)", "COMAR-36-10-10-02(A)(12)", "COMAR-36-10-10-02(A)(13)"]
+    threshold_provenance: COMAR 36.10.10.02(A)(11)
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-MD-005
+    name: md_excluded_winnings_to_problem_gambling_fund
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Per COMAR 36.10.18.05(E)(3), accounts failing verification
+      result in "winnings submission to problem gambling funds"
+      and deposit refunds.  Excluded-individual winnings flow
+      similarly through state-controlled escheat channels per
+      36.10.10.02(A)(11) and operator IC.  Joins LA, KS as third
+      state escheating disqualified-period winnings to state.
+    cites: ["COMAR-36-10-18-05(E)(3)", "COMAR-36-10-10-02(A)(11)"]
+    threshold_provenance: COMAR 36.10.18.05(E)(3) — state-fund escheat for unverifiable accounts
+    condition_dsl: |
+      drawdown.is_self_excluded_patron_winnings == true
+    reads: [drawdown.is_self_excluded_patron_winnings]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-MD-006
+    name: md_single_account_per_licensee
+    tier: 1
+    effect: freeze
+    priority: 95
+    description: >
+      "A bettor may have only one bettor account for each sports
+      wagering licensee" (COMAR 36.10.18.05(G)).  Detected
+      duplicate accounts must be frozen; operator may retain one
+      account if good-faith determination of non-fraudulent
+      conduct.
+    cites: ["COMAR-36-10-18-05(G)"]
+    threshold_provenance: COMAR 36.10.18.05(G)
+    condition_dsl: |
+      feature.duplicate_account_count >= 1
+    reads: [feature.duplicate_account_count]
+    mutates: [feature.session_active]
+
+  - id: R-MD-007
+    name: md_patron_to_patron_transfer_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      "A sports wagering licensee may not allow the transfer of
+      funds or credits from or to another bettor account"
+      (COMAR 36.10.18.05(M)).
+    cites: ["COMAR-36-10-18-05(M)"]
+    threshold_provenance: COMAR 36.10.18.05(M)
+    condition_dsl: |
+      deposit.source == 'patron_transfer'
+    reads: [deposit.source]
+    mutates: [deposit.is_allowed]
+
+  - id: R-MD-008
+    name: md_no_negative_balance
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      "Platforms detect and prevent negative account balances
+      through automated mechanisms" (COMAR 36.10.18.05(R)).
+      Wagers/withdrawals causing negative balance must be blocked.
+    cites: ["COMAR-36-10-18-05(R)"]
+    threshold_provenance: COMAR 36.10.18.05(R)
+    condition_dsl: |
+      feature.account_balance + drawdown.amount < 0
+    reads: [feature.account_balance, drawdown.amount]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-MD-009
+    name: md_no_post_acceptance_odds_alteration
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      "Unless approved in advance by the Commission, a sports
+      wagering licensee or an online sports wagering operator may
+      not alter the odds or any other material aspect of the
+      transaction after accepting a wager" (COMAR
+      36.10.18.03(K)).  Reinforced by 36.10.18.03(L) — no data
+      modification facilitating cheating, past-posting, or
+      voiding/cancellation after known outcomes.
+    cites: ["COMAR-36-10-18-03(K)", "COMAR-36-10-18-03(L)"]
+    threshold_provenance: COMAR 36.10.18.03(K) — no post-acceptance material alteration without Commission approval
+    condition_dsl: |
+      drawdown.is_post_acceptance_material_alteration == true
+    reads: [drawdown.is_post_acceptance_material_alteration]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-MD-010
+    name: md_only_registered_bettor_online
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "Only a registered bettor may place an online wager"
+      (COMAR 36.10.18.05(A)).  Anonymous online wagers must be
+      blocked; mobile wagers require verified-account access.
+    cites: ["COMAR-36-10-18-05(A)"]
+    threshold_provenance: COMAR 36.10.18.05(A)
+    condition_dsl: |
+      feature.mobile_wager_with_unverified_account == true
+    reads: [feature.mobile_wager_with_unverified_account]
+    mutates: [drawdown.is_allowed]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-MD-020
+    name: md_self_imposed_suspension_24h_minimum
+    tier: 2
+    effect: block_drawdown
+    priority: 80
+    description: >
+      Account shall be suspended when "bettor-requested
+      self-limiting periods (minimum 24 hours)"
+      (COMAR 36.10.18.05(T)).  UNIQUE — MD has the LOWEST
+      minimum self-suspension floor in the dataset (vs. VA/MA
+      72-hour minimum).  Requests below 24 hours must be rejected.
+    cites: ["COMAR-36-10-18-05(T)"]
+    threshold_provenance: COMAR 36.10.18.05(T) — UNIQUE 24-hour minimum self-suspension
+    condition_dsl: |
+      limit_change.requested_self_exclusion_hours < 24
+    reads: [limit_change.requested_self_exclusion_hours]
+    mutates: [limit_change.is_allowed]
+
+  - id: R-MD-021
+    name: md_supervisor_pre_auth_500
+    tier: 2
+    effect: require_review
+    priority: 75
+    description: >
+      "Adjustments of $500 or less receive periodic review;
+      larger amounts require management authorization"
+      (COMAR 36.10.18.05(L)).  $500 supervisor pre-auth threshold
+      matches WV/PA/CT/IL/CO/TN/MA.
+    cites: ["COMAR-36-10-18-05(L)"]
+    threshold_provenance: COMAR 36.10.18.05(L) — $500 supervisor pre-auth
+    condition_dsl: |
+      drawdown.adjustment_amount > 500
+    reads: [drawdown.adjustment_amount]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-MD-022
+    name: md_withdrawal_7_day_sla
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      "Within 7 days of a bettor request for withdrawal of funds,
+      the sports wagering licensee shall complete the withdrawal
+      unless there is a pending unresolved dispute or
+      investigation" (COMAR 36.10.18.05(J)).  Account closure
+      refunds also within 7 days (36.10.18.05(Q)).  Same SLA as
+      AZ; distinct from CO/TN/LA's 5-business-day, KS's
+      5-calendar-day, and MA's bifurcated SLA.
+    cites: ["COMAR-36-10-18-05(J)", "COMAR-36-10-18-05(Q)"]
+    threshold_provenance: COMAR 36.10.18.05(J) — 7-day withdrawal SLA
+    condition_dsl: |
+      drawdown.withdrawal_calendar_days_pending > 7
+    reads: [drawdown.withdrawal_calendar_days_pending]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-MD-023
+    name: md_3_failed_login_mfa_reset
+    tier: 2
+    effect: freeze
+    priority: 70
+    description: >
+      "Accounts lock after three failed login attempts; password
+      reset requires multi-factor authentication"
+      (COMAR 36.10.18.05(S)).  Matches TN's 3-fail lockout +
+      MFA pattern.
+    cites: ["COMAR-36-10-18-05(S)"]
+    threshold_provenance: COMAR 36.10.18.05(S) — 3-failed-login lockout requires MFA
+    condition_dsl: |
+      feature.failed_login_attempts_24h >= 3
+    reads: [feature.failed_login_attempts_24h]
+    mutates: [feature.session_active]
+
+  - id: R-MD-024
+    name: md_identity_compromise_reverify
+    tier: 2
+    effect: freeze
+    priority: 85
+    description: >
+      "Upon suspected account compromise, licensees suspend
+      wagering and re-verify identification" (COMAR
+      36.10.18.05(P)).  Verification-failure path
+      (36.10.18.05(E)(2)): operator must request additional
+      info within 24 hours of issue identification.
+    cites: ["COMAR-36-10-18-05(E)(2)", "COMAR-36-10-18-05(P)"]
+    threshold_provenance: COMAR 36.10.18.05(P)
+    condition_dsl: |
+      feature.identity_compromise_suspected == true
+    reads: [feature.identity_compromise_suspected]
+    mutates: [feature.session_active]
+
+  - id: R-MD-025
+    name: md_software_validation_24h
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      24-hour AND on-demand validation of critical components
+      using hash algorithms producing 128-bit minimum message
+      digests (COMAR 36.10.18.03(N)).  Coverage: executables,
+      libraries, configurations, OS files, reporting components,
+      database elements.
+    cites: ["COMAR-36-10-18-03(N)"]
+    threshold_provenance: COMAR 36.10.18.03(N) — 24-hour software validation with 128-bit hashes
+    condition_dsl: |
+      feature.software_validation_hours_since_last > 24
+    reads: [feature.software_validation_hours_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-MD-026
+    name: md_validation_failure_12h_notification
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      "The sports wagering licensee shall notify the Commission
+      within 12 hours of a validation failure" (COMAR
+      36.10.18.03(O)).  UNIQUE in dataset — MD has the
+      strictest validation-failure notification SLA (other
+      states use 24h or 72h).
+    cites: ["COMAR-36-10-18-03(O)"]
+    threshold_provenance: COMAR 36.10.18.03(O) — UNIQUE 12-hour validation-failure SLA
+    condition_dsl: |
+      feature.validation_failure_unreported_hours > 12
+    reads: [feature.validation_failure_unreported_hours]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-MD-027
+    name: md_se_list_unauthorized_access_12h_notification
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      Operator's RG plan must include "procedures for notifying
+      the Commission of an unauthorized access to the
+      [voluntary exclusion] list within twelve hours"
+      (COMAR 36.10.10.02(A)(4)).  UNIQUE 12-hour SE-list-breach
+      notification SLA.
+    cites: ["COMAR-36-10-10-02(A)(4)"]
+    threshold_provenance: COMAR 36.10.10.02(A)(4) — UNIQUE 12-hour SE-list unauthorized-access SLA
+    condition_dsl: |
+      feature.se_list_unauthorized_access_unreported_hours > 12
+    reads: [feature.se_list_unauthorized_access_unreported_hours]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-MD-028
+    name: md_pentest_90d_initial_then_annual
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Vulnerability assessments + penetration testing within 90
+      days of operations commencement, then annually (COMAR
+      36.10.18.06(B)).  Coverage: internal/external network;
+      mobile/web app; database; firewall; wireless.
+      Commission-approved third party.  Quarterly internal
+      vulnerability scans required.
+    cites: ["COMAR-36-10-18-06(B)"]
+    threshold_provenance: COMAR 36.10.18.06(B) — 90-day initial + annual third-party pentest
+    condition_dsl: |
+      feature.pentest_days_since_last >= 365
+    reads: [feature.pentest_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-MD-029
+    name: md_vulnerability_remediation_90d
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      "Remediate the vulnerability no later than 90 days
+      following the earlier of vulnerability's identification or
+      public disclosure" or document why remediation unnecessary
+      (COMAR 36.10.18.06(E)).
+    cites: ["COMAR-36-10-18-06(E)"]
+    threshold_provenance: COMAR 36.10.18.06(E) — 90-day vulnerability remediation SLA
+    condition_dsl: |
+      feature.vulnerability_open_days > 90
+    reads: [feature.vulnerability_open_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-MD-030
+    name: md_advertising_no_guaranteed_outcome_or_risk_free
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      "Ensure advertisements do not suggest guaranteed outcomes
+      or risk-free play" (COMAR 36.10.10.03(B)(11)).  Joins MA
+      §256.04 and operator-IC patterns elsewhere.
+    cites: ["COMAR-36-10-10-03(B)(11)"]
+    threshold_provenance: COMAR 36.10.10.03(B)(11)
+    condition_dsl: |
+      feature.advertising_contains_prohibited_claim == true
+    reads: [feature.advertising_contains_prohibited_claim]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-MD-031
+    name: md_underage_warning_message_required
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Operator must post the Commission-approved underage warning
+      message ("No bettor under the age of 21 is permitted to
+      participate in sports wagering") at every customer entrance,
+      on website banners, and in all advertisements (COMAR
+      36.10.10.03(A)(2)(f), (B)(1),(2)).  Plus the gambling
+      assistance message must appear in all advertisements
+      (B)(3), on tickets/vouchers (B)(8), and on branded paper
+      products (B)(7).
+    cites: ["COMAR-36-10-10-03(A)(2)(f)", "COMAR-36-10-10-03(B)(1)", "COMAR-36-10-10-03(B)(3)", "COMAR-36-10-10-03(B)(7)", "COMAR-36-10-10-03(B)(8)"]
+    threshold_provenance: COMAR 36.10.10.03(B)
+    condition_dsl: |
+      feature.outbound_advertising_missing_helpline_or_age == true
+    reads: [feature.outbound_advertising_missing_helpline_or_age]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-MD-032
+    name: md_account_statement_six_month_24_month_summary
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      Account statements provided on bettor request must include
+      detailed activity from preceding 6 months; summary
+      statements available for 24-month periods (COMAR
+      36.10.18.05(O)).
+    cites: ["COMAR-36-10-18-05(O)"]
+    threshold_provenance: COMAR 36.10.18.05(O) — 6-month detail + 24-month summary statements
+    condition_dsl: |
+      feature.account_statement_history_months_returned < 6
+    reads: [feature.account_statement_history_months_returned]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-MD-033
+    name: md_5_year_transactional_retention
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      "A sports wagering licensee or a supplier providing a
+      licensee's sports wagering platform shall maintain all
+      transactional wagering data for a period of 5 years"
+      (COMAR 36.10.18.03(E)).  Bettor account initiation info
+      also retained 5 years (36.10.18.05(B)).  Communication
+      error logs retained 2 years (36.10.18.03(Q)).  Software
+      validation records retained 180 days (36.10.18.03(P)).
+    cites: ["COMAR-36-10-18-03(E)", "COMAR-36-10-18-03(P)", "COMAR-36-10-18-03(Q)", "COMAR-36-10-18-05(B)"]
+    threshold_provenance: COMAR 36.10.18.03(E) — 5-year transactional retention; (P) 180-day validation records; (Q) 2-year communication error logs
+    condition_dsl: |
+      feature.record_retention_violation_detected == true
+    reads: [feature.record_retention_violation_detected]
+    mutates: [feature.requires_compliance_review]

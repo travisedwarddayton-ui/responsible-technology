@@ -1,0 +1,490 @@
+# =====================================================================
+# Kansas — Rules engine YAML
+# Jurisdiction: US-KS  (Kansas Racing and Gaming Commission, mobile +
+#   retail sports wagering — operated by 4 lottery gaming facility
+#   managers via interactive sports wagering platform providers)
+# Primary sources:
+#   - K.S.A. 74-8702 et seq. (Kansas Sports Wagering Act, 2022; SB 84)
+#   - K.S.A. 74-8772 (reserve / financial requirements)
+#   - K.A.R. Agency 112 Article 201 (Sports Wagering operational
+#     rules; §201-1 to §201-23 — temporary regs T-112-10-17-23
+#     effective Aug. 12, 2022)
+#   - K.A.R. Agency 112 Article 202 (Risk Management)
+#   - K.A.R. Agency 112 Article 203 (Interactive Platform —
+#     server-in-Kansas mandate, GLI-33)
+#   - K.A.R. Agency 112 Article 204 (Audit)
+#   - K.A.R. Agency 112 Article 112 (Responsible Gaming —
+#     cross-cutting, includes the Voluntary Exclusion Program
+#     "VEP" referenced by sports wagering rules)
+#   - K.A.R. Agency 112 Article 111 (Involuntary Exclusions)
+# Authority: Kansas Racing and Gaming Commission (KRGC).  Regulator
+#   landing: https://krgc.kansas.gov
+# Raw text reproduced under: ontology/regulations/us-ks/raw/
+# Notes:
+#   - KS uses unique terminology: "lottery gaming facility manager"
+#     (LGFM) for the casino-license-holder, "interactive sports
+#     wagering platform provider" for mobile platform operator.
+#   - KS has the dataset's UNIQUE state-server-location mandate
+#     (Article 203 — servers must be physically in Kansas).
+#   - KS has the LOWEST transaction-log threshold in the dataset:
+#     $3,000 (vs. typical $10K).
+#   - KS uses 5-CALENDAR-day withdrawal SLA (§201-14), distinct
+#     from CO/TN/LA's 5-BUSINESS-day pattern.
+#   - KS Voluntary Exclusion Program (VEP, post-2022-09-01) is
+#     state-managed and unified across casino + sports wagering.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-KS]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-KS-001
+    name: ks_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      K.A.R. 112-201-1 defines "Prohibited sports wagering
+      participant" to include "persons under 21."  K.A.R.
+      112-201-5 requires age verification: "21+ only."  Underage
+      individuals cannot create or use a sports wagering account.
+    cites: ["KAR-112-201-1", "KAR-112-201-5", "KSA-74-8702"]
+    threshold_provenance: K.A.R. 112-201-1; 112-201-5 — minimum age 21
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: [person.is_active]
+
+  - id: R-KS-002
+    name: ks_geofence_state_only
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      "All wagering must originate from within Kansas" (K.A.R.
+      112-201-13).  Patrons must affirm Kansas-only restriction
+      before account creation.  K.A.R. 112-201-5 requires location
+      restrictions to "Kansas only."  Article 203 requires
+      geofence certification preventing out-of-state wagering.
+    cites: ["KAR-112-201-5", "KAR-112-201-13", "KAR-112-203"]
+    threshold_provenance: K.A.R. 112-201-13 — Kansas-origin requirement
+    condition_dsl: |
+      feature.geo_state != 'US-KS'
+    reads: [feature.geo_state]
+    mutates: [feature.session_active]
+
+  - id: R-KS-003
+    name: ks_prohibited_participant_block
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      K.A.R. 112-201-1 defines Prohibited Sports Wagering
+      Participants broadly: persons under 21; those outside
+      Kansas; certain facility employees; athletes; coaches;
+      individuals convicted of wagering-related offenses.
+      K.A.R. 112-201-5 prohibits acceptance from prohibited
+      parties.  K.A.R. 112-201-22 requires ICs to identify and
+      restrict prohibited participants.
+    cites: ["KAR-112-201-1", "KAR-112-201-5", "KAR-112-201-22"]
+    threshold_provenance: K.A.R. 112-201-1
+    condition_dsl: |
+      person.is_prohibited_participant == true
+    reads: [person.is_prohibited_participant]
+    mutates: [person.is_active]
+
+  - id: R-KS-004
+    name: ks_voluntary_exclusion_blocks_wager
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      K.A.R. 112-201-22: "Participants in the Voluntary Exclusion
+      Program (VEP, post-September 1, 2022) are excluded from
+      sports wagering."  Internal controls must ensure "immediate
+      cessation of new wagers/deposits while permitting balance
+      withdrawals."  KRGC's VEP is unified across casino + sports
+      wagering operations under K.A.R. 112-112-3 to 112-112-9.
+    cites: ["KAR-112-201-22", "KAR-112-112-4", "KAR-112-112-8"]
+    threshold_provenance: K.A.R. 112-201-22 (VEP cross-reference); K.A.R. 112-112 (RG framework)
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.session_active]
+
+  - id: R-KS-005
+    name: ks_no_promo_to_self_excluded
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Per K.A.R. 112-201-22 and the VEP framework
+      (K.A.R. 112-112-8 facility-manager-conduct), self-excluded
+      participants must be denied gaming privileges including
+      promotional offers, comps, and player-club benefits.  KS
+      VEP follows the casino-style "complete exclusion" model
+      similar to LA.
+    cites: ["KAR-112-201-22", "KAR-112-112-8"]
+    threshold_provenance: K.A.R. 112-201-22; K.A.R. 112-112-8
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: [feature.promo_eligible]
+
+  - id: R-KS-006
+    name: ks_se_winnings_mandatory_state_surrender
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      K.A.R. 112-112-6 mandates "Mandatory surrenders to the
+      state" of SE-period winnings.  Like LA's §III-304(C)(4)(c)
+      escheat model, KS forfeits SE-period winnings to the State,
+      not to the operator.  Detected SE-period winnings must be
+      withheld and routed to the state surrender process.
+    cites: ["KAR-112-112-6"]
+    threshold_provenance: K.A.R. 112-112-6 — mandatory state surrenders
+    condition_dsl: |
+      drawdown.is_self_excluded_patron_winnings == true
+    reads: [drawdown.is_self_excluded_patron_winnings]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-KS-007
+    name: ks_patron_to_patron_transfer_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      K.A.R. 112-201-14: account-management requirements
+      "prohibit inter-account fund transfers."  Patron-to-patron
+      transfers must be blocked.
+    cites: ["KAR-112-201-14"]
+    threshold_provenance: K.A.R. 112-201-14
+    condition_dsl: |
+      deposit.source == 'patron_transfer'
+    reads: [deposit.source]
+    mutates: [deposit.is_allowed]
+
+  - id: R-KS-008
+    name: ks_no_overdraft
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      K.A.R. 112-201-14: facility manager / platform provider
+      duties include "preventing account balance overdrafts."
+      Wagers/withdrawals causing negative balance must be
+      blocked.
+    cites: ["KAR-112-201-14"]
+    threshold_provenance: K.A.R. 112-201-14
+    condition_dsl: |
+      feature.account_balance + drawdown.amount < 0
+    reads: [feature.account_balance, drawdown.amount]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-KS-009
+    name: ks_unilateral_wager_cancel_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      K.A.R. 112-201-10: "Facilities may void wagers for obvious
+      errors (defined in internal controls) but cannot
+      unilaterally cancel accepted wagers without executive
+      director approval."  Mid-flight unilateral void without
+      KRGC sign-off is blocked.
+    cites: ["KAR-112-201-10"]
+    threshold_provenance: K.A.R. 112-201-10
+    condition_dsl: |
+      drawdown.is_unilateral_wager_cancel_without_dept_approval == true
+    reads: [drawdown.is_unilateral_wager_cancel_without_dept_approval]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-KS-010
+    name: ks_post_confirmation_modification_blocked
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      K.A.R. 112-201-14: facility manager / platform must
+      "prohibit post-confirmation wager modifications" and
+      "block wagers after post time."  Post-acceptance edits to
+      a confirmed ticket must be blocked.
+    cites: ["KAR-112-201-14"]
+    threshold_provenance: K.A.R. 112-201-14
+    condition_dsl: |
+      drawdown.is_post_confirmation_modification == true
+    reads: [drawdown.is_post_confirmation_modification]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-KS-011
+    name: ks_no_post_time_wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      K.A.R. 112-201-14: must "block wagers after post time."
+      Past-posting attempts must be blocked at the wager-engine
+      layer.
+    cites: ["KAR-112-201-14"]
+    threshold_provenance: K.A.R. 112-201-14
+    condition_dsl: |
+      drawdown.is_post_time_wager_attempt == true
+    reads: [drawdown.is_post_time_wager_attempt]
+    mutates: [drawdown.is_allowed]
+
+  - id: R-KS-012
+    name: ks_no_collector_proxy_payouts
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      K.A.R. 112-201-9: "Facilities cannot pay collectors acting
+      for others or violating law."  Proxy/collector payout
+      attempts must be blocked.
+    cites: ["KAR-112-201-9"]
+    threshold_provenance: K.A.R. 112-201-9
+    condition_dsl: |
+      drawdown.is_proxy_collector_payout == true
+    reads: [drawdown.is_proxy_collector_payout]
+    mutates: [drawdown.is_allowed]
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational enforcement
+  # -------------------------------------------------------------------
+
+  - id: R-KS-020
+    name: ks_anti_structuring
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      K.A.R. 112-201-7: "Prohibits encouraging, instructing, or
+      knowingly assisting patrons in structuring wagers to evade
+      reporting requirements."  Patron-level structuring patterns
+      must be detected and reported.
+    cites: ["KAR-112-201-7"]
+    threshold_provenance: K.A.R. 112-201-7
+    condition_dsl: |
+      feature.structuring_score >= 0.7
+    reads: [feature.structuring_score]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KS-021
+    name: ks_3000_wager_log_threshold
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      K.A.R. 112-201-6: "Maintain transaction logs for wagers
+      $3,000+."  UNIQUE in dataset — KS uses a $3,000 trigger,
+      far lower than the typical $10,000 threshold (CO/TN/LA/WV).
+      Triggers operator's transaction-log + compliance review at
+      the $3,000 mark.
+    cites: ["KAR-112-201-6"]
+    threshold_provenance: K.A.R. 112-201-6 — UNIQUE $3,000 transaction-log threshold
+    condition_dsl: |
+      drawdown.amount > 3000
+    reads: [drawdown.amount]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-KS-022
+    name: ks_10k_aggregated_cash_ctr
+    tier: 2
+    effect: require_review
+    priority: 80
+    description: >
+      K.A.R. 112-201-6: "File currency transaction reports for
+      aggregated cash exceeding $10,000."  Standard CTR
+      threshold matching federal BSA + most other states.
+    cites: ["KAR-112-201-6"]
+    threshold_provenance: K.A.R. 112-201-6 — $10K aggregated cash CTR
+    condition_dsl: |
+      feature.aggregated_cash_24h > 10000
+    reads: [feature.aggregated_cash_24h]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KS-023
+    name: ks_500_count_discrepancy_report
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      K.A.R. 112-201-2: "Report discrepancies exceeding $500."
+      Cash-count discrepancies above $500 trigger compliance
+      escalation.
+    cites: ["KAR-112-201-2"]
+    threshold_provenance: K.A.R. 112-201-2 — $500 count discrepancy threshold
+    condition_dsl: |
+      feature.cash_count_discrepancy_amount > 500
+    reads: [feature.cash_count_discrepancy_amount]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KS-024
+    name: ks_withdrawal_5_calendar_day_sla
+    tier: 2
+    effect: alert
+    priority: 65
+    description: >
+      K.A.R. 112-201-14: operator must "honor withdrawal requests
+      within 5 calendar days unless fraud is suspected."  Note:
+      CALENDAR days, not BUSINESS days — distinct from CO/TN/LA's
+      5-business-day pattern.  Pending withdrawals beyond 5
+      calendar days (without fraud investigation) trigger
+      escalation.
+    cites: ["KAR-112-201-14"]
+    threshold_provenance: K.A.R. 112-201-14 — 5-CALENDAR-day withdrawal SLA (vs. business)
+    condition_dsl: |
+      drawdown.withdrawal_calendar_days_pending > 5
+    reads: [drawdown.withdrawal_calendar_days_pending]
+    mutates: [drawdown.requires_supervisor_approval]
+
+  - id: R-KS-025
+    name: ks_dormancy_3yr
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      K.A.R. 112-201-1 defines "Dormant account" as account with
+      no login activity for 3 years.  K.A.R. 112-201-14: must
+      "designate accounts dormant after 3 years; provide notice
+      before closure; remit unclaimed funds per Kansas Expanded
+      Lottery Act."  3-year dormancy matches CO/IN/IA/MA/AZ.
+    cites: ["KAR-112-201-1", "KAR-112-201-14"]
+    threshold_provenance: K.A.R. 112-201-1; 112-201-14 — 3-year dormancy
+    condition_dsl: |
+      feature.account_dormant_days >= 1095
+    reads: [feature.account_dormant_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KS-026
+    name: ks_180_day_ticket_redemption
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      K.A.R. 112-201-9: "180-day redemption period for winning
+      tickets" (matches LA).  K.A.R. 112-201-19: vouchers carry
+      180-day expiration.  Tickets unredeemed beyond 180 days
+      voided per state unclaimed-property regime.
+    cites: ["KAR-112-201-9", "KAR-112-201-19"]
+    threshold_provenance: K.A.R. 112-201-9; 112-201-19 — 180-day ticket/voucher redemption
+    condition_dsl: |
+      feature.winning_ticket_unredeemed_days > 180
+    reads: [feature.winning_ticket_unredeemed_days]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KS-027
+    name: ks_500k_minimum_reserve
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      K.A.R. 112-201-3: "All lottery gaming facility managers or
+      their interactive sports wagering platform providers shall
+      maintain a reserve in the form of cash, cash equivalents,
+      payment processor reserves, payment processor receivables,
+      an irrevocable letter of credit, a bond, or a combination
+      thereof, of not less than the greater of **$500,000** or
+      the amount necessary to ensure the ability to cover all
+      unclaimed winnings and future liability."  5x larger than
+      LA's $100K minimum.
+    cites: ["KAR-112-201-3"]
+    threshold_provenance: K.A.R. 112-201-3 — $500,000 minimum reserve (5x LA)
+    condition_dsl: |
+      feature.operator_reserve_below_500k == true
+    reads: [feature.operator_reserve_below_500k]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KS-028
+    name: ks_suspicious_activity_24h_written_report
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      K.A.R. 112-201-11: "Immediate notification to on-site KRGC
+      agents required for large odd swings; written reports due
+      within 24 hours."  Operator must utilize independent
+      suppliers to identify irregularities signaling suspicious
+      activity.
+    cites: ["KAR-112-201-11"]
+    threshold_provenance: K.A.R. 112-201-11 — 24-hour written suspicious-activity report SLA
+    condition_dsl: |
+      feature.suspicious_activity_24h_report_pending == true
+    reads: [feature.suspicious_activity_24h_report_pending]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KS-029
+    name: ks_law_violation_24h_reporting
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      K.A.R. 112-201-14: operator must report "suspected law
+      violations within 24 hours" of detection.
+    cites: ["KAR-112-201-14"]
+    threshold_provenance: K.A.R. 112-201-14 — 24-hour law-violation reporting SLA
+    condition_dsl: |
+      feature.unreported_law_violation_hours_pending > 24
+    reads: [feature.unreported_law_violation_hours_pending]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KS-030
+    name: ks_servers_must_be_in_kansas
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Article 203: server location must be IN Kansas.  UNIQUE
+      state-residency requirement for backend infrastructure
+      (no other completed state mandates physical server
+      location).  Operators serving KS from out-of-state servers
+      must remediate.
+    cites: ["KAR-112-203"]
+    threshold_provenance: K.A.R. 112-203 — UNIQUE Kansas-server-location mandate
+    condition_dsl: |
+      feature.servers_outside_kansas == true
+    reads: [feature.servers_outside_kansas]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KS-031
+    name: ks_annual_integrity_security_audit
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Article 204: requires "annual integrity/security audits by
+      independent third parties."  Annual audit cadence must be
+      maintained.
+    cites: ["KAR-112-204"]
+    threshold_provenance: K.A.R. 112-204 — annual third-party integrity/security audit
+    condition_dsl: |
+      feature.integrity_security_audit_days_since_last >= 365
+    reads: [feature.integrity_security_audit_days_since_last]
+    mutates: [feature.requires_compliance_review]
+
+  - id: R-KS-032
+    name: ks_account_statement_six_month_history
+    tier: 2
+    effect: alert
+    priority: 55
+    description: >
+      K.A.R. 112-201-14: "Provide on-demand account statements
+      with 6-month minimum history; 2-year summaries upon
+      request."  Patron statement requests must surface at least
+      6 months of activity (or 2 years of summaries on request).
+    cites: ["KAR-112-201-14"]
+    threshold_provenance: K.A.R. 112-201-14 — 6-month minimum on-demand statement history
+    condition_dsl: |
+      feature.account_statement_history_months_returned < 6
+    reads: [feature.account_statement_history_months_returned]
+    mutates: [feature.requires_compliance_review]

@@ -1,0 +1,656 @@
+# =====================================================================
+# Hawaii — Rules engine YAML
+# Jurisdiction: US-HI  (ABSOLUTE-PROHIBITION — joins Utah as ONE OF
+#                       ONLY 2 U.S. STATES with absolute gambling
+#                       prohibition.  NO state lottery (one of 5
+#                       no-state-lottery states with UT/NV/AL/AK).
+#                       NO commercial casinos.  NO pari-mutuel.  NO
+#                       charitable bingo or raffles.  NO tribal
+#                       gaming framework (Native Hawaiians not
+#                       federally recognized as tribe per Rice v.
+#                       Cayetano, 528 U.S. 495 (2000); IGRA
+#                       inapplicable to HI).  Class B FELONY for
+#                       Promoting Gambling First Degree (HRS §
+#                       712-1221, elevated from Class C felony by
+#                       Act 111 of 2022).  Class C FELONY for
+#                       Promoting Gambling Second Degree (HRS §
+#                       712-1222, elevated from misdemeanor by
+#                       Act 111 of 2022).  UNIQUE 4-element
+#                       conjunctive social-gambling-only
+#                       affirmative defense (HRS § 712-1231).)
+# Primary sources:
+#   - Hawaii Revised Statutes Title 37 Chapter 712 Part III —
+#     Gambling Offenses (HRS §§ 712-1220 to 712-1231):
+#       § 712-1220 Definitions (Contest of chance, Gambling,
+#                  Bookmaking, Gambling activity, Gambling
+#                  device, Gambling enterprise, Gambling place,
+#                  Lottery, Mutuel scheme, Player, Profits from
+#                  gambling activity, Advances gambling activity)
+#       § 712-1221 Promoting Gambling First Degree — Class B
+#                  FELONY (post-Act 111 of 2022); recklessness
+#                  mens rea; bookmaking $500/5-bets-per-week
+#                  threshold + lottery $1K/day threshold +
+#                  setting up/managing gambling place
+#       § 712-1222 Promoting Gambling Second Degree — Class C
+#                  FELONY (post-Act 111 of 2022); negligence
+#                  mens rea
+#       § 712-1223 Gambling — misdemeanor; participation only
+#                  (post-Act 111 of 2022)
+#       § 712-1224 Possession of Gambling Records First Degree
+#                  — Class C FELONY; bookmaking 5+ bets > $500
+#                  threshold OR lottery 100+ plays OR $5K winning
+#                  threshold
+#       § 712-1225 Possession of Gambling Records Second Degree
+#                  — misdemeanor
+#       § 712-1226 Possession of Gambling Device — misdemeanor
+#                  first offense; Class C FELONY second offense
+#                  within 10 years
+#       § 712-1228 Gambling Offenses; Prima Facie Evidence
+#       § 712-1231 Social Gambling — UNIQUE 4-element conjunctive
+#                  affirmative defense (equal terms + no profit
+#                  beyond personal winnings + no third-party
+#                  benefit + NOT in 10+ enumerated business
+#                  establishment types)
+#   - Act 111, Session Laws of Hawaii 2022 — UNIQUE post-PASPA-
+#     era penalty enhancement (elevated promoting-gambling
+#     penalties to Class B felony first degree + Class C felony
+#     second degree; lowered mens rea standards)
+#   - Rice v. Cayetano, 528 U.S. 495 (2000) — UNIQUE U.S.
+#     Supreme Court precedent: Native Hawaiians not federally
+#     recognized as Indian tribe; IGRA framework inapplicable
+#     to Hawaii
+#   - Federal IGRA, 25 U.S.C. § 2701 et seq. (inapplicable to
+#     Hawaii due to no federally-recognized tribes)
+#   - 2024 HB 2765 (sports betting; failed to cross over to
+#     Senate)
+#   - 2024 HB 2762 (gambling resort; failed)
+#   - SB 1572 (Hawaii State Sports Wagering Commission proposal;
+#     pending)
+# Authority:
+#   - NO Hawaii Gaming Commission (no statewide gaming regulator)
+#   - Hawaii Attorney General + county/city prosecutors
+#     (criminal-statute enforcement)
+#   - Hawaii Department of the Attorney General + Honolulu Police
+#     Department + county police departments (gambling-
+#     investigation enforcement)
+# Live operations:
+#   - State lottery: NONE (one of only 5 no-state-lottery U.S.
+#     states — HI/UT/NV/AL/AK)
+#   - Commercial casino: NONE
+#   - Tribal gaming: NONE (no federally-recognized tribes; IGRA
+#     inapplicable per Rice v. Cayetano)
+#   - Pari-mutuel: NONE
+#   - Charitable bingo or raffles: NONE
+#   - Sports wagering: NONE
+#   - DFS: not operating (DraftKings/FanDuel do not serve HI;
+#     widely understood to fall within § 712-1220 gambling
+#     definition via "material degree of chance" element)
+# Raw text reproduced under: ontology/regulations/us-hi/raw/
+# Notes:
+#   - HI ABSOLUTE-PROHIBITION FRAMEWORK — joins UT as ONE OF
+#     ONLY 2 U.S. STATES with absolute gambling prohibition.
+#     Distinguished from UT by:
+#       - HI has STATUTORY-only framework (no constitutional
+#         gambling prohibition; UT has Const. Art. VI § 27)
+#       - HI has Class B FELONY for first-degree promoting (post-
+#         Act 111 of 2022) — STRONGER than UT's third-degree
+#         felony for online gambling promotion (UT § 76-9-1404)
+#       - HI has UNIQUE social-gambling 4-element affirmative
+#         defense (UT has no social-gambling defense)
+#       - HI has UNIQUE 2022 penalty enhancement framework
+#         (Act 111 — moved AGAINST authorization post-PASPA)
+#       - HI has Native Hawaiian non-tribal-recognition (Rice v.
+#         Cayetano) precluding any IGRA framework (UT has no
+#         federally-recognized tribes either, but for different
+#         historical reasons — UT tribes EXIST but are precluded
+#         from Class III by absolute prohibition)
+#   - HI UNIQUE "MATERIAL DEGREE OF CHANCE" GAMBLING DEFINITION
+#     (HRS § 712-1220) — gambling triggered by ANY contest where
+#     chance plays a "material degree" role even if skill is
+#     also present.  UNIQUE in dataset for explicit material-
+#     degree-of-chance test that defeats predominant-skill
+#     defense.
+#   - HI UNIQUE CLASS B FELONY FOR PROMOTING GAMBLING FIRST
+#     DEGREE (HRS § 712-1221, post-Act 111 of 2022) — STRONGEST
+#     U.S. operator-side gambling penalty.  Up to 10 years
+#     imprisonment + $25K fine.  Recklessness mens rea (lowered
+#     from intentionality).  Bookmaking $500/5-bets-per-week +
+#     lottery $1K/day thresholds.
+#   - HI UNIQUE 2022 ACT 111 PENALTY ENHANCEMENT — elevated
+#     promoting-gambling penalties post-PASPA-repeal era.
+#     UNIQUE in dataset for moving AGAINST authorization (most
+#     other states have moved toward authorization post-2018).
+#     Lowered mens rea standards (recklessness + negligence vs
+#     prior intentionally + knowingly) to ease prosecution.
+#   - HI UNIQUE 4-ELEMENT CONJUNCTIVE SOCIAL GAMBLING DEFINITION
+#     (HRS § 712-1231) — most restrictive social-gambling-defense
+#     framework in dataset:
+#       (1) Players compete on equal terms with each other
+#       (2) No player receives anything beyond personal winnings
+#       (3) NO other person/corporation/entity receives anything
+#           of value (including from premises use, refreshments,
+#           food, drinks, service, lodging, entertainment)
+#       (4) NOT conducted in 10+ enumerated business
+#           establishment types: hotel/motel/bar/nightclub/
+#           cocktail lounge/restaurant/massage parlor/billiard
+#           parlor/business establishment of any kind/public
+#           parks/public buildings/public beaches/school grounds/
+#           churches/places where alcoholic beverages sold or
+#           distributed
+#     Defense applies ONLY to §§ 712-1223/1224/1225/1226 (player
+#     + records + device offenses); does NOT apply to §§ 712-
+#     1221/1222 (operator-side promoting offenses).  UNIQUE in
+#     dataset.
+#   - HI UNIQUE NATIVE-HAWAIIAN-NON-TRIBAL-RECOGNITION (Rice v.
+#     Cayetano, 528 U.S. 495 (2000)) — UNIQUE U.S. Supreme Court
+#     precedent precluding IGRA framework due to indigenous
+#     population's race-based-not-political-tribe characterization.
+#     Distinguished from AK (Native Villages federally recognized
+#     but ANCSA fee land not "Indian country" per Venetie) and
+#     GA (forced removal).  Rare federal-Supreme-Court-precedent-
+#     driven IGRA preclusion.
+#   - HI ONE OF ONLY 5 NO-STATE-LOTTERY U.S. STATES (HI/UT/NV/
+#     AL/AK).
+#   - HI PRODUCT IMPACT FOR VIRTUAL MARKER: structurally adverse
+#     for ALL gambling products (state lottery + commercial
+#     casino + sports wagering + pari-mutuel + charitable bingo
+#     + tribal Class III).  No commercial sports wagering market
+#     exists.  Path to legalization would require statutory
+#     amendment of HRS Title 37 Ch 712 Part III + creation of
+#     state-lottery framework + creation of regulatory commission.
+#     STRONGEST operator-side felony exposure in U.S. dataset
+#     (Class B felony first degree + Class C felony second degree).
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-HI]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants (block any HI-jurisdictional gambling
+  #                          flow — absolute prohibition framework)
+  # -------------------------------------------------------------------
+
+  - id: R-HI-001
+    name: hi_absolute_prohibition_blocks_any_hi_jurisdictional_gambling
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Hawaii Revised Statutes Title 37 Chapter 712 Part III
+      establishes ABSOLUTE STATUTORY GAMBLING PROHIBITION
+      framework with no state lottery, no commercial casino, no
+      pari-mutuel, no charitable gaming, and no tribal gaming
+      carve-outs.  Joins UT as ONE OF ONLY 2 U.S. STATES with
+      absolute gambling prohibition.  Operator may not establish
+      any wagering account, accept any wager, or offer any
+      gambling product to any individual in Hawaii.
+    cites: ["HI-Stat-712-1220", "HI-Stat-712-1221", "HI-Stat-712-1222", "HI-Stat-712-1223"]
+    threshold_provenance: "HRS Title 37 Ch 712 Part III — absolute statutory gambling prohibition; ONE OF ONLY 2 U.S. STATES with absolute prohibition (with UT)"
+    condition_dsl: |
+      jurisdiction.is_hi == true
+    reads: [jurisdiction.is_hi]
+    mutates: []
+
+  - id: R-HI-002
+    name: hi_promoting_gambling_first_degree_class_b_felony_blocks_operator_offered_gambling_enterprise
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      HRS § 712-1221 (Promoting Gambling in the First Degree,
+      post-Act 111 of 2022): "A person commits the offense of
+      promoting gambling in the first degree if the person
+      recklessly advances or profits from gambling activity by:
+      (a) Engaging in bookmaking to the extent that the person
+      receives or accepts in any one-week period more than five
+      bets totaling more than $500; (b) Receiving, in connection
+      with a lottery or mutuel scheme or enterprise, money or
+      written records from a person other than a player whose
+      chances or plays are represented by such money or records;
+      or more than $1,000 in any one day of money played in such
+      scheme or enterprise; or (c) Setting up, managing, or
+      controlling, or participating in the management or control
+      of, a gambling place or any gambling activity.  Promoting
+      gambling in the first degree is a CLASS B FELONY."
+      STRONGEST U.S. operator-side gambling penalty: up to 10
+      years imprisonment + up to $25,000 fine.  Mens rea is
+      RECKLESSNESS (lowered from intentionality by Act 111 of
+      2022).
+    cites: ["HI-Stat-712-1221", "HI-Act-111-2022"]
+    threshold_provenance: "HRS § 712-1221 (post-Act 111 of 2022) — CLASS B FELONY for promoting gambling first degree; STRONGEST U.S. operator-side gambling penalty"
+    condition_dsl: |
+      facility.gambling_enterprise_offered_to_hi_person == true
+    reads: [facility.gambling_enterprise_offered_to_hi_person]
+    mutates: []
+
+  - id: R-HI-003
+    name: hi_promoting_gambling_second_degree_class_c_felony_blocks_other_operator_gambling
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      HRS § 712-1222 (Promoting Gambling in the Second Degree,
+      post-Act 111 of 2022): "A person commits the offense of
+      promoting gambling in the second degree if the person
+      knowingly advances or profits from gambling activity.
+      Promoting gambling in the second degree is a CLASS C
+      FELONY."  Operator-side promotion exposure for any
+      gambling activity below the first-degree thresholds.  Up
+      to 5 years imprisonment + up to $10,000 fine.  Mens rea
+      is NEGLIGENCE (lowered from knowingly by Act 111 of 2022).
+    cites: ["HI-Stat-712-1222", "HI-Act-111-2022"]
+    threshold_provenance: "HRS § 712-1222 (post-Act 111 of 2022) — CLASS C FELONY for promoting gambling second degree; up to 5 years + $10K fine"
+    condition_dsl: |
+      facility.unauthorized_gambling_activity_offered_to_hi_person == true
+    reads: [facility.unauthorized_gambling_activity_offered_to_hi_person]
+    mutates: []
+
+  - id: R-HI-004
+    name: hi_residency_blocks_unauthorized_sports_wagering_account_creation
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Derived from HRS §§ 712-1221 + 712-1222 + 712-1223: HI-
+      resident individual is statutorily barred from
+      participating in any unauthorized gambling, including
+      sports wagering.  Operator must block sports-wagering
+      account creation for HI-resident individuals.
+    cites: ["HI-Stat-712-1221", "HI-Stat-712-1222", "HI-Stat-712-1223"]
+    threshold_provenance: "HRS §§ 712-1221/1222/1223 — HI-resident statutory bar on participation in any gambling activity"
+    condition_dsl: |
+      person.is_hi_resident == true
+    reads: [person.is_hi_resident]
+    mutates: []
+
+  - id: R-HI-005
+    name: hi_geolocated_session_blocks_sports_wagering_or_unauthorized_gambling
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Operator must geofence-block any sports wagering or
+      unauthorized gambling session originating from a HI-
+      geolocated IP, device GPS, or other locational signal.
+      Per HRS § 712-1221, operator that promotes or profits
+      from gambling activity to HI-located persons commits a
+      Class B felony (first degree) or Class C felony (second
+      degree) regardless of operator's home jurisdiction.
+    cites: ["HI-Stat-712-1221", "HI-Stat-712-1222"]
+    threshold_provenance: "HRS §§ 712-1221/1222 — geolocation-based offer-to-HI-located-person Class B/C FELONY exposure"
+    condition_dsl: |
+      person.session_geolocated_in_hi == true
+    reads: [person.session_geolocated_in_hi]
+    mutates: []
+
+  - id: R-HI-006
+    name: hi_funding_from_hi_located_source_blocked_for_sports_wagering
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      Derived from HRS §§ 712-1221 + 712-1222: any sports-
+      wagering or unauthorized gambling deposit originating from
+      a HI-located source (HI bank, HI-billing-address payment
+      card, HI-issued state ID-validated funding instrument, or
+      HI-residential-address ACH) constitutes operator-side
+      promoting-gambling Class B/C felony exposure.
+    cites: ["HI-Stat-712-1221", "HI-Stat-712-1222"]
+    threshold_provenance: "HRS §§ 712-1221/1222 — HI-located funding source operator-side promoting-gambling Class B/C FELONY exposure"
+    condition_dsl: |
+      deposit.is_from_hi_located_source == true
+    reads: [deposit.is_from_hi_located_source]
+    mutates: []
+
+  - id: R-HI-007
+    name: hi_state_issued_government_id_kyc_blocks_sports_wagering_account_creation
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Operator KYC framework that accepts HI-issued state
+      government photo ID (driver license, state ID card) as
+      identity-verification document creates rebuttable
+      presumption of HI residency requiring sports-wagering
+      account-creation block.
+    cites: ["HI-Stat-712-1221"]
+    threshold_provenance: "HRS § 712-1221 — HI-state-ID detection at KYC requires sports-wagering account creation block absent rebuttal evidence"
+    condition_dsl: |
+      person.kyc_id_is_hi_state_issued_without_non_hi_rebuttal == true
+    reads: [person.kyc_id_is_hi_state_issued_without_non_hi_rebuttal]
+    mutates: []
+
+  - id: R-HI-008
+    name: hi_residential_address_blocks_sports_wagering_account_creation
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Derived from HRS §§ 712-1221 + 712-1222: operator must
+      block sports-wagering account creation when patron's
+      claimed residential address is in Hawaii.
+    cites: ["HI-Stat-712-1221", "HI-Stat-712-1222"]
+    threshold_provenance: "HRS §§ 712-1221/1222 — HI residential address operator-prohibition for sports wagering"
+    condition_dsl: |
+      person.residential_address_state == 'HI'
+    reads: [person.residential_address_state]
+    mutates: []
+
+  - id: R-HI-009
+    name: hi_no_state_authorized_sports_wagering_framework
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Hawaii has NO state-authorized sports wagering framework
+      (state, tribal, online, or retail).  Per HRS Title 37 Ch
+      712 Part III + no state lottery + no tribal gaming
+      framework (Rice v. Cayetano) + multiple legislative
+      failures (2024 HB 2765 + 2024 HB 2762 + SB 1572 + others
+      all failed/pending) + Act 111 of 2022 penalty
+      enhancement (moved AGAINST authorization post-PASPA-
+      repeal era): operator may not offer any sports wagering
+      product (online, mobile, retail, kiosk, or otherwise) to
+      HI-located persons.
+    cites: ["HI-Stat-712-1221", "HI-Stat-712-1222", "HI-Act-111-2022"]
+    threshold_provenance: "HRS §§ 712-1221/1222 + Act 111 of 2022 — no state-authorized sports wagering framework; UNIQUE post-PASPA penalty enhancement"
+    condition_dsl: |
+      facility.sports_wagering_offered_to_hi_person == true
+    reads: [facility.sports_wagering_offered_to_hi_person]
+    mutates: []
+
+  - id: R-HI-010
+    name: hi_no_state_lottery_framework
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Hawaii has NO state lottery framework.  No statutory or
+      constitutional authorization for state lottery
+      establishment.  HI is one of only 5 U.S. states without
+      state lottery (HI/UT/NV/AL/AK).  No state-lottery
+      products, lottery-courier services, or third-party online
+      lottery services may be offered to HI-located persons.
+    cites: ["HI-Stat-712-1221", "HI-Stat-712-1224"]
+    threshold_provenance: "HRS § 712-1221 + § 712-1224 — no state lottery framework; lottery activity triggers promoting-gambling felony exposure"
+    condition_dsl: |
+      facility.state_lottery_or_lottery_courier_product_offered_to_hi_person == true
+    reads: [facility.state_lottery_or_lottery_courier_product_offered_to_hi_person]
+    mutates: []
+
+  - id: R-HI-011
+    name: hi_no_pari_mutuel_or_charitable_gaming_framework
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      Hawaii has NO pari-mutuel betting framework, NO charitable
+      bingo framework, and NO charitable raffle framework.
+      Joins UT as ONE OF ONLY 2 U.S. STATES with NO charitable
+      gaming carve-outs at all.  Operator may not offer pari-
+      mutuel wagering, charitable bingo, charitable raffle, or
+      any similar limited-purpose gaming product to HI-located
+      persons.
+    cites: ["HI-Stat-712-1221", "HI-Stat-712-1222"]
+    threshold_provenance: "HRS Title 37 Ch 712 Part III — no pari-mutuel, no charitable bingo, no charitable raffle frameworks; absolute prohibition (joins UT)"
+    condition_dsl: |
+      facility.pari_mutuel_or_charitable_gaming_offered_to_hi_person == true
+    reads: [facility.pari_mutuel_or_charitable_gaming_offered_to_hi_person]
+    mutates: []
+
+  - id: R-HI-012
+    name: hi_no_tribal_gaming_framework_per_rice_v_cayetano_native_hawaiian_non_tribal_recognition
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      Per Rice v. Cayetano, 528 U.S. 495 (2000): U.S. Supreme
+      Court held that Native Hawaiians (Kanaka Maoli) are NOT
+      federally recognized as Indian tribe under federal law;
+      relationship characterized as racial rather than political.
+      Federal IGRA, 25 U.S.C. § 2701 et seq. requires tribal
+      gaming on "Indian lands" of "federally recognized" Indian
+      tribes — Native Hawaiians lack federal tribal recognition.
+      No IGRA Class II or Class III tribal gaming framework
+      applies to Hawaii.  Operator may not invoke tribal-lands
+      carve-out to offer any gaming product anywhere in Hawaii.
+      UNIQUE U.S. Supreme Court precedent precluding IGRA
+      framework due to indigenous population's race-based-not-
+      political-tribe characterization.
+    cites: ["Rice-v-Cayetano-528-US-495-2000", "Federal-25-USC-2701-et-seq"]
+    threshold_provenance: "Rice v. Cayetano, 528 U.S. 495 (2000) — UNIQUE U.S. Supreme Court precedent precluding IGRA framework in Hawaii due to Native Hawaiian non-tribal recognition"
+    condition_dsl: |
+      facility.invokes_hi_tribal_gaming_carve_out == true
+    reads: [facility.invokes_hi_tribal_gaming_carve_out]
+    mutates: []
+
+  - id: R-HI-013
+    name: hi_possession_of_gambling_records_first_degree_class_c_felony
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      HRS § 712-1224 (Possession of Gambling Records in the
+      First Degree): Class C FELONY for knowingly possessing,
+      producing, or distributing any writing/paper/instrument/
+      article (a) commonly used in operation/promotion of
+      bookmaking scheme constituting more than five bets
+      totaling more than $500; OR (b) commonly used in lottery/
+      mutuel scheme constituting more than 100 plays/chances
+      OR one play with winning amount exceeding $5,000.
+    cites: ["HI-Stat-712-1224"]
+    threshold_provenance: "HRS § 712-1224 — Class C FELONY for first-degree gambling records possession; explicit thresholds (5+ bets > $500; 100+ plays; $5K winning)"
+    condition_dsl: |
+      facility.knowingly_possesses_hi_first_degree_gambling_records == true
+    reads: [facility.knowingly_possesses_hi_first_degree_gambling_records]
+    mutates: []
+
+  - id: R-HI-014
+    name: hi_possession_of_gambling_device_misdemeanor_with_class_c_felony_recidivism
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      HRS § 712-1226 (Possession of a Gambling Device): "A
+      person commits the offense of possession of a gambling
+      device if the person manufactures, sells, transports,
+      places, possesses, or conducts or negotiates any
+      transaction affecting or designed to affect ownership,
+      custody, or use of any gambling device, knowing it is to
+      be used in the advancement of gambling activity which is
+      not social gambling."  Misdemeanor first offense; CLASS C
+      FELONY for second or subsequent offense within 10 years
+      of prior conviction.
+    cites: ["HI-Stat-712-1226"]
+    threshold_provenance: "HRS § 712-1226 — gambling device possession misdemeanor (first); CLASS C FELONY (second or subsequent within 10 years)"
+    condition_dsl: |
+      facility.knowingly_possesses_hi_gambling_device == true
+    reads: [facility.knowingly_possesses_hi_gambling_device]
+    mutates: []
+
+  - id: R-HI-015
+    name: hi_marketing_targeting_hi_residents_for_sports_wagering_blocked
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      Derived from HRS §§ 712-1221 + 712-1222: marketing/
+      advertising specifically targeting HI residents for
+      sports wagering or unauthorized gambling enterprise (geo-
+      targeted ads, HI-zip-code direct mail, HI-market broadcast
+      spots) creates Class B felony (first degree) or Class C
+      felony (second degree) operator-side promoting-gambling
+      exposure.
+    cites: ["HI-Stat-712-1221", "HI-Stat-712-1222"]
+    threshold_provenance: "HRS §§ 712-1221/1222 — marketing-targeting HI residents for sports wagering creates Class B/C FELONY exposure"
+    condition_dsl: |
+      facility.marketing_campaign_targets_hi_residents_for_sports_wagering == true
+    reads: [facility.marketing_campaign_targets_hi_residents_for_sports_wagering]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Operational thresholds + HI-touch detection alerts
+  # -------------------------------------------------------------------
+
+  - id: R-HI-016
+    name: hi_geolocation_change_to_hi_triggers_immediate_session_termination
+    tier: 2
+    effect: freeze
+    priority: 95
+    description: >
+      Operational implementation of R-HI-005: any in-flight
+      sports wagering session whose geolocation signal
+      transitions to Hawaii must be terminated immediately.
+      Per HRS § 712-1221, continued operator service to HI-
+      located person creates Class B felony exposure.
+      Recommend velocity-aware geofence recheck on sessions
+      originating in Pacific maritime regions or near Hawaii
+      airspace.
+    cites: ["HI-Stat-712-1221"]
+    threshold_provenance: "HRS § 712-1221 — operational geofence-recheck SLA derived from Class B FELONY exposure for any HI-located service moment"
+    condition_dsl: |
+      person.session_geolocation_changed_to_hi_mid_session == true
+    reads: [person.session_geolocation_changed_to_hi_mid_session]
+    mutates: []
+
+  - id: R-HI-017
+    name: hi_promoting_gambling_first_degree_bookmaking_500_dollar_5_bet_per_week_threshold
+    tier: 2
+    effect: alert
+    priority: 90
+    description: >
+      HRS § 712-1221(a) bookmaking trigger: more than five (5)
+      bets totaling more than $500 in any one-week period
+      elevates promoting-gambling to FIRST DEGREE Class B
+      felony.  Operator/affiliate booking aggregate HI-
+      jurisdictional bets approaching this threshold faces
+      first-degree felony elevation.
+    cites: ["HI-Stat-712-1221"]
+    threshold_provenance: "HRS § 712-1221(a) — bookmaking $500/5-bets-per-week threshold elevates to Class B FELONY first degree"
+    condition_dsl: |
+      feature.weekly_hi_bookmaking_aggregate_bets_above_500_count > 5
+    reads: [feature.weekly_hi_bookmaking_aggregate_bets_above_500_count]
+    mutates: []
+
+  - id: R-HI-018
+    name: hi_promoting_gambling_first_degree_lottery_1000_dollar_per_day_threshold
+    tier: 2
+    effect: alert
+    priority: 90
+    description: >
+      HRS § 712-1221(b) lottery/mutuel trigger: more than $1,000
+      in any one day of money played in such scheme or
+      enterprise elevates promoting-gambling to FIRST DEGREE
+      Class B felony.  Operator booking aggregate HI-
+      jurisdictional lottery/mutuel volume approaching this
+      threshold faces first-degree felony elevation.
+    cites: ["HI-Stat-712-1221"]
+    threshold_provenance: "HRS § 712-1221(b) — lottery/mutuel $1,000/day threshold elevates to Class B FELONY first degree"
+    condition_dsl: |
+      feature.daily_hi_lottery_or_mutuel_aggregate_money_played_usd > 1000
+    reads: [feature.daily_hi_lottery_or_mutuel_aggregate_money_played_usd]
+    mutates: []
+
+  - id: R-HI-019
+    name: hi_social_gambling_4_element_conjunctive_test_does_not_apply_to_commercial_operators
+    tier: 2
+    effect: alert
+    priority: 80
+    description: >
+      HRS § 712-1231: "social gambling" 4-element conjunctive
+      affirmative defense applies ONLY to §§ 712-1223 (player
+      participation) + 712-1224 (records 1st degree) + 712-
+      1225 (records 2nd degree) + 712-1226 (device possession);
+      does NOT apply to §§ 712-1221 (promoting first degree) or
+      712-1222 (promoting second degree).  Commercial operator
+      cannot invoke social-gambling defense to defeat
+      promoting-gambling Class B/C felony charges.  4-element
+      test: (1) equal-terms competition + (2) no player profit
+      beyond winnings + (3) no third-party benefit + (4) NOT
+      conducted in 10+ enumerated business establishment types
+      (hotel/motel/bar/nightclub/cocktail lounge/restaurant/
+      massage parlor/billiard parlor/business establishment of
+      any kind/public parks/public buildings/public beaches/
+      school grounds/churches/places where alcoholic beverages
+      sold or distributed).
+    cites: ["HI-Stat-712-1231"]
+    threshold_provenance: "HRS § 712-1231 — UNIQUE 4-element conjunctive social-gambling affirmative defense; applies ONLY to §§ 712-1223/1224/1225/1226; does NOT defeat operator-side promoting-gambling charges"
+    condition_dsl: |
+      facility.invokes_hi_social_gambling_defense_for_commercial_operation == true
+    reads: [facility.invokes_hi_social_gambling_defense_for_commercial_operation]
+    mutates: []
+
+  - id: R-HI-020
+    name: hi_act_111_of_2022_post_paspa_penalty_enhancement_alert
+    tier: 2
+    effect: alert
+    priority: 70
+    description: >
+      Hawaii Act 111 of 2022 (Session Laws) UNIQUELY elevated
+      promoting-gambling penalties post-PASPA-repeal era:
+      (1) § 712-1221 elevated from Class C felony to CLASS B
+      FELONY; (2) § 712-1222 elevated from misdemeanor to
+      CLASS C FELONY; (3) mens rea lowered to recklessness +
+      negligence respectively (easier prosecution); (4) §
+      712-1223 amended to repeal "advancing" reference (gambling
+      now only criminalizes participation by player; promotion
+      exclusively in §§ 712-1221/1222).  UNIQUE in dataset for
+      moving AGAINST authorization post-2018 (most other states
+      have moved toward authorization).  Operator should track
+      ongoing legislative penalty trajectory.
+    cites: ["HI-Act-111-2022"]
+    threshold_provenance: "Hawaii Act 111 of 2022 — UNIQUE post-PASPA-repeal-era penalty enhancement framework moving AGAINST authorization"
+    condition_dsl: |
+      facility.assumes_hi_pre_act_111_penalty_classification == true
+    reads: [facility.assumes_hi_pre_act_111_penalty_classification]
+    mutates: []
+
+  - id: R-HI-021
+    name: hi_2024_2025_legislative_failure_pattern_no_progress_alert
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      Hawaii legislative tracking: 2024 HB 2765 (sports betting)
+      failed to cross over to Senate; 2024 HB 2762 (gambling
+      resort) failed; SB 1572 (Hawaii State Sports Wagering
+      Commission) pending.  Combined with 2022 Act 111 penalty
+      enhancement (moving AGAINST authorization), HI has LOW
+      sports-wagering legalization probability.  Operator
+      should track future legislative reintroduction for early-
+      warning of potential framework emergence.
+    cites: ["HI-2024-HB2765-Failed", "HI-2024-HB2762-Failed", "HI-SB1572-Pending"]
+    threshold_provenance: "Hawaii 2024 HB 2765/2762 + SB 1572 — legislative-failure pattern; LOW sports-wagering legalization probability"
+    condition_dsl: |
+      facility.assumes_hi_sports_wagering_legalization_within_24_months == true
+    reads: [facility.assumes_hi_sports_wagering_legalization_within_24_months]
+    mutates: []
+
+  - id: R-HI-022
+    name: hi_dfs_does_not_operate_in_hawaii_material_degree_of_chance_classification
+    tier: 2
+    effect: alert
+    priority: 75
+    description: >
+      DFS operators (DraftKings, FanDuel) do NOT operate in
+      Hawaii.  Hawaii AG has not issued a formal opinion, but
+      DFS is widely understood to fall within HRS § 712-1220
+      gambling definition due to UNIQUE "material degree of
+      chance" element (any contest where chance plays a
+      material degree role is gambling, even if skill is also
+      present).  Operator-side compliance review required
+      before offering paid DFS contests with entry fee + prize
+      structure to HI-located persons; classification likely
+      triggers Class B/C FELONY promoting-gambling charges.
+    cites: ["HI-Stat-712-1220", "HI-Stat-712-1222"]
+    threshold_provenance: "HRS § 712-1220 'material degree of chance' element + § 712-1222 — DFS classification triggers promoting-gambling Class C FELONY exposure"
+    condition_dsl: |
+      facility.dfs_contest_with_entry_fee_offered_to_hi_person == true
+    reads: [facility.dfs_contest_with_entry_fee_offered_to_hi_person]
+    mutates: []

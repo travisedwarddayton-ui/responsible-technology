@@ -1,0 +1,466 @@
+# Connecticut (US-CT) — Rules engine library
+# Source: Conn. Agencies Regs. §§ 12-865-1 to 12-865-34 (online casino,
+#         retail + online sports wagering, fantasy, keno, online lottery)
+# Authority: CT Department of Consumer Protection — Gaming Division
+# Parent statute: CGS § 12-865 + Public Act 21-23
+# Effective: 2/1/2022
+# Raw documents: ontology/regulations/us-ct/raw/
+#
+# Sections fetched: §3 (general requirements), §11 (account management),
+# §23 (voluntary self-exclusion), §27 (policies and procedures),
+# §30 (consumer disclosure).
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31T00:00:00Z
+  jurisdiction_scope: [US-CT]
+  operator_scope: []
+  segment_scope: []
+
+rules:
+
+  # ── Tier 1 — Hard regulatory invariants ─────────────────────────────────
+
+  - id: R-CT-001
+    name: ct_age_under_21_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.age < 21
+    threshold_provenance: ct_creg_12_865_11_c_5
+    description: >
+      Per Conn. Agencies Regs. § 12-865-11(c)(5) operators must verify
+      "the patron meets the minimum legal age requirement and is not on
+      the self-exclusion list." Connecticut minimum age for online
+      casino + sports wagering is 21 per Public Act 21-23 / CGS §12-852
+      et seq.
+    reads: [person.age]
+    mutates: []
+    carries: [CT_UNDER_21]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-002
+    name: ct_self_excluded_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.self_excluded_until != null
+       && person.self_excluded_until > now()
+    threshold_provenance: ct_creg_12_865_23_h
+    description: >
+      Per Conn. Agencies Regs. § 12-865-23(h) operators "shall suspend
+      any account associated with an excluded person within four hours
+      of retrieving the department's daily updated voluntary self-
+      exclusion list." Combined with §12-865-23(l) requiring forfeiture
+      of winnings, revoke facility on any active SE list match.
+    reads: [person.self_excluded_until]
+    mutates: [credit.facility]
+    carries: [CT_SELF_EXCLUDED]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-003
+    name: ct_geolocation_outside_state_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.geolocation_state != 'CT'
+    threshold_provenance: ct_creg_12_865_30_b_3
+    description: >
+      Per Conn. Agencies Regs. § 12-865-30(b)(3) T&Cs must enforce
+      "Gaming only while physically in Connecticut." Reinforced by
+      §12-865-3(q) (suspend on VPN/proxy/spoofing/improper-location)
+      and §12-865-30(d)(13) (federal offense for out-of-state).
+    reads: [drawdown.geolocation_state]
+    mutates: []
+    carries: [CT_OUTSIDE_STATE]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-004
+    name: ct_vpn_proxy_spoof_block
+    tier: 1
+    effect: freeze
+    priority: 950
+    condition_dsl: |
+      feature.vpn_signal == true
+       || feature.proxy_signal == true
+       || feature.geolocation_spoof_signal == true
+    threshold_provenance: ct_creg_12_865_3_q
+    description: >
+      Per Conn. Agencies Regs. § 12-865-3(q) "Licensees must suspend
+      patron accounts upon discovering proxy servers, virtual private
+      networks, spoofing, improper location information, or other
+      violations threatening gaming integrity."
+    reads: [feature.vpn_signal, feature.proxy_signal,
+            feature.geolocation_spoof_signal]
+    mutates: [credit.facility]
+    carries: [CT_VPN_PROXY_SPOOF]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-005
+    name: ct_identity_unverified_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      person.identity_verified == false
+       || person.kyc_status in ['rejected', 'expired', 'pending']
+    threshold_provenance: ct_creg_12_865_11_c_3
+    description: >
+      Per Conn. Agencies Regs. § 12-865-11(c)(3) operator must "Verify
+      the patron's identity in accordance with section 12-865-12 ... or
+      other methodology for remote multi-sourced authentication."
+      Block any wager from an unverified account.
+    reads: [person.identity_verified, person.kyc_status]
+    mutates: []
+    carries: [CT_KYC_UNVERIFIED]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-006
+    name: ct_proxy_or_agent_wagering_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      drawdown.is_proxy_wager == true
+       || drawdown.is_agent_wager == true
+    threshold_provenance: ct_creg_12_865_3_e
+    description: >
+      Per Conn. Agencies Regs. § 12-865-3(e) "Licensees cannot knowingly
+      permit proxy or agent wagering on behalf of others." Revoke on
+      any proxy/agent wager flag.
+    reads: [drawdown.is_proxy_wager, drawdown.is_agent_wager]
+    mutates: [credit.facility]
+    carries: [CT_PROXY_AGENT_WAGER]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-007
+    name: ct_prohibited_patron_block
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.prohibited_status_verified == true
+    threshold_provenance: ct_creg_12_865_3_f
+    description: >
+      Per Conn. Agencies Regs. § 12-865-3(f)-(g) "Licensees cannot
+      knowingly allow prohibited patrons to wager or receive
+      winnings" and must "suspend accounts, and prevent new account
+      creation." Revoke on verified prohibited status.
+    reads: [person.prohibited_status_verified]
+    mutates: [credit.facility]
+    carries: [CT_PROHIBITED_PATRON]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-008
+    name: ct_state_federal_law_violation_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.violates_state_federal_law == true
+    threshold_provenance: ct_creg_12_865_3_c_7
+    description: >
+      Per Conn. Agencies Regs. § 12-865-3(c)(7) operators must notify
+      the department within 24 hours of "Wagers violating state or
+      federal law." Block + queue for compliance.
+    reads: [drawdown.violates_state_federal_law]
+    mutates: []
+    carries: [CT_LAW_VIOLATION]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-009
+    name: ct_negative_balance_suspend
+    tier: 1
+    effect: freeze
+    priority: 950
+    condition_dsl: |
+      facility.outstanding_balance > facility.current_limit
+    threshold_provenance: ct_creg_12_865_11_w_4_B
+    description: >
+      Per Conn. Agencies Regs. § 12-865-11(w)(4)(B) the platform must
+      place an account in suspended mode when there is "A negative
+      internet gaming account balance." Freeze any facility with
+      outstanding balance exceeding current limit.
+    reads: [facility.outstanding_balance, facility.current_limit]
+    mutates: [credit.facility]
+    carries: [CT_NEGATIVE_BALANCE]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-010
+    name: ct_single_account_per_platform
+    tier: 1
+    effect: revoke
+    priority: 1000
+    condition_dsl: |
+      person.active_account_count_per_platform > 1
+    threshold_provenance: ct_creg_12_865_11_a
+    description: >
+      Per Conn. Agencies Regs. § 12-865-11(a) "A patron shall have only
+      one internet gaming account for each online gaming operator for
+      use in the State of Connecticut." Revoke on multi-account
+      detection.
+    reads: [person.active_account_count_per_platform]
+    mutates: [credit.facility]
+    carries: [CT_MULTIPLE_ACCOUNTS_PER_PLATFORM]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-011
+    name: ct_patron_to_patron_transfer_block
+    tier: 1
+    effect: block_drawdown
+    priority: 1000
+    condition_dsl: |
+      drawdown.transfer_to_other_patron == true
+    threshold_provenance: ct_creg_12_865_11_h
+    description: >
+      Per Conn. Agencies Regs. § 12-865-11(h) "An online gaming operator
+      shall not permit a patron to transfer funds to another patron."
+    reads: [drawdown.transfer_to_other_patron]
+    mutates: []
+    carries: [CT_PATRON_TRANSFER]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-012
+    name: ct_bot_or_automated_play_block
+    tier: 1
+    effect: revoke
+    priority: 950
+    condition_dsl: |
+      feature.bot_play_signal == true
+       || feature.automated_software_signal == true
+    threshold_provenance: ct_creg_12_865_30_b_3
+    description: >
+      Per Conn. Agencies Regs. § 12-865-30(b)(3) T&Cs must include
+      "Prohibition on automated software or 'bots'." Reinforced by
+      §12-865-27(d)(15) requiring procedures to "deter, detect, and ...
+      prevent ... use of software programs that make bets according to
+      algorithms." Revoke on bot signal.
+    reads: [feature.bot_play_signal, feature.automated_software_signal]
+    mutates: [credit.facility]
+    carries: [CT_BOT_PLAY]
+    cites: [ct_creg_12_865]
+
+  # ── Tier 2 — Suspension-state enforcement (§12-865-11(w)(x)) ───────────
+
+  - id: R-CT-020
+    name: ct_suspended_account_no_wager
+    tier: 2
+    effect: block_drawdown
+    priority: 900
+    condition_dsl: |
+      facility.status == 'suspended'
+       && drawdown.amount > 0
+    threshold_provenance: ct_creg_12_865_11_x_1
+    description: >
+      Per Conn. Agencies Regs. § 12-865-11(x)(1) when an account is in
+      suspended mode the platform must "Prevent the patron from
+      internet gaming." Block any wager on a suspended facility.
+    reads: [facility.status, drawdown.amount]
+    mutates: []
+    carries: [CT_SUSPENDED_ACCOUNT]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-021
+    name: ct_suspended_account_no_deposit_unless_zero
+    tier: 2
+    effect: block_drawdown
+    priority: 900
+    condition_dsl: |
+      facility.status == 'suspended'
+       && deposit.amount + facility.outstanding_balance > 0
+    threshold_provenance: ct_creg_12_865_11_x_2
+    description: >
+      Per Conn. Agencies Regs. § 12-865-11(x)(2) suspended accounts
+      cannot deposit funds "unless the internet gaming account is
+      suspended due to having a negative balance but only to the extent
+      the internet gaming account balance is brought back to zero
+      dollars." Block deposits beyond what brings balance to zero.
+    reads: [facility.status, deposit.amount, facility.outstanding_balance]
+    mutates: []
+    carries: [CT_SUSPENDED_DEPOSIT_BEYOND_ZERO]
+    cites: [ct_creg_12_865]
+
+  # ── Tier 2 — Self-imposed limits ───────────────────────────────────────
+
+  - id: R-CT-030
+    name: ct_self_imposed_deposit_cap_exceeded
+    tier: 2
+    effect: block_drawdown
+    priority: 800
+    condition_dsl: |
+      person.deposit_limit_daily != null
+       && feature.deposits_today_total + deposit.amount
+            > person.deposit_limit_daily
+    threshold_provenance: ct_creg_12_865_11_t
+    description: >
+      Per Conn. Agencies Regs. § 12-865-11(t) operators must offer +
+      enforce self-imposed limitations including "deposit caps."
+    reads: [person.deposit_limit_daily, feature.deposits_today_total,
+            deposit.amount]
+    mutates: []
+    carries: [CT_DEPOSIT_LIMIT_EXCEEDED]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-031
+    name: ct_self_imposed_wager_cap_exceeded
+    tier: 2
+    effect: block_drawdown
+    priority: 800
+    condition_dsl: |
+      person.single_wager_limit != null
+       && drawdown.amount > person.single_wager_limit
+    threshold_provenance: ct_creg_12_865_11_t
+    description: >
+      Per Conn. Agencies Regs. § 12-865-11(t) operators must enforce
+      "individual and cumulative wager maximums." Block wagers
+      exceeding the player's single-wager cap.
+    reads: [person.single_wager_limit, drawdown.amount]
+    mutates: []
+    carries: [CT_WAGER_LIMIT_EXCEEDED]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-032
+    name: ct_self_limit_decrease_24h_notice
+    tier: 2
+    effect: require_review
+    priority: 700
+    condition_dsl: |
+      limit_change.direction == 'decrease_severity'
+       && limit_change.requested_at > now() - duration('24h')
+    threshold_provenance: ct_creg_12_865_11_t_3
+    description: >
+      Per Conn. Agencies Regs. § 12-865-11(t)(3) "it shall only be
+      possible to reduce the severity of self-imposed limitations
+      upon twenty-four hours' notice." Hold any decrease-severity
+      request for the 24h notice period.
+    reads: [limit_change.direction, limit_change.requested_at]
+    mutates: []
+    carries: [CT_LIMIT_DECREASE_NOTICE]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-033
+    name: ct_operator_limit_overrides_self
+    tier: 2
+    effect: block_drawdown
+    priority: 850
+    condition_dsl: |
+      person.operator_imposed_limit != null
+       && drawdown.amount > person.operator_imposed_limit
+    threshold_provenance: ct_creg_12_865_11_t_2
+    description: >
+      Per Conn. Agencies Regs. § 12-865-11(t)(2) "The self-imposed
+      limitations set by a patron shall not override more restrictive
+      operator imposed limitations. The more restrictive limitations
+      shall take priority." Block when operator limit is exceeded.
+    reads: [person.operator_imposed_limit, drawdown.amount]
+    mutates: []
+    carries: [CT_OPERATOR_LIMIT_EXCEEDED]
+    cites: [ct_creg_12_865]
+
+  # ── Tier 2 — Integrity / fraud notifications ───────────────────────────
+
+  - id: R-CT-040
+    name: ct_suspicious_cheating_collusion_ml
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      feature.cheating_signal == true
+       || feature.collusion_signal == true
+       || feature.embezzlement_signal == true
+       || feature.money_laundering_signal == true
+    threshold_provenance: ct_creg_12_865_3_c_1
+    description: >
+      Per Conn. Agencies Regs. § 12-865-3(c)(1) operators must notify
+      the department within 24 hours of "Suspected cheating, theft,
+      embezzlement, collusion, illegal funds, money laundering, or
+      other illegal activities by gaming participants."
+    reads: [feature.cheating_signal, feature.collusion_signal,
+            feature.embezzlement_signal, feature.money_laundering_signal]
+    mutates: []
+    carries: [CT_INTEGRITY_CHEATING]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-041
+    name: ct_identity_misrepresentation
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      feature.identity_misrepresentation_signal == true
+       || person.id_verification_failed_attempts >= 3
+    threshold_provenance: ct_creg_12_865_3_c_2
+    description: >
+      Per Conn. Agencies Regs. § 12-865-3(c)(2) operators must notify
+      department of "Suspected identity misrepresentation or false
+      identification use."
+    reads: [feature.identity_misrepresentation_signal,
+            person.id_verification_failed_attempts]
+    mutates: []
+    carries: [CT_IDENTITY_MISREPRESENTATION]
+    cites: [ct_creg_12_865]
+
+  # ── Tier 2 — BSA + structuring ─────────────────────────────────────────
+
+  - id: R-CT-050
+    name: ct_federal_sar_threshold
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      deposit.amount >= 10000
+       || feature.cash_transactions_24h_total >= 10000
+    threshold_provenance: ct_creg_12_865_3_d
+    description: >
+      Per Conn. Agencies Regs. § 12-865-3(d) operators must comply with
+      federal requirements "including suspicious activity reporting
+      and W2-G reporting." BSA CTR/SAR threshold is $10,000.
+    reads: [deposit.amount, feature.cash_transactions_24h_total]
+    mutates: []
+    carries: [CT_FED_SAR_THRESHOLD]
+    cites: [ct_creg_12_865]
+
+  - id: R-CT-051
+    name: ct_structuring_24h_pattern
+    tier: 2
+    effect: require_review
+    priority: 850
+    condition_dsl: |
+      feature.wagers_sub_threshold_count_24h >= 3
+    threshold_provenance: ct_creg_12_865_27_d_4
+    description: >
+      Per Conn. Agencies Regs. § 12-865-27(d)(4) the operator must
+      have "process to identify patron structuring of wagers to
+      circumvent recording and reporting requirements." Three or more
+      sub-threshold wagers in 24h is the classic structuring pattern.
+    reads: [feature.wagers_sub_threshold_count_24h]
+    mutates: []
+    carries: [CT_STRUCTURING_24H]
+    cites: [ct_creg_12_865]
+
+  # ── Tier 2 — Account adjustments + dormancy ────────────────────────────
+
+  - id: R-CT-060
+    name: ct_adjustment_over_500_supervisory
+    tier: 2
+    effect: require_review
+    priority: 600
+    condition_dsl: |
+      limit_change.field == 'account_adjustment'
+       && limit_change.amount > 500
+    threshold_provenance: ct_creg_12_865_11_i
+    description: >
+      Per Conn. Agencies Regs. § 12-865-11(i) "All adjustments to
+      internet gaming accounts for amounts of $500.00 or less shall
+      be periodically reviewed by supervisory personnel ... All other
+      adjustments shall be authorized by supervisory personnel prior
+      to being entered."
+    reads: [limit_change.field, limit_change.amount]
+    mutates: []
+    carries: [CT_ADJUSTMENT_OVER_500]
+    cites: [ct_creg_12_865]

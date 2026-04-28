@@ -1,0 +1,102 @@
+references:
+
+  - id: ky_809_kar_chapter_10
+    source: ky_809_kar_chapter_10
+    title: 809 KAR Chapter 10 — Sports Wagering (Kentucky Horse Racing and Gaming Corporation)
+    publisher: Kentucky Horse Racing and Gaming Corporation (KHRGC; formerly KHRC)
+    jurisdiction: US-KY
+    parent_statute: KRS Chapter 230 (Horse Racing and Sports Wagering); KRS 230.802-230.815 (Sports Wagering Act, 2023; HB 551 / Acts c. 147)
+    url: https://apps.legislature.ky.gov/law/kar/titles/809/010/
+    summary: >
+      Kentucky's sports wagering regulations effective April 2, 2024
+      with amendments effective July 1, 2024.  Mobile + retail
+      wagering is restricted to the nine licensed horse-racing
+      tracks per KRS Chapter 230.  Major operational chapters:
+      809 KAR 10:001 (Definitions);
+      809 KAR 10:003 (Technical requirements + GLI-33 mandate +
+      UNIQUE 70 mph velocity-aware mobile-connection geofence
+      cadence + UNIQUE in-state primary server mandate joining KS +
+      90-day initial + annual integrity/security assessment +
+      UNIQUE explicit CVSS 4.0 vulnerability resolution threshold +
+      explicit ISO/IEC + NIST CSF + PCI-DSS framework reference);
+      809 KAR 10:004 (Account requirements — natural-persons-only,
+      one-account-per-person within KY, $500 supervisor pre-auth,
+      5-business-day withdrawal SLA, 5/10-min ACH temp block,
+      UNIQUE LOWEST 2-year dormancy threshold, 72-hour minimum
+      break);
+      809 KAR 10:006 (Audit + AML + integrity monitoring + credit
+      restrictions; 5-year accounting retention; annual financial
+      audit due within 90 days of FYE);
+      809 KAR 10:007 (SE list + RG program + advertising — UNIQUE
+      weekly SE-list portal submission cadence, biennial SE-policy
+      review, 5-year independent third-party RG program audit,
+      no-school-targeting advertising prohibition).
+      Kentucky's CURRENT statutory minimum age is 18 per KRS
+      230.802 — joins NH as the 2nd state with sub-21 threshold.
+      HB 904 (House-passed March 2026) would raise age to 21; not
+      yet enacted as of this build.
+    sections_cited:
+      - KRS-230.802         — minimum age 18 (KY-current; HB 904 pending → 21)
+      - KRS-230.805         — geolocation/geofencing authority + data security
+      - 809-KAR-10-001      — definitions
+      - 809-KAR-10-003-§1   — GLI-33 standards mandate
+      - 809-KAR-10-003-§2   — pre-operations + annual ITL certification (operator-paid)
+      - 809-KAR-10-003-§4(2)— quarterly change reports per GLI-CMP Guide
+      - 809-KAR-10-003-§4(3)— annual full ITL re-certification
+      - 809-KAR-10-003-§5   — geolocation: full-cycle "initiated, received, and otherwise placed" framing
+      - 809-KAR-10-003-§5(2)(a)— first-wager + IP-change geolocation triggers
+      - 809-KAR-10-003-§5(2)(b)1— static connection: 20-min recheck (5-min within 1 mile of border)
+      - 809-KAR-10-003-§5(2)(b)2— UNIQUE: mobile connection velocity-aware recheck (70 mph assumption)
+      - 809-KAR-10-003-§5(3)— circumvention detection (proxy/VPN/RDP/virtualization)
+      - 809-KAR-10-003-§5(4)— ITL-certified geolocation services
+      - 809-KAR-10-003-§6   — data security (cloud hosting permitted)
+      - 809-KAR-10-003-§7   — UNIQUE in-state primary server mandate (joins KS); cloud only for non-transactional/duplicate data
+      - 809-KAR-10-003-§8(1)— 90-day initial + annual third-party integrity/security assessment
+      - 809-KAR-10-003-§8(2)— vulnerability + penetration test per GLI-33 + ISO/IEC + NIST CSF + PCI-DSS
+      - 809-KAR-10-003-§8(4)— full report to corporation within 30 calendar days
+      - 809-KAR-10-003-§8(5)— within-1-year assessment reuse permitted
+      - 809-KAR-10-003-§9   — UNIQUE explicit CVSS 4.0 quarterly vulnerability scan threshold; 30-day remediation plan SLA
+      - 809-KAR-10-004      — account requirements (natural persons only, no joint accounts, single-account-per-KY)
+      - 809-KAR-10-004      — electronic age + identity verification before wagering
+      - 809-KAR-10-004      — daily/weekly/monthly deposit limits per RG plan
+      - 809-KAR-10-004      — 5-business-day withdrawal SLA
+      - 809-KAR-10-004      — $500 supervisor pre-auth threshold
+      - 809-KAR-10-004      — 5/10-min ACH temp block (matches CO/WV/MA)
+      - 809-KAR-10-004      — UNIQUE LOWEST 2-year dormancy threshold; 6-month claim window after notification
+      - 809-KAR-10-004      — 72-hour minimum break (matches VA/MA/ME)
+      - 809-KAR-10-006-§1   — internal controls submitted for KHRC approval
+      - 809-KAR-10-006-§2   — mandated security departments
+      - 809-KAR-10-006-§3   — 5-year accounting record retention per GAAP
+      - 809-KAR-10-006-§4   — annual financial audit due within 90 days of FYE
+      - 809-KAR-10-006-§5-19— record retention; reserve funds; risk mgmt; AML monitoring; integrity monitoring; complaint procedures; credit restrictions; layoff wagers; data access; independent audits
+      - 809-KAR-10-007-§1   — SE list (temporary OR permanent) + UNIQUE weekly portal submission + monthly KHRGC distribution
+      - 809-KAR-10-007-§1   — SE info exempt from KY Open Records Act
+      - 809-KAR-10-007-§1   — biennial SE policy compliance/effectiveness review
+      - 809-KAR-10-007-§2   — RG program (toll-free helpline; problem-gambling disclosures; underage-criminal notification; honor SE)
+      - 809-KAR-10-007-§2   — independent third-party RG program review every 5 years (operator-paid)
+      - 809-KAR-10-007-§3   — false/misleading ad prohibition
+      - 809-KAR-10-007-§3   — no advertising at elementary/middle/high school activities (mass-media exception)
+    cross_references:
+      - KRS-230.290         — KHRGC license conditions authority
+      - 809-KAR-10-002      — license application
+      - 809-KAR-10-005      — licensed premises (retail sportsbook areas at racing tracks)
+      - HB-904              — pending KY House-passed legislation (March 2026) raising minimum age 18 → 21
+    extraction_note: >
+      Kentucky establishes the dataset's UNIQUE LOWEST dormancy
+      threshold (2 years vs. typical 3-5) and joins KS as the 2nd
+      state mandating PRIMARY SERVERS in-state (809 KAR 10:003 §7)
+      for transactional wager data — cloud permitted only for
+      duplicate or non-transactional data.  KY uses a UNIQUE 70 mph
+      mobile-connection geofence velocity assumption (vs. ME's 65
+      mph), and is the dataset's ONLY state with an explicit CVSS
+      4.0 quarterly vulnerability resolution threshold (809 KAR
+      10:003 §9).  KY references the broadest set of security
+      frameworks (GLI-33 + GLI-CMP + ISO/IEC + NIST CSF + PCI-DSS)
+      in §8(2),(5).  KY's CURRENT minimum age is 18 per KRS
+      230.802, joining NH as the 2nd sub-21 state; HB 904 (House-
+      passed March 2026) would raise to 21.  KY uses a UNIQUE
+      WEEKLY SE-list portal submission cadence (vs. typical daily
+      or monthly), biennial SE policy review, and a 5-year
+      independent RG program audit.  Joins LA, MD as the 3rd state
+      with full-cycle "initiated, received, and otherwise placed"
+      mobile-wager framing.

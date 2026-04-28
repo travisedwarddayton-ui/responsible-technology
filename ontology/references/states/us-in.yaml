@@ -1,0 +1,30 @@
+references:
+
+  - id: in_iac_68_27
+    source: in_iac_68_27
+    title: 68 IAC Article 27 — Sports Wagering
+    publisher: Indiana Gaming Commission
+    jurisdiction: US-IN
+    parent_statute: IC 4-38 (Sports Wagering Act of 2019)
+    url: https://www.law.cornell.edu/regulations/indiana/title-68/article-27
+    summary: >
+      Indiana's regulation governing sports wagering. Major rules:
+      Rule 1 (Definitions), Rule 2 (Licensure), Rule 11 (Geofence),
+      Rule 12 (Patron Accounts — 13 sections), Rule 13 (Responsible
+      Gaming + Self-Restriction). Cross-references 68 IAC 6-1 / 6-3
+      for the statewide voluntary exclusion list.
+    sections_cited:
+      - 27-11-1(a)    — geofence requirement (IN physical-presence)
+      - 27-12-2(1)    — minimum age 21 + deny under-age access
+      - 27-12-2(2)    — confirm not prohibited sports wagering participant
+      - 27-12-2(5)(B) — suspend fraudulent accounts
+      - 27-12-3(b)    — self-imposed limits framework (deposit/wager/time)
+      - 27-12-3(b)(2) — operator limits override self-imposed limits
+      - 27-12-3(b)(3) — 24-hour notice for severity-decrease
+      - 27-12-4(3)    — identity verification (multi-source authentication)
+      - 27-12-4(7)    — record acknowledgment of legal age 21
+      - 27-12-12      — 3-year dormancy → mandatory account closure
+      - 27-13         — responsible gaming + self-restriction
+    cross_references:
+      - 68 IAC 6-1    — commission's exclusion list
+      - 68 IAC 6-3    — voluntarily-excluded-person status

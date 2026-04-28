@@ -1,0 +1,67 @@
+# =====================================================================
+# Hawaii — Citation reference catalog
+# Jurisdiction: US-HI
+# Purpose: Authoritative citation anchors for every rule in
+#          ontology/rules/states/us-hi.yaml.
+# =====================================================================
+
+reference_sets:
+
+  hi_revised_statutes_title_37_chapter_712_part_iii_gambling_offenses:
+    instrument: "Hawaii Revised Statutes Title 37 Chapter 712 Part III — Gambling Offenses"
+    short_name: "HRS §§ 712-1220 to 712-1231"
+    raw_text: "ontology/regulations/us-hi/raw/hi_statutory_consolidated.md"
+    sections_cited:
+      - id: "HI-Stat-712-1220"
+        topic: "Definitions — Contest of chance ('material degree of chance' element — UNIQUE in dataset that defeats predominant-skill defense), Gambling, Bookmaking, Gambling activity, Gambling device, Gambling enterprise, Gambling place, Lottery, Mutuel scheme, Player, Profits from gambling activity, Advances gambling activity"
+      - id: "HI-Stat-712-1221"
+        topic: "Promoting Gambling in the First Degree — CLASS B FELONY (post-Act 111 of 2022, elevated from Class C); STRONGEST U.S. operator-side gambling penalty (up to 10 years + $25K fine); recklessness mens rea; bookmaking $500/5-bets-per-week threshold + lottery $1K/day threshold + setting up/managing gambling place"
+      - id: "HI-Stat-712-1222"
+        topic: "Promoting Gambling in the Second Degree — CLASS C FELONY (post-Act 111 of 2022, elevated from misdemeanor); negligence mens rea; up to 5 years + $10K fine"
+      - id: "HI-Stat-712-1223"
+        topic: "Gambling — misdemeanor; participation only (post-Act 111 of 2022 amendment that repealed 'advancing' reference)"
+      - id: "HI-Stat-712-1224"
+        topic: "Possession of Gambling Records in the First Degree — CLASS C FELONY; bookmaking 5+ bets > $500 threshold OR lottery 100+ plays OR $5K winning threshold"
+      - id: "HI-Stat-712-1225"
+        topic: "Possession of Gambling Records in the Second Degree — misdemeanor"
+      - id: "HI-Stat-712-1226"
+        topic: "Possession of Gambling Device — misdemeanor first offense; CLASS C FELONY second or subsequent offense within 10 years"
+      - id: "HI-Stat-712-1228"
+        topic: "Gambling Offenses; Prima Facie Evidence — evidentiary presumptions for gambling-records offenses"
+      - id: "HI-Stat-712-1231"
+        topic: "Social Gambling — UNIQUE 4-element conjunctive affirmative defense: (1) players compete on equal terms + (2) no player profit beyond personal winnings + (3) no third-party benefit (including premises/refreshments/food/drinks/service/lodging/entertainment) + (4) NOT conducted in 10+ enumerated business establishment types (hotel/motel/bar/nightclub/cocktail lounge/restaurant/massage parlor/billiard parlor/business establishment/public parks/public buildings/public beaches/school grounds/churches/places where alcoholic beverages sold or distributed). Defense applies ONLY to §§ 712-1223/1224/1225/1226 (player + records + device offenses); does NOT apply to §§ 712-1221/1222 (operator-side promoting offenses)."
+
+  hi_act_111_of_2022_post_paspa_penalty_enhancement:
+    instrument: "Act 111, Session Laws of Hawaii 2022 — Penalty Enhancement"
+    short_name: "Hawaii Act 111 of 2022"
+    adoption: "Enacted 2022 Regular Session"
+    sections_cited:
+      - id: "HI-Act-111-2022"
+        topic: "UNIQUE post-PASPA-repeal-era penalty enhancement framework: (1) elevated § 712-1221 from Class C felony to Class B felony; (2) elevated § 712-1222 from misdemeanor to Class C felony; (3) lowered mens rea standards (recklessness for first degree + negligence for second degree, vs prior intentionally + knowingly); (4) repealed § 712-1223 'advancing' reference (gambling now only criminalizes participation by player). UNIQUE in dataset for moving AGAINST authorization post-2018 (most other states have moved toward authorization)."
+
+  rice_v_cayetano_native_hawaiian_non_tribal_recognition_supreme_court_precedent:
+    instrument: "Rice v. Cayetano, 528 U.S. 495 (2000)"
+    short_name: "Rice v. Cayetano (2000)"
+    adoption: "U.S. Supreme Court decided February 23, 2000; opinion authored by Justice Kennedy"
+    sections_cited:
+      - id: "Rice-v-Cayetano-528-US-495-2000"
+        topic: "U.S. Supreme Court holding: Hawaii's race-based voting restriction for Office of Hawaiian Affairs trustees violated 15th Amendment; Court declined to extend political-tribe doctrine of Morton v. Mancari to Native Hawaiians, characterizing their relationship with federal government as racial rather than political. Practical effect on IGRA: Native Hawaiians lack federal tribal recognition; therefore no IGRA Class II or Class III tribal gaming framework applies to Hawaii. UNIQUE U.S. Supreme Court precedent precluding IGRA framework due to indigenous population's race-based-not-political-tribe characterization. Distinguished from AK (Alaska v. Venetie, 1998 — Native Villages federally recognized but ANCSA fee land not 'Indian country') and GA (forced removal)."
+
+  federal_igra_framework_inapplicable_to_hawaii:
+    instrument: "Federal Indian Gaming Regulatory Act (IGRA) — 25 U.S.C. § 2701 et seq. (INAPPLICABLE to Hawaii)"
+    short_name: "Federal IGRA (HI inapplicable)"
+    sections_cited:
+      - id: "Federal-25-USC-2701-et-seq"
+        topic: "Federal IGRA framework requires gaming on 'Indian lands' of 'federally recognized' Indian tribes. Per Rice v. Cayetano (2000), Native Hawaiians lack federal tribal recognition — therefore IGRA framework does not apply to Hawaii. No Class II or Class III tribal gaming may occur in Hawaii."
+
+  hi_2024_2025_2026_legislative_failures_and_pending_bills:
+    instrument: "Hawaii Sports Wagering / Gambling Legislation 2024-2026 (Failed and Pending)"
+    short_name: "HI 2024-2026 Legislative Tracking"
+    note: "Multiple legislative attempts 2018-2026 have failed. Combined with 2022 Act 111 penalty enhancement (moving AGAINST authorization), HI has LOW sports-wagering legalization probability."
+    sections_cited:
+      - id: "HI-2024-HB2765-Failed"
+        topic: "2024 HB 2765 — sports betting; advanced by House Committee on Economic Development but failed to cross over to Senate; died"
+      - id: "HI-2024-HB2762-Failed"
+        topic: "2024 HB 2762 — gambling resort; failed"
+      - id: "HI-SB1572-Pending"
+        topic: "SB 1572 — proposes Hawaii State Sports Wagering Commission within Department of Business, Economic Development, and Tourism; pending"

@@ -1,0 +1,102 @@
+references:
+
+  - id: tn_swc_1350_01
+    source: tn_swc_1350_01
+    title: Tenn. Comp. R. & Regs. Chapter 1350-01 — Sports Gaming License Standards (rev. June 30, 2025)
+    publisher: Tennessee Sports Wagering Council (Department of Revenue)
+    jurisdiction: US-TN
+    parent_statute: Tenn. Code Ann. §§ 4-49-101 to 4-49-133 (Tennessee Sports Gaming Act, Title 4 / Chapter 49 / Part 1)
+    url: https://www.law.cornell.edu/regulations/tennessee/title-1350
+    summary: >
+      Tennessee's master sports-wagering rule chapter (mobile-only;
+      no retail or iGaming).  Operations covered:
+      Rule .06 (initial-application standards including
+      §6(8) geofence with 20-min/5-min-near-border re-checks and
+      §6(9) Responsible Gaming Plan requirements);
+      Rule .07 (maintenance — §7(12) advertising rules incl.
+      Tennessee REDLINE helpline + 21+ messaging + SE-list direct-
+      messaging ban; §7(13) Self-Exclusion list with weekly Council
+      sharing + permanent-exclusion notice; §7(15) house rules with
+      anti-structuring + AML notice; §7(16) MICs reference;
+      §7(17) geolocation system 180-day integrity review);
+      Rule .08 (Sports Gaming Accounts — KYC, age 21, Prohibited
+      Participant pre-check, single account per Licensee, $500
+      supervisor pre-auth, 5-business-day withdrawal SLA, 5-failed-
+      ACH-in-24h suspend, 3-failed-login MFA, no patron-to-patron
+      transfers, no negative balance, credit-card-funds segregation
+      preventing TN use);
+      Rule .09 (Parlay/Proposition — collegiate prop ban + injury
+      ban).
+    sections_cited:
+      - 1350-01-.06(7)    — system requirements (5-yr data retention)
+      - 1350-01-.06(8)    — geolocation (TN-only, 20-min recheck, 5-min near border)
+      - 1350-01-.06(9)    — Responsible Gaming Plan (self-exclusion + self-limits + multi-acct prevention)
+      - 1350-01-.07(8)    — minor wager/payout prohibition
+      - 1350-01-.07(9)    — Prohibited Participants
+      - 1350-01-.07(10)   — integrity monitoring (immediate Council notification)
+      - 1350-01-.07(12)(a)— ad submission within 5 business days
+      - 1350-01-.07(12)(c)— TN REDLINE / Council-approved helpline required
+      - 1350-01-.07(12)(d)— 21+ legal age must be communicated
+      - 1350-01-.07(12)(j)— UNIQUE: SE persons cannot be targeted by direct messaging/text/email
+      - 1350-01-.07(12)(m)— non-compliance = grounds for discipline
+      - 1350-01-.07(13)(a)— self-exclusion (single Licensee or all TN); weekly Council sharing
+      - 1350-01-.07(13)(c)— SE persons cannot collect winnings except pre-exclusion settled balance
+      - 1350-01-.07(13)(e)— UNIQUE: PERMANENT exclusion may result regardless of requested duration
+      - 1350-01-.07(15)(b)— house rules anti-structuring + AML notice required
+      - 1350-01-.07(17)   — geolocation system 180-day integrity review
+      - 1350-01-.08(2)    — 5-yr account-information retention
+      - 1350-01-.08(3)(a) — KYC data set (name, DOB, SSN/last4, address, phone, email)
+      - 1350-01-.08(3)(b) — multi-method authentication (KBA / device match / gov ID / biometric)
+      - 1350-01-.08(4)    — Prohibited-Participant pre-check before account established
+      - 1350-01-.08(8)    — single account per Licensee per Player
+      - 1350-01-.08(9)    — UNIQUE: credit-card funds in global wallets must be segregated and prevented from TN use
+      - 1350-01-.08(11)   — 5-business-day withdrawal SLA (matches CO)
+      - 1350-01-.08(12)   — $500 supervisor pre-auth threshold
+      - 1350-01-.08(13)   — no patron-to-patron transfers
+      - 1350-01-.08(15)   — re-verify on identity-compromise suspicion
+      - 1350-01-.08(17)   — no negative account balance
+      - 1350-01-.08(18)   — UNIQUE: 3-failed-login lockout requires MFA recovery (stricter than 5-fail)
+      - 1350-01-.08(19)(d)(3) — UNIQUE: 5 failed ACH within 24 HOURS triggers suspension (vs. 5/10 in 10min in CO/WV)
+      - 1350-01-.09(2)(a) — collegiate proposition wagers prohibited
+      - 1350-01-.09(2)(b) — in-game collegiate team prop wagers prohibited
+      - 1350-01-.09(2)(d) — injury proposition wagers prohibited
+
+  - id: tn_swc_1350_03
+    source: tn_swc_1350_03
+    title: Tenn. Comp. R. & Regs. Chapter 1350-03 — Minimum Internal Controls Standards (effective Dec 14, 2023)
+    publisher: Tennessee Sports Wagering Council
+    jurisdiction: US-TN
+    parent_statute: Tenn. Code Ann. §§ 4-49-106, 4-49-110, 4-49-115, 4-49-125
+    url: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1350-03-.01
+    summary: >
+      Tennessee's MICS chapter (operationalises §1350-01-.07(16)).
+      Covers user-access controls (-.03), segregation of duties
+      (-.04), risk-management framework (-.05), suspicious-activity
+      monitoring (-.06), prevention of ineligible bettors (-.07),
+      AML compliance (-.08), wager types (-.09), third-party systems
+      (-.10), minor prohibition (-.11), information-system minimum
+      controls (-.12 — incl. 30-min session inactivity, $10K daily
+      wager reports, MFA-gated sensitive actions), and 24-hour
+      self-authentication audit (-.13).
+    sections_cited:
+      - 1350-03-.06(2)    — Suspicious Wagering rising from Unusual triggers immediate Council notification
+      - 1350-03-.06(3)(a) — attempts to evade gaming law
+      - 1350-03-.06(3)(b) — AML law violations
+      - 1350-03-.06(3)(c) — unusual/suspicious player wager patterns
+      - 1350-03-.06(3)(d) — unusual geographic concentration of betting
+      - 1350-03-.06(3)(e) — different accounts but same IP address
+      - 1350-03-.06(3)(f) — abnormal favourite/underdog proportions
+      - 1350-03-.06(3)(g) — unusual betting volumes
+      - 1350-03-.07       — methodology to prevent ineligible bettors per § 4-49-112
+      - 1350-03-.08(1)    — AML programs/policies/procedures submitted for Council approval
+      - 1350-03-.08(2)    — immediate notification of any AML violation, any jurisdiction
+      - 1350-03-.11(1)    — minor account/deposit/wager prohibition
+      - 1350-03-.11(2)(b) — age verification via national database (name + DOB + last4 SSN/TIN)
+      - 1350-03-.11(4)    — minor payout/winnings prohibition
+      - 1350-03-.12(3)    — wagers restricted to authorized accounts only
+      - 1350-03-.12(4)    — past-posting prevention (pre/post wager-window)
+      - 1350-03-.12(9)    — UNIQUE: 30-minute max Player session inactivity timeout
+      - 1350-03-.12(15)   — daily reports required for wagers exceeding $10,000
+      - 1350-03-.12(16)   — account-management min-controls (one-account, MFA gating, 3-failed-login lockout, MFA for password reset/PII update/withdrawal/unlock)
+      - 1350-03-.12(19)   — geolocation system integrity reviewed every 180 days
+      - 1350-03-.13       — 24-hour self-authentication of all wager-relevant software; failure triggers Council notification within 24h

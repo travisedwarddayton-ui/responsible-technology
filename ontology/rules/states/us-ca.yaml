@@ -1,0 +1,1059 @@
+# =====================================================================
+# California — Rules engine YAML
+# Jurisdiction: US-CA  (NO statewide commercial sports wagering law;
+#                       NO tribal sports wagering authorization in any
+#                       current Class III tribal-state compact;
+#                       Class III Tribal-State Compact framework only;
+#                       sports wagering NOT operational as of April
+#                       2026 — Props 26 + 27 REJECTED Nov 2022)
+# Primary sources:
+#   - 2023 Federated Indians of Graton Rancheria Tribal-State Class
+#     III Gaming Compact (representative full-restated post-2020 CA
+#     compact; federally approved July 14, 2023; 25-year term)
+#   - 2024 Elem Indian Colony of Pomo Indians Tribal-State Class III
+#     Gaming Compact (federally deemed approved December 26, 2024)
+#   - 2024 Resighini Rancheria Tribal-State Compact (federally
+#     approved January 23, 2024)
+#   - 2023 Cachil Dehe Band of Wintun Indians Second Amendment
+#     (federally approved December 22, 2023)
+#   - 2024 Ewiiaapaayp Band of Kumeyaay Indians Amendment
+#     (federally approved January 12, 2024)
+#   - California Constitution Article IV § 19(f) — tribal gaming
+#     authority
+#   - California Business and Professions Code Chapter 5
+#     (commencing with § 19800) — Gambling Control Act
+#   - California Government Code §§ 12012.5–12012.95 — compact
+#     ratification framework
+#   - Federal Indian Gaming Regulatory Act (IGRA, 25 U.S.C. § 2701
+#     et seq.; 18 U.S.C. §§ 1166–1168)
+#   - Federal NIGC regulations (25 C.F.R. § 542 — MICS, as they
+#     existed on October 20, 2006, and as amended) + August 14,
+#     2018 NIGC Guidance on Class III MICS — explicitly
+#     incorporated via Compact §9.3(a)
+#   - Public Law 280 (18 U.S.C. § 1162; 28 U.S.C. § 1360)
+#   - California Penal Code §§ 11105 + 11105.2 + 11140 et seq.
+#     (CA DOJ background investigation framework)
+#   - Uniform Statewide Tribal Gaming Regulations CGCC-1, CGCC-2,
+#     CGCC-7, CGCC-8 (incorporated via Compact §9.8(a))
+# Authority: California Gambling Control Commission (CGCC) is
+#   primary State Gaming Agency; California Bureau of Gambling
+#   Control (BGC) is investigative arm; California Office of
+#   Problem Gambling is funded via Special Distribution Fund.
+#   ~70 federally-recognized California gaming tribes operate
+#   Class III gaming under tribal-state compacts.  Each Tribal
+#   Gaming Agency regulates ON Indian Lands.
+# Live operations: NO sports wagering operational in California
+#   as of April 2026.  Props 26 (in-person tribal sports wagering)
+#   and 27 (statewide commercial mobile sports wagering) both
+#   REJECTED by California voters in November 2022.  Class III
+#   Gaming Devices, banking/percentage card games, State Lottery
+#   games (no internet unless any other person/entity in the state
+#   permitted), and off-track horse race wagering ARE authorized
+#   under the Graton 2023 representative compact.
+# Raw text reproduced under: ontology/regulations/us-ca/raw/
+# Notes:
+#   - CA TRIBAL-COMPACT-ONLY model — NO statewide commercial
+#     sports wagering law (joins NM/ND/WI = 4th state).  Cal.
+#     Const. Art. IV § 19(f) is restrictive; tribal-state Class
+#     III compact is the ONLY pathway.
+#   - CA SCOPE OF CLASS III GAMING IS EXHAUSTIVELY ENUMERATED
+#     (Compact §3.0(a)) — only Gaming Devices + banking/percentage
+#     card games + CA State Lottery games + off-track horse race
+#     wagering.  Compact §3.0(c) provides "The Tribe shall not
+#     engage in Class III Gaming that is not expressly authorized
+#     in this Compact."  UNIQUE explicit exhaustive enumeration.
+#   - CA STATE LOTTERY GAMES "NO-INTERNET" SUBJECT-TO-EQUAL-
+#     ACCESS CARVE-OUT (Compact §3.0(a)(3)) UNIQUE: Tribe will
+#     not offer State Lottery games via Internet "unless any
+#     other person, organization, or entity in the state is
+#     permitted to do so under state and federal law."  This is
+#     a self-executing i-gaming-trigger clause.
+#   - CA SECTION 15.5 SELF-EXECUTING RENEGOTIATION RIGHT for new
+#     Class III Gaming activities (Compact §15.5) UNIQUE: "If the
+#     State authorizes Class III Gaming activities not expressly
+#     authorized in this Compact, the parties shall, AT THE
+#     TRIBE'S REQUEST, enter into good-faith negotiations
+#     pursuant to IGRA to amend section 3.0 of this Compact for
+#     the purpose of adding the newly authorized Class III Gaming
+#     activity."  This is THE primary pathway by which CA tribal
+#     sports wagering would be authorized if the State legalizes
+#     it (e.g., via future ballot initiative).
+#   - CA STATUTORY MIN AGE 21 (Compact §6.3(a)) for participation
+#     in Gaming Activities or loitering vicinity; 21+ also
+#     required in alcohol-served areas (Compact §6.3(b)) per CA
+#     Department of Alcoholic Beverage Control license.
+#   - CA NO STATUTORY OPERATOR-CREDIT EXTENSION PROHIBITION in
+#     compact (silent — compact uses the term "Financial Source"
+#     for any person extending financing in connection with
+#     Gaming Facility/Operation).  Operator credit extension to
+#     PATRONS not addressed in §6.4.5.  Absent explicit
+#     prohibition, CA is NOT in the explicit-credit-prohibition
+#     cluster.
+#   - CA NO STATUTORY MOBILE/REMOTE WAGERING in compact — Class
+#     III Gaming Devices defined as slot-machine-type within
+#     Cal. Const. Art. IV § 19(f); each player station/terminal
+#     constitutes a separate Gaming Device.
+#   - CA UP TO 6,000 GAMING DEVICES PER TRIBE (Compact §4.1) —
+#     UNIQUE explicit per-tribe device cap among tribal-compact
+#     states.
+#   - CA UP TO 2 GAMING FACILITIES PER TRIBE (Compact §4.2) —
+#     UNIQUE per-tribe facility cap; one secondary <50 devices.
+#     Facilities limited to gaming-eligible Indian lands on
+#     specifically-described parcels (e.g., Graton 254 Acre
+#     Parcel).
+#   - CA 2.0% NET WIN LOCAL-IMPACT MITIGATION (Compact §11.1) —
+#     UNIQUE explicit local-government distribution mandate among
+#     tribal-compact states.
+#   - CA UNIFORM STATEWIDE TRIBAL GAMING REGULATIONS CGCC-1, -2,
+#     -7, -8 (Compact §9.8(a)) — UNIQUE state-issued tribal
+#     regulations subject to Association approval.  CGCC-8
+#     governs MICS inspections (Compact §9.3(a)).
+#   - CA COMPACT MICS FROZEN AT NIGC 25 CFR § 542 AS OF OCTOBER
+#     20, 2006 (Compact §9.3(a)) UNIQUE: explicit MICS-as-of-
+#     date freeze with subsequent NIGC amendment-or-guidance
+#     opt-in including August 14, 2018 NIGC Guidance.
+#   - CA CA DOJ + FBI DUAL FINGERPRINT BACKGROUND PATHWAY
+#     (Compact §6.4.8(b)–(d)) UNIQUE: alongside-FBI state-DOJ
+#     channel; CA DOJ forwards FBI requests; CA Penal Code
+#     §11105.2 subsequent notification service.
+#   - CA 2-TIER PROBLEM GAMBLING EXCLUSION FRAMEWORK (Compact
+#     §9.4(c)–(d)) UNIQUE: self-exclusion AND involuntary
+#     exclusion with credit-and-check-cashing-services denial
+#     for both.
+#   - CA 4-STAGE PATRON DISPUTE FRAMEWORK (Compact §10.0)
+#     UNIQUE: 3-day complaint window + 15-day patron resolution
+#     request + 60-day TGA decision SLA + Tribal Court appeal +
+#     mechanical/electronic failure refund-of-amount-wagered
+#     entitlement.
+#   - CA 7-DAY INCIDENT REPORT TRANSMISSION SLA (Compact §9.2) —
+#     significant or continued threat to public safety/integrity.
+#   - CA 10-DAY REPORTING SLA for individual/continuing Compact
+#     violations posing significant threat to gaming integrity
+#     or public health/safety (Compact §8.1.1(c)).
+#   - CA 14-DAY NON-PUBLIC AREA INSPECTION NOTICE (Compact
+#     §8.3(c)), waivable under exigent circumstances.
+#   - CA 10-DAY DOCUMENT-PRODUCTION SLA on State Gaming Agency
+#     written request (Compact §8.4(b)).
+#   - CA ANNUAL COMPACT COMPLIANCE REVIEW + 120-DAY DISPUTE
+#     WINDOW (Compact §8.6).
+#   - CA ANNUAL INDEPENDENT CPA AUDIT (Compact §9.1(h)).
+#   - CA TGA PRIOR APPROVAL OF EVERY CLASS III GAME RULES
+#     (Compact §9.1(i)) — UNIQUE explicit "no Class III Gaming
+#     game may be offered for play that has not received Tribal
+#     Gaming Agency approval."
+#   - CA FACILITY EXCLUSION LIST + STATE/TRIBAL INFO-SHARING
+#     (Compact §9.1(g)) — good-faith mutual sharing of permanent
+#     exclusions.
+#   - CA 30-DAY PRE-COMMENCEMENT TECHNICAL STANDARDS
+#     SUBMISSION + 30-DAY PRE-REVISION SUBMISSION (Compact §7.5).
+#   - CA 10-DAY COUNTY SHERIFF NOTICE for Gaming Device
+#     transportation (Compact §7.6(a)) — UNIQUE.
+#   - CA 21-DAY POST-FINANCIAL-SOURCE-LICENSE SUBMISSION OF
+#     LICENSE + APPLICATION MATERIALS to State Gaming Agency
+#     (Compact §6.4.5(g)).
+#   - CA 2-YEAR FINANCIAL SOURCE LICENSE REVIEW (Compact §6.4.5(c)).
+#   - CA 10% INVESTOR EXCLUSION THRESHOLD for Financial Source
+#     licensing (Compact §6.4.5(h)(1)(C)).
+#   - CA 25-YEAR COMPACT TERM (Compact §14.2) + automatic 18-
+#     month extension on stalled negotiations + additional 2-year
+#     extension on agreed-progressing negotiations (Compact §15.2).
+#   - CA FIREARM PROHIBITION at Gaming Facility (Compact §12.10)
+#     except law enforcement / tribal security.
+#   - CA STATE PUBLIC RECORDS ACT EXEMPTION for confidential
+#     records received from Tribe (Compact §8.4(g)).
+#   - CA NO statewide self-exclusion list (each Tribal Gaming
+#     Agency maintains its own facility-exclusion list).
+#   - CA NO geofence rules (no internet/mobile gaming
+#     authorized).
+#   - CA NO advertising chapter beyond §9.4(f) RG message
+#     mandate.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: 2026-12-31
+  jurisdiction_scope: [US-CA]
+
+rules:
+
+  # -------------------------------------------------------------------
+  # TIER 1 — Hard invariants
+  # -------------------------------------------------------------------
+
+  - id: R-CA-001
+    name: ca_minimum_age_21
+    tier: 1
+    effect: revoke
+    priority: 100
+    description: >
+      2023 CA Graton Tribal-State Compact §6.3(a) provides "The
+      Tribe has decided not to permit persons under the age of
+      twenty-one (21) years to participate in Gaming Activities,
+      or to loiter in the vicinity of the Gaming Facility where
+      Gaming Activities are conducted ... This decision of the
+      Tribe shall be maintained for the duration of this Compact."
+      Class III Gaming Activities (under any future tribal-
+      authorized sports wagering, if California legalizes via
+      §15.5 self-executing renegotiation right) restricted to 21+.
+    cites: ["CA-Compact-Graton-2023-Sec-6.3(a)"]
+    threshold_provenance: "CA 2023 Graton Compact §6.3(a) — 21+ minimum age"
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: []
+
+  - id: R-CA-002
+    name: ca_no_under_21_in_alcohol_served_gaming_areas
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      2023 CA Graton Compact §6.3(b) provides "If the Tribe
+      permits the consumption of alcoholic beverages in the
+      Gaming Facility, the Tribe agrees to prohibit persons
+      under the age of twenty-one (21) years from being present
+      in any area in which alcoholic beverages may be consumed,
+      except to the extent permitted by the Gaming Facility's
+      California Department of Alcoholic Beverage Control
+      license(s)."
+    cites: ["CA-Compact-Graton-2023-Sec-6.3(b)"]
+    threshold_provenance: "CA 2023 Graton Compact §6.3(b) — 21+ in alcohol-served areas per CA ABC license"
+    condition_dsl: |
+      person.age < 21
+    reads: [person.age]
+    mutates: []
+
+  - id: R-CA-003
+    name: ca_class_iii_gaming_must_be_expressly_authorized_by_compact
+    tier: 1
+    effect: block_drawdown
+    priority: 100
+    description: >
+      2023 CA Graton Compact §3.0(c) provides "The Tribe shall
+      not engage in Class III Gaming that is not expressly
+      authorized in this Compact."  Compact §3.0(a) exhaustively
+      enumerates authorized Class III Gaming as ONLY: (1) Gaming
+      Devices; (2) any banking or percentage card game; (3) any
+      devices or games authorized under state law to the
+      California State Lottery (no Internet unless any other
+      person/organization permitted); (4) Off-track wagering on
+      horse races at a satellite wagering facility per Appendix C.
+      Sports/event wagering NOT in the authorized list.  As of
+      April 2026, sports wagering is not legally operable on any
+      California tribal lands.  Per §15.5, if California
+      authorizes sports wagering, every CA tribal compact
+      contains a self-executing renegotiation right.
+    cites: ["CA-Compact-Graton-2023-Sec-3.0(a)", "CA-Compact-Graton-2023-Sec-3.0(c)"]
+    threshold_provenance: "CA 2023 Graton Compact §3.0(a) + §3.0(c) — exhaustively enumerated authorized Class III; sports wagering NOT authorized; §3.0(c) explicit prohibition on non-enumerated activities"
+    condition_dsl: |
+      drawdown.event_category == 'class_iii_not_compact_authorized'
+    reads: [drawdown.event_category]
+    mutates: []
+
+  - id: R-CA-004
+    name: ca_state_lottery_games_no_internet_unless_third_party_equal_access
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      2023 CA Graton Compact §3.0(a)(3) authorizes Tribe to
+      operate "Any devices or games that are authorized under
+      state law to the California State Lottery, provided that
+      the Tribe will not offer such games through use of the
+      Internet, unless any other person, organization, or entity
+      in the state is permitted to do so under state and federal
+      law."  UNIQUE self-executing i-gaming-trigger clause —
+      Tribe's right to offer CA State Lottery games via Internet
+      is conditioned on equal-access lawful Internet provision in
+      the state.  Until trigger met, internet provision of State
+      Lottery games via Tribe is prohibited.
+    cites: ["CA-Compact-Graton-2023-Sec-3.0(a)(3)"]
+    threshold_provenance: "CA 2023 Graton Compact §3.0(a)(3) — UNIQUE self-executing i-gaming-trigger clause"
+    condition_dsl: |
+      feature.lottery_game_offered_via_internet_without_equal_access_trigger == true
+    reads: [feature.lottery_game_offered_via_internet_without_equal_access_trigger]
+    mutates: []
+
+  - id: R-CA-005
+    name: ca_max_6000_gaming_devices_per_tribe
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      2023 CA Graton Compact §4.1 provides "The Tribe is entitled
+      to operate up to a total of six thousand (6,000) Gaming
+      Devices."  UNIQUE explicit per-tribe device cap among
+      tribal-compact states.  Each player station/terminal
+      constitutes a separate Gaming Device per §2.10.  Operators
+      planning future authorization activities must respect the
+      6,000-device cap per Tribe.
+    cites: ["CA-Compact-Graton-2023-Sec-4.1", "CA-Compact-Graton-2023-Sec-2.10"]
+    threshold_provenance: "CA 2023 Graton Compact §4.1 — UNIQUE 6,000-Gaming-Device per-tribe cap"
+    condition_dsl: |
+      feature.tribal_active_gaming_devices_count > 6000
+    reads: [feature.tribal_active_gaming_devices_count]
+    mutates: []
+
+  - id: R-CA-006
+    name: ca_max_2_gaming_facilities_per_tribe
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      2023 CA Graton Compact §4.2 provides "The Tribe may
+      establish and operate not more than two (2) Gaming
+      Facilities, one (1) of which has a primary purpose other
+      than gaming and operates no more than fifty (50) Gaming
+      Devices, and engage in Class III Gaming only on gaming
+      eligible Indian lands on the 254 Acre Parcel."  UNIQUE per-
+      tribe facility cap.
+    cites: ["CA-Compact-Graton-2023-Sec-4.2"]
+    threshold_provenance: "CA 2023 Graton Compact §4.2 — UNIQUE 2-facility per-tribe cap with secondary-facility 50-device cap"
+    condition_dsl: |
+      feature.tribal_active_gaming_facilities_count > 2
+    reads: [feature.tribal_active_gaming_facilities_count]
+    mutates: []
+
+  - id: R-CA-007
+    name: ca_class_iii_gaming_only_on_gaming_eligible_indian_lands
+    tier: 1
+    effect: block_drawdown
+    priority: 95
+    description: >
+      2023 CA Graton Compact §4.2 limits Class III Gaming to
+      "gaming eligible Indian lands" specifically described in
+      Appendix A (e.g., Graton 254 Acre Parcel taken into trust
+      2010 pursuant to Graton Rancheria Restoration Act, Pub. L.
+      106-568).  Gaming on non-Indian-lands is prohibited.
+    cites: ["CA-Compact-Graton-2023-Sec-4.2", "CA-Compact-Graton-2023-Appendix-A"]
+    threshold_provenance: "CA 2023 Graton Compact §4.2 + Appendix A — gaming-eligible Indian lands only"
+    condition_dsl: |
+      feature.gaming_activity_on_non_gaming_eligible_indian_lands == true
+    reads: [feature.gaming_activity_on_non_gaming_eligible_indian_lands]
+    mutates: []
+
+  - id: R-CA-008
+    name: ca_no_class_iii_game_offered_without_tga_prior_approval
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      2023 CA Graton Compact §9.1(i) requires "Submission to, and
+      prior approval by, the Tribal Gaming Agency of the rules
+      and regulations of each Class III Gaming game to be
+      operated by the Tribe, and of any changes in those rules
+      and regulations.  No Class III Gaming game may be offered
+      for play that has not received Tribal Gaming Agency
+      approval."  UNIQUE explicit prior-approval mandate.
+    cites: ["CA-Compact-Graton-2023-Sec-9.1(i)"]
+    threshold_provenance: "CA 2023 Graton Compact §9.1(i) — UNIQUE TGA prior approval of every Class III game rules + changes"
+    condition_dsl: |
+      feature.class_iii_game_offered_without_tga_prior_approval == true
+    reads: [feature.class_iii_game_offered_without_tga_prior_approval]
+    mutates: []
+
+  - id: R-CA-009
+    name: ca_financial_source_must_be_tga_licensed_before_extending_financing
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      2023 CA Graton Compact §6.4.5(a) provides "Each Financial
+      Source shall be licensed by the Tribal Gaming Agency prior
+      to the Financial Source extending financing in connection
+      with the Tribe's Gaming Facility or Gaming Operation."
+      Financial Source defined in §2.8 as "any person or entity
+      who, directly or indirectly, extends financing in
+      connection with the Tribe's Gaming Facility or Gaming
+      Operation."  Operators acting as Financial Source to a CA
+      Gaming Operation must hold a current TGA Financial Source
+      license before extending any financing.
+    cites: ["CA-Compact-Graton-2023-Sec-6.4.5(a)", "CA-Compact-Graton-2023-Sec-2.8"]
+    threshold_provenance: "CA 2023 Graton Compact §6.4.5(a) + §2.8 — pre-financing TGA Financial Source licensure mandatory"
+    condition_dsl: |
+      feature.financial_source_extending_financing_without_tga_license == true
+    reads: [feature.financial_source_extending_financing_without_tga_license]
+    mutates: []
+
+  - id: R-CA-010
+    name: ca_facility_excluded_person_may_not_play
+    tier: 1
+    effect: revoke
+    priority: 90
+    description: >
+      2023 CA Graton Compact §9.1(g) requires the Tribal Gaming
+      Agency to maintain "a list of persons permanently excluded
+      from the Gaming Facility who, because of their past
+      behavior, criminal history, or association with persons or
+      organizations, pose a threat to the integrity of the
+      Gaming Activities of the Tribe or to the integrity of
+      regulated gambling within California."  Tribal Gaming
+      Agency and State Gaming Agency to make good-faith effort
+      to share information regarding such permanent exclusions.
+      Persons on facility-exclusion list may not participate in
+      Gaming Activities.
+    cites: ["CA-Compact-Graton-2023-Sec-9.1(g)"]
+    threshold_provenance: "CA 2023 Graton Compact §9.1(g) — facility-exclusion list with state-tribal mutual sharing"
+    condition_dsl: |
+      person.is_on_tribal_facility_exclusion_list == true
+    reads: [person.is_on_tribal_facility_exclusion_list]
+    mutates: []
+
+  - id: R-CA-011
+    name: ca_self_excluded_patron_credit_and_check_cashing_denial
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      2023 CA Graton Compact §9.4(c) requires the Gaming
+      Operation to establish "self-exclusion measures whereby a
+      self-identified problem gambler may request the halt of
+      promotional mailings, the revocation of privileges for
+      casino services, the denial or restraint on the issuance
+      of credit and check cashing services, and exclusion from
+      the Gaming Facility."  Self-excluded patrons cannot
+      receive credit or check-cashing services.
+    cites: ["CA-Compact-Graton-2023-Sec-9.4(c)"]
+    threshold_provenance: "CA 2023 Graton Compact §9.4(c) — self-exclusion includes credit and check-cashing services denial"
+    condition_dsl: |
+      person.is_self_excluded == true
+    reads: [person.is_self_excluded]
+    mutates: []
+
+  - id: R-CA-012
+    name: ca_involuntarily_excluded_patron_credit_and_check_cashing_denial
+    tier: 1
+    effect: block_drawdown
+    priority: 90
+    description: >
+      2023 CA Graton Compact §9.4(d) requires the Gaming
+      Operation to establish "involuntary exclusion measures
+      that allow the Gaming Operation to halt promotional
+      mailings, deny or restrain the issuance of credit and
+      check-cashing services, and deny access to the Gaming
+      Facility to patrons who have exhibited signs of problem
+      gambling."  UNIQUE 2-tier exclusion framework: self-
+      exclusion (§9.4(c)) + involuntary exclusion (§9.4(d)),
+      both with credit/check-cashing denial.
+    cites: ["CA-Compact-Graton-2023-Sec-9.4(d)"]
+    threshold_provenance: "CA 2023 Graton Compact §9.4(d) — involuntary exclusion includes credit and check-cashing services denial; UNIQUE 2-tier framework"
+    condition_dsl: |
+      person.is_involuntarily_excluded_for_problem_gambling == true
+    reads: [person.is_involuntarily_excluded_for_problem_gambling]
+    mutates: []
+
+  - id: R-CA-013
+    name: ca_no_firearms_in_gaming_facility
+    tier: 1
+    effect: revoke
+    priority: 95
+    description: >
+      2023 CA Graton Compact §12.10 provides "The possession of
+      firearms by any person in the Gaming Facility is
+      prohibited at all times, except for federal, state, or
+      local law enforcement personnel, or tribal law enforcement
+      or security personnel authorized by tribal law and federal
+      or state law to possess firearms at the Gaming Facility."
+      UNIQUE explicit firearm prohibition provision.
+    cites: ["CA-Compact-Graton-2023-Sec-12.10"]
+    threshold_provenance: "CA 2023 Graton Compact §12.10 — UNIQUE explicit firearm prohibition at Gaming Facility"
+    condition_dsl: |
+      person.is_carrying_firearm_in_gaming_facility_without_authorization == true
+    reads: [person.is_carrying_firearm_in_gaming_facility_without_authorization]
+    mutates: []
+
+  # -------------------------------------------------------------------
+  # TIER 2 — Enforcement / SLA / framework rules
+  # -------------------------------------------------------------------
+
+  - id: R-CA-030
+    name: ca_self_executing_renegotiation_right_for_new_class_iii_gaming
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      2023 CA Graton Compact §15.5 provides "If the State
+      authorizes Class III Gaming activities not expressly
+      authorized in this Compact, the parties shall, at the
+      Tribe's request, enter into good-faith negotiations
+      pursuant to IGRA to amend section 3.0 of this Compact for
+      the purpose of adding the newly authorized Class III
+      Gaming activity and making other appropriate related
+      Compact amendments."  UNIQUE self-executing renegotiation
+      right — primary pathway for tribal sports wagering
+      authorization in California should State legalize.
+      Operators monitoring CA sports wagering legalization must
+      track this trigger in every CA tribal compact.
+    cites: ["CA-Compact-Graton-2023-Sec-15.5"]
+    threshold_provenance: "CA 2023 Graton Compact §15.5 — UNIQUE self-executing renegotiation right for newly-State-authorized Class III activities"
+    condition_dsl: |
+      feature.state_authorized_new_class_iii_renegotiation_pending == true
+    reads: [feature.state_authorized_new_class_iii_renegotiation_pending]
+    mutates: []
+
+  - id: R-CA-031
+    name: ca_2_0_pct_net_win_local_government_distribution
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2023 CA Graton Compact §11.1 provides "The Tribe shall
+      distribute at least two percent (2.0%) of Net Win to
+      neighboring jurisdictions to mitigate impacts upon those
+      jurisdictions resulting from the operation of the Gaming
+      Facility, and other purposes as the Tribe and a
+      jurisdiction may agree."  Net Win defined in §2.20 as
+      drop from Gaming Devices plus expired-ticket redemption
+      value, less fills/free play/payouts/wide-area-progressive
+      contributions.  UNIQUE explicit local-impact mitigation
+      mandate among tribal-compact states.
+    cites: ["CA-Compact-Graton-2023-Sec-11.1", "CA-Compact-Graton-2023-Sec-2.20"]
+    threshold_provenance: "CA 2023 Graton Compact §11.1 + §2.20 — UNIQUE 2.0% Net Win local-government distribution mandate"
+    condition_dsl: |
+      feature.tribal_local_government_distribution_below_2_0_pct_net_win == true
+    reads: [feature.tribal_local_government_distribution_below_2_0_pct_net_win]
+    mutates: []
+
+  - id: R-CA-032
+    name: ca_april_1_annual_local_distribution_report
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2023 CA Graton Compact §11.2 provides "On or before April
+      1 of each year, the Tribe shall prepare a report for the
+      State for distributions made to neighboring jurisdictions
+      pursuant to section 11.1 to mitigate impacts upon those
+      jurisdictions resulting from the operation of the Gaming
+      Facility, stating for the prior calendar year the total
+      amount distributed to each neighboring jurisdiction
+      receiving funds, and the purposes for which the Tribe
+      made those distributions."
+    cites: ["CA-Compact-Graton-2023-Sec-11.2"]
+    threshold_provenance: "CA 2023 Graton Compact §11.2 — April 1 annual local distribution report SLA"
+    condition_dsl: |
+      feature.local_distribution_report_overdue_after_april_1 == true
+    reads: [feature.local_distribution_report_overdue_after_april_1]
+    mutates: []
+
+  - id: R-CA-033
+    name: ca_compact_mics_meet_or_exceed_nigc_25cfr542_oct_2006_baseline
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      2023 CA Graton Compact §9.3(a) provides "The Tribe agrees
+      that it will conduct its Gaming Activities pursuant to an
+      internal control system that implements minimum internal
+      control standards for Class III Gaming that are no less
+      stringent than those contained in (i) the Minimum
+      Internal Control Standards of the NIGC (25 C.F.R. § 542),
+      as they existed on October 20, 2006, and as they have
+      been or may be amended from time to time, without regard
+      to the NIGC's authority to promulgate, enforce, or audit
+      the standards, or (ii) any subsequent NIGC regulation or
+      NIGC guidance that is at least as stringent as the
+      Minimum Internal Control Standards of the NIGC,
+      including the August 14, 2018 NIGC Guidance on the Class
+      III Minimum Internal Control Standards."  UNIQUE explicit
+      MICS-as-of-date freeze with subsequent NIGC opt-in.
+    cites: ["CA-Compact-Graton-2023-Sec-9.3(a)", "NIGC-MICS-25-CFR-542", "NIGC-2018-08-14-Class-III-MICS-Guidance"]
+    threshold_provenance: "CA 2023 Graton Compact §9.3(a) — UNIQUE explicit Compact MICS frozen at NIGC 25 CFR § 542 as of October 20, 2006 + August 14, 2018 NIGC Guidance"
+    condition_dsl: |
+      feature.tribal_mics_meets_compact_mics_baseline == false
+    reads: [feature.tribal_mics_meets_compact_mics_baseline]
+    mutates: []
+
+  - id: R-CA-034
+    name: ca_uniform_statewide_tribal_gaming_regulations_cgcc_1_2_7_8_apply
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      2023 CA Graton Compact §9.8(a) provides "The Uniform
+      Statewide Tribal Gaming Regulations CGCC-1, CGCC-2,
+      CGCC-7, and CGCC-8 (as in effect on the date the parties
+      execute this Compact), adopted by the State Gaming Agency
+      and approved by the Association, shall apply to the
+      Gaming Operation until amended or repealed."  UNIQUE
+      state-issued tribal regulations subject to Association
+      approval.  CGCC-8 governs MICS inspections per §9.3(a).
+    cites: ["CA-Compact-Graton-2023-Sec-9.8(a)", "CGCC-1", "CGCC-2", "CGCC-7", "CGCC-8"]
+    threshold_provenance: "CA 2023 Graton Compact §9.8(a) — UNIQUE Uniform Statewide Tribal Gaming Regulations CGCC-1/2/7/8 framework"
+    condition_dsl: |
+      feature.tribal_operation_compliant_with_cgcc_uniform_statewide_regulations == false
+    reads: [feature.tribal_operation_compliant_with_cgcc_uniform_statewide_regulations]
+    mutates: []
+
+  - id: R-CA-035
+    name: ca_30_day_tribe_comment_period_on_proposed_cgcc_regulations
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2023 CA Graton Compact §9.8(e) provides "no regulation of
+      the State Gaming Agency adopted pursuant to this section
+      shall be adopted as a final regulation with respect to
+      the Tribe's Gaming Operation before the expiration of
+      thirty (30) days after submission of the proposed
+      regulation to the Tribe for comment as a proposed
+      regulation, and after consideration of the Tribe's
+      comments, if any."  Exigent-circumstances carve-out per
+      subdivision (f).
+    cites: ["CA-Compact-Graton-2023-Sec-9.8(e)", "CA-Compact-Graton-2023-Sec-9.8(f)"]
+    threshold_provenance: "CA 2023 Graton Compact §9.8(e) — 30-day Tribe comment period on proposed CGCC regulations"
+    condition_dsl: |
+      feature.cgcc_regulation_adopted_before_30_day_tribe_comment_complete == true
+    reads: [feature.cgcc_regulation_adopted_before_30_day_tribe_comment_complete]
+    mutates: []
+
+  - id: R-CA-036
+    name: ca_annual_independent_cpa_audit
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2023 CA Graton Compact §9.1(h) requires "The conduct of
+      an audit of the Gaming Operation, not less than annually,
+      by an independent certified public accountant, in
+      accordance with industry standards."
+    cites: ["CA-Compact-Graton-2023-Sec-9.1(h)"]
+    threshold_provenance: "CA 2023 Graton Compact §9.1(h) — annual independent CPA audit"
+    condition_dsl: |
+      feature.annual_independent_cpa_audit_overdue == true
+    reads: [feature.annual_independent_cpa_audit_overdue]
+    mutates: []
+
+  - id: R-CA-037
+    name: ca_7_day_incident_report_transmission_to_state
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2023 CA Graton Compact §9.2 provides "The Tribe agrees
+      that the Tribal Gaming Agency shall transmit copies of
+      incident reports that it reasonably believes concern a
+      significant or continued threat to public safety or
+      gaming integrity to the State Gaming Agency within a
+      reasonable period of time, not to exceed seven (7) days,
+      after the incident."
+    cites: ["CA-Compact-Graton-2023-Sec-9.2"]
+    threshold_provenance: "CA 2023 Graton Compact §9.2 — 7-day incident report transmission SLA for significant/continued threat"
+    condition_dsl: |
+      feature.incident_report_transmission_overdue_days > 7
+    reads: [feature.incident_report_transmission_overdue_days]
+    mutates: []
+
+  - id: R-CA-038
+    name: ca_10_day_compact_violation_reporting_to_state
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2023 CA Graton Compact §8.1.1(c) provides "The Tribal
+      Gaming Agency shall report individual or continuing
+      violations of this Compact that pose a significant threat
+      to gaming integrity or public health and safety, and any
+      failures to comply with the Tribal Gaming Agency's
+      orders, to the State Gaming Agency within ten (10) days
+      of discovery."
+    cites: ["CA-Compact-Graton-2023-Sec-8.1.1(c)"]
+    threshold_provenance: "CA 2023 Graton Compact §8.1.1(c) — 10-day Compact violation reporting SLA"
+    condition_dsl: |
+      feature.compact_violation_reporting_overdue_days > 10
+    reads: [feature.compact_violation_reporting_overdue_days]
+    mutates: []
+
+  - id: R-CA-039
+    name: ca_14_day_non_public_area_inspection_notice
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      2023 CA Graton Compact §8.3(c) provides inspection of
+      non-public areas of the Gaming Facility outside normal
+      administrative hours requires "fourteen (14) days' notice
+      to the Tribal Gaming Agency, except that fourteen (14)
+      days' notice is not required upon the existence of
+      exigent circumstances that the State Gaming Agency
+      reasonably determines may be a threat to gaming integrity
+      or public safety."
+    cites: ["CA-Compact-Graton-2023-Sec-8.3(c)"]
+    threshold_provenance: "CA 2023 Graton Compact §8.3(c) — 14-day non-public area inspection notice (waivable for exigent)"
+    condition_dsl: |
+      feature.non_public_area_inspection_without_14_day_notice_or_exigent_basis == true
+    reads: [feature.non_public_area_inspection_without_14_day_notice_or_exigent_basis]
+    mutates: []
+
+  - id: R-CA-040
+    name: ca_10_day_document_production_on_state_request
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2023 CA Graton Compact §8.4(b) provides "Within ten (10)
+      days after it receives the request, or such other time as
+      the State Gaming Agency may agree in writing, the Tribal
+      Gaming Agency shall provide one (1) copy of the requested
+      papers, books, and records to the requesting State Gaming
+      Agency."
+    cites: ["CA-Compact-Graton-2023-Sec-8.4(b)"]
+    threshold_provenance: "CA 2023 Graton Compact §8.4(b) — 10-day document production SLA"
+    condition_dsl: |
+      feature.document_production_to_state_overdue_days > 10
+    reads: [feature.document_production_to_state_overdue_days]
+    mutates: []
+
+  - id: R-CA-041
+    name: ca_annual_compact_compliance_review_site_visit
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      2023 CA Graton Compact §8.6 provides "The State Gaming
+      Agency is authorized to conduct an annual Compact
+      compliance review (also known as a 'site visit') to
+      ensure compliance with all provisions of this Compact and
+      any appendices hereto.  The Tribal Gaming Agency will
+      coordinate with the State Gaming Agency to address any
+      irregularity that the State Gaming Agency reasonably
+      determines may be a threat to gaming integrity or public
+      safety.  If a disagreement arises ... and the issue is
+      not resolved within one hundred twenty (120) days after
+      the initial meeting between the regulators to discuss the
+      matter, either the Tribe or the State may submit the
+      matter to dispute resolution under section 13.0."
+    cites: ["CA-Compact-Graton-2023-Sec-8.6"]
+    threshold_provenance: "CA 2023 Graton Compact §8.6 — annual Compact compliance review + 120-day dispute window"
+    condition_dsl: |
+      feature.annual_compact_compliance_site_visit_dispute_overdue_days > 120
+    reads: [feature.annual_compact_compliance_site_visit_dispute_overdue_days]
+    mutates: []
+
+  - id: R-CA-042
+    name: ca_30_day_pre_commencement_technical_standards_submission
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2023 CA Graton Compact §7.5 provides "The Tribal Gaming
+      Agency shall provide to the State Gaming Agency copies of
+      its regulations for technical standards applicable to the
+      Tribe's Gaming Devices at least thirty (30) days before
+      the commencement of Gaming Activities or within thirty
+      (30) days after the effective date of this Compact,
+      whichever is later, and thereafter at least thirty (30)
+      days before the effective date of any revisions to the
+      regulations, unless exigent circumstances require that
+      any revisions to the regulations take effect sooner."
+    cites: ["CA-Compact-Graton-2023-Sec-7.5"]
+    threshold_provenance: "CA 2023 Graton Compact §7.5 — 30-day pre-commencement and 30-day pre-revision technical standards submission"
+    condition_dsl: |
+      feature.technical_standards_submission_30_day_pre_revision_overdue == true
+    reads: [feature.technical_standards_submission_30_day_pre_revision_overdue]
+    mutates: []
+
+  - id: R-CA-043
+    name: ca_10_day_county_sheriff_notice_for_gaming_device_transportation
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2023 CA Graton Compact §7.6(a) provides Tribal Gaming
+      Agency "shall not permit any Gaming Device to be
+      transported to or from the Tribe's Indian lands except in
+      accordance with procedures established by agreement
+      between the State Gaming Agency and the Tribal Gaming
+      Agency and upon at least ten (10) days' notice to the
+      Sheriff's Department for the County."  UNIQUE 10-day
+      County Sheriff notice for Gaming Device transportation.
+    cites: ["CA-Compact-Graton-2023-Sec-7.6(a)"]
+    threshold_provenance: "CA 2023 Graton Compact §7.6(a) — UNIQUE 10-day County Sheriff notice for Gaming Device transportation"
+    condition_dsl: |
+      feature.gaming_device_transportation_without_10_day_county_sheriff_notice == true
+    reads: [feature.gaming_device_transportation_without_10_day_county_sheriff_notice]
+    mutates: []
+
+  - id: R-CA-044
+    name: ca_2_year_financial_source_license_review
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2023 CA Graton Compact §6.4.5(c) provides "A license
+      issued under this section shall be reviewed at least
+      every two (2) years for continuing compliance.  In
+      connection with that review, the Tribal Gaming Agency
+      shall require the Financial Source to update all
+      information provided in the Financial Source's previous
+      application."
+    cites: ["CA-Compact-Graton-2023-Sec-6.4.5(c)"]
+    threshold_provenance: "CA 2023 Graton Compact §6.4.5(c) — 2-year Financial Source license review"
+    condition_dsl: |
+      feature.financial_source_license_review_overdue_years > 2
+    reads: [feature.financial_source_license_review_overdue_years]
+    mutates: []
+
+  - id: R-CA-045
+    name: ca_21_day_post_financial_source_license_state_submission
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2023 CA Graton Compact §6.4.5(g) provides "Within twenty-
+      one (21) days of the issuance of a license to a Financial
+      Source, the Tribal Gaming Agency shall transmit to the
+      State Gaming Agency a copy of the license and a copy of
+      all tribal license application materials and information
+      received by it from the Applicant that is not otherwise
+      prohibited or restricted from disclosure under applicable
+      federal law or regulation."
+    cites: ["CA-Compact-Graton-2023-Sec-6.4.5(g)"]
+    threshold_provenance: "CA 2023 Graton Compact §6.4.5(g) — 21-day post-Financial-Source-license State submission"
+    condition_dsl: |
+      feature.financial_source_license_state_submission_overdue_days > 21
+    reads: [feature.financial_source_license_state_submission_overdue_days]
+    mutates: []
+
+  - id: R-CA-046
+    name: ca_doj_fbi_dual_fingerprint_background_pathway
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2023 CA Graton Compact §6.4.8(b)–(g) establishes the CA
+      DOJ + FBI dual fingerprint background pathway.  In lieu
+      of obtaining summary criminal history information from
+      NIGC, Tribal Gaming Agency may obtain it from the
+      California Department of Justice.  Tribal Gaming Agency
+      submits fingerprint images to CA DOJ; CA DOJ forwards FBI
+      requests; CA DOJ reviews FBI return and compiles response
+      back to Tribal Gaming Agency.  Subsequent notification
+      service via CA Penal Code § 11105.2.  UNIQUE alongside-
+      FBI state-DOJ background channel.
+    cites: ["CA-Compact-Graton-2023-Sec-6.4.8(b)", "CA-Compact-Graton-2023-Sec-6.4.8(d)", "CA-Compact-Graton-2023-Sec-6.4.8(e)", "CA-Compact-Graton-2023-Sec-6.4.8(g)"]
+    threshold_provenance: "CA 2023 Graton Compact §6.4.8(b)–(g) — UNIQUE CA DOJ + FBI dual fingerprint background pathway"
+    condition_dsl: |
+      feature.background_investigation_via_ca_doj_fbi_pathway_compliant == false
+    reads: [feature.background_investigation_via_ca_doj_fbi_pathway_compliant]
+    mutates: []
+
+  - id: R-CA-047
+    name: ca_3_day_patron_complaint_window
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2023 CA Graton Compact §10.0(a) provides "A patron who
+      makes an oral or written complaint to personnel of the
+      Gaming Operation over the play or operation of any game
+      within three (3) days of the play or operation at issue
+      shall be notified in writing of the patron's right to
+      request in writing, within fifteen (15) days of the
+      Gaming Operation's written notification to the patron of
+      that right, resolution of the dispute by the Tribal
+      Gaming Agency."  UNIQUE 4-stage patron dispute framework
+      starts with 3-day complaint window.
+    cites: ["CA-Compact-Graton-2023-Sec-10.0(a)"]
+    threshold_provenance: "CA 2023 Graton Compact §10.0(a) — UNIQUE 3-day patron complaint window + 15-day patron-resolution-request window"
+    condition_dsl: |
+      feature.patron_complaint_3_day_window_compliant == false
+    reads: [feature.patron_complaint_3_day_window_compliant]
+    mutates: []
+
+  - id: R-CA-048
+    name: ca_60_day_tga_patron_dispute_decision_sla
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2023 CA Graton Compact §10.0(b) provides "Upon receipt
+      of the patron's written request for a resolution of the
+      patron's complaint pursuant to subdivision (a), the
+      Tribal Gaming Agency shall conduct an appropriate
+      investigation, shall provide to the patron a copy of its
+      regulations concerning patron complaints, and shall
+      render a decision in accordance with industry practice.
+      The decision shall be issued within sixty (60) days of
+      the patron's written request, shall be in writing, shall
+      be based on the facts surrounding the dispute, and shall
+      set forth the reasons for the decision."  Tribal Court
+      appeal available per §10.0(c) if patron dissatisfied or
+      no decision within 60 days.
+    cites: ["CA-Compact-Graton-2023-Sec-10.0(b)", "CA-Compact-Graton-2023-Sec-10.0(c)"]
+    threshold_provenance: "CA 2023 Graton Compact §10.0(b) — 60-day TGA patron dispute decision SLA + Tribal Court appeal"
+    condition_dsl: |
+      feature.tga_patron_dispute_decision_overdue_days > 60
+    reads: [feature.tga_patron_dispute_decision_overdue_days]
+    mutates: []
+
+  - id: R-CA-049
+    name: ca_mechanical_or_electronic_failure_amount_wagered_refund_entitlement
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2023 CA Graton Compact §10.0(d) provides "Consistent with
+      industry practice, if any alleged winnings are found to
+      be a result of a mechanical, electronic or
+      electromechanical failure and not due to the intentional
+      acts or gross negligence of the Tribe or its agents, the
+      patron's claim for the winnings shall be denied but the
+      patron shall be awarded reimbursements of the amount
+      wagered by the patron that were lost as a result of any
+      mechanical, electronic or electromechanical failure."
+      UNIQUE explicit refund-of-amount-wagered entitlement on
+      device failure.
+    cites: ["CA-Compact-Graton-2023-Sec-10.0(d)"]
+    threshold_provenance: "CA 2023 Graton Compact §10.0(d) — UNIQUE refund-of-amount-wagered entitlement on mechanical/electronic/electromechanical device failure"
+    condition_dsl: |
+      feature.mechanical_failure_amount_wagered_refund_compliant == false
+    reads: [feature.mechanical_failure_amount_wagered_refund_compliant]
+    mutates: []
+
+  - id: R-CA-050
+    name: ca_25_year_compact_term_with_18_month_2_year_extensions
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      2023 CA Graton Compact §14.2 provides "Once effective,
+      this Compact shall be in full force and effect for State
+      law purposes for twenty-five (25) years following the
+      effective date."  §15.2 provides automatic 18-month
+      extension if parties have not agreed to extend or entered
+      new compact by termination date; if parties are engaged
+      in good-faith negotiations both parties agree in writing
+      are proceeding toward conclusion at end of 18-month
+      period, additional automatic 2-year extension.  UNIQUE
+      25-year term with longest-extension cascade in dataset.
+    cites: ["CA-Compact-Graton-2023-Sec-14.2", "CA-Compact-Graton-2023-Sec-15.2"]
+    threshold_provenance: "CA 2023 Graton Compact §14.2 + §15.2 — 25-year term + automatic 18-month extension on stalled negotiations + 2-year additional extension on agreed-progressing negotiations"
+    condition_dsl: |
+      feature.compact_term_horizon_alignment_compliant == false
+    reads: [feature.compact_term_horizon_alignment_compliant]
+    mutates: []
+
+  - id: R-CA-051
+    name: ca_state_gaming_agency_15_day_dispute_response_window
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2023 CA Graton Compact §13.1(b) provides "The other party
+      shall respond in writing to the facts and issues set
+      forth in the notice within fifteen (15) days of receipt
+      of the notice, unless both parties agree in writing to an
+      extension of time."  Joined by §13.1(c) 30-day meet-and-
+      confer window.
+    cites: ["CA-Compact-Graton-2023-Sec-13.1(b)", "CA-Compact-Graton-2023-Sec-13.1(c)"]
+    threshold_provenance: "CA 2023 Graton Compact §13.1(b) + §13.1(c) — 15-day dispute response window + 30-day meet-and-confer"
+    condition_dsl: |
+      feature.dispute_response_overdue_days > 15
+    reads: [feature.dispute_response_overdue_days]
+    mutates: []
+
+  - id: R-CA-052
+    name: ca_no_internet_offering_of_state_lottery_games_alert_until_third_party_trigger
+    tier: 2
+    effect: alert
+    priority: 60
+    description: >
+      Operational mirror of Tier 1 R-CA-004 — operators must
+      track the §3.0(a)(3) Internet trigger condition (any other
+      person, organization, or entity in the state being
+      permitted to offer State Lottery games via Internet under
+      state and federal law) so that Tribal offering of State
+      Lottery games via Internet may be activated only after the
+      trigger is verifiably met.  Until trigger met, internet
+      offering must be configured off and monitored.
+    cites: ["CA-Compact-Graton-2023-Sec-3.0(a)(3)"]
+    threshold_provenance: "CA 2023 Graton Compact §3.0(a)(3) — UNIQUE i-gaming-trigger monitoring requirement"
+    condition_dsl: |
+      feature.lottery_internet_trigger_state_third_party_authorized == false
+    reads: [feature.lottery_internet_trigger_state_third_party_authorized]
+    mutates: []
+
+  - id: R-CA-053
+    name: ca_facility_construction_must_meet_or_exceed_applicable_codes
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      2023 CA Graton Compact §6.4.2(b) requires "any Gaming
+      Facility construction to meet or exceed the standards in
+      the Applicable Codes."  Includes title III of the
+      Americans with Disabilities Act of 1990 (42 U.S.C. §
+      12101 et seq.).  Plan checkers/reviewers and project
+      inspectors must be CA licensed architects/engineers or
+      ICC-certified building inspectors with relevant
+      experience (§6.4.2(c)).  Tribe agrees to report any
+      failure to comply with Applicable Codes within 30 days
+      of discovery.
+    cites: ["CA-Compact-Graton-2023-Sec-6.4.2(b)", "CA-Compact-Graton-2023-Sec-6.4.2(c)"]
+    threshold_provenance: "CA 2023 Graton Compact §6.4.2(b)+(c) — facility construction meet-or-exceed Applicable Codes + ADA + qualified Inspectors + 30-day deficiency reporting"
+    condition_dsl: |
+      feature.facility_construction_meets_or_exceeds_applicable_codes == false
+    reads: [feature.facility_construction_meets_or_exceeds_applicable_codes]
+    mutates: []
+
+  - id: R-CA-054
+    name: ca_no_disclosure_of_confidential_records_to_public_via_california_pra
+    tier: 2
+    effect: alert
+    priority: 50
+    description: >
+      2023 CA Graton Compact §8.4(g) provides "Confidential
+      information and records received by the State Gaming
+      Agency from the Tribe in compliance with this Compact, or
+      information compiled by the State Gaming Agency from
+      those confidential records, shall be exempt from
+      disclosure under the California Public Records Act,
+      California Government Code section 6250 et seq."
+    cites: ["CA-Compact-Graton-2023-Sec-8.4(g)", "Cal-Gov-Code-6250"]
+    threshold_provenance: "CA 2023 Graton Compact §8.4(g) — Tribal confidential records exempt from CA Public Records Act disclosure"
+    condition_dsl: |
+      feature.tribal_confidential_record_disclosed_via_california_pra == true
+    reads: [feature.tribal_confidential_record_disclosed_via_california_pra]
+    mutates: []
+
+  - id: R-CA-055
+    name: ca_alcohol_service_subject_to_state_alcoholic_beverage_laws
+    tier: 2
+    effect: alert
+    priority: 30
+    description: >
+      2023 CA Graton Compact §12.9 provides "Purchase, sale,
+      and service of alcoholic beverages shall be subject to
+      state alcoholic beverage laws."  Gaming Facility must
+      hold valid CA Department of Alcoholic Beverage Control
+      license(s) where alcohol is served.  Operators planning
+      future tribal sports wagering authorization must respect
+      state ABC license framework.
+    cites: ["CA-Compact-Graton-2023-Sec-12.9", "CA-Compact-Graton-2023-Sec-6.3(b)"]
+    threshold_provenance: "CA 2023 Graton Compact §12.9 + §6.3(b) — alcohol service subject to CA state alcoholic beverage laws and CA ABC license"
+    condition_dsl: |
+      feature.alcohol_service_compliant_with_ca_abc_license_framework == false
+    reads: [feature.alcohol_service_compliant_with_ca_abc_license_framework]
+    mutates: []
+
+  - id: R-CA-056
+    name: ca_responsible_gambling_message_in_advertising_required
+    tier: 2
+    effect: alert
+    priority: 40
+    description: >
+      2023 CA Graton Compact §9.4(f) provides "Assuring that
+      advertising and marketing of the Gaming Facility's
+      Gaming Activities contain a responsible gambling message
+      and a toll-free help-line number for problem gamblers,
+      where practical, and that they make no false or
+      misleading claims."
+    cites: ["CA-Compact-Graton-2023-Sec-9.4(f)"]
+    threshold_provenance: "CA 2023 Graton Compact §9.4(f) — RG message + toll-free helpline + no-false-or-misleading claims in advertising/marketing"
+    condition_dsl: |
+      feature.advertising_with_rg_message_and_helpline == false
+    reads: [feature.advertising_with_rg_message_and_helpline]
+    mutates: []
