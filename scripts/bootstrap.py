@@ -115,6 +115,82 @@ with cursor() as cur:
 ok(f"ref.jurisdictions: {pre} → {post} rows")
 
 
+# 3c ── Mirror FalkorDB :Rule nodes into Postgres credit.rule ─────────────
+# Spec §3.3 mandates a credit.rule table for SQL-driven rule mutation.
+# Authoritative copy stays in ontology/rules/*.yaml; this is a replica that
+# unblocks SQL hot-deploy per spec §4.2.
+step("3c. Mirroring FalkorDB :Rule nodes into Postgres credit.rule")
+import json as _json
+res = g.query("""
+    MATCH (r:Rule {workspace: $ws})
+    RETURN r.id AS id, r.name AS name, r.effect AS effect,
+           r.tier AS tier, r.priority AS priority,
+           r.condition_dsl AS dsl, r.effect_args AS args,
+           r.jurisdiction_scope AS jscope,
+           r.operator_scope AS oscope,
+           r.segment_scope AS sscope,
+           r.status AS status, r.shadow_until AS shadow_until,
+           r.threshold_provenance AS prov,
+           r.description AS desc,
+           r.source_files AS src,
+           r.version AS ver
+""", {"ws": os.getenv("VM_WORKSPACE", "responsible-technology")})
+
+with cursor() as cur:
+    cur.execute("SELECT count(*) AS c FROM credit.rule")
+    pre = cur.fetchone()["c"]
+    for row in res.result_set:
+        rid, name, effect, tier, prio, dsl, args, jscope, oscope, sscope, \
+            status, shadow_until, prov, desc, src, ver = row
+        # effect_args may be stored as JSON string in the graph; normalise
+        if isinstance(args, str):
+            try: args = _json.loads(args) if args else {}
+            except Exception: args = {}
+        if not isinstance(args, dict):
+            args = {}
+        cur.execute(
+            """
+            INSERT INTO credit.rule (
+                rule_id, rule_name, rule_type, tier, priority,
+                condition_json, action_json,
+                jurisdiction_scope, operator_scope, segment_scope,
+                status, shadow_until,
+                threshold_provenance, description, source_file
+            )
+            VALUES (%s,%s,%s,%s,%s, %s::jsonb,%s::jsonb, %s,%s,%s, %s, %s, %s,%s,%s)
+            ON CONFLICT (rule_id) DO UPDATE
+            SET rule_name = EXCLUDED.rule_name,
+                rule_type = EXCLUDED.rule_type,
+                tier = EXCLUDED.tier,
+                priority = EXCLUDED.priority,
+                condition_json = EXCLUDED.condition_json,
+                action_json = EXCLUDED.action_json,
+                jurisdiction_scope = EXCLUDED.jurisdiction_scope,
+                operator_scope = EXCLUDED.operator_scope,
+                segment_scope = EXCLUDED.segment_scope,
+                status = EXCLUDED.status,
+                shadow_until = EXCLUDED.shadow_until,
+                threshold_provenance = EXCLUDED.threshold_provenance,
+                description = EXCLUDED.description,
+                source_file = EXCLUDED.source_file,
+                updated_at = now()
+            """,
+            (
+                rid, name, effect or "unknown", int(tier or 2), int(prio or 0),
+                _json.dumps({"dsl": dsl or "", "version": int(ver or 1)}),
+                _json.dumps(args),
+                jscope or [], oscope or [], sscope or [],
+                (status or "shadow") if (status or "shadow") in ("shadow","active","retired") else "shadow",
+                shadow_until if shadow_until else None,
+                prov, desc,
+                (src[0] if isinstance(src, list) and src else None),
+            ),
+        )
+    cur.execute("SELECT count(*) AS c FROM credit.rule")
+    post = cur.fetchone()["c"]
+ok(f"credit.rule: {pre} → {post} rows")
+
+
 # 4 ── Seed demo personas ─────────────────────────────────────────────────
 step("4. Seeding demo personas + facilities + bindings + history")
 from scripts import seed_demo

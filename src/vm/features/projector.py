@@ -15,6 +15,8 @@ import select
 import signal
 import sys
 
+import psycopg
+
 from vm.db import conn
 from vm.features.catalog import FEATURE_CATALOG, features_to_refresh
 from vm.features.cache import FeatureCache
@@ -61,25 +63,32 @@ def run_forever(*, cache: FeatureCache | None = None) -> None:
     signal.signal(signal.SIGINT, _on_sig)
     signal.signal(signal.SIGTERM, _on_sig)
 
-    with conn() as c:
-        c.autocommit = True
-        with c.cursor() as cur:
-            cur.execute("LISTEN vm_events")
-        log.info("listening on Postgres NOTIFY 'vm_events'")
-        while not stop["now"]:
-            r, _, _ = select.select([c], [], [], 5.0)
-            if not r:
-                continue
-            c.execute("SELECT 1")  # poll the conn; notifications populate
-            for n in c.notifies():
-                try:
-                    payload = json.loads(n.payload)
-                    channel = payload.get("channel")
-                    person_id = payload.get("person_id")
-                    if channel and person_id:
-                        refresh_for(channel, person_id, cache=cache)
-                except Exception:
-                    log.exception("bad notification payload: %r", n.payload)
+    try:
+        with conn() as c:
+            c.autocommit = True
+            with c.cursor() as cur:
+                cur.execute("LISTEN vm_events")
+            log.info("listening on Postgres NOTIFY 'vm_events'")
+            while not stop["now"]:
+                r, _, _ = select.select([c], [], [], 5.0)
+                if not r:
+                    continue
+                c.execute("SELECT 1")  # poll the conn; notifications populate
+                for n in c.notifies():
+                    try:
+                        payload = json.loads(n.payload)
+                        channel = payload.get("channel")
+                        person_id = payload.get("person_id")
+                        if channel and person_id:
+                            refresh_for(channel, person_id, cache=cache)
+                    except Exception:
+                        log.exception("bad notification payload: %r", n.payload)
+    except psycopg.errors.AdminShutdown:
+        log.warning("postgres is shutting down — projector exiting cleanly")
+        sys.exit(0)
+    except psycopg.OperationalError as e:
+        log.error("postgres connection lost: %s — projector exiting", e)
+        sys.exit(1)
     log.info("projector stopping cleanly")
 
 

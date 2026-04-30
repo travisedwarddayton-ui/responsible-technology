@@ -219,6 +219,40 @@ CREATE TABLE IF NOT EXISTS credit.rule_shadow_log (
 );
 CREATE INDEX IF NOT EXISTS idx_shadow_rule ON credit.rule_shadow_log (rule_id, evaluated_at DESC);
 
+-- credit.rule — declarative rule definitions (spec §3.3).
+-- Mirror of FalkorDB :Rule nodes. Init seeds this table from the YAML+graph
+-- so SQL-driven hot-deploy mutation per spec §4.2 is possible without
+-- re-seeding the graph. Authoritative copy is still the YAML in
+-- ontology/rules/{core,states,federal}/; this table is a queryable replica.
+DO $$ BEGIN
+  CREATE TYPE credit.rule_status_t AS ENUM ('shadow','active','retired');
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
+CREATE TABLE IF NOT EXISTS credit.rule (
+  rule_id              TEXT PRIMARY KEY,
+  rule_name            TEXT NOT NULL,
+  rule_type            TEXT NOT NULL,                 -- effect: block_drawdown | freeze | decrease | increase | ...
+  tier                 INT NOT NULL,
+  priority             INT NOT NULL,
+  condition_json       JSONB NOT NULL,                -- {"dsl": "...", "version": 1}
+  action_json          JSONB NOT NULL,                -- effect_args
+  jurisdiction_scope   TEXT[] NOT NULL DEFAULT '{}',
+  operator_scope       TEXT[] NOT NULL DEFAULT '{}',
+  segment_scope        TEXT[] NOT NULL DEFAULT '{}',
+  status               credit.rule_status_t NOT NULL DEFAULT 'shadow',
+  shadow_until         TIMESTAMPTZ,
+  threshold_provenance TEXT,
+  description          TEXT,
+  source_file          TEXT,
+  active               BOOLEAN GENERATED ALWAYS AS (status = 'active') STORED,
+  created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+  created_by           TEXT NOT NULL DEFAULT 'seed_ontology'
+);
+CREATE INDEX IF NOT EXISTS idx_rule_status   ON credit.rule (status);
+CREATE INDEX IF NOT EXISTS idx_rule_priority ON credit.rule (priority DESC);
+CREATE INDEX IF NOT EXISTS idx_rule_juris    ON credit.rule USING GIN (jurisdiction_scope);
+
 -- ═════════════════════════════════════════════════════════════════════════
 -- D4 · PLATFORM BINDINGS
 -- ═════════════════════════════════════════════════════════════════════════
