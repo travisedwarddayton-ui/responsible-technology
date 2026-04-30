@@ -789,3 +789,125 @@ open_decisions:
     spec_recommendation: undecided.
     spec_section: "§9 (6)"
     status: open
+
+# ─────────────────────────────────────────────────────────────────────
+# §1  STRATEGIC INTENT — three product capabilities
+# ─────────────────────────────────────────────────────────────────────
+
+capabilities:
+  - id: C1
+    name: Portability
+    spec_section: "§1"
+    summary: >
+      A single wallet that travels across any operator platform we choose
+      to onboard — sportsbooks, casinos, exchanges, lottery, fantasy.
+      Implemented through the platform.binding domain (one person_id,
+      many operator_player_id) plus the standardised /v1/wallets/...
+      operator API and signed-JWT binding tokens.
+  - id: C2
+    name: Real-Time Credit Control
+    spec_section: "§1"
+    summary: >
+      Credit limits can be raised, lowered, frozen, or revoked in
+      milliseconds based on behavioural, financial, and regulatory
+      signals. Implemented as a synchronous decision path (<100 ms,
+      gateway → feature store → rule engine → decision) plus an
+      asynchronous re-underwriting stream (Kafka → Flink/Streams →
+      feature store + harm signals → credit.limit_event).
+  - id: C3
+    name: Responsible Technology
+    spec_section: "§1"
+    summary: >
+      Every data set is collected with a defined lawful basis, retention
+      period, and harm-prevention purpose. Player welfare is a first-class
+      data citizen, not a downstream report. Enforced through the six
+      Responsible Technology principles (P1-P6) and the rg.* domain
+      pre-empting commercial credit decisions.
+
+# ─────────────────────────────────────────────────────────────────────
+# §4  REAL-TIME CREDIT CONTROL — plumbing
+# ─────────────────────────────────────────────────────────────────────
+
+plumbing:
+  - id: PL1
+    name: Synchronous decision path
+    spec_section: "§4.1"
+    summary: >
+      Hot path for every bet authorisation. Operator → POST
+      /v1/wallets/{binding_id}/authorise with binding_token + bet payload
+      → API gateway validates token against the deny-list cache (Redis,
+      sub-millisecond) → Decision Service reads feature store
+      (current_limit, available_credit, active self-exclusions, latest
+      harm_signal severity) → rule engine evaluates credit.rule set in
+      priority order against the in-memory feature vector → decision
+      AUTHORISE | DECLINE | DECLINE_WITH_REASON returned to operator
+      and published to activity.bet.placed Kafka topic. Target latency
+      under 100 ms.
+  - id: PL2
+    name: Asynchronous re-underwriting path
+    spec_section: "§4.1"
+    summary: >
+      Warm path. Stream processor (Flink or Kafka Streams) consumes
+      activity.bet.placed, activity.deposit.completed,
+      activity.session.ended → updates rolling-window aggregates
+      (1h / 24h / 7d / 30d stake, loss, deposit, velocity) → writes
+      computed features back to the feature store and rg.harm_signal
+      table → if a feature crosses a credit.rule threshold, emits
+      credit.limit.change_requested → Credit Engine consumes that event,
+      writes a credit.limit_event row, updates credit.facility.current_limit,
+      invalidates the feature store cache, emits credit.limit.changed.
+      Target end-to-end latency 50–500 ms from feature change to live limit.
+  - id: PL3
+    name: Hot-deployable rule examples (loss_chasing_freeze + good_standing_increase)
+    spec_section: "§4.2"
+    summary: >
+      Declarative JSON rules (condition_dsl + effect_args) deployable
+      without code changes. Examples in spec — loss_chasing_freeze
+      and good_standing_increase — operationalise the §4.2 hot-deploy
+      pattern.
+  - id: PL4
+    name: Cache invalidation strategy
+    spec_section: "§4.3"
+    summary: >
+      The feature store is the only system that can lie. Invalidation
+      rules: every credit.limit_event publishes to a Redis pub/sub
+      channel; all gateway nodes evict that person_id within ~5 ms. TTLs
+      are short (60 s) on read-cached features, zero on credit limits and
+      binding tokens. A revocation list bloom filter sits in front of
+      every gateway node so a revoked binding fails closed even during
+      a Redis outage.
+
+# ─────────────────────────────────────────────────────────────────────
+# §5  CROSS-PLATFORM PORTABILITY — three mechanisms (5.2 already covered
+#     by api_endpoints; adding 5.1, 5.3, 5.4 here)
+# ─────────────────────────────────────────────────────────────────────
+
+portability_mechanisms:
+  - id: PM1
+    name: Single Customer Identity
+    spec_section: "§5.1"
+    summary: >
+      person_id is the universal anchor. Operators never see one another's
+      player IDs — they only see the binding_token. When a customer joins
+      a new operator, we mint a new platform.binding row — no new KYC,
+      no duplicate wallet. The customer experiences one credit line; each
+      operator experiences a wallet shaped to its licence.
+  - id: PM3
+    name: Per-Operator Policy Overlay
+    spec_section: "§5.3"
+    summary: >
+      Although the wallet is shared across operators, each platform.binding
+      can carry its own per_operator_limit, allowed_products list, and
+      jurisdictional rule overlay. The customer sees a single credit line;
+      the operator sees a tailored wallet that matches the constraints of
+       their licence and their commercial agreement with us.
+  - id: PM4
+    name: Choosing Which Operators We Onboard
+    spec_section: "§5.4"
+    summary: >
+      "Used on one platform or any platform we choose" is a governance
+      decision, implemented as data not code. platform.operator.status
+      controls who is live. A whitelist mode (config flag
+      rt_capital.exclusivity = single_operator) restricts new bindings to
+      a named operator_id. Switching to multi-operator mode is a config
+      change, no schema migration.

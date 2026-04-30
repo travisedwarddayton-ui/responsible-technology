@@ -21,6 +21,65 @@ import yaml
 
 ROOT = pathlib.Path(__file__).parent.parent
 
+# Single source of truth for jurisdiction metadata. Used by:
+#   - the FalkorDB seeder below (creates :Jurisdiction nodes)
+#   - bootstrap.py (seeds Postgres ref.jurisdictions from the same dict)
+JURISDICTIONS_REGISTRY: dict[str, tuple[str, str]] = {
+    "US-AK": ("Alaska", "AK Dept of Public Safety"),
+    "US-AL": ("Alabama", "AL Attorney General"),
+    "US-AR": ("Arkansas", "Arkansas Racing Commission"),
+    "US-AZ": ("Arizona", "Arizona Dept of Gaming"),
+    "US-CA": ("California", "CA Bureau of Gambling Control"),
+    "US-CO": ("Colorado", "Colorado Limited Gaming Control Commission"),
+    "US-CT": ("Connecticut", "CT Dept of Consumer Protection — Gaming Division"),
+    "US-DC": ("District of Columbia", "DC Office of Lottery and Gaming"),
+    "US-DE": ("Delaware", "Delaware Lottery"),
+    "US-FED": ("US Federal", "BSA/FinCEN/ECOA/FCRA/EFTA/GLBA/OFAC/IGRA/Wire/UIGEA"),
+    "US-FL": ("Florida", "FL Gaming Control Commission / Seminole Compact"),
+    "US-GA": ("Georgia", "Georgia Lottery Corporation"),
+    "US-HI": ("Hawaii", "Hawaii (no licensed gaming)"),
+    "US-IA": ("Iowa", "Iowa Racing and Gaming Commission"),
+    "US-ID": ("Idaho", "Idaho State Lottery"),
+    "US-IL": ("Illinois", "Illinois Gaming Board"),
+    "US-IN": ("Indiana", "Indiana Gaming Commission"),
+    "US-KS": ("Kansas", "Kansas Racing and Gaming Commission"),
+    "US-KY": ("Kentucky", "Kentucky Horse Racing Commission"),
+    "US-LA": ("Louisiana", "Louisiana Gaming Control Board"),
+    "US-MA": ("Massachusetts", "Massachusetts Gaming Commission"),
+    "US-MD": ("Maryland", "Maryland Lottery and Gaming"),
+    "US-ME": ("Maine", "Maine Gambling Control Unit"),
+    "US-MI": ("Michigan", "Michigan Gaming Control Board"),
+    "US-MN": ("Minnesota", "MN Department of Public Safety — AGED"),
+    "US-MO": ("Missouri", "Missouri Gaming Commission"),
+    "US-MS": ("Mississippi", "Mississippi Gaming Commission"),
+    "US-MT": ("Montana", "Montana Department of Justice — Gambling Control"),
+    "US-NC": ("North Carolina", "NC State Lottery Commission"),
+    "US-ND": ("North Dakota", "ND Office of Attorney General — Gaming"),
+    "US-NE": ("Nebraska", "Nebraska Racing and Gaming Commission"),
+    "US-NH": ("New Hampshire", "NH Lottery Commission"),
+    "US-NJ": ("New Jersey", "NJDGE"),
+    "US-NM": ("New Mexico", "NM Gaming Control Board"),
+    "US-NV": ("Nevada", "Nevada Gaming Control Board"),
+    "US-NY": ("New York", "NY State Gaming Commission"),
+    "US-OH": ("Ohio", "Ohio Casino Control Commission"),
+    "US-OK": ("Oklahoma", "OK Horse Racing Commission / Tribal Compacts"),
+    "US-OR": ("Oregon", "Oregon Lottery"),
+    "US-PA": ("Pennsylvania", "PA Gaming Control Board"),
+    "US-PR": ("Puerto Rico", "Comisión de Juegos del Gobierno de Puerto Rico"),
+    "US-RI": ("Rhode Island", "RI Lottery"),
+    "US-SC": ("South Carolina", "SC Department of Revenue — Bingo Tax"),
+    "US-SD": ("South Dakota", "SD Commission on Gaming"),
+    "US-TN": ("Tennessee", "TN Sports Wagering Council"),
+    "US-TX": ("Texas", "TX Racing Commission / Lottery"),
+    "US-UT": ("Utah", "Utah (gambling prohibited)"),
+    "US-VA": ("Virginia", "Virginia Lottery"),
+    "US-VT": ("Vermont", "VT Department of Liquor and Lottery"),
+    "US-WA": ("Washington", "Washington State Gambling Commission"),
+    "US-WI": ("Wisconsin", "WI Department of Administration — Tribal Gaming"),
+    "US-WV": ("West Virginia", "WV Lottery"),
+    "US-WY": ("Wyoming", "Wyoming Gaming Commission"),
+}
+
 EMBED_BASE_URL = os.getenv("VM_EMBED_BASE_URL")
 EMBED_MODEL    = os.getenv("VM_EMBED_MODEL", "nomic-embed-text")
 EMBED_API_KEY  = os.getenv("VM_EMBED_API_KEY", "not-needed")
@@ -68,9 +127,73 @@ def run(*, graph, workspace: str) -> dict[str, int]:
       {**W, "ts": ts})
 
     # ── References ──
-    refs = _load_bundle(ROOT / "ontology/references/_v1_references.yaml", "references")
-    for r in refs:
-        e = _embed(f"Reference {r['source']} — {r['title']}. {r.get('summary','')}")
+    # Load three sources, handle two schemas:
+    #   (a) ontology/references/_v1_references.yaml      — list-schema
+    #   (b) ontology/references/states/us-*.yaml         — list OR dict schema
+    #   (c) ontology/references/federal/us-*.yaml        — dict-schema (reference_sets)
+    # For dict-schema files, expand each `sections_cited` entry into its own
+    # :Reference node so rules' `cites:` arrays match by section id (e.g.
+    # "NJAC-13:69O-1.4", "31-USC-5311").
+
+    def _expand_reference_set(set_id, set_data):
+        """Yield :Reference dicts from a reference_sets entry."""
+        instrument = set_data.get("instrument", "") or ""
+        publisher  = set_data.get("publisher", "") or ""
+        url        = set_data.get("canonical_url", "") or ""
+        # Parent reference set
+        yield {
+            "id": set_id,
+            "source": set_id,
+            "title": instrument or set_id,
+            "publisher": publisher,
+            "url": url,
+            "summary": (set_data.get("raw_text") or "")[:1000],
+            "published_at": "",
+        }
+        # Each cited section
+        for sect in set_data.get("sections_cited") or []:
+            if isinstance(sect, dict):
+                sid = sect.get("id")
+                topic = sect.get("topic", "") or ""
+            else:
+                sid = sect
+                topic = ""
+            if not sid:
+                continue
+            yield {
+                "id": sid,
+                "source": sid,
+                "title": f"{instrument} — {sid}" if instrument else sid,
+                "publisher": publisher,
+                "url": url,
+                "summary": topic,
+                "published_at": "",
+            }
+
+    ref_paths = [ROOT / "ontology/references/_v1_references.yaml"]
+    for d in [ROOT / "ontology/references/states", ROOT / "ontology/references/federal"]:
+        if d.is_dir():
+            ref_paths.extend(sorted(d.glob("*.yaml")))
+
+    refs_by_id = {}
+    for p in ref_paths:
+        if not p.exists():
+            continue
+        doc = yaml.safe_load(p.read_text()) or {}
+        # List-schema
+        for r in doc.get("references", []) or []:
+            r.setdefault("source", r.get("id"))
+            if r.get("id"):
+                refs_by_id[r["id"]] = r
+        # Dict-schema
+        for set_id, set_data in (doc.get("reference_sets") or {}).items():
+            for r in _expand_reference_set(set_id, set_data):
+                refs_by_id[r["id"]] = r
+
+    for r in refs_by_id.values():
+        title = str(r.get("title") or r.get("id", ""))
+        src   = str(r.get("source") or r.get("id", ""))
+        e = _embed(f"Reference {src} — {title}. {r.get('summary','')}")
         q("""
             MATCH (w:Workspace {id: $ws})
             MERGE (ref:Reference {id: $id, workspace: $ws})
@@ -82,11 +205,11 @@ def run(*, graph, workspace: str) -> dict[str, int]:
             """ + (", ref.embedding = vecf32($emb)" if e else "") + """
             MERGE (w)-[:CONTAINS]->(ref)
             """, {
-                **W, "id": r["id"], "source": r["source"], "title": r["title"],
-                "publisher": r.get("publisher",""),
+                **W, "id": r["id"], "source": src, "title": title,
+                "publisher": str(r.get("publisher") or ""),
                 "published_at": str(r.get("published_at") or ""),
-                "url": r.get("url") or "",
-                "summary": r.get("summary",""),
+                "url": str(r.get("url") or ""),
+                "summary": str(r.get("summary") or "")[:2000],
                 "ts": ts, **({"emb": e} if e else {}),
         })
         counts["references"] += 1
@@ -111,66 +234,10 @@ def run(*, graph, workspace: str) -> dict[str, int]:
         counts["reason_codes"] += 1
 
     # ── Jurisdictions ──
-    # Known regulator metadata for the 50 US states + DC + PR + federal.
-    # Codes not in this map still get a :Jurisdiction node when a rule
-    # references them — they just lack a name/regulator until added here.
-    JURISDICTIONS = {
-        "US-AK": ("Alaska", "AK Dept of Public Safety"),
-        "US-AL": ("Alabama", "AL Attorney General"),
-        "US-AR": ("Arkansas", "Arkansas Racing Commission"),
-        "US-AZ": ("Arizona", "Arizona Dept of Gaming"),
-        "US-CA": ("California", "CA Bureau of Gambling Control"),
-        "US-CO": ("Colorado", "Colorado Limited Gaming Control Commission"),
-        "US-CT": ("Connecticut", "CT Dept of Consumer Protection — Gaming Division"),
-        "US-DC": ("District of Columbia", "DC Office of Lottery and Gaming"),
-        "US-DE": ("Delaware", "Delaware Lottery"),
-        "US-FED":("US Federal", "BSA/FinCEN/ECOA/FCRA/EFTA/GLBA/OFAC/IGRA/Wire/UIGEA"),
-        "US-FL": ("Florida", "FL Gaming Control Commission / Seminole Compact"),
-        "US-GA": ("Georgia", "Georgia Lottery Corporation"),
-        "US-HI": ("Hawaii", "Hawaii (no licensed gaming)"),
-        "US-IA": ("Iowa", "Iowa Racing and Gaming Commission"),
-        "US-ID": ("Idaho", "Idaho State Lottery"),
-        "US-IL": ("Illinois", "Illinois Gaming Board"),
-        "US-IN": ("Indiana", "Indiana Gaming Commission"),
-        "US-KS": ("Kansas", "Kansas Racing and Gaming Commission"),
-        "US-KY": ("Kentucky", "Kentucky Horse Racing Commission"),
-        "US-LA": ("Louisiana", "Louisiana Gaming Control Board"),
-        "US-MA": ("Massachusetts", "Massachusetts Gaming Commission"),
-        "US-MD": ("Maryland", "Maryland Lottery and Gaming"),
-        "US-ME": ("Maine", "Maine Gambling Control Unit"),
-        "US-MI": ("Michigan", "Michigan Gaming Control Board"),
-        "US-MN": ("Minnesota", "MN Department of Public Safety — AGED"),
-        "US-MO": ("Missouri", "Missouri Gaming Commission"),
-        "US-MS": ("Mississippi", "Mississippi Gaming Commission"),
-        "US-MT": ("Montana", "Montana Department of Justice — Gambling Control"),
-        "US-NC": ("North Carolina", "NC State Lottery Commission"),
-        "US-ND": ("North Dakota", "ND Office of Attorney General — Gaming"),
-        "US-NE": ("Nebraska", "Nebraska Racing and Gaming Commission"),
-        "US-NH": ("New Hampshire", "NH Lottery Commission"),
-        "US-NJ": ("New Jersey", "NJDGE"),
-        "US-NM": ("New Mexico", "NM Gaming Control Board"),
-        "US-NV": ("Nevada", "Nevada Gaming Control Board"),
-        "US-NY": ("New York", "NY State Gaming Commission"),
-        "US-OH": ("Ohio", "Ohio Casino Control Commission"),
-        "US-OK": ("Oklahoma", "OK Horse Racing Commission / Tribal Compacts"),
-        "US-OR": ("Oregon", "Oregon Lottery"),
-        "US-PA": ("Pennsylvania", "PA Gaming Control Board"),
-        "US-PR": ("Puerto Rico", "Comisión de Juegos del Gobierno de Puerto Rico"),
-        "US-RI": ("Rhode Island", "RI Lottery"),
-        "US-SC": ("South Carolina", "SC Department of Revenue — Bingo Tax"),
-        "US-SD": ("South Dakota", "SD Commission on Gaming"),
-        "US-TN": ("Tennessee", "TN Sports Wagering Council"),
-        "US-TX": ("Texas", "TX Racing Commission / Lottery"),
-        "US-UT": ("Utah", "Utah (gambling prohibited)"),
-        "US-VA": ("Virginia", "Virginia Lottery"),
-        "US-VT": ("Vermont", "VT Department of Liquor and Lottery"),
-        "US-WA": ("Washington", "Washington State Gambling Commission"),
-        "US-WI": ("Wisconsin", "WI Department of Administration — Tribal Gaming"),
-        "US-WV": ("West Virginia", "WV Lottery"),
-        "US-WY": ("Wyoming", "Wyoming Gaming Commission"),
-    }
-
     # Pre-create the well-known nodes so they have name + regulator metadata.
+    # JURISDICTIONS lives at module level (see top of file) — bootstrap.py
+    # imports it to seed Postgres ref.jurisdictions from the same source.
+    JURISDICTIONS = JURISDICTIONS_REGISTRY
     for code, (name, regulator) in JURISDICTIONS.items():
         q("""
             MATCH (w:Workspace {id: $ws})
@@ -277,7 +344,11 @@ def run(*, graph, workspace: str) -> dict[str, int]:
                             ("principles", "principle"), ("api_endpoints", "api_endpoint"),
                             ("event_topics", "event_topic"),
                             ("build_stages", "build_stage"),
-                            ("open_decisions", "open_decision")]:
+                            ("open_decisions", "open_decision"),
+                            # Newly covered spec sections (§1, §4, §5.1/5.3/5.4)
+                            ("capabilities", "capability"),
+                            ("plumbing", "plumbing"),
+                            ("portability_mechanisms", "portability_mechanism")]:
         for entry in spec_doc.get(kind_key, []):
             text = f"Spec {kind} {entry.get('id')} {entry.get('name','')} {entry.get('summary','')}"
             e = _embed(text)

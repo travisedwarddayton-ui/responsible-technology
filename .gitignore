@@ -9,3 +9,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Local-only Docker Compose overrides (e.g. host port remappings)
+docker-compose.override.yml
+docker-compose.override.yaml

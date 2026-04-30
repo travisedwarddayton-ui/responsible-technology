@@ -93,6 +93,28 @@ from scripts import seed_ontology
 seed_ontology.run(graph=g, workspace=os.getenv("VM_WORKSPACE", "responsible-technology"))
 
 
+# 3b ── Mirror jurisdictions into Postgres ref.jurisdictions ──────────────
+step("3b. Seeding Postgres ref.jurisdictions from JURISDICTIONS_REGISTRY")
+from vm.db import cursor
+with cursor() as cur:
+    cur.execute("SELECT count(*) AS c FROM ref.jurisdictions")
+    pre = cur.fetchone()["c"]
+    for code, (name, regulator) in seed_ontology.JURISDICTIONS_REGISTRY.items():
+        cur.execute(
+            """
+            INSERT INTO ref.jurisdictions (code, name, regulator, banned)
+            VALUES (%s, %s, %s, FALSE)
+            ON CONFLICT (code) DO UPDATE
+            SET name = EXCLUDED.name,
+                regulator = EXCLUDED.regulator
+            """,
+            (code, name, regulator),
+        )
+    cur.execute("SELECT count(*) AS c FROM ref.jurisdictions")
+    post = cur.fetchone()["c"]
+ok(f"ref.jurisdictions: {pre} → {post} rows")
+
+
 # 4 ── Seed demo personas ─────────────────────────────────────────────────
 step("4. Seeding demo personas + facilities + bindings + history")
 from scripts import seed_demo
