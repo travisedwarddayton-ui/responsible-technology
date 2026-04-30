@@ -91,7 +91,10 @@ services:
     ports:
       - "8000:8000"
     environment:
-      VM_DATABASE_URL:  postgresql://vm:vm@postgres:5432/vm
+      # §6.2: runtime connects as vm_app (NOSUPERUSER, NOBYPASSRLS) so the
+      # purpose-bound RLS policies actually bite. Migrations/seed remain
+      # on the privileged `vm` role via the init container.
+      VM_DATABASE_URL:  postgresql://vm_app:vm_app@postgres:5432/vm
       VM_FALKOR_HOST:   vmfalkor
       VM_FALKOR_PORT:   "6379"
       VM_FALKOR_GRAPH:  vm
@@ -115,7 +118,7 @@ services:
     depends_on:
       init: {condition: service_completed_successfully}
     environment:
-      VM_DATABASE_URL:  postgresql://vm:vm@postgres:5432/vm
+      VM_DATABASE_URL:  postgresql://vm_app:vm_app@postgres:5432/vm
       VM_DRAGONFLY_URL: redis://dragonfly:6379/0
     command: ["python", "-m", "vm.features.projector"]
 

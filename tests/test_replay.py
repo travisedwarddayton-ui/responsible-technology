@@ -32,10 +32,11 @@ pytestmark = pytest.mark.skipif(
 
 def _seed_synthetic_event() -> tuple[uuid.UUID, uuid.UUID, uuid.UUID]:
     """Insert a person + facility + limit_event row. Returns (event_id, facility_id, person_id)."""
+    from vm.compliance import with_purpose
     person_id = uuid.uuid4()
     facility_id = uuid.uuid4()
     event_id = uuid.uuid4()
-    with cursor() as cur:
+    with cursor() as cur, with_purpose(cur, "kyc_verification"):
         cur.execute(
             """
             INSERT INTO identity.person
@@ -79,7 +80,8 @@ def _seed_synthetic_event() -> tuple[uuid.UUID, uuid.UUID, uuid.UUID]:
 
 
 def _cleanup(event_id: uuid.UUID, facility_id: uuid.UUID, person_id: uuid.UUID) -> None:
-    with cursor() as cur:
+    from vm.compliance import with_purpose
+    with cursor() as cur, with_purpose(cur, "kyc_verification"):
         cur.execute("DELETE FROM credit.limit_event WHERE event_id = %s", (str(event_id),))
         cur.execute("DELETE FROM credit.facility WHERE facility_id = %s", (str(facility_id),))
         cur.execute("DELETE FROM identity.person WHERE person_id = %s", (str(person_id),))

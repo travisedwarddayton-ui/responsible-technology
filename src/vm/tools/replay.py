@@ -61,7 +61,8 @@ class ReplayResult:
 def _load_person(person_id: str) -> dict[str, Any]:
     """Same shape as Evaluator._load_person — duplicated here so replay
     has zero side-effects on the live evaluator instance."""
-    with cursor() as cur:
+    from vm.compliance import with_purpose
+    with cursor() as cur, with_purpose(cur, "consumer_credit_decision"):
         cur.execute(
             "SELECT person_id, jurisdiction_code, kyc_status, kyc_tier, "
             "       kyc_expires_at, pep_flag, sanctions_flag, "

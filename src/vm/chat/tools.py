@@ -57,7 +57,8 @@ def _rows(res) -> list[dict]:
 
 def list_personas() -> dict:
     """Enumerate every seeded demo persona with their facility status."""
-    with cursor() as cur:
+    from vm.compliance import with_purpose
+    with cursor() as cur, with_purpose(cur, "consumer_credit_decision"):
         cur.execute("""
             SELECT p.person_id, p.legal_first_name AS name,
                    p.kyc_status, p.kyc_expires_at,
@@ -74,8 +75,9 @@ def list_personas() -> dict:
 
 def get_facility(person_name_or_id: str) -> dict:
     """Get the current credit facility for a persona by name (alice/bob/...) or UUID."""
+    from vm.compliance import with_purpose
     pname = person_name_or_id.lower()
-    with cursor() as cur:
+    with cursor() as cur, with_purpose(cur, "consumer_credit_decision"):
         cur.execute("""
             SELECT p.person_id, p.legal_first_name AS name,
                    p.kyc_status, p.kyc_tier, p.kyc_expires_at,

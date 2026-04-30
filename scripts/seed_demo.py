@@ -309,7 +309,10 @@ def _binding_for(cur, person_id):
 
 def run() -> dict[str, str]:
     """Seed all 5 personas. Returns map of name → person_id."""
-    with cursor() as cur:
+    # Spec §6.2: bind a purpose so the identity.person RLS policy permits
+    # the seed inserts/deletes. Seeding is administrative KYC bootstrap.
+    from vm.compliance import with_purpose
+    with cursor() as cur, with_purpose(cur, "kyc_verification"):
         _ensure_operator(cur)
         _seed_alice(cur)
         _seed_bob(cur)
