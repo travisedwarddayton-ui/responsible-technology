@@ -13,13 +13,22 @@ ONTOLOGY_RULES = pathlib.Path(__file__).parent.parent / "ontology" / "rules"
 
 
 def _load_all_rules() -> list[dict]:
+    """Load every rule yaml under ontology/rules/, including core/, states/, federal/."""
     out = []
-    for f in ONTOLOGY_RULES.glob("_v1_*.yaml"):
+    paths = (
+        list(ONTOLOGY_RULES.glob("_v1_*.yaml"))
+        + list(ONTOLOGY_RULES.glob("core/*.yaml"))
+        + list(ONTOLOGY_RULES.glob("states/*.yaml"))
+        + list(ONTOLOGY_RULES.glob("federal/*.yaml"))
+    )
+    for f in paths:
         doc = yaml.safe_load(f.read_text())
+        if not isinstance(doc, dict):
+            continue
         defaults = doc.get("defaults", {}) or {}
-        for r in doc.get("rules", []):
+        for r in doc.get("rules", []) or []:
             merged = {**defaults, **r}
-            merged["_source_file"] = f.name
+            merged["_source_file"] = str(f.relative_to(ONTOLOGY_RULES))
             out.append(merged)
     return out
 
@@ -28,7 +37,7 @@ def _load_all_rules() -> list[dict]:
 
 def test_every_v1_rule_compiles():
     rules = _load_all_rules()
-    assert len(rules) >= 30, f"expected ≥30 rules, got {len(rules)}"
+    assert len(rules) >= 1500, f"expected ≥1500 rules, got {len(rules)}"
     failures = []
     for r in rules:
         try:
