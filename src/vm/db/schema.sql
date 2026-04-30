@@ -536,6 +536,59 @@ CREATE TABLE IF NOT EXISTS compliance.processing_basis (
 );
 CREATE INDEX IF NOT EXISTS idx_pbasis_table ON compliance.processing_basis (table_name);
 
+-- ═════════════════════════════════════════════════════════════════════════
+-- Spec §6.2 · vm_app runtime role (NOSUPERUSER, NOBYPASSRLS)
+-- ═════════════════════════════════════════════════════════════════════════
+-- The default `vm` role is a superuser (Postgres docker default) and so
+-- bypasses RLS regardless of FORCE. Production runtime MUST connect as
+-- vm_app — same DB, no SUPERUSER, RLS bites. Schema migration + seeding
+-- continue to use the privileged `vm` role.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'vm_app') THEN
+    CREATE ROLE vm_app LOGIN PASSWORD 'vm_app' NOSUPERUSER NOBYPASSRLS;
+  END IF;
+END $$;
+GRANT USAGE ON SCHEMA identity, wallet, credit, platform, activity, rg,
+                       audit, compliance, ref, vault TO vm_app;
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON ALL TABLES IN SCHEMA identity, wallet, credit, platform, activity, rg,
+                          audit, compliance, ref, vault TO vm_app;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA identity, wallet, credit, platform,
+                                       activity, rg, audit, compliance,
+                                       ref, vault TO vm_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA identity, wallet, credit, platform,
+                                   activity, rg, audit, compliance, ref, vault
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO vm_app;
+
+-- ═════════════════════════════════════════════════════════════════════════
+-- Spec §6.2 · PURPOSE-BINDING ROW LEVEL SECURITY
+-- ═════════════════════════════════════════════════════════════════════════
+-- Reads of identity.person require the connection to set `vm.purpose` to a
+-- string registered in compliance.processing_basis for this table. If
+-- unset (or set to a purpose without a basis row), the policy returns zero
+-- rows. FORCE makes the policy apply to the table owner too — without
+-- FORCE, the application's `vm` user (which owns the schema) would bypass.
+ALTER TABLE identity.person ENABLE ROW LEVEL SECURITY;
+ALTER TABLE identity.person FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS identity_person_purpose_bound ON identity.person;
+CREATE POLICY identity_person_purpose_bound ON identity.person
+  FOR ALL
+  USING (
+    EXISTS (
+      SELECT 1 FROM compliance.processing_basis
+      WHERE table_name = 'identity.person'
+        AND purpose = current_setting('vm.purpose', true)
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM compliance.processing_basis
+      WHERE table_name = 'identity.person'
+        AND purpose = current_setting('vm.purpose', true)
+    )
+  );
+
 CREATE TABLE IF NOT EXISTS audit.daily_anchor (
   anchor_date         DATE PRIMARY KEY,
   event_count         BIGINT NOT NULL,

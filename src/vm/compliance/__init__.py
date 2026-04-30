@@ -14,3 +14,8 @@ from vm.compliance.vault import (  # noqa: F401
     default_vault,
     register_active_key,
 )
+from vm.compliance.purpose import (  # noqa: F401
+    UnknownPurposeError,
+    with_purpose,
+    current_purpose,
+)

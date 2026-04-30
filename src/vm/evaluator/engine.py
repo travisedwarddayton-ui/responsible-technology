@@ -275,7 +275,10 @@ class Evaluator:
         }
 
     def _load_person(self, person_id: str) -> dict[str, Any]:
-        with cursor() as cur:
+        # Spec §6.2: identity.person reads MUST be purpose-bound. The credit-
+        # decision hot-path uses 'consumer_credit_decision' (see catalog).
+        from vm.compliance import with_purpose
+        with cursor() as cur, with_purpose(cur, "consumer_credit_decision"):
             cur.execute(
                 "SELECT person_id, jurisdiction_code, kyc_status, kyc_tier, "
                 "       kyc_expires_at, pep_flag, sanctions_flag, "

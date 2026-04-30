@@ -40,6 +40,14 @@ processing_bases:
     dpia_required: false
     citation: "Various (jurisdiction-specific gaming regulator returns)"
 
+  - table: identity.person
+    purpose: consumer_credit_decision
+    lawful_basis: contract
+    retention_days: 2555
+    dpia_required: true
+    citation: "FCA CONC 5.2A; reads pep/sanctions/self-excluded during /authorise"
+    notes: "Hot-path read on credit-decision flow. Required to enforce welfare rules."
+
   # ─── activity.bet ──────────────────────────────────────────────────────
   - table: activity.bet
     purpose: wager_execution
