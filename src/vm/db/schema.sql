@@ -50,11 +50,18 @@ CREATE TABLE IF NOT EXISTS identity.person (
   screening_sogs_score INT,
   safeguarding_alert   BOOLEAN NOT NULL DEFAULT FALSE,
   self_disclosed_financial_concern BOOLEAN NOT NULL DEFAULT FALSE,
+  -- Spec §6.1: lawful basis pinned at write-time. Default applies to new
+  -- records originating from the KYC flow (legal obligation under AMLD).
+  -- See compliance.processing_basis for the catalog this column references.
+  lawful_basis         TEXT NOT NULL DEFAULT 'legal_obligation',
   created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_person_jurisdiction ON identity.person (jurisdiction_code);
 CREATE INDEX IF NOT EXISTS idx_person_kyc_expires  ON identity.person (kyc_expires_at);
+-- Backfill for pre-§6.1 rows (idempotent; only touches the legacy NULL state)
+ALTER TABLE identity.person
+  ADD COLUMN IF NOT EXISTS lawful_basis TEXT NOT NULL DEFAULT 'legal_obligation';
 
 CREATE TABLE IF NOT EXISTS identity.document (
   document_id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -475,6 +482,29 @@ CREATE INDEX IF NOT EXISTS idx_audit_occurred ON audit.event_log (occurred_at);
 -- written by record_anchor. external_witness is the publication target
 -- (e.g. notarised hash on an external timestamping service); null until
 -- the day is published. Tampering with any sealed row fails verify_anchor.
+-- Spec §6.1: lawful-basis catalog. Source-of-truth lives in
+-- ontology/compliance/processing_basis.yaml; bootstrap mirrors here.
+DO $$ BEGIN
+  CREATE TYPE compliance.lawful_basis_t AS ENUM (
+    'consent', 'contract', 'legal_obligation', 'vital_interests',
+    'public_task', 'legitimate_interests'
+  );
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
+CREATE TABLE IF NOT EXISTS compliance.processing_basis (
+  table_name        TEXT NOT NULL,
+  purpose           TEXT NOT NULL,
+  lawful_basis      compliance.lawful_basis_t NOT NULL,
+  retention_days    INT NOT NULL,
+  dpia_required     BOOLEAN NOT NULL DEFAULT FALSE,
+  citation          TEXT,
+  notes             TEXT,
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (table_name, purpose)
+);
+CREATE INDEX IF NOT EXISTS idx_pbasis_table ON compliance.processing_basis (table_name);
+
 CREATE TABLE IF NOT EXISTS audit.daily_anchor (
   anchor_date         DATE PRIMARY KEY,
   event_count         BIGINT NOT NULL,

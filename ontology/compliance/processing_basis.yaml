@@ -1,0 +1,106 @@
+# Spec §6.1 — lawful-basis catalog.
+#
+# One row per (table, purpose) pair. Every personal-data read path inside
+# Virtual Marker MUST resolve a row in this catalog before processing.
+# `vm.compliance.basis.get_basis(table, purpose)` is the lookup helper.
+#
+# Editing protocol:
+#   * Adding a new (table, purpose): append here, update bootstrap (idempotent).
+#   * Changing a basis on an existing row: BUMP version + record_decision in
+#     the audit graph. A basis change is a privacy-policy change.
+#
+# Bases (GDPR Art 6):
+#   consent, contract, legal_obligation, vital_interests,
+#   public_task, legitimate_interests
+#
+# Purposes are namespaced; add new ones in compliance.processing_purpose_t.
+
+processing_bases:
+  # ─── identity.person ────────────────────────────────────────────────────
+  - table: identity.person
+    purpose: kyc_verification
+    lawful_basis: legal_obligation
+    retention_days: 2555      # 7y per FATF / EU AMLD5 Art 40
+    dpia_required: false
+    citation: "EU 2015/849 Art 40; UKGC LCCP 2.1; FATF Rec 11"
+    notes: "AML/KYC retention. Cannot be erased before retention expiry."
+
+  - table: identity.person
+    purpose: fraud_prevention
+    lawful_basis: legitimate_interests
+    retention_days: 1095      # 3y industry standard
+    dpia_required: true
+    citation: "GDPR Art 6(1)(f); Recital 47 (preventing fraud is a legitimate interest)"
+    notes: "Requires LIA + DPIA. Subject can object under Art 21."
+
+  - table: identity.person
+    purpose: regulatory_reporting
+    lawful_basis: legal_obligation
+    retention_days: 2555
+    dpia_required: false
+    citation: "Various (jurisdiction-specific gaming regulator returns)"
+
+  # ─── activity.bet ──────────────────────────────────────────────────────
+  - table: activity.bet
+    purpose: wager_execution
+    lawful_basis: contract
+    retention_days: 2555
+    dpia_required: false
+    citation: "Operator T&Cs §3 (performance of contract); HMRC betting-duty 7y"
+
+  - table: activity.bet
+    purpose: responsible_gaming_intervention
+    lawful_basis: legal_obligation
+    retention_days: 2555
+    dpia_required: false
+    citation: "UKGC LCCP 3.4; NJDGE 13:69O-1.6; PR Reg 9316 § 6.3"
+    notes: "Welfare monitoring. Cannot be opted out of by subject."
+
+  # ─── credit.facility / credit.drawdown ─────────────────────────────────
+  - table: credit.facility
+    purpose: consumer_credit_decision
+    lawful_basis: contract
+    retention_days: 2555
+    dpia_required: true
+    citation: "FCA CONC 5.2A (creditworthiness); EBA Guidelines on loan origination"
+    notes: "Each origination + every shadow→active flip must log basis."
+
+  - table: credit.drawdown
+    purpose: wager_execution
+    lawful_basis: contract
+    retention_days: 2555
+    dpia_required: false
+    citation: "Operator T&Cs §3; FCA CONC 6"
+
+  # ─── wallet.ledger_entry ───────────────────────────────────────────────
+  - table: wallet.ledger_entry
+    purpose: payment_processing
+    lawful_basis: contract
+    retention_days: 2555
+    dpia_required: false
+    citation: "PSD2 Art 95; HMRC 7y record retention"
+
+  - table: wallet.ledger_entry
+    purpose: aml_monitoring
+    lawful_basis: legal_obligation
+    retention_days: 2555
+    dpia_required: false
+    citation: "EU 2015/849 Art 33 (transaction monitoring); BSA/PATRIOT Act"
+
+  # ─── audit.event_log ───────────────────────────────────────────────────
+  - table: audit.event_log
+    purpose: regulatory_reporting
+    lawful_basis: legal_obligation
+    retention_days: 2555
+    dpia_required: false
+    citation: "Append-only. Subject erasure does not apply (recital 65)."
+    notes: "Hash-chained + daily merkle-anchored. See spec §6.5."
+
+  # ─── ML / analytics ────────────────────────────────────────────────────
+  - table: identity.person
+    purpose: model_training
+    lawful_basis: legitimate_interests
+    retention_days: 730       # 2y — shorter; subjects can object
+    dpia_required: true
+    citation: "GDPR Art 22 (automated decision-making); ICO ML guidance 2023"
+    notes: "DPIA + LIA mandatory. Subject can opt out under Art 21(1)."

@@ -191,6 +191,17 @@ with cursor() as cur:
 ok(f"credit.rule: {pre} → {post} rows")
 
 
+# 3d ── Seed compliance.processing_basis catalog (Spec §6.1) ──────────────
+step("3d. Seeding compliance.processing_basis from ontology/compliance/")
+import pathlib as _pl
+from vm.compliance import load_catalog_from_yaml
+_yaml = _pl.Path("/app/ontology/compliance/processing_basis.yaml")
+if not _yaml.exists():
+    _yaml = _pl.Path(__file__).resolve().parent.parent / "ontology" / "compliance" / "processing_basis.yaml"
+n_basis = load_catalog_from_yaml(_yaml)
+ok(f"compliance.processing_basis: {n_basis} entries")
+
+
 # 4 ── Seed demo personas ─────────────────────────────────────────────────
 step("4. Seeding demo personas + facilities + bindings + history")
 from scripts import seed_demo
