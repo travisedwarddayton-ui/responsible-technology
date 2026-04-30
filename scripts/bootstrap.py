@@ -202,6 +202,16 @@ n_basis = load_catalog_from_yaml(_yaml)
 ok(f"compliance.processing_basis: {n_basis} entries")
 
 
+# 3e ── Register active vault key (Spec §6.6) ─────────────────────────────
+step("3e. Registering active vault key in vault.key_registry")
+try:
+    from vm.compliance import register_active_key
+    info = register_active_key()
+    ok(f"vault key v{info['key_version']} registered (fingerprint {info['fingerprint'][:12]}…)")
+except Exception as e:
+    print(f"   ! vault key registration skipped: {e}")
+
+
 # 4 ── Seed demo personas ─────────────────────────────────────────────────
 step("4. Seeding demo personas + facilities + bindings + history")
 from scripts import seed_demo

@@ -18,6 +18,7 @@ CREATE SCHEMA IF NOT EXISTS audit;
 CREATE SCHEMA IF NOT EXISTS compliance;
 CREATE SCHEMA IF NOT EXISTS ref;
 CREATE SCHEMA IF NOT EXISTS vm_meta;
+CREATE SCHEMA IF NOT EXISTS vault;
 
 -- ═════════════════════════════════════════════════════════════════════════
 -- D1 · IDENTITY & KYC
@@ -482,6 +483,36 @@ CREATE INDEX IF NOT EXISTS idx_audit_occurred ON audit.event_log (occurred_at);
 -- written by record_anchor. external_witness is the publication target
 -- (e.g. notarised hash on an external timestamping service); null until
 -- the day is published. Tampering with any sealed row fails verify_anchor.
+-- ═════════════════════════════════════════════════════════════════════════
+-- D7b · §6.6 HSM-shaped VAULT (data minimisation)
+-- ═════════════════════════════════════════════════════════════════════════
+-- Raw PII (national IDs, document numbers, payment instruments) lives here
+-- encrypted, never in the operational tables. Operational tables hold a
+-- lookup hash from vault.hash_for_lookup(), letting us join without ever
+-- needing to decrypt. In dev the AEAD key comes from VM_VAULT_KEY_HEX; in
+-- prod the same interface is satisfied by KMS/HSM (see vm.compliance.vault).
+
+CREATE TABLE IF NOT EXISTS vault.encrypted_blob (
+  vault_id     UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  subject_id   UUID NOT NULL,                -- the person/entity the secret belongs to
+  field_name   TEXT NOT NULL,                -- e.g. 'national_id', 'card_pan'
+  ciphertext   BYTEA NOT NULL,               -- AES-GCM(nonce || ct || tag) in dev backend
+  key_version  INT  NOT NULL,                -- supports rotation without rewrites
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (subject_id, field_name)
+);
+CREATE INDEX IF NOT EXISTS idx_vault_blob_subject ON vault.encrypted_blob (subject_id);
+
+CREATE TABLE IF NOT EXISTS vault.key_registry (
+  key_version  INT PRIMARY KEY,
+  algorithm    TEXT NOT NULL DEFAULT 'AES-256-GCM',
+  fingerprint  TEXT NOT NULL,                -- sha256 of the key (NOT the key itself)
+  status       TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','retired')),
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  retired_at   TIMESTAMPTZ
+);
+
 -- Spec §6.1: lawful-basis catalog. Source-of-truth lives in
 -- ontology/compliance/processing_basis.yaml; bootstrap mirrors here.
 DO $$ BEGIN

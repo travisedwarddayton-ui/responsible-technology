@@ -7,3 +7,10 @@ from vm.compliance.basis import (  # noqa: F401
     list_bases,
     load_catalog_from_yaml,
 )
+from vm.compliance.vault import (  # noqa: F401
+    Vault,
+    LocalAESGCMBackend,
+    hash_for_lookup,
+    default_vault,
+    register_active_key,
+)
