@@ -110,20 +110,84 @@ def run(*, graph, workspace: str) -> dict[str, int]:
         })
         counts["reason_codes"] += 1
 
-    # ── Jurisdiction US-NJ ──
-    q("""
-        MATCH (w:Workspace {id: $ws})
-        MERGE (j:Jurisdiction {code: 'US-NJ', workspace: $ws})
-        ON CREATE SET j.name = 'New Jersey', j.regulator = 'NJDGE',
-                      j.created_at = $ts
-        MERGE (w)-[:CONTAINS]->(j)
-    """, {**W, "ts": ts})
+    # ── Jurisdictions ──
+    # Known regulator metadata for the 50 US states + DC + PR + federal.
+    # Codes not in this map still get a :Jurisdiction node when a rule
+    # references them — they just lack a name/regulator until added here.
+    JURISDICTIONS = {
+        "US-AK": ("Alaska", "AK Dept of Public Safety"),
+        "US-AL": ("Alabama", "AL Attorney General"),
+        "US-AR": ("Arkansas", "Arkansas Racing Commission"),
+        "US-AZ": ("Arizona", "Arizona Dept of Gaming"),
+        "US-CA": ("California", "CA Bureau of Gambling Control"),
+        "US-CO": ("Colorado", "Colorado Limited Gaming Control Commission"),
+        "US-CT": ("Connecticut", "CT Dept of Consumer Protection — Gaming Division"),
+        "US-DC": ("District of Columbia", "DC Office of Lottery and Gaming"),
+        "US-DE": ("Delaware", "Delaware Lottery"),
+        "US-FED":("US Federal", "BSA/FinCEN/ECOA/FCRA/EFTA/GLBA/OFAC/IGRA/Wire/UIGEA"),
+        "US-FL": ("Florida", "FL Gaming Control Commission / Seminole Compact"),
+        "US-GA": ("Georgia", "Georgia Lottery Corporation"),
+        "US-HI": ("Hawaii", "Hawaii (no licensed gaming)"),
+        "US-IA": ("Iowa", "Iowa Racing and Gaming Commission"),
+        "US-ID": ("Idaho", "Idaho State Lottery"),
+        "US-IL": ("Illinois", "Illinois Gaming Board"),
+        "US-IN": ("Indiana", "Indiana Gaming Commission"),
+        "US-KS": ("Kansas", "Kansas Racing and Gaming Commission"),
+        "US-KY": ("Kentucky", "Kentucky Horse Racing Commission"),
+        "US-LA": ("Louisiana", "Louisiana Gaming Control Board"),
+        "US-MA": ("Massachusetts", "Massachusetts Gaming Commission"),
+        "US-MD": ("Maryland", "Maryland Lottery and Gaming"),
+        "US-ME": ("Maine", "Maine Gambling Control Unit"),
+        "US-MI": ("Michigan", "Michigan Gaming Control Board"),
+        "US-MN": ("Minnesota", "MN Department of Public Safety — AGED"),
+        "US-MO": ("Missouri", "Missouri Gaming Commission"),
+        "US-MS": ("Mississippi", "Mississippi Gaming Commission"),
+        "US-MT": ("Montana", "Montana Department of Justice — Gambling Control"),
+        "US-NC": ("North Carolina", "NC State Lottery Commission"),
+        "US-ND": ("North Dakota", "ND Office of Attorney General — Gaming"),
+        "US-NE": ("Nebraska", "Nebraska Racing and Gaming Commission"),
+        "US-NH": ("New Hampshire", "NH Lottery Commission"),
+        "US-NJ": ("New Jersey", "NJDGE"),
+        "US-NM": ("New Mexico", "NM Gaming Control Board"),
+        "US-NV": ("Nevada", "Nevada Gaming Control Board"),
+        "US-NY": ("New York", "NY State Gaming Commission"),
+        "US-OH": ("Ohio", "Ohio Casino Control Commission"),
+        "US-OK": ("Oklahoma", "OK Horse Racing Commission / Tribal Compacts"),
+        "US-OR": ("Oregon", "Oregon Lottery"),
+        "US-PA": ("Pennsylvania", "PA Gaming Control Board"),
+        "US-PR": ("Puerto Rico", "Comisión de Juegos del Gobierno de Puerto Rico"),
+        "US-RI": ("Rhode Island", "RI Lottery"),
+        "US-SC": ("South Carolina", "SC Department of Revenue — Bingo Tax"),
+        "US-SD": ("South Dakota", "SD Commission on Gaming"),
+        "US-TN": ("Tennessee", "TN Sports Wagering Council"),
+        "US-TX": ("Texas", "TX Racing Commission / Lottery"),
+        "US-UT": ("Utah", "Utah (gambling prohibited)"),
+        "US-VA": ("Virginia", "Virginia Lottery"),
+        "US-VT": ("Vermont", "VT Department of Liquor and Lottery"),
+        "US-WA": ("Washington", "Washington State Gambling Commission"),
+        "US-WI": ("Wisconsin", "WI Department of Administration — Tribal Gaming"),
+        "US-WV": ("West Virginia", "WV Lottery"),
+        "US-WY": ("Wyoming", "Wyoming Gaming Commission"),
+    }
+
+    # Pre-create the well-known nodes so they have name + regulator metadata.
+    for code, (name, regulator) in JURISDICTIONS.items():
+        q("""
+            MATCH (w:Workspace {id: $ws})
+            MERGE (j:Jurisdiction {code: $code, workspace: $ws})
+            ON CREATE SET j.name = $name, j.regulator = $regulator,
+                          j.created_at = $ts
+            ON MATCH  SET j.name = $name, j.regulator = $regulator
+            MERGE (w)-[:CONTAINS]->(j)
+        """, {**W, "code": code, "name": name, "regulator": regulator, "ts": ts})
 
     # ── Rules + edges ──
-    # Load production source-grounded rules (50 states + federal cross-cutting layer).
+    # Load production source-grounded rules: jurisdiction-agnostic core +
+    # 50 state regulatory overlays + federal cross-cutting layer.
     # The legacy v1 baseline files (_v1_*.yaml) are deprecated and excluded.
     rule_files = (
-        sorted((ROOT / "ontology/rules/states").glob("us-*.yaml"))
+        sorted((ROOT / "ontology/rules/core").glob("*.yaml"))
+        + sorted((ROOT / "ontology/rules/states").glob("us-*.yaml"))
         + sorted((ROOT / "ontology/rules/federal").glob("us-*.yaml"))
     )
     for rf in rule_files:
@@ -186,11 +250,16 @@ def run(*, graph, workspace: str) -> dict[str, int]:
                 """, {**W, "rid": r["id"], "c": code})
                 counts["edges"] += 1
             for jc in (r.get("jurisdiction_scope") or []):
+                # MERGE (not MATCH) the Jurisdiction so unknown codes still
+                # latch — pre-seeded ones already have name/regulator.
                 q("""
+                    MATCH (w:Workspace {id: $ws})
                     MATCH (rule:Rule {id: $rid, workspace: $ws})
-                    MATCH (j:Jurisdiction {code: $c, workspace: $ws})
+                    MERGE (j:Jurisdiction {code: $c, workspace: $ws})
+                    ON CREATE SET j.created_at = $ts
+                    MERGE (w)-[:CONTAINS]->(j)
                     MERGE (rule)-[:GOVERNED_BY]->(j)
-                """, {**W, "rid": r["id"], "c": jc})
+                """, {**W, "rid": r["id"], "c": jc, "ts": ts})
                 counts["edges"] += 1
             for src in {r["threshold_provenance"], *(r.get("cites") or [])}:
                 q("""

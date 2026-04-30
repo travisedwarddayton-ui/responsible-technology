@@ -1,0 +1,371 @@
+# =====================================================================
+# Puerto Rico — Virtual Marker rules engine bundle
+# Jurisdiction: US-PR
+# Legal status: sports_online (no iGaming casino).
+#               Sole regulator: Comisión de Juegos del Gobierno de Puerto
+#               Rico ("PRGC"), under Act No. 81-2019 (as amended by Act
+#               168-2020). Implementing regulation: Reg. 9316 — Puerto
+#               Rico Sports Betting Regulations.
+# Generated: 2026-04-30
+# Source-grounded: Act 81-2019 (as amended) Art. 2.3 §§ (7), (12), (13),
+#                  (14) — patent-cited compulsive-player protection
+#                  mandate, age, financial capacity, AML; Regulation
+#                  9316 §§ 4.x (Advertising), 6.3 (Responsible Play),
+#                  6.4 (Reserves), 7.1 (KYC), 7.2 (One Account per
+#                  Player), 7.5–7.7 (Account ops + Limitations &
+#                  Exclusions), 7.6 (Dormant), 9.x (Voluntary &
+#                  Involuntary Exclusion Lists).
+#                  PDFs:
+#                    ontology/regulations/us-pr/raw/Act_81-2019_Gaming_Commission_Act_EN.pdf
+#                    ontology/regulations/us-pr/raw/Act_168-2020_Amendments_EN.pdf
+#                    ontology/regulations/us-pr/raw/Reg_9316_Sports_Betting_Regulations_EN.pdf
+#
+# UNIQUE features in PR vs other US iGaming jurisdictions:
+#   • Age 18 (NOT 21) for sports betting eligibility.
+#   • Operator credit extension EXPLICITLY PROHIBITED (Reg 9316 § 6.3 D).
+#     This is a load-bearing constraint for the Virtual Marker model in PR
+#     — sponsored credit may need a structural rework or carve-out for PR.
+#   • PRGC dual-list architecture: Voluntary Exclusion List + Involuntary
+#     Exclusion List, both cross-operator within PR territory, 72-hour
+#     synchronisation cadence.
+#   • Self-exclusion options: 1y / 3y / 5y / life + minimum 72-hour
+#     "timeout" — irrevocable during the chosen period.
+#   • Patent-cited mandate (Act 2.3.12): risk-pattern technology + tools
+#     to identify financial capacity + prevention of bets beyond capacity.
+# =====================================================================
+
+defaults:
+  tier: 2
+  status: shadow
+  version: 1
+  shadow_until: "2026-12-31"
+  jurisdiction_scope: ["US-PR"]
+
+rules:
+
+  # =========================================================
+  # TIER 1 — HARD PROHIBITION RULES
+  # =========================================================
+
+  - id: R-PR-001
+    name: PR Reg 9316 Definitions + Act 81-2019 Art. 2.3(14) — block under-18 sports betting
+    tier: 1
+    effect: block_drawdown
+    priority: 1100
+    condition_dsl: "person.age < 18"
+    threshold_provenance: "Reg 9316 Definitions — 'Prohibited Player: a) Any individual under the age of eighteen (18) [...]'. Act 81-2019 Art. 2.3(14): 'To establish the necessary parameters to ensure that no person under eighteen (18) years of age participates in betting.' UNIQUE: PR uses 18 (not 21) for sports betting; differs from NJ/MI/PA casino-21 framework."
+    description: "Block all sports-betting drawdowns by patrons under age 18; PR-specific 18+ threshold (sports betting; PR has no iGaming casino vertical so 21+ does not apply)."
+    cites: ["PR-Act-81-2019-Art-2.3", "PR-Reg-9316-Definitions"]
+    reads: ["person.age"]
+    mutates: ["drawdown.status"]
+
+  - id: R-PR-002
+    name: PR Reg 9316 § 7.7(E) — block Voluntary Exclusion List patrons
+    tier: 1
+    effect: block_drawdown
+    priority: 1099
+    condition_dsl: "feature.is_pr_on_voluntary_exclusion_list == true"
+    threshold_provenance: "Reg 9316 § 7.7(E)(1): 'The Commission's Voluntary Exclusion List and Involuntary Exclusion List set forth in Article 9 may only be accessed by individuals authorized in accordance with the internal controls.' § 7.7(E)(4): 'The operator shall establish procedures to enable the Commission to provide to them their Exclusion Lists to add into their system. [...] they shall update that system at least every seventy-two (72) hours with names of individuals being added or removed from the Exclusion Lists.' § 7.7(E)(5): 'The operator shall adopt and implement a process to review and deactivate accounts of newly enrolled players of the Commission's Voluntary Exclusion List [...]'"
+    description: "Block sports-betting drawdowns for patrons on the PRGC Voluntary Exclusion List; 72-hour list-sync cadence; account deactivation on new enrolment with funds-clearance pay-out."
+    cites: ["PR-Reg-9316-7.7", "PR-Reg-9316-9.2"]
+    reads: ["feature.is_pr_on_voluntary_exclusion_list"]
+    mutates: ["drawdown.status"]
+
+  - id: R-PR-003
+    name: PR Reg 9316 § 7.7(E) — block Involuntary Exclusion List patrons (incl. OFAC SDN cross-link)
+    tier: 1
+    effect: block_drawdown
+    priority: 1098
+    condition_dsl: "feature.is_pr_on_involuntary_exclusion_list == true"
+    threshold_provenance: "Reg 9316 Definitions — 'Involuntary Exclusion List consists of persons who have violated or conspired to violate laws related to gaming, cheats, willful tax evaders, individuals whose presence in a licensed gaming establishment would adversely affect public confidence and trust in the gaming industry, and persons whose presence in a licensed gaming establishment poses the potential of injurious threat to the interests of the territorial limits of Puerto Rico. The Involuntary Exclusion List shall also include any person or entity included in the Specially Designated Nationals and Blocked Persons List issued by OFAC.' § 7.7(E)(4): 72-hour update cadence applies."
+    description: "Block sports-betting drawdowns for patrons on the PRGC Involuntary Exclusion List; UNIQUE in dataset for explicit OFAC SDN cross-link via the involuntary list (sanctions and gaming-bar collapsed into one operational gate)."
+    cites: ["PR-Reg-9316-Definitions", "PR-Reg-9316-7.7", "Federal-31-CFR-501-OFAC"]
+    reads: ["feature.is_pr_on_involuntary_exclusion_list"]
+    mutates: ["drawdown.status"]
+
+  - id: R-PR-004
+    name: PR Reg 9316 § 7.7(C) — block during operator-side self-exclusion (1y / 3y / 5y / life)
+    tier: 1
+    effect: block_drawdown
+    priority: 1097
+    condition_dsl: "feature.is_pr_self_excluded == true"
+    threshold_provenance: "Reg 9316 § 7.7(C)(1): 'Players must be provided with a process available on the Mobile App or Site to self-exclude from participating in Sports Betting for life or for a specified period of one (1), three (3), or five (5) years.' § 7.7(C)(2): 'Immediately upon receiving the self-exclusion order and until such time as the order has been removed, the player shall be prevented from participating in Sports Betting and depositing funds into their account.' § 7.7(C)(4): 'The player's account shall be closed or suspended during self-exclusion so that no account deposits or wagers can be made.'"
+    description: "Block sports-betting drawdowns AND deposits during operator-recorded self-exclusion period (1y / 3y / 5y / lifetime)."
+    cites: ["PR-Reg-9316-7.7"]
+    reads: ["feature.is_pr_self_excluded"]
+    mutates: ["drawdown.status", "facility.status"]
+
+  - id: R-PR-005
+    name: PR Reg 9316 § 7.7(C)(1) — block during 72-hour minimum "timeout" cooling-off
+    tier: 1
+    effect: block_drawdown
+    priority: 1096
+    condition_dsl: "feature.is_pr_in_active_timeout == true"
+    threshold_provenance: "Reg 9316 § 7.7(C)(1): 'Additionally, a player may request a temporary timeout for a specified period of at least seventy-two (72) hours.' § 7.7(C)(6): 'Temporary self-exclusion, regardless of the length, shall be irrevocable during the period of time specified.'"
+    description: "Block sports-betting drawdowns during active 72-hour-minimum timeout window; irrevocable for the full requested duration."
+    cites: ["PR-Reg-9316-7.7"]
+    reads: ["feature.is_pr_in_active_timeout"]
+    mutates: ["drawdown.status"]
+
+  - id: R-PR-006
+    name: PR Reg 9316 § 7.1 — block wagers on KYC-failed accounts post-10-day window
+    tier: 1
+    effect: block_drawdown
+    priority: 1095
+    condition_dsl: "feature.is_pr_kyc_unverified_past_grace == true"
+    threshold_provenance: "Reg 9316 § 7.1(B): 'To ensure that Player Accounts cannot be opened by a Prohibited Player, the operator shall use commercially and technologically reasonable means to independently verify the true identity and age of the individual creating the player account. Such identity verification measures may include requiring the use of a reputable independent third-party Identity Verification Service Provider.' § 7.1(C): 'If the operator determines that the information provided by a player is inaccurate or incapable of verification [...] within ten days, require the submission of additional information [...] If such information is not provided or does not result in verification of the player's identity, the operator shall: (1) Immediately exclude the player account; (2) Retain any winnings attributable to the player; (3) Refund the balance of deposits made to the account; and (4) Deactivate the account.'"
+    description: "Block sports-betting drawdowns when KYC verification has failed and the 10-day additional-information grace window has expired; mandatory account exclusion + winnings retention + deposit refund + deactivation cascade."
+    cites: ["PR-Reg-9316-7.1"]
+    reads: ["feature.is_pr_kyc_unverified_past_grace"]
+    mutates: ["drawdown.status", "facility.status"]
+
+  - id: R-PR-007
+    name: PR Reg 9316 § 7.2 — block second account creation per portal (one-account rule)
+    tier: 1
+    effect: block_drawdown
+    priority: 1094
+    condition_dsl: "feature.is_pr_second_account_attempt_per_portal == true"
+    threshold_provenance: "Reg 9316 § 7.2: 'The operator shall not allow a player to establish more than one username or more than one account on a single portal. [...] (A) The operator shall implement rules and procedures to terminate all accounts of any player that establishes or seeks to establish more than one username or more than one account, whether directly or by use of another person as a proxy.' § 7.2(C): 'If a player is allowed to retain one account in accordance with subdivision (b) above and subsequently establishes or attempts to establish another account, the operator [...] must terminate the player's account and prohibit that player from establishing or seeking to establish a new account for a period of two years.'"
+    description: "Block second-account creation per portal; first-offense good-faith retention permitted (no winnings retention from violation period); second-offense triggers 2-year new-account ban."
+    cites: ["PR-Reg-9316-7.2"]
+    reads: ["feature.is_pr_second_account_attempt_per_portal"]
+    mutates: ["facility.status"]
+
+  - id: R-PR-008
+    name: PR Reg 9316 § 6.3(D) — block extension of credit for sports betting (PR-SPECIFIC)
+    tier: 1
+    effect: block_drawdown
+    priority: 1093
+    condition_dsl: "feature.is_pr_funding_from_extended_credit == true"
+    threshold_provenance: "Reg 9316 § 6.3(D) — 'Prevent Extension of Credit or Promotion Thereof: The operator shall not extend credit to players for Sports Betting or allow the deposit of funds into an account that is derived from the extension of credit by affiliates or agents of the operator. For purposes of this subsection, credit shall not be deemed to have been extended where, although funds have been deposited into an account, the operator is awaiting actual receipt of such funds in the ordinary course of business.'"
+    description: "Block sports-betting drawdowns funded by operator-extended credit or affiliate/agent-extended credit. CRITICAL FOR VIRTUAL MARKER POSITIONING IN PR — Reg 9316 prohibits operator credit extension. Sponsored-credit model requires a non-operator credit-issuer structure or PR carve-out before launch."
+    cites: ["PR-Reg-9316-6.3"]
+    reads: ["feature.is_pr_funding_from_extended_credit"]
+    mutates: ["drawdown.status"]
+
+  - id: R-PR-009
+    name: PR Act 81-2019 Art. 2.3(7) — block off-shore / outside-PR-territory sports wagers
+    tier: 1
+    effect: block_drawdown
+    priority: 1092
+    condition_dsl: "feature.is_pr_outside_territory == true"
+    threshold_provenance: "Act 81-2019 Art. 2.3(7): '[...] require the implementation of border control technology to ensure that off-shore betting is not allowed; and require the implementation of programs to evaluate the financial capacity of players so as to limit the amount of bets they can place based on their income.' Cross-references Federal Wire Act 18 U.S.C. § 1084 + UIGEA 31 U.S.C. §§ 5361-5367."
+    description: "Block sports-betting drawdowns when patron geolocation is outside PR territorial boundaries; PRGC border-control technology mandate; cross-references Wire Act + UIGEA."
+    cites: ["PR-Act-81-2019-Art-2.3", "Federal-18-USC-1084", "Federal-31-USC-5361"]
+    reads: ["feature.is_pr_outside_territory"]
+    mutates: ["drawdown.status"]
+
+  - id: R-PR-010
+    name: PR Reg 9316 § 7.5(E) — block transactions causing negative iGaming account balance
+    tier: 1
+    effect: block_drawdown
+    priority: 1091
+    condition_dsl: "feature.is_pr_negative_balance_attempt == true"
+    threshold_provenance: "Reg 9316 § 7.5(E): 'The operator shall not allow a player's account to be overdrawn unless caused by payment processing issues outside of the control of the operator.'"
+    description: "Block patron-initiated wagering or withdrawal activity that would cause a negative balance, except where caused by payment-processing issues outside operator control."
+    cites: ["PR-Reg-9316-7.5"]
+    reads: ["feature.is_pr_negative_balance_attempt"]
+    mutates: ["drawdown.status"]
+
+  - id: R-PR-011
+    name: PR Reg 9316 § 7.7(D)(1)(c) — suspend after 5 failed ACH deposits in 24h
+    tier: 1
+    effect: freeze
+    priority: 1090
+    condition_dsl: "feature.pr_failed_ach_deposit_count_24h >= 5"
+    threshold_provenance: "Reg 9316 § 7.7(D)(1): 'The operator must be capable of suspending a player from participating in Sports Betting: [...] (c) When initiated by the operator that has evidence that indicates illegal activity, a negative account balance, after five (5) failed ACH deposit attempts in a twenty-four (24) hour period, or a violation of the terms and conditions has taken place on a player account.'"
+    description: "Suspend the facility after 5 failed ACH deposit attempts in any rolling 24-hour window — explicit operator-suspension trigger per PRGC."
+    cites: ["PR-Reg-9316-7.7"]
+    reads: ["feature.pr_failed_ach_deposit_count_24h"]
+    mutates: ["facility.status"]
+
+  - id: R-PR-012
+    name: PR Reg 9316 § 7.6 — close player account after 6 months dormant (post 3-year inactivity)
+    tier: 1
+    effect: freeze
+    priority: 1089
+    condition_dsl: "feature.is_pr_account_eligible_for_dormant_closure == true"
+    threshold_provenance: "Reg 9316 § 7.6(A): 'A Player Account is considered to be dormant after it has had no player-initiated activity, such as logging into the player's account, placing a wager, making an account deposit, or withdrawing funds for a period of three (3) years as specified in the terms and conditions. [...] (3) Close a Player Account if the player has not logged into the account for six (6) consecutive months after it has become dormant; and (4) Notify the player that the account has been closed when an account has been closed due to inactivity.' Composite feature is_pr_account_eligible_for_dormant_closure encodes the dormant-3y + inactive-6m conjunction at the feature-store level."
+    description: "Close player account once it has been dormant (3 years no activity) plus an additional 6 consecutive inactive months; mandatory player notification."
+    cites: ["PR-Reg-9316-7.6"]
+    reads: ["feature.is_pr_account_eligible_for_dormant_closure"]
+    mutates: ["facility.status"]
+
+  - id: R-PR-013
+    name: PR Reg 9316 § 7.7(A)(3) — block self-limit weaker than active involuntary limit
+    tier: 1
+    effect: block_drawdown
+    priority: 1088
+    condition_dsl: "feature.is_pr_self_limit_weaker_than_imposed == true"
+    threshold_provenance: "Reg 9316 § 7.7(A)(3): 'The self-limitations set by a player must not override more restrictive involuntary limitations. The more restrictive limitations must take priority.'"
+    description: "Block any rule application or commitment that would let a player-set self-limit override a more-restrictive operator- or Commission-imposed limit; the more restrictive limit always wins."
+    cites: ["PR-Reg-9316-7.7"]
+    reads: ["feature.is_pr_self_limit_weaker_than_imposed"]
+    mutates: ["drawdown.status"]
+
+  - id: R-PR-014
+    name: PR Reg 9316 § 7.7(A)(4) — block wagers exceeding patron-set self-limit
+    tier: 1
+    effect: block_drawdown
+    priority: 1087
+    condition_dsl: "feature.is_pr_wager_exceeds_active_self_limit == true"
+    threshold_provenance: "Reg 9316 § 7.7(A)(4): 'Once established by a player and implemented, the operator shall prohibit an individual from participating over the limit they have set.' § 7.7(A)(1): 'Players must be provided with a process [...] to set daily, weekly or monthly financial deposit limits, limits on the amount of a single wager being placed, or limits on total wagers placed in a given period.'"
+    description: "Block any wager that would exceed an active patron-set self-limit (deposit, single-wager, or total-wager / period)."
+    cites: ["PR-Reg-9316-7.7"]
+    reads: ["feature.is_pr_wager_exceeds_active_self_limit"]
+    mutates: ["drawdown.status"]
+
+  - id: R-PR-015
+    name: PR Reg 9316 § 7.7(A)(5) — block self-limit-decrease severity reduction within current period
+    tier: 1
+    effect: block_drawdown
+    priority: 1086
+    condition_dsl: "feature.is_pr_self_limit_severity_reduction_in_period == true"
+    threshold_provenance: "Reg 9316 § 7.7(A)(5): 'Any changes increasing the severity of the self-limitations shall be effective immediately or at the point in time (e.g., next login, next day) that was clearly indicated to the player. No changes shall take effect reducing the severity of the self-limitations until the expiration of the current time period for the limit (e.g., day, week, month, etc.).'"
+    description: "Block any self-limit modification that reduces severity before the current limit period (day/week/month) expires; severity ratchet — increases immediate, decreases delayed."
+    cites: ["PR-Reg-9316-7.7"]
+    reads: ["feature.is_pr_self_limit_severity_reduction_in_period"]
+    mutates: ["drawdown.status"]
+
+  - id: R-PR-016
+    name: PR Reg 9316 § 7.7(C)(4) — block new account creation by self-excluded player
+    tier: 1
+    effect: block_drawdown
+    priority: 1085
+    condition_dsl: "feature.is_pr_new_account_during_self_exclusion == true"
+    threshold_provenance: "Reg 9316 § 7.7(C)(4): 'The player's account shall be closed or suspended during self-exclusion so that no account deposits or wagers can be made. Any new accounts detected following a player's self-exclusion shall be closed so that no account deposits or wagers can be made.'"
+    description: "Block and immediately close any new account that a self-excluded player attempts to open during their self-exclusion period."
+    cites: ["PR-Reg-9316-7.7"]
+    reads: ["feature.is_pr_new_account_during_self_exclusion"]
+    mutates: ["facility.status"]
+
+  - id: R-PR-017
+    name: PR Reg 9316 § 6.3(D) — block account funding from operator-affiliate / agent credit
+    tier: 1
+    effect: block_drawdown
+    priority: 1084
+    condition_dsl: "feature.is_pr_deposit_from_operator_affiliated_credit == true"
+    threshold_provenance: "Reg 9316 § 6.3(D): '[The operator] shall not [...] allow the deposit of funds into an account that is derived from the extension of credit by affiliates or agents of the operator. For purposes of this subsection, credit shall not be deemed to have been extended where, although funds have been deposited into an account, the operator is awaiting actual receipt of such funds in the ordinary course of business.'"
+    description: "Block any deposit traceable to credit extended by an operator affiliate or agent. Operates upstream of R-PR-008 — also prevents the indirect funding channel via affiliated-issuer credit cards."
+    cites: ["PR-Reg-9316-6.3"]
+    reads: ["feature.is_pr_deposit_from_operator_affiliated_credit"]
+    mutates: ["drawdown.status"]
+
+  # =========================================================
+  # TIER 2 — BEHAVIOURAL MARKERS / RESPONSIBLE-PLAY MONITORS
+  # =========================================================
+
+  - id: R-PR-018
+    name: PR Act 81-2019 Art. 2.3(12) — risk-pattern monitoring + financial-capacity advice (PATENT FOUNDATION)
+    tier: 2
+    effect: decrease
+    priority: 800
+    condition_dsl: "feature.pr_risk_pattern_score >= 0.7"
+    effect_args:
+      delta_pct: 25
+      reason_code: PR_RISK_PATTERN_DETECTED
+      require_customer_consent: false
+      notify: ["customer", "rg_team"]
+    threshold_provenance: "Act 81-2019 Art. 2.3(12): 'In order to ensure that compulsive gamblers are protected, the Commission shall establish as a licensing requirement, without it being construed as a limitation, the adoption of currently available technology that identifies risk patterns in order to provide the player with advice, if necessary, on his playing patterns and/or on tools that shall help the player to identify his financial capacity. The necessary mechanisms shall be implemented to prevent players from placing bets that are deemed to be beyond their financial capacity.' This is the patent-cited provision (US Pat. 12,573,261 B2 'Background of the Art' — recent legislation in the Commonwealth of Puerto Rico [...]). Foundational for the Virtual Marker risk-backstop product positioning."
+    description: "Reduce credit limit by 25 % when the risk-pattern composite score crosses 0.7 (loss-chasing + velocity + session-length-anomaly + financial-capacity-breach signals); operator must surface advisory + financial-capacity tooling per Art. 2.3(12)."
+    cites: ["PR-Act-81-2019-Art-2.3", "Patent-12-573-261-B2"]
+    reads: ["feature.pr_risk_pattern_score"]
+    mutates: ["facility.current_limit"]
+    carries: ["AFFORD_BREACH"]
+
+  - id: R-PR-019
+    name: PR Act 81-2019 Art. 2.3(12) + Art. 2.3(7) — block wagers exceeding financial capacity
+    tier: 2
+    effect: block_drawdown
+    priority: 880
+    condition_dsl: "feature.pr_wager_exceeds_financial_capacity == true"
+    threshold_provenance: "Act 81-2019 Art. 2.3(12): 'The necessary mechanisms shall be implemented to prevent players from placing bets that are deemed to be beyond their financial capacity.' Art. 2.3(7): '[...] require the implementation of programs to evaluate the financial capacity of players so as to limit the amount of bets they can place based on their income.' Reg 9316 § 7.7(B): 'The Operator must be capable of imposing responsible play limits [...] discuss with the Commission any procedures implemented to assess the financial capacity of the players so that it can set and update these limits correlatively to their income.'"
+    description: "Block sports-betting drawdowns whose size triggers the financial-capacity-exceeded signal (income-derived ceiling vs current wager + 30-day cumulative); patent-foundation rule operationalising Art. 2.3(12)."
+    cites: ["PR-Act-81-2019-Art-2.3", "PR-Reg-9316-7.7", "Patent-12-573-261-B2"]
+    reads: ["feature.pr_wager_exceeds_financial_capacity", "facility.affordability_score"]
+    mutates: ["drawdown.status"]
+    carries: ["AFFORD_BREACH"]
+
+  - id: R-PR-020
+    name: PR Reg 9316 § 6.3(A) — loss-chasing pattern detection
+    tier: 2
+    effect: decrease
+    priority: 760
+    condition_dsl: "feature.is_pr_loss_chasing_signal == true"
+    effect_args:
+      delta_pct: 20
+      reason_code: PR_LOSS_CHASING_DETECTED
+      require_customer_consent: false
+      notify: ["customer", "rg_team"]
+    threshold_provenance: "Reg 9316 § 6.3(A): 'The Mobile App or Site shall not induce players to continue participation when the player attempts to end a session. Communications with players shall not intentionally encourage players to increase the amount of time spent or funds in player accounts beyond pre-determined limits, participate continuously, re-play winnings, and chase losses.' Operationalised here as a passive monitor (since the engine cannot induce by definition, but it can detect player loss-chasing behaviour)."
+    description: "Reduce credit limit by 20 % when 3+ deposits within 15 min of a loss occur in the trailing 7 days AND bet sizes increase post-loss 2+ times in the same window; loss-chasing signal aligned with Reg 9316 § 6.3(A)."
+    cites: ["PR-Reg-9316-6.3"]
+    reads: ["feature.is_pr_loss_chasing_signal"]
+    mutates: ["facility.current_limit"]
+    carries: ["LOSS_CHASE_PR"]
+
+  - id: R-PR-021
+    name: PR Reg 9316 § 6.3 — player-protection-page reachability monitor (advisory)
+    tier: 2
+    effect: decrease
+    priority: 720
+    condition_dsl: "feature.pr_player_protection_page_unreachable_24h == true"
+    effect_args:
+      delta_pct: 0
+      reason_code: PR_PLAYER_PROTECTION_PAGE_DOWN
+      require_customer_consent: false
+      notify: ["rg_team", "compliance"]
+    threshold_provenance: "Reg 9316 § 6.3(E): 'The Mobile App or Site shall include a direct link to at least one player protection organization and at least one organization dedicated to helping people with potential compulsive play problems. Links to these organizations are to be regularly tested by the operator. Participating may not occur where the links used to supply information on responsible play are not displayed or are not operational. Where the link is no longer available or not available for a significant period of time, the operator shall provide an alternative support service.'"
+    description: "Compliance-alert when the player-protection-page external links have been unreachable for 24 h; per Reg 9316 § 6.3(E) participation may not occur during outage — RG team and compliance must intervene."
+    cites: ["PR-Reg-9316-6.3"]
+    reads: ["feature.pr_player_protection_page_unreachable_24h"]
+    mutates: []
+    carries: []
+
+  - id: R-PR-022
+    name: PR Reg 9316 § 6.3(C)(1)(2) — ASSMCA helpline display monitor
+    tier: 2
+    effect: decrease
+    priority: 700
+    condition_dsl: "feature.pr_assmca_helpline_string_missing_session == true"
+    effect_args:
+      delta_pct: 0
+      reason_code: PR_ASSMCA_HELPLINE_MISSING
+      require_customer_consent: false
+      notify: ["compliance"]
+    threshold_provenance: "Reg 9316 § 6.3(C)(2): 'A statement of potential risks associated with excessive play and where to seek help if the player develops a problem (e.g. \"If playing causes you financial, family and occupational problems, call the ASSMCA PAS line at 1-800-981-0023.\" \"Si jugar le causa problemas economicos, familiares y ocupacionales, llame a la linea PAS de ASSMCA 1-800-981-0023.\")'. § 6.3(C)(1): ASSMCA Compulsive Gamblers Assistance Program info."
+    description: "Compliance monitor — flag any session in which the ASSMCA PAS line (1-800-981-0023) bilingual statement was not surfaced; mandatory under Reg 9316 § 6.3(C)."
+    cites: ["PR-Reg-9316-6.3"]
+    reads: ["feature.pr_assmca_helpline_string_missing_session"]
+    mutates: []
+    carries: []
+
+  - id: R-PR-023
+    name: PR Reg 9316 § 6.3(A) — induce-to-continue-after-end-attempt monitor
+    tier: 2
+    effect: decrease
+    priority: 680
+    condition_dsl: "feature.pr_induce_continue_count_30d >= 1"
+    effect_args:
+      delta_pct: 0
+      reason_code: PR_INDUCEMENT_DETECTED
+      require_customer_consent: false
+      notify: ["compliance"]
+    threshold_provenance: "Reg 9316 § 6.3(A): 'The Mobile App or Site shall not induce players to continue participation when the player attempts to end a session.'"
+    description: "Compliance monitor — flag any product-side communication that induces a player to continue participation after they have attempted to end a session; absolute prohibition under Reg 9316 § 6.3(A)."
+    cites: ["PR-Reg-9316-6.3"]
+    reads: ["feature.pr_induce_continue_count_30d"]
+    mutates: []
+    carries: []
+
+  - id: R-PR-024
+    name: PR Reg 9316 § 7.7(C)(3) — pending-wager-on-self-exclusion handling
+    tier: 2
+    effect: freeze
+    priority: 1083
+    condition_dsl: "feature.is_pr_pending_wagers_at_self_exclusion == true"
+    threshold_provenance: "Reg 9316 § 7.7(C)(3): 'In the event a player has a pending wager and then self-excludes, the wagers shall be handled according to the internal controls.' Reg 9316 § 7.3(A)(8): 'A clear definition of what happens to a player's pending wagers placed on an event prior to any self-exclusion or involuntary exclusion, including the refund of all paid wagers to the player or settling all wagers, as appropriate.'"
+    description: "Freeze the facility on self-exclusion when pending wagers exist; surface to internal-controls handling (refund-vs-settle policy must be documented per § 7.3(A)(8))."
+    cites: ["PR-Reg-9316-7.7", "PR-Reg-9316-7.3"]
+    reads: ["feature.is_pr_pending_wagers_at_self_exclusion"]
+    mutates: ["facility.status"]
