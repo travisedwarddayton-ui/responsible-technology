@@ -467,6 +467,25 @@ CREATE TABLE IF NOT EXISTS audit.event_log (
 );
 CREATE INDEX IF NOT EXISTS idx_audit_resource ON audit.event_log (resource_type, resource_id);
 CREATE INDEX IF NOT EXISTS idx_audit_action   ON audit.event_log (action);
+CREATE INDEX IF NOT EXISTS idx_audit_occurred ON audit.event_log (occurred_at);
+
+-- Spec §6.5: daily merkle-root anchor.
+-- One row per UTC day, sealing every event_log row whose occurred_at falls
+-- in that day. The root is computed by vm.audit.merkle.compute_anchor and
+-- written by record_anchor. external_witness is the publication target
+-- (e.g. notarised hash on an external timestamping service); null until
+-- the day is published. Tampering with any sealed row fails verify_anchor.
+CREATE TABLE IF NOT EXISTS audit.daily_anchor (
+  anchor_date         DATE PRIMARY KEY,
+  event_count         BIGINT NOT NULL,
+  first_sequence_no   BIGINT,
+  last_sequence_no    BIGINT,
+  merkle_root         TEXT NOT NULL,
+  external_witness    TEXT,
+  external_witness_at TIMESTAMPTZ,
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 
 CREATE TABLE IF NOT EXISTS compliance.case (
   case_id                  UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
