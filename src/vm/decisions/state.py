@@ -97,3 +97,117 @@ class ExplainState(TypedDict, total=False):
           'diff': list[str]  # unified-diff lines if disagreement
         }
     Disagreement also writes a row to `audit.explain_divergence`."""
+
+
+class DecideState(TypedDict, total=False):
+    """State for the LIVE-mode decision graph (ADR-015 — the actual
+    auth-time decisioning path, not the post-hoc replay).
+
+    The graph mirrors what `Evaluator.decide()` does today in flat
+    Python, but every step is its own node with typed input/output —
+    so the trust-contract clauses (artifact versioning, deterministic
+    nodes, audit-tx atomicity) bind on the decision itself, not just
+    on the replay.
+
+    `simulate=True` short-circuits the commit node: the same decision
+    is computed but no row is written to `credit.limit_event` or
+    `audit.event_log`. Used by `POST /v1/decisions/{event_id}/simulate`
+    (analyst dry-run) and by the shadow-test path in the i2c webhook.
+    """
+
+    # ── Input ──────────────────────────────────────────────────────────
+    person_id: str
+    """UUID; routes the per-person DB pull (`credit.facility`)."""
+
+    facility_id: str | None
+    """If known by the caller, skip the facility lookup. Otherwise
+    `load_facility` picks the most-recent active facility for the
+    person."""
+
+    event_ctx: dict[str, Any]
+    """Free-form context the rules engine can reference — for the i2c
+    hot path this carries `{'drawdown': {'amount': <decimal>}}` so
+    the affordability/exposure rules have something to compare against."""
+
+    jurisdiction: str
+    """ISO-ish jurisdiction code — narrows which :Rules apply.
+    Defaults to 'US-NJ' for the RT pilot but every Rule is filtered
+    by `jurisdiction_scope` independent of this — that's belt + braces."""
+
+    actor_id: str
+    """Whoever caused the decision to run. For i2c traffic this is
+    `i2c:<binding_id>`; for `simulate` it is `simulate:<analyst_id>`."""
+
+    simulate: bool
+    """When True, the `commit_decision` node is a no-op. Default False."""
+
+    # ── Pulls ──────────────────────────────────────────────────────────
+    facility: dict[str, Any]
+    """The `credit.facility` row read from the per-person DB."""
+
+    feature_snapshot: dict[str, Any]
+    """The values the rules engine bound against. Captured at
+    decision time so the replay (REPLAY-mode graph) can rehydrate
+    them byte-identically."""
+
+    applicable_rules: list[dict[str, Any]]
+    """The subset of :Rule nodes that survive jurisdiction-scope +
+    status filtering. The list defines the compilation artifact."""
+
+    # ── Evaluation ─────────────────────────────────────────────────────
+    tier1_firings: list[dict[str, Any]]
+    """Hard-limit Rule firings (tier=1). Always rank-ordered."""
+
+    tier2_firings: list[dict[str, Any]]
+    """Declarative Rule firings (tier=2). Rank-ordered by effect-
+    restrictiveness, then by priority, then by id (lex)."""
+
+    shadow_firings: list[dict[str, Any]]
+    """Rules in status='shadow' that would have fired but don't
+    affect the decision. Land in `credit.rule_shadow_log` on commit."""
+
+    winning_rule: dict[str, Any]
+    """Rank-0 firing across tier-1 + tier-2 (Tier 1 wins ties).
+    Empty dict when no rule fired ⇒ clean AUTHORISE branch."""
+
+    # ── Compilation artifact ──────────────────────────────────────────
+    rule_versions_hash: str
+    """sha256 over (rule_id, rule_version) for `applicable_rules`,
+    in canonical order. Mirrors the column on `credit.limit_event`.
+    Computed once per graph invocation; replay loads the same
+    artifact identified by this hash."""
+
+    compiled_artifact_id: str
+    """The artifact lookup key — opaque uuid string. Replay matches
+    on this to load the exact compiled rule set; without it,
+    explain falls back to 'best-effort, version unknown' mode."""
+
+    # ── Commit + response ──────────────────────────────────────────────
+    limit_event_id: str | None
+    """`credit.limit_event.event_id` of the row this decision
+    materialised. `None` on a clean AUTHORISE (no row written) OR
+    on `simulate=True` (no row should be written)."""
+
+    decision: str
+    """One of `AUTHORISE | DECLINE | DECLINE_WITH_REASON`. The
+    spec-pinned wording per VM brief §3 + ADR-016."""
+
+    reason_code: str | None
+    """Stable code surfaced to the operator. Always set on
+    DECLINE/DECLINE_WITH_REASON; None on AUTHORISE."""
+
+    # ── Differential check (shadow mode in i2c webhook) ────────────────
+    legacy_decision: dict[str, Any]
+    """Result of the flat-Python `Evaluator.decide()` run side-by-side
+    against the same inputs. Used by the shadow-test step in the i2c
+    webhook to catch divergences before flipping the hot path."""
+
+    divergence: dict[str, Any]
+    """Set when `legacy_decision != decision`. Shape:
+        {
+          'agreed': bool,
+          'legacy_decision': str, 'legacy_reason': str | None,
+          'live_decision':   str, 'live_reason':   str | None,
+          'firing_diff':     list[str],  # rule ids that differ
+        }
+    Disagreement also writes a row to `audit.live_divergence`."""

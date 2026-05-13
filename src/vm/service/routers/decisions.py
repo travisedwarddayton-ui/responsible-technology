@@ -204,3 +204,121 @@ def explain_audit_alias(
     response, same trust contract.
     """
     return _run_explain(event_id)
+
+
+# ── LIVE-mode dry run (commit 10 — POST /v1/decisions/simulate) ───────
+#
+# Same compiled LangGraph as the production hot path, run with
+# `simulate=True` so no `credit.limit_event` row is written. Used by:
+#   - analysts validating a new rule before it goes live
+#   - operator-portal "what would this person's limit be at $X?" UIs
+#   - the future i2c shadow-test path (C11+)
+#
+# Routes through PersonRouter so reads land in the right
+# `vm_person_<uuid>` (ADR-017). Output is identical-shaped to the
+# i2c webhook's `AuthResponse` minus the `auth_request_id` field.
+
+from uuid import UUID  # noqa: E402  — kept local to the simulate block
+
+from vm.db import scoped_dsn  # noqa: E402
+from vm.decisions.decide import get_decide_graph  # noqa: E402
+from vm.router import PersonRouter, RoutingError  # noqa: E402
+from vm.router.person_router import _person_dsn_for  # noqa: E402
+
+_simulate_router_singleton: PersonRouter | None = None
+
+
+def _router() -> PersonRouter:
+    """Lazy-init the PersonRouter so importing this module doesn't
+    open a FalkorDB connection (matters for unit-test contexts)."""
+    global _simulate_router_singleton
+    if _simulate_router_singleton is None:
+        _simulate_router_singleton = PersonRouter()
+    return _simulate_router_singleton
+
+
+class SimulateRequest(BaseModel):
+    person_id: UUID
+    amount: float = Field(
+        ..., gt=0,
+        description="Drawdown amount in major units (dollars), not minor.",
+    )
+    jurisdiction: str = Field(
+        default="US-NJ",
+        description="Jurisdiction code the rules engine filters by.",
+    )
+    actor_id: str = Field(
+        default="simulate:anonymous",
+        description=(
+            "Audit field — `simulate:<analyst_id>` is the convention. "
+            "Lands in the divergence ledger if shadow-mode is on."
+        ),
+    )
+
+
+class SimulateResponse(BaseModel):
+    decision: str
+    reason_code: str | None = None
+    winning_rule_id: str | None = None
+    winning_rule_name: str | None = None
+    contributing_rule_ids: list[str] = Field(default_factory=list)
+    shadow_rule_ids: list[str] = Field(default_factory=list)
+    feature_snapshot: dict[str, Any] = Field(default_factory=dict)
+    rule_versions_hash: str | None = None
+    compiled_artifact_id: str | None = None
+    simulated: bool = True
+
+
+@router.post("/simulate", response_model=SimulateResponse)
+def simulate(req: SimulateRequest) -> SimulateResponse:
+    """Run the LIVE decision graph in dry-run mode for a Person.
+
+    No `credit.limit_event` row is written; no `audit.event_log` row
+    is appended; the graph still computes the same decision the
+    production hot path would compute against the same inputs.
+
+    Trust-contract clauses honoured (ADR-015):
+      - The compiled-artifact identifier returned in the response
+        is the same one the production decision would have written
+        to `credit.limit_event.compiled_artifact_id`.
+      - No LLM is invoked anywhere in the graph.
+      - PersonRouter refuses if the person is unknown or forgotten —
+        no fall-through to a default connection.
+    """
+    # 1 ── Route to the per-person DB
+    try:
+        dbname = _router().dbname_for("CreditFacility", person_id=req.person_id)
+    except RoutingError as e:
+        raise HTTPException(status_code=404, detail=f"route: {e}") from e
+
+    person_dsn = _person_dsn_for(dbname)
+    graph = get_decide_graph()
+
+    # 2 ── Invoke the graph under the per-person DSN
+    with scoped_dsn(person_dsn):
+        try:
+            final = dict(graph.invoke({
+                "person_id":    str(req.person_id),
+                "event_ctx":    {"drawdown": {"amount": float(req.amount)}},
+                "jurisdiction": req.jurisdiction,
+                "actor_id":     req.actor_id,
+                "simulate":     True,
+            }))
+        except DecisionError as e:
+            raise HTTPException(status_code=422, detail=str(e)) from e
+
+    winning = final.get("winning_rule") or {}
+    contributing = (final.get("tier1_firings") or []) + (final.get("tier2_firings") or [])
+    return SimulateResponse(
+        decision               = final.get("decision", "AUTHORISE"),
+        reason_code            = final.get("reason_code"),
+        winning_rule_id        = winning.get("rule_id"),
+        winning_rule_name      = winning.get("rule_name"),
+        contributing_rule_ids  = [f.get("rule_id") for f in contributing if f.get("rule_id")],
+        shadow_rule_ids        = [f.get("rule_id") for f in final.get("shadow_firings") or []
+                                  if f.get("rule_id")],
+        feature_snapshot       = final.get("feature_snapshot") or {},
+        rule_versions_hash     = final.get("rule_versions_hash"),
+        compiled_artifact_id   = final.get("compiled_artifact_id"),
+        simulated              = True,
+    )
