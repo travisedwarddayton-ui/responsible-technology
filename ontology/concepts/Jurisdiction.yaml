@@ -7,8 +7,18 @@ description: |
   Jurisdiction; Persons are UNDER_REGULATION_OF a Jurisdiction;
   CreditFacilities are GOVERNED_BY a Jurisdiction.
 
+# Jurisdictions are also already seeded as their own :Jurisdiction
+# nodes (not :Concept) via seed_ontology — that population is the
+# INSTANCE side (53 jurisdictions). This :Concept node is the TYPE
+# side (one row describing the concept).
+# ADR-017: PLATFORM-scoped — the jurisdiction registry is shared.
+# Person.jurisdiction is captured on the Person row inside the
+# person's own DB; the catalogue lives here in vm_platform.
+scope: platform
+
 mappings:
   rt-i2c-postgres:
+    database: vm_platform
     schema:   ref
     table:    jurisdictions
     primary_key_column: code

@@ -6,8 +6,14 @@ description: |
   Person's IDs, only the binding token. Onboarding a new operator =
   minting a new Binding row, never minting a new Person.
 
+# ADR-017: per-person DB. Each Binding lives in the Person it
+# belongs to. Cross-person binding lookups are explicit fan-out
+# queries (rare; mostly only the operator-admin UI does this).
+scope: person
+
 mappings:
   rt-i2c-postgres:
+    database: "vm_person_${person_id}"
     schema:   platform
     table:    binding
     primary_key_column: binding_id

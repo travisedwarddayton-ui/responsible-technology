@@ -7,10 +7,18 @@ description: |
   features/catalogue.yaml so a regulator asking 'what is
   total_stakes_24h?' gets one canonical answer.
 
+# Hybrid mapping: definitions in Postgres (slowly-changing),
+# values in DragonflyDB (sub-ms point reads).
+# ADR-017: PLATFORM-scoped for the CATALOGUE (feature definitions
+# are shared across all persons). Feature VALUES are per-person and
+# live in DragonflyDB keyed by person_id — see notes below.
+scope: platform
+
 mappings:
   rt-i2c-postgres:
     # The definition / catalogue side. Values are NOT in Postgres on
     # the hot path — see DragonflyDB note below.
+    database: vm_platform
     schema:   reference
     table:    feature_catalogue
     primary_key_column: feature_name

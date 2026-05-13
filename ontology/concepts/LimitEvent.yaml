@@ -7,8 +7,15 @@ description: |
   to the Rule, READS to the Concept/Feature it consumed, CARRIES to
   the ReasonCode (per ADR-014).
 
+# ADR-017: per-person DB. The audit hash chain is PER-PERSON — each
+# person's LimitEvent rows hash-chain among themselves; cross-person
+# chains do not exist. Right-to-delete is `DROP DATABASE`, which kills
+# the chain along with the person's data.
+scope: person
+
 mappings:
   rt-i2c-postgres:
+    database: "vm_person_${person_id}"
     schema:   credit
     table:    limit_event
     primary_key_column: event_id

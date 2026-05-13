@@ -1,7 +1,18 @@
 # Virtual Marker™ — Architectural Description
 
-**Status:** Draft v0.3 · 2026-05-13 · supersedes v0.2 · resolves three open items via ADR-016 (language, decision response wording, explain endpoint path). Ontology layer integration (originally scoped for v0.3) is still pending — see `ontology-driven-architecture.md` v0.1.
+**Status:** Draft v0.4 · 2026-05-13 · supersedes v0.3 · adds the per-person-database data-model amendment via ADR-017. v0.3 resolutions (ADR-016 — language, decision response wording, explain endpoint path) remain in force. Ontology layer integration (originally scoped for v0.3) is still pending — see `ontology-driven-architecture.md` v0.1.
 
+> **v0.4 amendment header (2026-05-13, see ADR-017):**
+>
+> **§9 data model — one Postgres database per person.** The substrate is partitioned along the privacy axis: each Person gets a dedicated database `vm_person_<uuid>` holding their identity/wallet/credit/activity/rg/audit rows; the four shared catalogues (Rule library, Feature catalogue, Operator registry, Jurisdiction registry) live in a single `vm_platform` database. Right-to-delete is `DROP DATABASE vm_person_<uuid>` — atomic, terminal, no fragments. Purpose Binding (VM §6.2) is enforced topologically (no shared connection can JOIN across persons), not by RLS convention. The `:Concept` layer declares `scope: person | platform` at the YAML source (`ontology/concepts/*.yaml`) and persists it on the FalkorDB node; the future `PersonRouter` resolves `${person_id}` into the database name at request entry. Migrations fan out per-person; the `sha256` immutability check holds per-DB.
+>
+> Person-scoped concepts (7): Person, CreditFacility, LimitEvent, Drawdown, Binding, RiskSignal, ComplianceCase.
+> Platform-scoped concepts (4): Rule, Feature, Operator, Jurisdiction.
+>
+> §9.3 (Crypto-shredding / Right-to-be-forgotten) and §6.6 (Data Minimisation) are the load-bearing requirements. The v0.3 §9 prose below is preserved for historical context; treat this amendment as the authoritative current state on data-model partitioning. Runtime mechanics (PersonRouter, per-person migration runner, connection pool sizing) ship in a follow-up commit; this amendment fixes the specification.
+>
+> ---
+>
 > **v0.3 amendment header (2026-05-13, see ADR-016):**
 >
 > 1. **§8 language:** v1 is implemented in **Python** (FastAPI + psycopg + langgraph), not Go as the v0.2 prose said. The "single Go service" framing was the original intent; Python was adopted during build. The latency budget (§3, ~50ms in-VM) is still the operative constraint; if Python profiling later forces a service peel-off, Go for the credit-engine slice remains on the table per §8's microservices-only-if-forced clause.

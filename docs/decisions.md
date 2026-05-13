@@ -65,6 +65,7 @@ alternatives we considered and why we ruled them out.
 | ADR-012 | 2026-04-27 17:09 | **Empirical confirmation:** voyage-finance-2 tested and rejected; stay with voyage-3-large       | embedding · empirical               |
 | ADR-015 | 2026-05-13 17:35 | Decision endpoints become LangGraphs compiled from the FalkorDB :Rule subgraph; trust over latency | architecture · langgraph · trust-contract · refinement (ADR-009) |
 | ADR-016 | 2026-05-13 20:30 | Three resolutions from the requirements-trace pass: Python (not Go); `DECLINE_WITH_REASON` (not `AUTHORISE_WITH_REASON`); explain endpoint at `/v1/decisions/{event_id}/explain` canonical + `/v1/audit/limit-event/{id}/explain` GET alias | engagement · language · api-contract · doc-alignment |
+| ADR-017 | 2026-05-13 22:10 | One Postgres database per person (`vm_person_<uuid>`); shared catalogues stay in `vm_platform`; right-to-delete = `DROP DATABASE`; concept layer declares `scope: person \| platform` | data-model · purpose-binding · data-minimisation · privacy |
 
 ---
 
@@ -911,3 +912,61 @@ VM brief §3 pins the decision response contract to `AUTHORISE | DECLINE | DECLI
 - Surfaced during the 2026-05-13 requirements-trace pass (HiveMind: `vm-traceability-matrix-2026-05-13`).
 - Updates: `docs/architecture.md` v0.2 → v0.3 (§8 language; §10 explain path).
 - Anchors on: VM engagement brief §3 (decision response contract), §4.2 (API surface), §5.4 (Right to Explanation), and `docs/architecture.md` §10 (audit-trail explainability endpoint).
+
+---
+
+## ADR-017 — One Postgres database per person; shared catalogues in `vm_platform`; concept-level scope partitioning
+
+**Workspace ID:** `pending-sync`
+**Date:** 2026-05-13 22:10 UTC
+**Status:** Active · partitions ADR-006 (i2c substrate) and ADR-014 (FalkorDB ontology) along a privacy axis; sets the routing contract for the PersonRouter (future commit) and for the per-person migration runner.
+**Tags:** data-model, purpose-binding, data-minimisation, privacy, partitioning, right-to-be-forgotten
+
+### Context
+Up through commit 6 the codebase assumed a single shared Postgres database (`vm_app`) with row-level security keyed by `person_id` for separation. RLS works, but it has three properties that conflict with the engagement's stated privacy posture (VM brief §6.2 Purpose Binding, §6.6 Data Minimisation; architecture §9.3 Crypto-shredding / Right-to-be-forgotten):
+
+1. **Right-to-delete is a logical delete, not a physical one.** Erasing a person under RLS requires either soft-delete columns (forensically unsatisfying) or a coordinated multi-table `DELETE`+`VACUUM FULL` that races against any in-flight query. Under one-DB-per-person the right-to-delete primitive is `DROP DATABASE vm_person_<uuid>` — a single, atomic, kernel-level operation that leaves no fragments.
+2. **Purpose binding is enforced topologically, not contractually.** With a per-person DB, a query that would have to JOIN across two persons CAN'T — there is no shared connection it can run on. RLS depends on every query author remembering to set `app.person_id`; the per-person DB removes that footgun entirely.
+3. **Blast radius of a credential leak is one person, not the population.** A leaked vm_app password under RLS exposes the whole substrate; a leaked vm_person_<uuid> password exposes that person only.
+
+Travis explicitly confirmed (2026-05-13 via AskUserQuestion) the literal interpretation: one Postgres database per person, not "one schema per person inside a shared DB". The trade-offs (write-amplification on shared catalogues, more connections, per-person migration fan-out) are accepted because the privacy primitive is the dominant requirement.
+
+### Decision
+
+**1 · Two database classes.**
+- `vm_person_<uuid>` — one Postgres database per Person. Holds all of that person's identity/wallet/credit/activity/rg/audit rows. Connection string is resolved at request time from `person_id`. Right-to-delete = `DROP DATABASE` (single SQL statement, atomic, terminal).
+- `vm_platform` — one shared database for the four catalogues that are NOT per-person: the Rule library, Feature catalogue, Operator registry, Jurisdiction registry. These are read-mostly, evolve by deploy, and have no person association — duplicating them per person would inflate the migration matrix from O(M) to O(N · M) and break atomic rule updates.
+
+**2 · The :Concept layer declares scope.**
+Every `:Concept` node in FalkorDB now carries a `scope` property of either `"person"` or `"platform"`. Captured at the YAML source (`ontology/concepts/*.yaml`) and persisted by `scripts/seed_concepts.py` (commit 7). The 11 canonical concepts partition as:
+- **Person-scoped (7):** `Person`, `CreditFacility`, `LimitEvent`, `Drawdown`, `Binding`, `RiskSignal`, `ComplianceCase`. All map `rt-i2c-postgres.database = "vm_person_${person_id}"`.
+- **Platform-scoped (4):** `Rule`, `Feature`, `Operator`, `Jurisdiction`. All map `rt-i2c-postgres.database = "vm_platform"`.
+
+The split is asserted in CI (`tests/test_ontology_concepts.py::test_person_scoped_concepts_match_adr017` and `…_platform_scoped_…` plus `…_mappings_database_field_matches_scope`). A new concept must declare a scope or `scripts.seed_concepts._load_concept_yaml` raises `ValueError` — fail-closed.
+
+**3 · Routing is a single lookup at request entry.**
+A future `PersonRouter` (commit 7 runtime, separate from this spec commit) reads the `:Concept`'s `scope` + `mappings.rt-i2c-postgres.database` template to resolve the connection per request. For person-scoped reads/writes, the router substitutes `${person_id}` into the template; for platform-scoped, it uses `vm_platform` directly. The router is the ONLY place that holds the dictionary `person_id → connection_string`.
+
+**4 · Migrations fan out per-person.**
+The existing `scripts/migrations/apply.py` is repointed against `vm_platform` for catalogue migrations; a new per-person migration runner (commit 7 runtime) iterates the live person set and applies the same SQL to each `vm_person_<uuid>`. The sha256-immutability check still holds — a migration's hash is recorded once per database in that database's own `vm_meta.migrations_applied` row, so partial fan-outs are resumable.
+
+### Reasoning
+Two privacy properties matter for this engagement: regulators can audit a person's full chain on demand (Right to Explanation, VM §5.4 / arch §10), and persons can request total erasure (Right-to-be-forgotten, VM §6.6 / arch §9.3). One DB per person makes both primitives near-trivial: the explain query has a single connection scope, and the erasure primitive is a single SQL statement. RLS could approximate this but only by convention — and "convention" is exactly the failure mode that produced the cross-table data leaks the spec is trying to prevent.
+
+The platform catalogues are intentionally NOT duplicated. They are the spec's "shared truth" — every person is decisioned against the same rule library; that's how regulators tell us we applied policy consistently across persons. Duplicating Rules into N person-DBs makes the consistency claim unverifiable and slows rule deploys to O(N).
+
+The :Concept layer was already the agent-side schema oracle (ADR-014); making it the routing oracle as well unifies "what is a CreditFacility" with "where does CreditFacility data live". The seeder fails-closed on missing scope, so the next person who adds a concept in YAML cannot accidentally land in either substrate-layout assumption silently.
+
+### Consequences
+- `ontology/concepts/*.yaml` × 11 — each now declares `scope:` and a `database:` field under `mappings.rt-i2c-postgres`. Source-of-truth lives here (ADR-013).
+- `scripts/seed_concepts.py` — validates scope at parse time; persists `c.scope` to FalkorDB during MERGE.
+- `tests/test_ontology_concepts.py` — four new tests assert scope presence, the 7/4 split, and the database routing pattern. Drift fails CI.
+- `docs/architecture.md` v0.3 → v0.4 amendment header captures the routing contract; §9 (data model) gets a per-person-DB sub-section in the next full re-issue.
+- **Future runtime work (NOT in this commit):** PersonRouter (request-time connection resolver), per-person migration runner, connection pool with `LRU(persons)` eviction, person-provisioning workflow (`CREATE DATABASE vm_person_<uuid>` + apply migrations). All deferred to a runtime commit; this commit is spec-only.
+- **Cost-shape change:** the substrate grows from one Postgres DB to N+1 (one per person + `vm_platform`). On i2c-managed Postgres this is a config + capacity question, not an architectural risk. Connection-pool sizing becomes a function of active-person concurrency, not total person count.
+
+### Cross-references
+- Anchors on: VM engagement brief §6.2 (Purpose Binding), §6.6 (Data Minimisation); `docs/architecture.md` §9.3 (Crypto-shredding / Right-to-be-forgotten); `docs/ontology-driven-architecture.md` §3 (the 11 :Concept nodes).
+- Refines: ADR-006 (i2c is the platform substrate) by specifying how the OLTP spine is partitioned; ADR-014 (FalkorDB ontology) by adding the `scope` property to :Concept.
+- Updates: `docs/architecture.md` v0.3 → v0.4 (data-model amendment header).
+- HiveMind: persisted as `vm-adr-017-per-person-db` in workspace `responsible-technology`.

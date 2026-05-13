@@ -6,8 +6,15 @@ description: |
   long-running workflows handled by the Compliance-Audit and DSR
   Tier-3 agents (Phase 2 per agent-flow.md).
 
+# Phase 2 per architecture.md §10. Table doesn't necessarily exist in
+# v1 Postgres yet; the mapping declares the intended location so the
+# adapter knows where to land rows when Stage 4+ ships.
+# ADR-017: per-person DB.
+scope: person
+
 mappings:
   rt-i2c-postgres:
+    database: "vm_person_${person_id}"
     schema:   compliance
     table:    case
     primary_key_column: case_id

@@ -6,8 +6,12 @@ description: |
   at other substrates. Drives the rolling-window features
   (total_stakes_24h, active_operators_24h, etc.).
 
+# ADR-017: per-person DB.
+scope: person
+
 mappings:
   rt-i2c-postgres:
+    database: "vm_person_${person_id}"
     schema:   credit
     table:    drawdown
     primary_key_column: drawdown_id

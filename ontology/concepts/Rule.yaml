@@ -9,8 +9,18 @@ description: |
   and edges to the Features it READS, Concept it MUTATES, ReasonCode
   it CARRIES, Jurisdiction it's GOVERNED_BY, and References it CITES.
 
+# Note: actual :Rule INSTANCES are seeded by ontology/rules/*.yaml +
+# scripts/seed_ontology.py. This :Concept node is the META-schema
+# description that agents read to understand what a "Rule" is.
+# ADR-017: PLATFORM-scoped — the rule library is shared across all
+# persons. :Rule nodes live in FalkorDB (per ADR-014); the Postgres
+# mirror table for SQL-driven mutation lives in the shared
+# `vm_platform` database, NOT per person.
+scope: platform
+
 mappings:
   rt-i2c-postgres:
+    database: vm_platform
     schema:   credit
     table:    rule
     primary_key_column: rule_id

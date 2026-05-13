@@ -15,8 +15,17 @@ description: |
   operators / merchants / sub-brands. One Person row per real human;
   this is the universal anchor every other concept ultimately joins on.
 
+# Scope — ADR-017: each Person has their own Postgres database.
+# `person` scope means the concept's data lives in vm_person_<uuid>;
+# right-to-delete is `DROP DATABASE`. Person itself is technically
+# the most extreme person-scoped concept — the database IS the Person.
+scope: person
+
 mappings:
   rt-i2c-postgres:
+    # Resolver pattern: ${person_id} is substituted at query time by
+    # PersonRouter, which maps binding_id → person_id → database name.
+    database: "vm_person_${person_id}"
     schema:   identity
     table:    person
     primary_key_column: person_id

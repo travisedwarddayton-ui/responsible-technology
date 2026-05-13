@@ -39,6 +39,27 @@ EXPECTED_CONCEPTS = {
     "Jurisdiction",
 }
 
+# ADR-017: each concept declares whether its instances live in the
+# shared platform DB (`vm_platform`) or in a per-person database
+# (`vm_person_<uuid>`). Person-scoped concepts are crypto-shreddable
+# via `DROP DATABASE` (arch §9.3, Right-to-be-forgotten / VM brief
+# §6.6 Data Minimisation). Drift on either side is a privacy bug.
+EXPECTED_PERSON_SCOPED = {
+    "Person", "CreditFacility", "LimitEvent", "Drawdown",
+    "Binding", "RiskSignal", "ComplianceCase",
+}
+EXPECTED_PLATFORM_SCOPED = {
+    "Rule", "Feature", "Operator", "Jurisdiction",
+}
+assert EXPECTED_PERSON_SCOPED | EXPECTED_PLATFORM_SCOPED == EXPECTED_CONCEPTS, (
+    "scope sets must partition the canonical 11 — keep this test in sync "
+    "with EXPECTED_CONCEPTS above."
+)
+assert EXPECTED_PERSON_SCOPED & EXPECTED_PLATFORM_SCOPED == set(), (
+    "a concept cannot be both person-scoped and platform-scoped; pick one"
+)
+
+
 # Expected typed edges per §3.2. Captured as (source_name, rel,
 # target_name) triples — anything in this set must exist; anything not
 # in it should NOT exist between :Concept nodes (i.e., extras are
@@ -156,6 +177,93 @@ def test_no_unexpected_concept_edges(graph) -> None:
         f"unexpected :Concept→:Concept edges not in EXPECTED_EDGES:\n  "
         + "\n  ".join(f"({s})-[:{r}]->({d})" for s, r, d in sorted(extra))
     )
+
+
+# ── ADR-017: per-person database partitioning ──────────────────────────
+
+
+def test_every_concept_declares_scope(graph) -> None:
+    """ADR-017: every :Concept must carry a non-null scope of
+    'person' or 'platform'. A missing scope means the agent layer
+    cannot tell which substrate database to route to — that's a
+    routing bug waiting to corrupt cross-person data."""
+    res = graph.query(
+        "MATCH (c:Concept) WHERE c.workspace = $ws "
+        "RETURN c.name AS name, c.scope AS scope",
+        {"ws": WORKSPACE},
+    )
+    failures: list[str] = []
+    for name, scope in res.result_set:
+        if scope not in {"person", "platform"}:
+            failures.append(f"{name}: scope is {scope!r}, expected 'person' or 'platform'")
+    assert not failures, "scope-declaration failures:\n  " + "\n  ".join(failures)
+
+
+def test_person_scoped_concepts_match_adr017(graph) -> None:
+    """The 7 person-scoped concepts per ADR-017 are exactly the ones
+    whose instances live in `vm_person_<uuid>` databases. Adding a
+    new person-scoped concept WITHOUT updating the per-person
+    migration runner would silently strand the data."""
+    res = graph.query(
+        "MATCH (c:Concept) WHERE c.workspace = $ws AND c.scope = 'person' "
+        "RETURN c.name AS name",
+        {"ws": WORKSPACE},
+    )
+    found = {row[0] for row in res.result_set}
+    assert found == EXPECTED_PERSON_SCOPED, (
+        f"person-scoped concept drift:\n"
+        f"  missing: {sorted(EXPECTED_PERSON_SCOPED - found)}\n"
+        f"  extra:   {sorted(found - EXPECTED_PERSON_SCOPED)}"
+    )
+
+
+def test_platform_scoped_concepts_match_adr017(graph) -> None:
+    """The 4 platform-scoped concepts per ADR-017 are exactly the
+    shared-catalogue rows (Rule library, Feature catalogue, Operator
+    registry, Jurisdiction registry). These are NOT replicated per
+    person — that would explode write-amplification and make rule
+    updates non-atomic."""
+    res = graph.query(
+        "MATCH (c:Concept) WHERE c.workspace = $ws AND c.scope = 'platform' "
+        "RETURN c.name AS name",
+        {"ws": WORKSPACE},
+    )
+    found = {row[0] for row in res.result_set}
+    assert found == EXPECTED_PLATFORM_SCOPED, (
+        f"platform-scoped concept drift:\n"
+        f"  missing: {sorted(EXPECTED_PLATFORM_SCOPED - found)}\n"
+        f"  extra:   {sorted(found - EXPECTED_PLATFORM_SCOPED)}"
+    )
+
+
+def test_mappings_database_field_matches_scope(graph) -> None:
+    """ADR-017 contract: scope 'person' ⇒ mappings.rt-i2c-postgres.database
+    must be the template `vm_person_${person_id}`; scope 'platform' ⇒
+    database must be the literal `vm_platform`. The PersonRouter reads
+    this resolver pattern at request time to pick the right connection."""
+    res = graph.query(
+        "MATCH (c:Concept) WHERE c.workspace = $ws "
+        "RETURN c.name AS name, c.scope AS scope, c.mappings AS mappings",
+        {"ws": WORKSPACE},
+    )
+    failures: list[str] = []
+    for name, scope, mappings_raw in res.result_set:
+        mappings = json.loads(mappings_raw) if isinstance(mappings_raw, str) else mappings_raw
+        pg = (mappings or {}).get("rt-i2c-postgres") or {}
+        db = pg.get("database")
+        if scope == "person":
+            if db != "vm_person_${person_id}":
+                failures.append(
+                    f"{name} is person-scoped but mappings.rt-i2c-postgres.database "
+                    f"is {db!r}; expected 'vm_person_${{person_id}}'"
+                )
+        elif scope == "platform":
+            if db != "vm_platform":
+                failures.append(
+                    f"{name} is platform-scoped but mappings.rt-i2c-postgres.database "
+                    f"is {db!r}; expected 'vm_platform'"
+                )
+    assert not failures, "database-routing failures:\n  " + "\n  ".join(failures)
 
 
 # ── Re-seed idempotency ─────────────────────────────────────────────────

@@ -6,8 +6,17 @@ description: |
   (per VM brief Principle 6.3 'Welfare Pre-empts Commerce'). A
   self-exclusion RiskSignal always wins over any commercial rule.
 
+# v1 minimal scope per architecture.md §4 is self-exclusion only.
+# Affordability + harm-pattern signals land in Phase 2 (Stage 4
+# 'Responsible Play Integration').
+# ADR-017: per-person DB. RiskSignals live with the Person they
+# concern. Cross-person broadcast (Stage 6 Cross-Operator Welfare)
+# is a publish-to-shared-channel pattern, not a cross-DB query.
+scope: person
+
 mappings:
   rt-i2c-postgres:
+    database: "vm_person_${person_id}"
     schema:   responsible
     table:    signal
     primary_key_column: signal_id

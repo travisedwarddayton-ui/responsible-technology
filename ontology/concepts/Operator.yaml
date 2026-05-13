@@ -6,8 +6,13 @@ description: |
   operators onboard via the platform.binding system without minting
   new KYC or duplicate wallets per Person.
 
+# ADR-017: PLATFORM-scoped — the operator catalogue is shared.
+# Bindings ARE per-person (see Binding.yaml); operators are not.
+scope: platform
+
 mappings:
   rt-i2c-postgres:
+    database: vm_platform
     schema:   platform
     table:    operator
     primary_key_column: operator_id

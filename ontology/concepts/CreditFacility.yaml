@@ -5,8 +5,13 @@ description: |
   CreditFacility is what Rules mutate; the LimitEvent is the immutable
   record of each mutation.
 
+# ADR-017: per-person DB. CreditFacility lives in the person's own DB;
+# nothing about person A's facility ever lives in person B's DB.
+scope: person
+
 mappings:
   rt-i2c-postgres:
+    database: "vm_person_${person_id}"
     schema:   credit
     table:    facility
     primary_key_column: facility_id

@@ -45,12 +45,24 @@ EXPECTED_CONCEPTS = {
 from scripts.seed_ontology import _embed  # noqa: E402
 
 
+VALID_SCOPES = {"person", "platform"}
+
+
 def _load_concept_yaml(path: pathlib.Path) -> dict:
     doc = yaml.safe_load(path.read_text()) or {}
     if not doc.get("name"):
         raise ValueError(f"{path}: missing top-level `name`")
     if not doc.get("description"):
         raise ValueError(f"{path}: missing top-level `description`")
+    # ADR-017: every concept must declare its scope (person | platform).
+    # Failing closed on missing scope prevents a new concept silently
+    # defaulting to either substrate-layout assumption.
+    scope = doc.get("scope")
+    if scope not in VALID_SCOPES:
+        raise ValueError(
+            f"{path}: scope must be one of {sorted(VALID_SCOPES)} "
+            f"per ADR-017; got {scope!r}"
+        )
     doc.setdefault("mappings", {})
     doc.setdefault("edges", [])
     return doc
@@ -96,6 +108,7 @@ def run(*, graph, workspace: str) -> dict[str, int]:
             **W,
             "name": name,
             "description": doc["description"].strip(),
+            "scope": doc["scope"],
             "mappings": json.dumps(doc.get("mappings") or {}),
             "ts": ts,
         }
@@ -110,6 +123,7 @@ def run(*, graph, workspace: str) -> dict[str, int]:
             MATCH (w:Workspace {id: $ws})
             MERGE (c:Concept {name: $name, workspace: $ws})
             SET c.description = $description,
+                c.scope = $scope,
                 c.mappings = $mappings,
                 c.updated_at = $ts
             """ + emb_set + """
