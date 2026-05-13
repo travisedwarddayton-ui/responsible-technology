@@ -1,0 +1,27 @@
+name: RiskSignal
+description: |
+  A welfare / responsible-gambling signal raised against a Person:
+  self-exclusion, affordability concern, harm pattern. RiskSignals are
+  consulted BEFORE every credit drawdown and every limit increase
+  (per VM brief Principle 6.3 'Welfare Pre-empts Commerce'). A
+  self-exclusion RiskSignal always wins over any commercial rule.
+
+mappings:
+  rt-i2c-postgres:
+    schema:   responsible
+    table:    signal
+    primary_key_column: signal_id
+    fields:
+      RiskSignal.id:           responsible.signal.signal_id
+      RiskSignal.person_id:    responsible.signal.person_id
+      RiskSignal.category:     responsible.signal.category    # 'self_exclusion' | 'affordability' | 'harm_pattern'
+      RiskSignal.severity:     responsible.signal.severity
+      RiskSignal.source:       responsible.signal.source      # state list / operator-reported / internal
+      RiskSignal.evidence:     responsible.signal.evidence
+      RiskSignal.raised_at:    responsible.signal.raised_at
+      RiskSignal.expires_at:   responsible.signal.expires_at
+      RiskSignal.cleared_at:   responsible.signal.cleared_at
+
+edges:
+  - rel: RAISED_AGAINST
+    to:  Person

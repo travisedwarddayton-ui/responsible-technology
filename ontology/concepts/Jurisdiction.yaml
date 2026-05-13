@@ -1,0 +1,27 @@
+name: Jurisdiction
+description: |
+  A regulatory regime — NJDGE, NGCB, MGCB, UKGC, MGA, etc. — with its
+  policy bundle and reporting requirements. The Jurisdiction node
+  carries the GEO/KYC/SE/CAP/PRO/RG/TAX/REG dimensions of the
+  SWATS-briefing 50-state rule layer. Rules are GOVERNED_BY a
+  Jurisdiction; Persons are UNDER_REGULATION_OF a Jurisdiction;
+  CreditFacilities are GOVERNED_BY a Jurisdiction.
+
+mappings:
+  rt-i2c-postgres:
+    schema:   ref
+    table:    jurisdictions
+    primary_key_column: code
+    fields:
+      Jurisdiction.code:        ref.jurisdictions.code        # 'US-NJ', 'US-PR', 'UK', ...
+      Jurisdiction.name:        ref.jurisdictions.name
+      Jurisdiction.regulator:   ref.jurisdictions.regulator
+      Jurisdiction.banned:      ref.jurisdictions.banned
+    notes: |
+      The 8 rule dimensions per jurisdiction (GEO/KYC/SE/CAP/PRO/RG/
+      TAX/REG per SWATS briefing) are encoded as :Rule nodes
+      GOVERNED_BY this Jurisdiction; the dimension grouping is
+      currently captured via Rule.category in seed YAML, not via
+      separate columns on the Jurisdiction itself.
+
+edges: []

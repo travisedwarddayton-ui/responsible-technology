@@ -1,0 +1,26 @@
+name: Drawdown
+description: |
+  A consumption of available_credit, linked to a transaction at an
+  Operator. Materialised from i2c `transaction.posted` webhooks at the
+  RT-Capital deployment; from operator-native bet/transaction streams
+  at other substrates. Drives the rolling-window features
+  (total_stakes_24h, active_operators_24h, etc.).
+
+mappings:
+  rt-i2c-postgres:
+    schema:   credit
+    table:    drawdown
+    primary_key_column: drawdown_id
+    fields:
+      Drawdown.id:           credit.drawdown.drawdown_id
+      Drawdown.facility_id:  credit.drawdown.facility_id
+      Drawdown.amount:       credit.drawdown.amount
+      Drawdown.operator_id:  credit.drawdown.operator_id
+      Drawdown.bet_id:       credit.drawdown.bet_id
+      Drawdown.drawn_at:     credit.drawdown.drawn_at
+
+edges:
+  - rel: OCCURRED_AT
+    to:  Operator
+  - rel: CONSUMES
+    to:  CreditFacility

@@ -1,0 +1,27 @@
+name: Operator
+description: |
+  A regulated venue where Drawdowns may originate — sportsbook,
+  casino, exchange, lottery, fantasy, poker. Carries jurisdiction.
+  At the RT-Capital deployment each Operator = one i2c merchant; new
+  operators onboard via the platform.binding system without minting
+  new KYC or duplicate wallets per Person.
+
+mappings:
+  rt-i2c-postgres:
+    schema:   platform
+    table:    operator
+    primary_key_column: operator_id
+    fields:
+      Operator.id:                  platform.operator.operator_id
+      Operator.name:                platform.operator.operator_name
+      Operator.jurisdiction:        platform.operator.jurisdiction_code
+      Operator.status:              platform.operator.status
+      Operator.allowed_products:    platform.operator.allowed_products
+      Operator.per_operator_limit:  platform.operator.per_operator_limit
+      Operator.webhook_url:         platform.operator.webhook_url
+      Operator.licence_id:          platform.operator.licence_id
+
+# No outgoing edges declared at the Operator type level — incoming
+# edges (Drawdown.OCCURRED_AT, Binding.FOR) carry the relationships
+# from the side that owns the foreign key.
+edges: []

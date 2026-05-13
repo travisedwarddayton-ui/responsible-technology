@@ -212,6 +212,17 @@ except Exception as e:
     print(f"   ! vault key registration skipped: {e}")
 
 
+# 3f ── Seed 11 :Concept nodes + 16 typed edges (ADR-013 + ontology-driven §3) ─
+step("3f. Seeding 11 :Concept nodes from ontology/concepts/*.yaml")
+from scripts import seed_concepts
+concept_counts = seed_concepts.run(
+    graph=g,
+    workspace=os.getenv("VM_WORKSPACE", "responsible-technology"),
+)
+ok(f":Concept: {concept_counts['concepts']} nodes, "
+   f"{concept_counts['edges']} typed edges")
+
+
 # 4 ── Seed demo personas ─────────────────────────────────────────────────
 step("4. Seeding demo personas + facilities + bindings + history")
 from scripts import seed_demo

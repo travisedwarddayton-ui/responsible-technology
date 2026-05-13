@@ -1,0 +1,34 @@
+name: CreditFacility
+description: |
+  A line of credit extended to a Person, with current_limit,
+  outstanding_balance, status, currency, and jurisdiction. The
+  CreditFacility is what Rules mutate; the LimitEvent is the immutable
+  record of each mutation.
+
+mappings:
+  rt-i2c-postgres:
+    schema:   credit
+    table:    facility
+    primary_key_column: facility_id
+    fields:
+      # Note: `credit.facility.person_id` is REDUNDANT under ADR-017
+      # (every row in this DB is the same person). Kept for backward-
+      # compat with consumers; new code can drop the column.
+      CreditFacility.id:                  credit.facility.facility_id
+      CreditFacility.person_id:           credit.facility.person_id
+      CreditFacility.current_limit:       credit.facility.current_limit
+      CreditFacility.outstanding_balance: credit.facility.outstanding_balance
+      CreditFacility.available_credit:    credit.facility.available_credit
+      CreditFacility.utilisation_pct:     credit.facility.utilisation_pct
+      CreditFacility.status:              credit.facility.status
+      CreditFacility.currency:            credit.facility.currency
+      CreditFacility.affordability_score: credit.facility.affordability_score
+      CreditFacility.originated_at:       credit.facility.originated_at
+
+edges:
+  - rel: CHANGED_BY
+    to:  LimitEvent
+  - rel: DRAWN_VIA
+    to:  Drawdown
+  - rel: GOVERNED_BY
+    to:  Jurisdiction

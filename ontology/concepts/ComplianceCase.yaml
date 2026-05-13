@@ -1,0 +1,27 @@
+name: ComplianceCase
+description: |
+  A regulator inquiry, SAR/STR (Suspicious Activity / Transaction
+  Report) case, or DSR (Data Subject Request) concerning a Person.
+  ComplianceCases are not part of the hot decision path; they are
+  long-running workflows handled by the Compliance-Audit and DSR
+  Tier-3 agents (Phase 2 per agent-flow.md).
+
+mappings:
+  rt-i2c-postgres:
+    schema:   compliance
+    table:    case
+    primary_key_column: case_id
+    fields:
+      ComplianceCase.id:               compliance.case.case_id
+      ComplianceCase.person_id:        compliance.case.person_id
+      ComplianceCase.kind:             compliance.case.case_kind     # 'sar' | 'str' | 'dsr_access' | 'dsr_delete' | 'regulator_inquiry'
+      ComplianceCase.status:           compliance.case.status
+      ComplianceCase.regulator:        compliance.case.regulator
+      ComplianceCase.opened_at:        compliance.case.opened_at
+      ComplianceCase.due_at:           compliance.case.due_at
+      ComplianceCase.closed_at:        compliance.case.closed_at
+      ComplianceCase.supporting_pointer: compliance.case.supporting_pointer
+
+edges:
+  - rel: CONCERNS
+    to:  Person

@@ -1,0 +1,36 @@
+name: Feature
+description: |
+  A derived signal computed from history, consumed by Rules and Agents.
+  Each Feature has a definition, source events, freshness SLA, and
+  value type. The v1 catalogue is ~7 features stored in DragonflyDB
+  for sub-millisecond reads; their canonical definitions live in
+  features/catalogue.yaml so a regulator asking 'what is
+  total_stakes_24h?' gets one canonical answer.
+
+mappings:
+  rt-i2c-postgres:
+    # The definition / catalogue side. Values are NOT in Postgres on
+    # the hot path — see DragonflyDB note below.
+    schema:   reference
+    table:    feature_catalogue
+    primary_key_column: feature_name
+    fields:
+      Feature.name:           reference.feature_catalogue.feature_name
+      Feature.formula:        reference.feature_catalogue.formula
+      Feature.source_events:  reference.feature_catalogue.source_events
+      Feature.freshness_sla:  reference.feature_catalogue.freshness_sla
+      Feature.value_type:     reference.feature_catalogue.value_type
+      Feature.owner:          reference.feature_catalogue.owner
+    notes: |
+      Hot-path feature VALUES are read from DragonflyDB
+      (key: features:<person_id>:<feature_name>) — NOT from Postgres.
+      The PostgresAdapter projects feature definitions only; the
+      DragonflyAdapter (Phase 2) projects feature values.
+
+edges:
+  - rel: DERIVED_FROM
+    to:  Drawdown
+  - rel: DERIVED_FROM
+    to:  LimitEvent
+  - rel: DERIVED_FROM
+    to:  RiskSignal

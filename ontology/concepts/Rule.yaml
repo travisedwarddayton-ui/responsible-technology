@@ -1,0 +1,35 @@
+name: Rule
+description: |
+  A declarative policy that, when its condition over Features is true,
+  mutates a CreditFacility (writing a LimitEvent). Rules are
+  first-class graph entities per ADR-014 — not jsonb in Postgres —
+  so adding a rule is adding graph topology, not a schema migration.
+  Each Rule carries condition_dsl + action_dsl (compiled at deploy),
+  status (shadow|active|deprecated), tier (1|2|3), priority, version,
+  and edges to the Features it READS, Concept it MUTATES, ReasonCode
+  it CARRIES, Jurisdiction it's GOVERNED_BY, and References it CITES.
+
+mappings:
+  rt-i2c-postgres:
+    schema:   credit
+    table:    rule
+    primary_key_column: rule_id
+    fields:
+      Rule.id:                   credit.rule.rule_id
+      Rule.name:                 credit.rule.rule_name
+      Rule.tier:                 credit.rule.tier
+      Rule.priority:             credit.rule.priority
+      Rule.effect:               credit.rule.rule_type
+      Rule.status:               credit.rule.status
+      Rule.condition_json:       credit.rule.condition_json
+      Rule.action_json:          credit.rule.action_json
+      Rule.jurisdiction_scope:   credit.rule.jurisdiction_scope
+      Rule.operator_scope:       credit.rule.operator_scope
+      Rule.shadow_until:         credit.rule.shadow_until
+      Rule.description:          credit.rule.description
+
+edges:
+  - rel: READS
+    to:  Feature
+  - rel: MUTATES
+    to:  CreditFacility

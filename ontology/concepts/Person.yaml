@@ -1,0 +1,42 @@
+# ──────────────────────────────────────────────────────────────────────
+# Concept: Person
+# ──────────────────────────────────────────────────────────────────────
+# Per docs/ontology-driven-architecture.md §3.1.
+# Authoring per ADR-013 (YAML as source of truth).
+# Seeded by scripts/seed_concepts.py into FalkorDB as
+#   (:Concept {name: 'Person', workspace: 'responsible-technology'})
+# with outgoing edges materialised per §3.2.
+# The `mappings` property is the portability mechanism: substrate-id →
+# substrate-specific location. Phase 1 ships rt-i2c-postgres only.
+
+name: Person
+description: |
+  The verified-identity subject of credit decisions. Stable across
+  operators / merchants / sub-brands. One Person row per real human;
+  this is the universal anchor every other concept ultimately joins on.
+
+mappings:
+  rt-i2c-postgres:
+    schema:   identity
+    table:    person
+    primary_key_column: person_id
+    fields:
+      Person.id:                identity.person.person_id
+      Person.legal_name:        [identity.person.legal_first_name,
+                                 identity.person.legal_last_name]
+      Person.jurisdiction:      identity.person.jurisdiction_code
+      Person.kyc_status:        identity.person.kyc_status
+      Person.kyc_tier:          identity.person.kyc_tier
+      Person.kyc_expires_at:    identity.person.kyc_expires_at
+      Person.pep_flag:          identity.person.pep_flag
+      Person.sanctions_flag:    identity.person.sanctions_flag
+
+# Outgoing typed edges per §3.2. Reverse-direction edges are derived
+# at query time from these declarations.
+edges:
+  - rel: HOLDS
+    to:  CreditFacility
+  - rel: AUTHORISED_AT
+    to:  Binding
+  - rel: UNDER_REGULATION_OF
+    to:  Jurisdiction

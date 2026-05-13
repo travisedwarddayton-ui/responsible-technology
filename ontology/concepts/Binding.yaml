@@ -1,0 +1,28 @@
+name: Binding
+description: |
+  An authorisation linking a Person to an Operator — which operators
+  may charge against this Person's CreditFacility. Carries a signed,
+  revocable JWT binding token; the operator never sees another
+  Person's IDs, only the binding token. Onboarding a new operator =
+  minting a new Binding row, never minting a new Person.
+
+mappings:
+  rt-i2c-postgres:
+    schema:   platform
+    table:    binding
+    primary_key_column: binding_id
+    fields:
+      Binding.id:                  platform.binding.binding_id
+      Binding.person_id:           platform.binding.person_id
+      Binding.operator_id:         platform.binding.operator_id
+      Binding.token_hash:          platform.binding.token_hash
+      Binding.status:              platform.binding.status
+      Binding.scopes:              platform.binding.scopes
+      Binding.per_operator_limit:  platform.binding.per_operator_limit
+      Binding.created_at:          platform.binding.created_at
+      Binding.revoked_at:          platform.binding.revoked_at
+      Binding.revoke_reason:       platform.binding.revoke_reason
+
+edges:
+  - rel: FOR
+    to:  Operator

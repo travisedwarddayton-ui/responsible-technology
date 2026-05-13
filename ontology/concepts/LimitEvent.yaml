@@ -1,0 +1,44 @@
+name: LimitEvent
+description: |
+  An immutable record of a change to a CreditFacility's current_limit,
+  with reason_code, trigger_source, actor_id, and narrative. The
+  load-bearing audit row: regulator-facing explanations are
+  reconstructed by walking back from a LimitEvent through TRIGGERED_BY
+  to the Rule, READS to the Concept/Feature it consumed, CARRIES to
+  the ReasonCode (per ADR-014).
+
+mappings:
+  rt-i2c-postgres:
+    schema:   credit
+    table:    limit_event
+    primary_key_column: event_id
+    fields:
+      LimitEvent.id:                   credit.limit_event.event_id
+      LimitEvent.facility_id:          credit.limit_event.facility_id
+      LimitEvent.previous_limit:       credit.limit_event.previous_limit
+      LimitEvent.new_limit:            credit.limit_event.new_limit
+      LimitEvent.delta:                credit.limit_event.delta
+      LimitEvent.change_type:          credit.limit_event.change_type
+      LimitEvent.trigger_source:       credit.limit_event.trigger_source
+      LimitEvent.rule_id:              credit.limit_event.rule_id
+      LimitEvent.rule_version:         credit.limit_event.rule_version
+      LimitEvent.actor_id:             credit.limit_event.actor_id
+      LimitEvent.reason_code:          credit.limit_event.reason_code
+      LimitEvent.reason_narrative:     credit.limit_event.reason_narrative
+      LimitEvent.contributing_rules:   credit.limit_event.contributing_rules
+      LimitEvent.feature_snapshot:     credit.limit_event.feature_snapshot
+      LimitEvent.rule_versions_hash:   credit.limit_event.rule_versions_hash
+      LimitEvent.compiled_artifact_id: credit.limit_event.compiled_artifact_id
+      LimitEvent.effective_at:         credit.limit_event.effective_at
+      LimitEvent.created_at:           credit.limit_event.created_at
+
+edges:
+  - rel: TRIGGERED_BY
+    to:  Rule
+  # DECIDED_BY edges land on the LimitEvent dynamically based on
+  # trigger_source:
+  #   'manual_underwriter' → DECIDED_BY → Person (the underwriter)
+  #   'llm_agent'          → DECIDED_BY → Agent (Phase 2)
+  # The Person and Agent edges aren't materialised at the type level
+  # because they vary per-instance; the application code attaches them
+  # at write time.
