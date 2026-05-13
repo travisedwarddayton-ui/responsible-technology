@@ -63,6 +63,8 @@ alternatives we considered and why we ruled them out.
 | ADR-010 | 2026-04-27 16:54 | **STRATEGIC PIVOT:** Portable ontology-driven decisioning overlay; FalkorDB holds the ontology   | strategy · ontology · platform-play |
 | ADR-011 | 2026-04-27 17:03 | VoyageAI embeddings for ontology layer (voyage-3-large + voyage-code-3); dual-embedding pattern  | embedding · vendor                  |
 | ADR-012 | 2026-04-27 17:09 | **Empirical confirmation:** voyage-finance-2 tested and rejected; stay with voyage-3-large       | embedding · empirical               |
+| ADR-015 | 2026-05-13 17:35 | Decision endpoints become LangGraphs compiled from the FalkorDB :Rule subgraph; trust over latency | architecture · langgraph · trust-contract · refinement (ADR-009) |
+| ADR-016 | 2026-05-13 20:30 | Three resolutions from the requirements-trace pass: Python (not Go); `DECLINE_WITH_REASON` (not `AUTHORISE_WITH_REASON`); explain endpoint at `/v1/decisions/{event_id}/explain` canonical + `/v1/audit/limit-event/{id}/explain` GET alias | engagement · language · api-contract · doc-alignment |
 
 ---
 
@@ -808,3 +810,104 @@ it is *incomplete*.
 5. **If the new decision invalidates a prior one**, set `supersedes` to
    the prior decision's UUID and update the prior ADR's status here to
    `Superseded by ADR-NNN`.
+
+---
+
+## ADR-015 — Decision endpoints become LangGraphs compiled from the FalkorDB :Rule subgraph; trust is the optimisation target
+
+**Workspace ID:** `pending-sync`
+**Date:** 2026-05-13 17:35 UTC
+**Status:** Active · refines ADR-009 (which scoped LangGraph to Tier-3 only)
+**Tags:** architecture, decision-runtime, langgraph, trust-contract, replay, audit, refinement
+
+### Context
+ADR-009 chose LangGraph for the **Tier-3 agent layer** — the borderline-case escalation path — and explicitly deferred it to Phase 2. The Tier-1/Tier-2 hot path was kept as a flat Python evaluator (`vm/evaluator/engine.py`) running over `load_rules()`.
+
+Travis (2026-05-13): *"Latency is something you can buy with faster hardware. I need maximised trust that this will apply the correct rules."*
+
+That value function — trust over latency, asymmetric stakes (wrong rule applied = regulatory event; slow rule applied = a bet finishes 80ms later) — promotes LangGraph from "Tier-3 escalation only" to **the universal decision-time runtime**, and turns the FalkorDB rule graph from descriptive metadata into the program that the runtime walks.
+
+### Decision
+Every endpoint that participates in a credit-governance **decision** is implemented as a LangGraph state machine compiled from the FalkorDB `:Rule` subgraph. The compiled artifact runs in three modes — LIVE (commit + audit + checkpoint), SIMULATE (skip writes, return shadow Decision), REPLAY (load checkpoint, render trace) — over the same node set.
+
+Pure introspection endpoints (`GET /v1/rules/{id}`, `GET /v1/personas`, etc.) stay as plain handlers; the LangGraph pattern is reserved for judgement endpoints.
+
+### The 8-clause trust contract
+This ADR is binding only if each clause is enforced by CI, not by promise. The clauses:
+
+1. **Every `:Rule` is its own LangGraph node.** No "tier_n_evaluate" super-node. The rule's `:Rule.id` is the LangGraph node id. The audit log records *"R-PR-011 evaluated against features {…}, fired with reason FACILITY_SUSPEND_ACH_VELOCITY"* — node-by-node.
+2. **Rule-graph edges drive LangGraph topology at compile time.** `READS` → upstream gather node. `MUTATES` → downstream writer node. `CARRIES` → reason-code auto-attached. `GOVERNED_BY` → jurisdiction-gated branch. `CITES` → compile-time provenance assertion (no rule compiles without an authority).
+3. **Checkpointer writes to Postgres in the same transaction as `audit.event_log`.** One source of truth. No "decision with no audit" or "audit with no replayable state."
+4. **No LLM nodes in any Tier-1/Tier-2 decision graph.** LLM nodes live in Tier-3 escalation graphs only, with strict determinism: `temperature=0, seeded, recorded {model_id, version, prompt, response}`, byte-identical replay enforced.
+5. **Versioned compiled artifacts.** Every decision records `rule_versions_hash` + `compiled_artifact_id`. Replay loads the *original* artifact, not the current one. Rule changes do not invalidate yesterday's decisions.
+6. **Compile-time validators are gates, not warnings.** Every `:Rule` must have ≥1 `CITES` edge; every `condition_dsl` must parse; every `MUTATES` target must have a downstream writer; every `CARRIES` reason_code must exist; `EFFECT_ORDER` must be total over observed effects; every `READS` feature must have a registered projector.
+7. **Differential testing during migration.** The legacy `vm/evaluator/engine.py` and the new LangGraph runtime run in parallel on every decision call. Disagreements are recorded in `audit.explain_divergence` (for explain) or an equivalent ledger (for live). Legacy retires only after the agreed shadow window with zero divergence.
+8. **The contract is testable.** For each clause above there is a CI test that fails red on regression. Trust-first means red builds, not promises.
+
+### Reasoning
+- The SWATS positioning (ADR-001, ADR-010) is *agentic-first, not commodity EDW*. Compiling the rule graph into the runtime program makes the rules first-class operationally — they're not just data the evaluator reads, they *are* the program.
+- ECOA "explain this decision" stops being a custom code path. With a Postgres checkpointer, the explanation **is** the saved state of the original run. `POST /v1/decisions/{id}/explain` = load checkpoint → render transitions. The audit trail and the explanation are one artifact, not two.
+- Simulation, replay, and live decisioning collapse into one implementation. Three endpoints, one runtime, one trust substrate.
+- The latency cost (estimated 50–150ms vs the current ~5ms) is the price of structural auditability, and is what Travis explicitly bought.
+
+### Alternatives considered
+- **(a) Keep the flat evaluator; bolt on a parallel audit layer.** Rejected: the audit layer would not be structurally tied to the decision; replay would always be "best-effort narration" of a stored decision, not byte-identical re-execution. ECOA defensibility wants the latter.
+- **(b) LangGraph for explain only; flat evaluator for live.** Rejected: two implementations of the conflict-resolution sort, two test suites, drift risk forever.
+- **(c) Custom DAG framework instead of LangGraph.** Rejected for the same reasons as ADR-009: LangGraph's PostgresSaver checkpointer is the killer feature; reimplementing it is months of work for no gain.
+
+### Consequences
+- Schema additions (commit 1, this PR): `credit.limit_event.rule_versions_hash`, `credit.limit_event.compiled_artifact_id`, `audit.explain_divergence` ledger table, `vm_meta.migrations_applied` ledger.
+- New module: `src/vm/decisions/` for compiled-artifact builders.
+- New module: `src/vm/service/routers/` — the wallet routes migrate out of `api.py` for readability as part of the broader refactor.
+- The Tier-3 limit-tuner scaffold in `src/vm/agent/graph.py` becomes the second consumer of the same checkpointer infrastructure (not the first).
+- **First build:** `POST /v1/decisions/{event_id}/explain` (replay mode), differential-tested against `vm.chat.tools.explain_decision`. Lowest-stakes failure mode; proves the trust contract before the `/authorise` migration.
+- The legacy `vm.chat.tools.explain_decision` Python implementation stays in place until `audit.explain_divergence` has been empty for the agreed shadow window (number TBD by Travis; suggested target: 10⁶ decisions + 30 days).
+
+### Cross-references
+- Refines ADR-009 (LangGraph for Tier-3 → LangGraph for *every* decision endpoint).
+- Anchors on ADR-001 (agentic-first), ADR-005 (three-tier decision function), ADR-010 (portable ontology overlay).
+- See also: `docs/agent-flow.md` for the Tier-3 LangGraph scaffold this ADR extends, `docs/rules-engine-architecture.md` §1 (FalkorDB/Postgres/Dragonfly boundary), the trust contract memory at `~/.claude/projects/-home-darthship/memory/project_rt_trust_first_langgraph.md`.
+
+---
+
+## ADR-016 — Three resolutions from the requirements-trace pass (language · response wording · explain path)
+
+**Workspace ID:** `pending-sync`
+**Date:** 2026-05-13 20:30 UTC
+**Status:** Active · resolves three open items surfaced during the 2026-05-13 requirements-trace pass against `swats_briefing.pdf` + `virtual_marker_engagement.pdf` + `docs/architecture.md` v0.2 + `docs/ontology-driven-architecture.md` v0.1
+**Tags:** engagement, language, api-contract, doc-alignment, traceability
+
+### Context
+The 2026-05-13 requirements-trace pass (HiveMind row `vm-traceability-matrix-2026-05-13`) surfaced three discrepancies between the existing codebase and the authoritative docs. Each needed an answer before more code shipped.
+
+### Decision
+
+**1 · Implementation language: Python.**
+The codebase is Python (FastAPI + psycopg + langgraph). `architecture.md` v0.2 §8 said "v1 = a single Go service". Travis confirmed (2026-05-13) the production target is Python. `architecture.md` is bumped to v0.3 with a §8 amendment.
+
+**2 · Decision response wording: spec wins.**
+VM brief §3 pins the decision response contract to `AUTHORISE | DECLINE | DECLINE_WITH_REASON`. The codebase shipped `AUTHORISE_WITH_REASON` on the soft-signal branch. Updated `src/vm/service/api.py` + `src/vm/chat/tools.py:simulate_authorise` to emit `DECLINE_WITH_REASON`. CI test in `tests/test_adr_016_resolutions.py` asserts no bare `AUTHORISE_WITH_REASON` literal remains in those modules.
+
+  - Note on semantics: the soft-signal branch still *authorises* the underlying transaction (the bet clears). The string `DECLINE_WITH_REASON` is the spec's chosen wording for "there is a reason the operator must surface" — it does not necessarily mean the bet was declined. The `soft_effect` field on the response continues to distinguish soft-signal authorise from hard decline.
+
+**3 · Explain endpoint path: canonical + alias.**
+- Canonical: `POST /v1/decisions/{event_id}/explain` (shipped in commit 2; consistent with the rest of the `/v1/` API surface; supports future request-body extensions like simulate-mode flags).
+- Alias: `GET /v1/audit/limit-event/{event_id}/explain` (matches the regulator/operator-facing audit-query naming in `architecture.md` v0.2 §10, lifted under the `/v1/` prefix for API consistency).
+- Single shared handler `_run_explain()` in `src/vm/service/routers/decisions.py`. Both URLs return identical state.
+- `architecture.md` v0.3 amendment updates the §10 path to include the `/v1/` prefix.
+
+### Reasoning
+1. **Language**: re-implementing the existing Python codebase in Go is a large undertaking with no clear payoff for the v1 build. Python's LangGraph + FastAPI + psycopg stack is well-supported, latency is manageable inside i2c's auth window, and Phase-2 peeling-into-services remains available if profiling demands it.
+2. **Response wording**: the spec is the partner contract. Letting the code drift from the spec means partners write integration code against the wrong string; that's a worse outcome than a tiny refactor today.
+3. **Explain path**: keeping both paths preserves backward compatibility (commit 2 shipped `/v1/decisions/...`; commits 3-4 + the chat-tool rewire integrate against it) while satisfying the architecture doc's regulator-facing URL convention. One handler, two URLs is cheap; the trust contract holds once for both.
+
+### Consequences
+- `architecture.md` bumps from v0.2 → v0.3 with the three amendments captured in a header block.
+- The CI gate (`make docker-test`) gains four new tests in `tests/test_adr_016_resolutions.py`. A regression to any of the three resolutions fails the build.
+- Any partner integrations still expecting `AUTHORISE_WITH_REASON` need to be notified; we control both the spec and the code, so the wording is now consistent.
+- The audit-shaped GET alias is the URL we promote to regulators/auditors for the ECOA explain story; the POST canonical is what tooling and the internal LangGraph use.
+
+### Cross-references
+- Surfaced during the 2026-05-13 requirements-trace pass (HiveMind: `vm-traceability-matrix-2026-05-13`).
+- Updates: `docs/architecture.md` v0.2 → v0.3 (§8 language; §10 explain path).
+- Anchors on: VM engagement brief §3 (decision response contract), §4.2 (API surface), §5.4 (Right to Explanation), and `docs/architecture.md` §10 (audit-trail explainability endpoint).

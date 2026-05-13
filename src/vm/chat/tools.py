@@ -318,9 +318,15 @@ def simulate_authorise(person_name_or_id: str, amount: float) -> dict:
         jurisdiction="US-NJ",
     )
     return {
+        # Response-string contract pinned to VM brief §3 (ADR-016):
+        # AUTHORISE | DECLINE | DECLINE_WITH_REASON. The third state is
+        # NOT 'AUTHORISE_WITH_REASON' even though this branch's effect is
+        # still an authorise — the wording chosen by the spec is
+        # DECLINE_WITH_REASON because there is a reason the operator must
+        # surface. Keep the literal in sync across api.py + tools.py.
         "would_decide":  "DECLINE" if (decision.winning and decision.winning.effect
                                        in ("block_drawdown", "freeze", "revoke"))
-                          else "AUTHORISE_WITH_REASON" if decision.winning
+                          else "DECLINE_WITH_REASON" if decision.winning
                           else "AUTHORISE",
         "winning_rule":  decision.winning.__dict__ if decision.winning else None,
         "all_firings":   [f.__dict__ for f in decision.contributing],

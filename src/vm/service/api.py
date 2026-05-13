@@ -167,14 +167,21 @@ def authorise(
             "audit_sequence_no": commit_result.get("audit_sequence_no"),
         }
 
-    # Soft signals (alert / require_review / decrease) — record + still authorise
+    # Soft signals (alert / require_review / decrease) — record + still authorise.
+    # NOTE: the response string is `DECLINE_WITH_REASON` per VM brief §3 (Decision
+    # response contract: AUTHORISE | DECLINE | DECLINE_WITH_REASON). The action
+    # IS still an authorise on this branch (the bet clears), but the spec's
+    # third-state wording is DECLINE_WITH_REASON because it conveys 'there is
+    # a reason attached that the operator must surface'. See ADR-016. We
+    # preserve the `soft_effect` field so the operator can distinguish a
+    # soft-signal authorise (this branch) from a hard decline (the branch above).
     if decision.winning and decision.winning.effect in ("alert", "require_review", "decrease"):
         commit_result = _evaluator.commit(
             decision, facility_id=facility["facility_id"],
             actor_id=f"binding:{binding_id}",
         )
         return {
-            "decision": "AUTHORISE_WITH_REASON",
+            "decision": "DECLINE_WITH_REASON",
             "reason_code": decision.winning.reason_code,
             "rule_id": decision.winning.rule_id,
             "soft_effect": decision.winning.effect,

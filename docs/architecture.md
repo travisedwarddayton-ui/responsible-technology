@@ -1,6 +1,18 @@
 # Virtual Marker™ — Architectural Description
 
-**Status:** Draft v0.2 · 2026-04-27 · supersedes v0.1 · **needs v0.3 to fully integrate the ontology layer — see `ontology-driven-architecture.md`**
+**Status:** Draft v0.3 · 2026-05-13 · supersedes v0.2 · resolves three open items via ADR-016 (language, decision response wording, explain endpoint path). Ontology layer integration (originally scoped for v0.3) is still pending — see `ontology-driven-architecture.md` v0.1.
+
+> **v0.3 amendment header (2026-05-13, see ADR-016):**
+>
+> 1. **§8 language:** v1 is implemented in **Python** (FastAPI + psycopg + langgraph), not Go as the v0.2 prose said. The "single Go service" framing was the original intent; Python was adopted during build. The latency budget (§3, ~50ms in-VM) is still the operative constraint; if Python profiling later forces a service peel-off, Go for the credit-engine slice remains on the table per §8's microservices-only-if-forced clause.
+>
+> 2. **§3 decision response contract:** the third state is **`DECLINE_WITH_REASON`**, not `AUTHORISE_WITH_REASON`. Aligns with VM engagement brief §3. The underlying action on this branch is still an authorise (the bet clears); the wording conveys "there is a reason the operator must surface."
+>
+> 3. **§10 explain endpoint path:** canonical is `POST /v1/decisions/{event_id}/explain` (shipped commit 2). The audit-shaped alias `GET /v1/audit/limit-event/{event_id}/explain` is also available — same handler, same response. The bare-prefix path in the original §10 prose (`/audit/...`) is corrected to `/v1/audit/...` for API consistency.
+>
+> The body below is preserved as written in v0.2 for historical readability; treat the three amendments above as the authoritative current state on those points.
+
+**Status (v0.2 historical):** Draft v0.2 · 2026-04-27 · supersedes v0.1 · needs v0.3 to fully integrate the ontology layer — see `ontology-driven-architecture.md`
 **Subject:** RT Capital Partners — Virtual Marker™ data architecture (RT-specific deployment)
 **Companion spec:** "Virtual Marker™ — RT Capital Partners — Data
 Architecture Specification" (eight-domain spec)
