@@ -31,12 +31,26 @@ from vm.evaluator import Evaluator
 from vm.evaluator.loader import load_rules
 from vm.features.cache import FeatureCache
 from vm.service.auth import authenticate, revoke as revoke_binding
+from vm.service.routers.decisions import (
+    audit_router as decisions_audit_router,
+    router as decisions_router,
+)
 
 log = logging.getLogger("vm.service")
 app = FastAPI(title="Virtual Marker Decision Service", version="0.1.0")
 
 # Chat backend
 app.include_router(chat_router)
+
+# ADR-015 — LangGraph-backed decision endpoints (replay mode = explain).
+# Gated by VM_DECISIONS_REPLAY_ENABLED at request time so the route is
+# always mounted (OpenAPI shows it) but returns 503 until enabled.
+app.include_router(decisions_router)
+
+# ADR-016 — audit-shaped GET alias at /v1/audit/limit-event/{id}/explain.
+# Same handler, same trust contract, different URL for the regulator/
+# operator-facing audit-query naming.
+app.include_router(decisions_audit_router)
 
 # Static UI
 WEB_DIR = pathlib.Path(__file__).parent.parent.parent.parent / "web"
