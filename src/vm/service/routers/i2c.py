@@ -30,6 +30,7 @@ and short-circuit. No double-decisioning.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import time
@@ -38,7 +39,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Header, HTTPException, Request
 
-from vm.db import scoped_dsn
+from vm.db import cursor, scoped_dsn
 from vm.evaluator import Evaluator
 from vm.evaluator.loader import load_rules
 from vm.features.cache import FeatureCache
@@ -50,6 +51,13 @@ from vm.service.i2c import (
     ResolutionFailure, resolve_binding,
     SignatureError, SignatureFailure, verify,
 )
+
+# ── ADR-015 C11 — shadow-test against the LIVE LangGraph ────────────────
+# Default ON in development; flip via env if the LIVE graph misbehaves
+# in a way that should not block production traffic. Once C12 lands and
+# the LIVE graph IS production, this flag flips the other way (legacy
+# Evaluator becomes the shadow side).
+_SHADOW_ENABLED = os.getenv("VM_LIVE_SHADOW_ENABLED", "1") not in ("0", "false", "")
 
 log = logging.getLogger("vm.service.i2c.router")
 
@@ -173,7 +181,6 @@ def _resolution_to_reason(failure: ResolutionFailure) -> ReasonCode:
 def _read_facility(person_id: UUID) -> dict[str, Any] | None:
     """Read the current credit facility for a person, inside whichever
     DB scope is active. Returns None if no facility exists."""
-    from vm.db import cursor
     with cursor() as cur:
         cur.execute(
             "SELECT facility_id, current_limit, available_credit, "
@@ -186,6 +193,124 @@ def _read_facility(person_id: UUID) -> dict[str, Any] | None:
         )
         row = cur.fetchone()
     return dict(row) if row else None
+
+
+# ── ADR-015 C11 — LIVE LangGraph shadow runner ─────────────────────────
+
+
+def _shadow_compare_and_log(
+    *,
+    legacy_response: AuthResponse,
+    legacy_decision_obj: Any,
+    person_id: UUID,
+    facility_id: str,
+    drawdown_amount_minor: int,
+    binding_id: UUID,
+    auth_request_id: str,
+    jurisdiction: str = "US-NJ",
+) -> None:
+    """Run the LIVE decide-graph in simulate mode against the same
+    inputs the production Evaluator just decided on. Record any
+    disagreement in audit.live_divergence (in the per-person DB).
+
+    Must be called from INSIDE `scoped_dsn(person_dsn)` so the
+    divergence row lands in the right per-person DB. Production
+    behaviour is unchanged whether this returns cleanly or not —
+    a shadow-test exception is logged and swallowed.
+    """
+    if not _SHADOW_ENABLED:
+        return
+
+    try:
+        # Lazy import — avoids dragging LangGraph into the request
+        # path's hot section when the flag is off.
+        from vm.decisions.decide import get_decide_graph
+
+        amount_major = float(drawdown_amount_minor) / 100.0
+
+        live_state = dict(get_decide_graph().invoke({
+            "person_id":    str(person_id),
+            "facility_id":  str(facility_id),
+            "event_ctx":    {"drawdown": {"amount": amount_major}},
+            "jurisdiction": jurisdiction,
+            "actor_id":     f"i2c-shadow:{binding_id}",
+            "simulate":     True,
+        }))
+    except Exception as e:
+        # Never let the shadow path break production. Log and bail.
+        log.warning("shadow LIVE graph invocation failed: %s", e)
+        return
+
+    # ── Compare ──────────────────────────────────────────────────────
+    live_decision     = live_state.get("decision", "AUTHORISE")
+    live_reason       = live_state.get("reason_code")
+    live_winner_id    = (live_state.get("winning_rule") or {}).get("rule_id")
+    live_artifact_id  = live_state.get("compiled_artifact_id")
+
+    legacy_decision   = legacy_response.decision
+    legacy_reason     = legacy_response.reason_code
+    legacy_winner_id  = (legacy_decision_obj.winning.rule_id
+                         if legacy_decision_obj.winning else None)
+
+    # Discriminator — first-dimension-that-differs ordering. None
+    # means agreement; in that case we do NOT write a row.
+    diff_kind: str | None = None
+    if live_decision != legacy_decision:
+        diff_kind = "decision"
+    elif (live_reason or None) != (legacy_reason or None):
+        diff_kind = "reason_code"
+    elif (live_winner_id or None) != (legacy_winner_id or None):
+        diff_kind = "winning_rule"
+    # firing_set divergence is diagnostic-only; we'd need to compare
+    # the full sets to detect, deferred until firing-set divergence
+    # becomes visible.
+
+    if diff_kind is None:
+        return
+
+    log.warning(
+        "LIVE shadow divergence on %s: live=%s/%s legacy=%s/%s diff_kind=%s",
+        auth_request_id, live_decision, live_reason,
+        legacy_decision, legacy_reason, diff_kind,
+    )
+
+    live_firings = ((live_state.get("tier1_firings") or [])
+                    + (live_state.get("tier2_firings") or []))
+    legacy_firings = [
+        {"rule_id": f.rule_id, "tier": f.tier, "effect": f.effect,
+         "reason_code": f.reason_code}
+        for f in (legacy_decision_obj.contributing or ())
+    ]
+
+    try:
+        with cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO audit.live_divergence (
+                  auth_request_id, binding_id, jurisdiction,
+                  live_decision, live_reason_code, live_winning_rule_id,
+                  live_artifact_id,
+                  legacy_decision, legacy_reason_code, legacy_winning_rule_id,
+                  diff_kind,
+                  live_firings, legacy_firings, feature_snapshot
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                        %s::jsonb, %s::jsonb, %s::jsonb)
+                """,
+                (
+                    auth_request_id, str(binding_id), jurisdiction,
+                    live_decision, live_reason, live_winner_id,
+                    live_artifact_id,
+                    legacy_decision, legacy_reason, legacy_winner_id,
+                    diff_kind,
+                    json.dumps(live_firings, default=str),
+                    json.dumps(legacy_firings, default=str),
+                    json.dumps(live_state.get("feature_snapshot") or {},
+                               default=str),
+                ),
+            )
+    except Exception as e:
+        log.warning("failed to write live_divergence row: %s", e)
 
 
 # ── The hot path ───────────────────────────────────────────────────────
@@ -390,6 +515,23 @@ async def decide(
                 approved_amount_minor=req.amount_minor,
                 vm_decision_id=commit_result.get("limit_event_id"),
             )
+
+        # 7d ── ADR-015 C11: shadow-test the LIVE LangGraph against the
+        # Evaluator decision. Runs inside the per-person scoped_dsn so
+        # the audit.live_divergence row (if any) lands in the right DB.
+        # Production response is whatever Evaluator returned; the LIVE
+        # graph is only OBSERVING here. Until C12 flips, this is the
+        # only path that records side-by-side disagreement.
+        _shadow_compare_and_log(
+            legacy_response=response,
+            legacy_decision_obj=decision,
+            person_id=res.person_id,
+            facility_id=facility["facility_id"],
+            drawdown_amount_minor=req.amount_minor,
+            binding_id=res.binding_id,
+            auth_request_id=req.auth_request_id,
+            jurisdiction="US-NJ",
+        )
 
     # 8 ── Audit ride-along on vm_platform (idempotency primary key)
     latency_ms = int((time.perf_counter() - t0) * 1000)
