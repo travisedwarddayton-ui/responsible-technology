@@ -18,3 +18,4 @@
 002_grant_decisions_replay.sql:     person
 003_authorise_divergence.sql:       person
 004_person_registry.sql:            platform
+005_i2c_webhook.sql:                platform

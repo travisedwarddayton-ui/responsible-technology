@@ -35,6 +35,7 @@ from vm.service.routers.decisions import (
     audit_router as decisions_audit_router,
     router as decisions_router,
 )
+from vm.service.routers.i2c import router as i2c_router
 
 log = logging.getLogger("vm.service")
 app = FastAPI(title="Virtual Marker Decision Service", version="0.1.0")
@@ -51,6 +52,12 @@ app.include_router(decisions_router)
 # Same handler, same trust contract, different URL for the regulator/
 # operator-facing audit-query naming.
 app.include_router(decisions_audit_router)
+
+# ADR-017 hot path — POST /webhooks/i2c/decision is what i2c calls on
+# every authorisation. The router resolves card_token → person_id via
+# vm_platform, then PersonRouter scopes the decision write into the
+# right vm_person_<uuid>. HMAC-verified; idempotent on auth_request_id.
+app.include_router(i2c_router)
 
 # Static UI
 WEB_DIR = pathlib.Path(__file__).parent.parent.parent.parent / "web"

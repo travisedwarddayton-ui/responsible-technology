@@ -73,6 +73,26 @@ def main() -> int:
     # missing (legacy container snapshot from before ADR-017) we
     # surface the error rather than silently skipping — operators
     # need to know they're running against a pre-ADR-017 substrate.
+    #
+    # Before applying incremental migrations we apply the baseline
+    # schema.sql to vm_platform too — migration 005 ALTERs
+    # platform.operator (a baseline table), and the resolver reads
+    # platform.{operator,binding} + identity.person from vm_platform.
+    # The split into person.sql + platform.sql lands in a follow-up;
+    # for now schema.sql is idempotent (CREATE IF NOT EXISTS) so the
+    # platform DB carrying a few unused tables (credit.facility etc.)
+    # is a tolerable transitional state.
+    print("[bootstrap] applying baseline schema to vm_platform", flush=True)
+    platform_dsn_su = os.getenv(
+        "VM_PLATFORM_SUPERUSER_DSN",
+        "postgresql://vm:vm@127.0.0.1:5432/vm_platform",
+    )
+    import psycopg, pathlib
+    schema_sql = pathlib.Path("/app/src/vm/db/schema.sql").read_text()
+    with psycopg.connect(platform_dsn_su, autocommit=True) as c, c.cursor() as cur:
+        cur.execute(schema_sql)
+    print("[bootstrap] vm_platform baseline schema applied", flush=True)
+
     print("[migrations] applying platform-scoped to vm_platform", flush=True)
     platform_dsn = os.getenv(
         "VM_PLATFORM_DATABASE_URL",

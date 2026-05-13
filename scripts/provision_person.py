@@ -138,6 +138,31 @@ def _apply_baseline_schema(dbname: str) -> None:
     log.info("%s: baseline schema applied", dbname)
 
 
+def _seed_compliance_catalog(dbname: str) -> None:
+    """Mirror the lawful_basis catalogue (`compliance.processing_basis`)
+    into the fresh per-person DB.
+
+    Every per-person DB needs the same purpose-to-basis map so
+    `with_purpose(cur, 'consumer_credit_decision')` accepts the
+    purpose inside it. The source-of-truth catalogue lives at
+    `ontology/compliance/processing_basis.yaml` (ADR-013) and is
+    upserted by `vm.compliance.load_catalog_from_yaml`, which uses
+    the active scoped DSN — so we wrap it in scoped_dsn() to point
+    at the per-person DB without polluting the process DSN.
+    """
+    import pathlib
+    from vm.compliance import load_catalog_from_yaml
+    from vm.db import scoped_dsn
+    yaml_path = pathlib.Path("/app/ontology/compliance/processing_basis.yaml")
+    if not yaml_path.exists():
+        yaml_path = (pathlib.Path(__file__).resolve().parent.parent
+                     / "ontology" / "compliance" / "processing_basis.yaml")
+    target_dsn = _provisioner_dsn_for(dbname)
+    with scoped_dsn(target_dsn):
+        n = load_catalog_from_yaml(yaml_path)
+    log.info("%s: lawful-basis catalog: %d entries", dbname, n)
+
+
 def provision(person_id: UUID | str) -> dict:
     """Provision the per-person DB for `person_id`. Returns a summary
     `{person_id, dbname, created, migrations_applied}`. Idempotent.
@@ -156,11 +181,12 @@ def provision(person_id: UUID | str) -> dict:
             f"person_id {person_id}; expected {target_dbname!r}"
         )
 
-    # 2 ── CREATE DATABASE + baseline schema + connect-grant
+    # 2 ── CREATE DATABASE + baseline schema + connect-grant + catalogs
     pre_existed = _db_exists(target_dbname)
     _create_database(target_dbname)
     _grant_app_role(target_dbname)
     _apply_baseline_schema(target_dbname)
+    _seed_compliance_catalog(target_dbname)
 
     # 3 ── Apply person-scoped migrations as the PROVISIONER role —
     # the freshly-created DB is owned by vm and vm_app has only CONNECT;

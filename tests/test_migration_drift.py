@@ -40,8 +40,14 @@ def _run_apply(env_overrides: dict[str, str] | None = None) -> subprocess.Comple
     }
     if env_overrides:
         env.update(env_overrides)
+    # Post-ADR-017: the legacy `vm` DB is person-scoped. Platform-scoped
+    # migrations land in vm_platform via a separate invocation. Asking
+    # this CLI for `--target person` is the production-correct shape
+    # for the single-DB legacy path that test_migration_drift was
+    # written against.
     return subprocess.run(
-        ["/opt/venv/bin/python", "-m", "scripts.migrations.apply"],
+        ["/opt/venv/bin/python", "-m", "scripts.migrations.apply",
+         "--target", "person"],
         capture_output=True,
         text=True,
         env=env,

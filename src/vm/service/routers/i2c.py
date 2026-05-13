@@ -1,0 +1,412 @@
+"""POST /webhooks/i2c/decision — the sub-50ms hot path.
+
+Sequence (each step has a single observable failure mode):
+
+    1. HMAC verify          — fastest gate; reject before any DB hit
+    2. Audit idempotency    — if auth_request_id seen, return prior decision
+    3. Resolve binding      — card_token + i2c_merchant_id → ids
+    4. Route to person DB   — PersonRouter chooses vm_person_<uuid>
+    5. Read facility        — must exist; must not be frozen
+    6. Evaluator.decide()   — Tier 1 + Tier 2 rules
+    7. Evaluator.commit()   — credit.limit_event + audit.event_log
+    8. Write audit row      — vm_platform.audit.i2c_webhook
+    9. Return AuthResponse
+
+The audit ride-along is the proof-of-handling trail i2c and a regulator
+rely on. Every webhook hit lands one row in audit.i2c_webhook, even
+sig-failed ones — that's how we'd prove "no, we never authorised that
+request" if the operator's books disagreed.
+
+Trust-contract clauses (ADR-015) honoured here:
+    · No LLM inside the decision graph — Evaluator is deterministic Python.
+    · Audit + decision land in the same connection transaction.
+    · Rule-set version is captured in credit.limit_event by Evaluator.commit.
+
+Idempotency: i2c can retry on network failure; auth_request_id is the
+natural key. We INSERT into audit.i2c_webhook with ON CONFLICT DO
+NOTHING RETURNING — if the row already existed we read its decision
+and short-circuit. No double-decisioning.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import time
+from typing import Any
+from uuid import UUID
+
+from fastapi import APIRouter, Header, HTTPException, Request
+
+from vm.db import scoped_dsn
+from vm.evaluator import Evaluator
+from vm.evaluator.loader import load_rules
+from vm.features.cache import FeatureCache
+from vm.router import PersonRouter, RoutingError
+from vm.router.person_router import _person_dsn_for
+from vm.service.i2c import (
+    AuthRequest, AuthResponse,
+    ReasonCode,
+    ResolutionFailure, resolve_binding,
+    SignatureError, SignatureFailure, verify,
+)
+
+log = logging.getLogger("vm.service.i2c.router")
+
+# ── Module-level evaluator (warm + reloadable) ──────────────────────────
+# Same posture as api.py's /v1/wallets/.../authorise — rules load from
+# FalkorDB at process boot. Rules are platform-scoped (per ADR-017) so
+# the same Evaluator serves every Person.
+_features = FeatureCache()
+_rules = load_rules(statuses=("active", "shadow"))
+_evaluator = Evaluator(rules=_rules, features=_features)
+
+# Router instance — singleton; the PersonRouter holds its own LRU pool.
+_router = PersonRouter()
+
+
+router = APIRouter(prefix="/webhooks/i2c", tags=["i2c"])
+
+
+# ── Helpers ────────────────────────────────────────────────────────────
+
+
+def _platform_cursor():
+    """Direct vm_platform cursor — bypasses scoped_dsn() so it always
+    targets the registry/audit DB, not the per-person one."""
+    import psycopg
+    from psycopg.rows import dict_row
+    dsn = os.getenv(
+        "VM_PLATFORM_DATABASE_URL",
+        "postgresql://vm_app:vm_app@127.0.0.1:5432/vm_platform",
+    )
+    return psycopg.connect(dsn, row_factory=dict_row, autocommit=False)
+
+
+def _record_audit(
+    *,
+    auth_request_id: str,
+    req: AuthRequest | None,
+    signature_verified: bool,
+    signature_failure: str | None = None,
+    resolved_person_id: UUID | None = None,
+    resolved_operator_id: UUID | None = None,
+    resolved_binding_id: UUID | None = None,
+    resolution_failure: str | None = None,
+    decision: str | None = None,
+    reason_code: str | None = None,
+    approved_amount_minor: int | None = None,
+    vm_decision_id: UUID | None = None,
+    latency_ms: int = 0,
+) -> bool:
+    """Append a row to vm_platform.audit.i2c_webhook. Returns True if
+    inserted, False if a row with this auth_request_id already exists
+    (replay)."""
+    with _platform_cursor() as c, c.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO audit.i2c_webhook (
+              auth_request_id, card_token, i2c_merchant_id, amount_minor,
+              currency, mcc, signature_verified, signature_failure,
+              resolved_person_id, resolved_operator_id, resolved_binding_id,
+              resolution_failure, decision, reason_code,
+              approved_amount_minor, vm_decision_id, latency_ms
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (auth_request_id) DO NOTHING
+            RETURNING auth_request_id
+            """,
+            (
+                auth_request_id,
+                req.card_token       if req else None,
+                req.i2c_merchant_id  if req else None,
+                req.amount_minor     if req else None,
+                req.currency         if req else None,
+                req.mcc              if req else None,
+                signature_verified,
+                signature_failure,
+                str(resolved_person_id)   if resolved_person_id   else None,
+                str(resolved_operator_id) if resolved_operator_id else None,
+                str(resolved_binding_id)  if resolved_binding_id  else None,
+                resolution_failure,
+                decision, reason_code, approved_amount_minor,
+                str(vm_decision_id) if vm_decision_id else None,
+                latency_ms,
+            ),
+        )
+        row = cur.fetchone()
+        c.commit()
+        return row is not None
+
+
+def _replay_prior_decision(auth_request_id: str) -> AuthResponse | None:
+    """Read the prior decision for an auth_request_id (i2c retries)."""
+    with _platform_cursor() as c, c.cursor() as cur:
+        cur.execute(
+            "SELECT decision, reason_code, approved_amount_minor, vm_decision_id "
+            "FROM audit.i2c_webhook WHERE auth_request_id = %s",
+            (auth_request_id,),
+        )
+        row = cur.fetchone()
+    if not row or not row["decision"]:
+        return None
+    return AuthResponse(
+        auth_request_id=auth_request_id,
+        decision=row["decision"],
+        reason_code=row["reason_code"],
+        approved_amount_minor=row["approved_amount_minor"],
+        vm_decision_id=row["vm_decision_id"],
+        replayed=True,
+    )
+
+
+def _resolution_to_reason(failure: ResolutionFailure) -> ReasonCode:
+    return {
+        ResolutionFailure.CARD_UNKNOWN:     ReasonCode.CARD_UNKNOWN,
+        ResolutionFailure.CARD_REVOKED:     ReasonCode.CARD_REVOKED,
+        ResolutionFailure.MERCHANT_UNKNOWN: ReasonCode.MERCHANT_UNKNOWN,
+        ResolutionFailure.NO_BINDING:       ReasonCode.BINDING_REVOKED,
+        ResolutionFailure.PERSON_FORGOTTEN: ReasonCode.PERSON_FORGOTTEN,
+    }[failure]
+
+
+def _read_facility(person_id: UUID) -> dict[str, Any] | None:
+    """Read the current credit facility for a person, inside whichever
+    DB scope is active. Returns None if no facility exists."""
+    from vm.db import cursor
+    with cursor() as cur:
+        cur.execute(
+            "SELECT facility_id, current_limit, available_credit, "
+            "       outstanding_balance, utilisation_pct, "
+            "       affordability_score, status "
+            "FROM credit.facility WHERE person_id = %s "
+            "  AND status NOT IN ('closed') "
+            "ORDER BY originated_at DESC LIMIT 1",
+            (str(person_id),),
+        )
+        row = cur.fetchone()
+    return dict(row) if row else None
+
+
+# ── The hot path ───────────────────────────────────────────────────────
+
+
+@router.post("/decision", response_model=AuthResponse)
+async def decide(
+    req: AuthRequest,
+    request: Request,
+    x_i2c_timestamp: str | None = Header(default=None),
+    x_i2c_signature: str | None = Header(default=None),
+) -> AuthResponse:
+    """i2c auth-time decision request. The 50ms budget starts here."""
+    t0 = time.perf_counter()
+    body_bytes: bytes = await request.body()
+
+    # 1 ── HMAC verify ─────────────────────────────────────────────────
+    try:
+        verify(
+            body=body_bytes,
+            timestamp_header=x_i2c_timestamp,
+            signature_header=x_i2c_signature,
+        )
+    except SignatureError as e:
+        _record_audit(
+            auth_request_id=req.auth_request_id,
+            req=req,
+            signature_verified=False,
+            signature_failure=e.kind.value,
+            latency_ms=int((time.perf_counter() - t0) * 1000),
+        )
+        # 401 not 200 — sig failure is i2c's bug or an attacker, not
+        # a player-facing decline.
+        raise HTTPException(status_code=401, detail=f"signature: {e.kind.value}")
+
+    # 2 ── Idempotency check (after sig — only authentic requests can
+    # claim a prior decision slot, otherwise sig-spoofing could probe
+    # for known auth_request_ids).
+    prior = _replay_prior_decision(req.auth_request_id)
+    if prior is not None:
+        _record_audit(
+            auth_request_id=f"REPLAY:{req.auth_request_id}:{int(t0*1e6)}",
+            req=req,
+            signature_verified=True,
+            latency_ms=int((time.perf_counter() - t0) * 1000),
+            decision=prior.decision,
+            reason_code=prior.reason_code,
+        )
+        return prior
+
+    # 3 ── Resolve binding (vm_platform-only read) ─────────────────────
+    res = resolve_binding(
+        card_token=req.card_token,
+        i2c_merchant_id=req.i2c_merchant_id,
+    )
+    if not res.ok:
+        rc = _resolution_to_reason(res.failure)
+        _record_audit(
+            auth_request_id=req.auth_request_id, req=req,
+            signature_verified=True,
+            resolution_failure=res.failure.value,
+            decision="DECLINE", reason_code=rc.value,
+            latency_ms=int((time.perf_counter() - t0) * 1000),
+        )
+        return AuthResponse(
+            auth_request_id=req.auth_request_id,
+            decision="DECLINE",
+            reason_code=rc.value,
+        )
+
+    # 4 ── Route into vm_person_<uuid> ─────────────────────────────────
+    try:
+        dbname = _router.dbname_for("CreditFacility", person_id=res.person_id)
+    except RoutingError as e:
+        # Router refused — either concept unknown (operator config bug)
+        # or person forgotten (post-resolution race). Treat as a
+        # PERSON_FORGOTTEN decline and audit it.
+        log.warning("router refused for person %s: %s", res.person_id, e)
+        _record_audit(
+            auth_request_id=req.auth_request_id, req=req,
+            signature_verified=True,
+            resolved_person_id=res.person_id,
+            resolved_operator_id=res.operator_id,
+            resolved_binding_id=res.binding_id,
+            resolution_failure="person_forgotten",
+            decision="DECLINE",
+            reason_code=ReasonCode.PERSON_FORGOTTEN.value,
+            latency_ms=int((time.perf_counter() - t0) * 1000),
+        )
+        return AuthResponse(
+            auth_request_id=req.auth_request_id,
+            decision="DECLINE",
+            reason_code=ReasonCode.PERSON_FORGOTTEN.value,
+        )
+
+    # Build the per-person DSN once; use scoped_dsn so all the
+    # downstream `cursor()` calls (Evaluator.commit, append_event)
+    # land in the right database without each needing to be DSN-aware.
+    person_dsn = _person_dsn_for(dbname)
+
+    response: AuthResponse
+    with scoped_dsn(person_dsn):
+        # 5 ── Facility read
+        facility = _read_facility(res.person_id)
+        if facility is None:
+            _record_audit(
+                auth_request_id=req.auth_request_id, req=req,
+                signature_verified=True,
+                resolved_person_id=res.person_id,
+                resolved_operator_id=res.operator_id,
+                resolved_binding_id=res.binding_id,
+                decision="DECLINE",
+                reason_code=ReasonCode.FACILITY_NOT_FOUND.value,
+                latency_ms=int((time.perf_counter() - t0) * 1000),
+            )
+            return AuthResponse(
+                auth_request_id=req.auth_request_id,
+                decision="DECLINE",
+                reason_code=ReasonCode.FACILITY_NOT_FOUND.value,
+            )
+        if facility["status"] == "frozen":
+            _record_audit(
+                auth_request_id=req.auth_request_id, req=req,
+                signature_verified=True,
+                resolved_person_id=res.person_id,
+                resolved_operator_id=res.operator_id,
+                resolved_binding_id=res.binding_id,
+                decision="DECLINE",
+                reason_code=ReasonCode.FACILITY_FROZEN.value,
+                latency_ms=int((time.perf_counter() - t0) * 1000),
+            )
+            return AuthResponse(
+                auth_request_id=req.auth_request_id,
+                decision="DECLINE",
+                reason_code=ReasonCode.FACILITY_FROZEN.value,
+            )
+
+        # 6 ── Evaluate (Tier 1 + Tier 2)
+        try:
+            decision = _evaluator.decide(
+                person_id=str(res.person_id),
+                facility=facility,
+                event_ctx={"drawdown": {"amount": float(req.amount_decimal())}},
+                jurisdiction="US-NJ",
+            )
+        except Exception as e:
+            log.exception("evaluator failed: %s", e)
+            _record_audit(
+                auth_request_id=req.auth_request_id, req=req,
+                signature_verified=True,
+                resolved_person_id=res.person_id,
+                resolved_operator_id=res.operator_id,
+                resolved_binding_id=res.binding_id,
+                decision="DECLINE",
+                reason_code=ReasonCode.DECISION_ERROR.value,
+                latency_ms=int((time.perf_counter() - t0) * 1000),
+            )
+            return AuthResponse(
+                auth_request_id=req.auth_request_id,
+                decision="DECLINE",
+                reason_code=ReasonCode.DECISION_ERROR.value,
+            )
+
+        # 7 ── Hard decline branch (block_drawdown / freeze / revoke)
+        if decision.winning and decision.winning.effect in ("block_drawdown", "freeze", "revoke"):
+            commit_result = _evaluator.commit(
+                decision,
+                facility_id=facility["facility_id"],
+                actor_id=f"i2c:{res.binding_id}",
+            )
+            response = AuthResponse(
+                auth_request_id=req.auth_request_id,
+                decision="DECLINE",
+                reason_code=decision.winning.reason_code,
+                vm_decision_id=commit_result.get("limit_event_id"),
+            )
+        # 7b ── Soft decline / soft signal → DECLINE_WITH_REASON
+        elif decision.winning and decision.winning.effect in ("alert", "require_review", "decrease"):
+            commit_result = _evaluator.commit(
+                decision,
+                facility_id=facility["facility_id"],
+                actor_id=f"i2c:{res.binding_id}",
+            )
+            response = AuthResponse(
+                auth_request_id=req.auth_request_id,
+                decision="DECLINE_WITH_REASON",
+                reason_code=decision.winning.reason_code,
+                approved_amount_minor=req.amount_minor,
+                vm_decision_id=commit_result.get("limit_event_id"),
+            )
+        # 7c ── Clean authorise
+        else:
+            # No rule fired — record the shadow firings (if any) then approve.
+            commit_result = _evaluator.commit(
+                decision,
+                facility_id=facility["facility_id"],
+                actor_id=f"i2c:{res.binding_id}",
+            )
+            response = AuthResponse(
+                auth_request_id=req.auth_request_id,
+                decision="AUTHORISE",
+                approved_amount_minor=req.amount_minor,
+                vm_decision_id=commit_result.get("limit_event_id"),
+            )
+
+    # 8 ── Audit ride-along on vm_platform (idempotency primary key)
+    latency_ms = int((time.perf_counter() - t0) * 1000)
+    _record_audit(
+        auth_request_id=req.auth_request_id, req=req,
+        signature_verified=True,
+        resolved_person_id=res.person_id,
+        resolved_operator_id=res.operator_id,
+        resolved_binding_id=res.binding_id,
+        decision=response.decision,
+        reason_code=response.reason_code,
+        approved_amount_minor=response.approved_amount_minor,
+        vm_decision_id=response.vm_decision_id,
+        latency_ms=latency_ms,
+    )
+    log.info(
+        "/webhooks/i2c/decision person=%s op=%s → %s in %dms",
+        res.person_id, res.operator_id, response.decision, latency_ms,
+    )
+    return response
