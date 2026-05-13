@@ -28,7 +28,7 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 LLM_BASE_URL    = os.getenv("VM_LLM_BASE_URL", "http://localhost:11434/v1")
 LLM_MODEL       = os.getenv("VM_LLM_MODEL",    "qwen2.5:7b-instruct")
 LLM_API_KEY     = os.getenv("VM_LLM_API_KEY",  "not-needed-for-local")
-MAX_ITERS       = int(os.getenv("VM_LLM_MAX_TOOL_ITERS", "3"))
+MAX_ITERS       = int(os.getenv("VM_LLM_MAX_TOOL_ITERS", "8"))
 MAX_TOKENS      = int(os.getenv("VM_LLM_MAX_TOKENS", "2000"))
 LLM_TIMEOUT_S   = float(os.getenv("VM_LLM_TIMEOUT_S", "90"))
 DISABLE_THINKING = os.getenv("VM_LLM_DISABLE_THINKING", "1") not in ("0", "false", "")
@@ -167,6 +167,37 @@ def chat(req: ChatRequest):
                 "name": name,
                 "content": json.dumps(result, default=str),
             })
+
+    # If we exited the loop because we hit MAX_ITERS while the LLM was still
+    # asking for tools, force one final completion with tool_choice="none" so
+    # the model has to write a real natural-language answer from the tool
+    # results it already gathered. Otherwise the UI sees a half-finished
+    # thought ("Now let me filter for PR rules with a freeze effect:") and
+    # nothing else.
+    last = msgs[-1] if msgs else None
+    if last and last.get("role") == "assistant" and last.get("tool_calls"):
+        try:
+            final = _client.chat.completions.create(
+                model=LLM_MODEL,
+                messages=msgs,
+                tools=all_schemas(),
+                tool_choice="none",
+                temperature=0.0,
+                max_tokens=MAX_TOKENS,
+                extra_body=extra_body or None,
+            )
+            fmsg = final.choices[0].message
+            msgs.append({"role": "assistant",
+                         "content": fmsg.content,
+                         "tool_calls": None})
+        except Exception as e:
+            # Surface the failure as an assistant turn rather than 504-ing — the
+            # client still gets the tool history that was collected.
+            log.warning("final synthesis call failed: %s", e)
+            msgs.append({"role": "assistant",
+                         "content": (f"(tool loop hit cap at {MAX_ITERS} rounds "
+                                     f"and the synthesis call failed: {e})"),
+                         "tool_calls": None})
 
     # Strip system prompt before returning
     return ChatResponse(messages=msgs[1:], tool_calls=tool_call_log)

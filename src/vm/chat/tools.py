@@ -36,6 +36,54 @@ from vm.shadow import shadow_report as _shadow_report
 
 WORKSPACE = os.getenv("VM_WORKSPACE", "responsible-technology")
 
+# ─── Retrieval config: vector recall + cross-encoder rerank ──────────────
+# Two-stage: embed the query, vector-search the :Rule(embedding) FalkorDB
+# index for top-N candidates, then call the Qwen3-Reranker (cross-encoder)
+# on /v1/rerank to re-score and return top-K. Falls back to keyword CONTAINS
+# if either step is unreachable.
+_EMBED_BASE_URL = os.getenv("VM_EMBED_BASE_URL", "http://workbench:8081/v1")
+_EMBED_MODEL    = os.getenv("VM_EMBED_MODEL", "jina-code-v2")
+_EMBED_API_KEY  = os.getenv("VM_EMBED_API_KEY", "not-needed")
+_RERANK_URL     = os.getenv("VM_RERANK_URL", "http://workbench:8083/v1/rerank")
+_RERANK_MODEL   = os.getenv("VM_RERANK_MODEL", "qwen3-reranker")
+_RERANK_TOP_N   = int(os.getenv("VM_RERANK_TOP_N", "30"))   # vector candidates
+_RERANK_ENABLED = os.getenv("VM_RERANK_ENABLED", "1") not in ("0", "false", "")
+
+
+def _embed_query(text: str) -> list[float] | None:
+    """Single-text embedding via the workbench llama-embed (jina-code-v2)."""
+    try:
+        from openai import OpenAI
+        client = OpenAI(base_url=_EMBED_BASE_URL, api_key=_EMBED_API_KEY,
+                        timeout=15.0, max_retries=0)
+        r = client.embeddings.create(model=_EMBED_MODEL, input=text)
+        return list(r.data[0].embedding)
+    except Exception:
+        return None
+
+
+def _rerank(query: str, docs: list[str]) -> list[float] | None:
+    """Cross-encoder score for each (query, doc). Returns scores aligned to
+    docs order; None if rerank is unreachable. Higher = more relevant."""
+    if not _RERANK_ENABLED or not docs:
+        return None
+    import urllib.request as _u
+    try:
+        body = json.dumps({"model": _RERANK_MODEL, "query": query,
+                           "documents": docs}).encode()
+        req = _u.Request(_RERANK_URL, data=body,
+                         headers={"Content-Type": "application/json"})
+        with _u.urlopen(req, timeout=20) as resp:
+            payload = json.loads(resp.read())
+        scores = [0.0] * len(docs)
+        for r in payload.get("results", []):
+            i = int(r.get("index", -1))
+            if 0 <= i < len(scores):
+                scores[i] = float(r.get("relevance_score", 0.0))
+        return scores
+    except Exception:
+        return None
+
 
 def _falkor():
     db = FalkorDB(
@@ -113,11 +161,18 @@ def recent_limit_events(person_name_or_id: str, n: int = 10) -> dict:
             "count": len(events)}
 
 
-def explain_decision(limit_event_id: str) -> dict:
-    """Backward-traverse a credit.limit_event into a full ECOA Reg B notice.
+def _legacy_explain_decision(limit_event_id: str) -> dict:
+    """Original Python prototype that walks limit_event → :Rule →
+    :ReasonCode → :Reference in one combined Cypher query.
 
-    Walks: limit_event → :Rule → :ReasonCode → :Reference (citation chain).
-    Returns the assembled notice text + the raw graph nodes for inspection.
+    Kept PRIVATE and called by the LangGraph's `differential_check`
+    node — comparing the new runtime against this implementation is
+    the structural test that catches accidental regressions during
+    the dark-launch window (per ADR-015, trust-contract clause 7).
+
+    Do NOT call this from new code. The public `explain_decision`
+    below is the one wired into the LLM tool registry and uses the
+    compiled LangGraph.
     """
     with cursor() as cur:
         cur.execute(
@@ -155,11 +210,13 @@ def explain_decision(limit_event_id: str) -> dict:
             "description": walk.get("rule_description"),
             "condition": walk.get("condition"),
             "threshold_provenance": walk.get("provenance"),
+            "reason_codes":  walk.get("reason_codes", []),
+            "citations":     walk.get("citations", []),
         },
-        "reason_codes":   walk.get("reason_codes", []),
-        "citations":      walk.get("citations", []),
+        "reason_codes":    walk.get("reason_codes", []),
+        "citations":       walk.get("citations", []),
         "citation_titles": walk.get("citation_titles", []),
-        "jurisdictions":  walk.get("jurisdictions", []),
+        "jurisdictions":   walk.get("jurisdictions", []),
         "ecoa_notice": (
             f"Adverse Action Notice (12 CFR §1002.9):\n\n"
             f"Action: {evt['change_type'].upper()} (limit {evt['previous_limit']} → {evt['new_limit']})\n"
@@ -167,6 +224,75 @@ def explain_decision(limit_event_id: str) -> dict:
             f"Principal reason: {notice_text}\n"
             f"Authority: {(walk.get('citations') or [''])[0]}"
         ),
+    }
+
+
+def explain_decision(limit_event_id: str) -> dict:
+    """Replay a `credit.limit_event` through the compiled LangGraph and
+    return a chat-friendly shape (superset of the legacy response).
+
+    Bypasses `VM_DECISIONS_REPLAY_ENABLED` — the flag gates the HTTP
+    endpoint (regulator/partner-facing), not the internal chat tool.
+    The LLM should always use the new runtime; external traffic stays
+    dark until the operator flips the flag.
+
+    Errors are returned as `{"error": "..."}` (NOT raised) so the LLM
+    tool loop can handle them as ordinary tool responses instead of
+    crashing the conversation.
+    """
+    # Import lazily — avoids a circular import at module load time
+    # because vm.decisions.nodes imports back into vm.chat.tools.
+    from vm.decisions.errors import ChainIntegrityError, EventNotFoundError
+    from vm.decisions.explain import get_explain_graph
+
+    try:
+        state = dict(get_explain_graph().invoke({"event_id": limit_event_id}))
+    except EventNotFoundError:
+        return {"error": f"limit_event {limit_event_id!r} not found"}
+    except ChainIntegrityError as e:
+        return {
+            "error": (
+                f"audit.event_log hash chain is broken at {len(e.breaks)} "
+                f"location(s); explanation refused (trust-contract gate)."
+            ),
+            "breaks": e.breaks[:10],
+        }
+
+    win = state.get("winning_rule") or {}
+    rcs = state.get("reason_codes") or []
+    cits = state.get("citations") or []
+    juris = state.get("jurisdictions") or []
+    rvh = state.get("rule_versions_hash")
+    cai = state.get("compiled_artifact_id")
+
+    return {
+        # Legacy-shaped fields (preserved so the LLM's existing schema
+        # understanding keeps working).
+        "limit_event": state.get("limit_event") or {},
+        "rule": {
+            "id":   win.get("id"),
+            "name": win.get("name"),
+            "description": win.get("description"),
+            "condition":   win.get("condition_dsl"),
+            "threshold_provenance": win.get("threshold_provenance"),
+            "reason_codes": [rc.get("code") for rc in rcs if rc.get("code")],
+            "citations":    [c.get("source") for c in cits if c.get("source")],
+        },
+        "reason_codes":    [rc.get("code") for rc in rcs if rc.get("code")],
+        "citations":       [c.get("source") for c in cits if c.get("source")],
+        "citation_titles": [c.get("title") for c in cits if c.get("title")],
+        "jurisdictions":   [j.get("code") for j in juris if j.get("code")],
+
+        # New LangGraph-runtime fields — the LLM can use the rendered
+        # `notice` directly instead of stitching together the ECOA
+        # text itself, and `replay_mode` surfaces the trust-contract
+        # honesty about whether this is byte-identical or best-effort.
+        "notice": state.get("notice"),
+        "replay_mode": "byte-identical" if (rvh and cai) else "best-effort-version-unknown",
+        "rule_versions_hash":   rvh,
+        "compiled_artifact_id": cai,
+        "differential":         state.get("differential"),
+        "chain_intact":         state.get("chain_intact"),
     }
 
 
@@ -336,23 +462,120 @@ def list_rules(group_by: str = "category",
 
 
 def search_rules(query: str, limit: int = 10) -> dict:
-    """Case-insensitive keyword search across rule name + description + DSL.
-    Uses CONTAINS (FalkorDB has no =~ regex operator)."""
+    """Semantic rule search: vector recall + cross-encoder rerank.
+
+    Pipeline:
+      1. Embed the query (jina-code-v2 via workbench:8081).
+      2. KNN search on :Rule(embedding) for `VM_RERANK_TOP_N` candidates.
+      3. Union with a CONTAINS keyword recall so literal-token matches
+         survive (semantic recall sometimes misses exact rule-ID lookups).
+      4. Rerank the union with Qwen3-Reranker (workbench:8083) by
+         (query, "<name> — <description>").
+      5. Return top `limit` with rerank scores.
+
+    Falls back to ORDER BY priority over the keyword recall if the
+    embedding or rerank service is unreachable — never silently empty.
+    """
     g = _falkor()
-    needle = (query or "").lower()
+    needle = (query or "").strip()
     if not needle:
-        return {"query": query, "results": [], "count": 0}
-    rows = _rows(g.query(f"""
-        MATCH (r:Rule) WHERE r.workspace = $ws
-        AND (toLower(r.name)          CONTAINS $needle
-          OR toLower(r.description)   CONTAINS $needle
-          OR toLower(r.condition_dsl) CONTAINS $needle)
-        RETURN r.id AS id, r.name AS name, r.tier AS tier, r.effect AS effect,
-               r.priority AS priority, r.status AS status,
-               r.threshold_provenance AS provenance, r.description AS description
-        ORDER BY r.priority DESC LIMIT {int(limit)}
-    """, {"ws": WORKSPACE, "needle": needle}))
-    return {"query": query, "results": rows, "count": len(rows)}
+        return {"query": query, "results": [], "count": 0,
+                "stage": "empty-query"}
+
+    cands: dict[str, dict] = {}   # id -> row
+    sources: dict[str, list[str]] = {}  # id -> ["vector","keyword"]
+
+    # 1+2 ── Vector recall ────────────────────────────────────────────────
+    vec_failed = False
+    qvec = _embed_query(needle)
+    if qvec is not None:
+        try:
+            rows = _rows(g.query(
+                """
+                CALL db.idx.vector.queryNodes('Rule', 'embedding', $k, vecf32($q))
+                YIELD node, score
+                WHERE node.workspace = $ws
+                RETURN node.id AS id, node.name AS name, node.tier AS tier,
+                       node.effect AS effect, node.priority AS priority,
+                       node.status AS status,
+                       node.threshold_provenance AS provenance,
+                       node.description AS description,
+                       node.jurisdiction_scope AS jurisdiction_scope,
+                       score AS vec_score
+                """,
+                {"ws": WORKSPACE, "q": qvec, "k": _RERANK_TOP_N},
+            ))
+            for r in rows:
+                rid = r["id"]
+                cands[rid] = r
+                sources.setdefault(rid, []).append("vector")
+        except Exception:
+            vec_failed = True
+    else:
+        vec_failed = True
+
+    # 3 ── Keyword (CONTAINS) recall — union with vector hits ─────────────
+    low = needle.lower()
+    try:
+        kw_rows = _rows(g.query(
+            f"""
+            MATCH (r:Rule) WHERE r.workspace = $ws
+              AND (toLower(r.name)          CONTAINS $needle
+                OR toLower(r.description)   CONTAINS $needle
+                OR toLower(r.condition_dsl) CONTAINS $needle
+                OR toLower(r.id)            CONTAINS $needle)
+            RETURN r.id AS id, r.name AS name, r.tier AS tier,
+                   r.effect AS effect, r.priority AS priority,
+                   r.status AS status,
+                   r.threshold_provenance AS provenance,
+                   r.description AS description,
+                   r.jurisdiction_scope AS jurisdiction_scope
+            ORDER BY r.priority DESC LIMIT {int(_RERANK_TOP_N)}
+            """,
+            {"ws": WORKSPACE, "needle": low},
+        ))
+        for r in kw_rows:
+            rid = r["id"]
+            cands.setdefault(rid, r)
+            sources.setdefault(rid, []).append("keyword")
+    except Exception:
+        pass
+
+    if not cands:
+        return {"query": query, "results": [], "count": 0,
+                "stage": "no-candidates",
+                "note": "vector recall " +
+                        ("failed" if vec_failed else "empty") +
+                        " and keyword CONTAINS matched nothing"}
+
+    # 4 ── Cross-encoder rerank ───────────────────────────────────────────
+    ordered = list(cands.values())
+    docs = [f"{r.get('name','')} — {(r.get('description') or '')[:400]}"
+            for r in ordered]
+    rerank_scores = _rerank(needle, docs)
+
+    if rerank_scores is not None:
+        for r, s in zip(ordered, rerank_scores):
+            r["rerank_score"] = round(float(s), 4)
+            r["source"] = sources.get(r["id"], [])
+        ordered.sort(key=lambda r: r["rerank_score"], reverse=True)
+        stage = "vector+rerank" if not vec_failed else "keyword+rerank"
+    else:
+        # Rerank unreachable — fall back to vector score then priority.
+        for r in ordered:
+            r["source"] = sources.get(r["id"], [])
+        ordered.sort(key=lambda r: (r.get("vec_score") or 0.0,
+                                    r.get("priority") or 0), reverse=True)
+        stage = "vector-only" if not vec_failed else "keyword-only"
+
+    top = ordered[:int(limit)]
+    return {
+        "query": query,
+        "stage": stage,
+        "candidates_considered": len(ordered),
+        "results": top,
+        "count": len(top),
+    }
 
 
 def get_rule(rule_id: str) -> dict:
