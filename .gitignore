@@ -13,3 +13,6 @@ __pycache__/
 # Local-only Docker Compose overrides (e.g. host port remappings)
 docker-compose.override.yml
 docker-compose.override.yaml
+
+# Cloudflare quick-tunnel scratch (local-only URL + log; not infra)
+.cloudflared/

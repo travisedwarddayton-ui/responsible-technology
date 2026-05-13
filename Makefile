@@ -1,4 +1,7 @@
-.PHONY: up down logs reset chat seed-only test ci
+.PHONY: up down logs reset chat seed-only test ci \
+        allinone allinone-up allinone-down allinone-logs
+
+# ─── Multi-container legacy stack (vm-postgres / vm-falkordb / vm-service) ─
 
 up:
 	docker compose up -d --build
@@ -21,6 +24,25 @@ chat:
 
 seed-only:
 	docker compose up init
+
+# ─── Single-container deliverable (swats/virtual-marker) ──────────────────
+
+allinone:
+	docker compose -f docker-compose.allinone.yml up -d --build
+	@echo ""
+	@echo "→ open http://localhost:8001/"
+	@echo "→ tail logs:  make allinone-logs"
+
+allinone-up:
+	docker compose -f docker-compose.allinone.yml up -d
+
+allinone-down:
+	docker compose -f docker-compose.allinone.yml down
+
+allinone-logs:
+	docker logs -f virtual-marker
+
+# ─── Tests ────────────────────────────────────────────────────────────────
 
 test:
 	PYTHONPATH=src pytest -q

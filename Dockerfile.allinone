@@ -1,0 +1,115 @@
+# ─────────────────────────────────────────────────────────────────────────
+# Virtual Marker / Responsible Technology — single-container deliverable
+# ─────────────────────────────────────────────────────────────────────────
+# One image, every process. Layout:
+#   /app/llama-server + libs    Qwen3.6 (:8082), jina embed (:8081), rerank (:8083)
+#   /opt/falkordb               redis-server + falkordb.so module          (:6379)
+#   /usr/local/bin/dragonfly    feature cache                              (:6380)
+#   PostgreSQL 16               ledger + RLS + audit chain                 (:5432)
+#   /app/src                    the vm Python package
+#   supervisord                 orchestrates everything, with priority=
+#
+# Bind mounts at runtime:
+#   /models   (RO)   ~16 GB Qwen3.6-27B-Q4_K_M.gguf etc.
+#   /var/lib/vm (RW) PGDATA + falkord dump + dragonfly state
+# Ports exposed:
+#   8000      RT chat console + /chat API (only port that should ever map)
+# GPU:
+#   --gpus all  (Qwen needs CUDA; embed + rerank are CPU)
+# ─────────────────────────────────────────────────────────────────────────
+
+ARG WORKBENCH_IMAGE=workbench:latest
+ARG FALKORDB_IMAGE=falkordb/falkordb:latest
+ARG DRAGONFLY_IMAGE=docker.dragonflydb.io/dragonflydb/dragonfly:latest
+
+
+# Stage 1 — pull llama.cpp binaries + every backend lib from workbench.
+# Workbench already has the exact GGML CPU variants + CUDA backend + the
+# Jinja chat templates this image needs. Re-extracting beats rebuilding.
+FROM ${WORKBENCH_IMAGE} AS llama_bin
+
+
+# Stage 2 — falkordb redis-server + module
+FROM ${FALKORDB_IMAGE} AS falkordb_bin
+
+
+# Stage 3 — dragonfly binary
+FROM ${DRAGONFLY_IMAGE} AS dragonfly_bin
+
+
+# ─── Stage 4 — final runtime ────────────────────────────────────────────
+FROM nvidia/cuda:12.8.1-runtime-ubuntu24.04 AS runtime
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    TZ=UTC \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    LANG=C.UTF-8 \
+    PGDATA=/var/lib/vm/pg \
+    FALKORDB_DIR=/var/lib/vm/falkord \
+    DRAGONFLY_DIR=/var/lib/vm/dragonfly \
+    PATH=/opt/venv/bin:/usr/lib/postgresql/16/bin:/usr/local/bin:/usr/bin:/bin
+
+# OS deps:
+#   postgresql-16          — ledger (initdb at first run via entrypoint)
+#   redis-server           — host for the falkordb.so module
+#   python3.12 + venv      — vm app + scripts
+#   supervisord            — process orchestrator
+#   curl/ca-certs/tini     — health, TLS, PID 1
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        postgresql-16 postgresql-client-16 \
+        python3.12 python3.12-venv python3.12-dev \
+        python3-pip \
+        supervisor \
+        curl ca-certificates tini \
+        libssl3 libstdc++6 libgcc-s1 libgomp1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -sf /usr/bin/python3.12 /usr/local/bin/python3 \
+    && python3 -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir -U pip
+
+# ─── llama.cpp (Qwen + embed + rerank) ──────────────────────────────────
+# RUNPATH on /app/llama-server has an empty entry → ld.so reads cwd first,
+# so as long as supervisord starts the binaries with directory=/app the
+# libs resolve. Confirmed in the multi-container flow we just fixed today.
+COPY --from=llama_bin /app/llama-server /app/
+COPY --from=llama_bin /app/lib*.so* /app/
+COPY --from=llama_bin /app/libggml*.so* /app/
+COPY --from=llama_bin /app/libmtmd*.so* /app/
+
+# ─── FalkorDB ───────────────────────────────────────────────────────────
+# FalkorDB requires Redis 8.0+; Ubuntu 24.04 ships 7.0. We pull both the
+# Redis 8.6 binary and the module from the official falkordb image. (The
+# Debian-13 binary runs fine on Ubuntu 24.04's glibc 2.39 — verified post
+# COPY by `redis-server --version`.)
+COPY --from=falkordb_bin /usr/local/bin/redis-server /opt/falkordb/redis-server
+COPY --from=falkordb_bin /var/lib/falkordb/bin/falkordb.so /opt/falkordb/falkordb.so
+
+# ─── Dragonfly ──────────────────────────────────────────────────────────
+COPY --from=dragonfly_bin /usr/local/bin/dragonfly /usr/local/bin/dragonfly
+
+# ─── vm package + Python deps ───────────────────────────────────────────
+WORKDIR /app
+COPY pyproject.toml ./
+# Install Python deps via pip from pyproject (matches the existing Dockerfile).
+COPY src ./src
+COPY scripts ./scripts
+COPY ontology ./ontology
+COPY web ./web
+COPY rules-engine.json ./
+COPY tests ./tests
+RUN /opt/venv/bin/pip install --no-cache-dir -e . \
+    && /opt/venv/bin/pip install --no-cache-dir uvicorn[standard]
+
+# ─── Supervisord + entrypoint ───────────────────────────────────────────
+COPY docker/supervisord.conf /etc/supervisor/supervisord.conf
+COPY docker/entrypoint.sh    /entrypoint.sh
+COPY docker/redis-falkordb.conf /etc/redis/redis-falkordb.conf
+RUN chmod +x /entrypoint.sh \
+    && mkdir -p /var/log/vm /var/lib/vm /var/run/postgresql \
+    && chown -R postgres:postgres /var/run/postgresql
+
+EXPOSE 8000
+VOLUME ["/models", "/var/lib/vm"]
+
+ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/entrypoint.sh"]

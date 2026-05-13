@@ -1,0 +1,52 @@
+# Single-container deliverable. One service. One image. Bind mounts for
+# state + models. GPU passthrough for Qwen3.6.
+#
+# Run:
+#   docker compose -f docker-compose.allinone.yml up -d --build
+# Then open http://localhost:8001/
+
+services:
+  virtual-marker:
+    build:
+      context: .
+      dockerfile: Dockerfile.allinone
+    image: swats/virtual-marker:latest
+    container_name: virtual-marker
+    ports:
+      # The same 8001:8000 the multi-container flow uses (avoids the
+      # pac-student-platform-web-1 conflict on 8000 on this host).
+      - "8001:8000"
+    volumes:
+      # Bring your own Qwen + jina + reranker GGUFs. We default-symlink the
+      # same path the workbench docker uses so nothing has to move.
+      - /home/darthship/workbench/models:/models:ro
+      # Persistent state — postgres + falkord + dragonfly all underneath.
+      - vm-data:/var/lib/vm
+      - vm-logs:/var/log/vm
+    environment:
+      # All defaults are baked into supervisord.conf — these are the
+      # operator-tunable knobs.
+      MODEL_FILE: Qwen3.6-27B-Q4_K_M.gguf
+      LLAMA_NGL: "99"
+      LLAMA_CTX: "131072"
+      VM_RERANK_ENABLED: "1"
+      VM_RERANK_TOP_N: "30"
+      # Dark-launch posture for the LangGraph explain endpoint (ADR-015).
+      # The HTTP route returns 503 unless this is "1". The chat-tool
+      # path is NOT gated by this flag — it bypasses HTTP and invokes
+      # the compiled graph directly, so the LLM always uses the new
+      # runtime regardless of this value. Flip to "1" once you're
+      # ready to expose /v1/decisions/{event_id}/explain externally.
+      VM_DECISIONS_REPLAY_ENABLED: "0"
+    # GPU passthrough — this host runs the NVIDIA Container Runtime in CDI
+    # mode, so `--runtime=nvidia` is the supported invocation (the
+    # `deploy.resources.devices` flag translates to `--gpus` which the
+    # CDI-mode hook rejects).
+    runtime: nvidia
+    # The container is a security boundary; trust-mode auth inside the
+    # PGDATA is intentional. Nothing in here is exposed beyond :8000.
+    restart: "no"
+
+volumes:
+  vm-data:
+  vm-logs:
