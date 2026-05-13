@@ -52,11 +52,16 @@ from vm.service.i2c import (
     SignatureError, SignatureFailure, verify,
 )
 
-# ── ADR-015 C11 — shadow-test against the LIVE LangGraph ────────────────
-# Default ON in development; flip via env if the LIVE graph misbehaves
-# in a way that should not block production traffic. Once C12 lands and
-# the LIVE graph IS production, this flag flips the other way (legacy
-# Evaluator becomes the shadow side).
+# ── ADR-015 C11/C12 — hot-path selection + shadow direction ───────────
+#
+# Hot-path source of truth — defaults to the LangGraph (C12). Set to
+# 'legacy' to revert to the flat-Python Evaluator if a production
+# incident requires it; the operator runbook captures the toggle.
+#
+# Either way, the OTHER side runs as shadow and disagreements land
+# in audit.live_divergence. The flag only swaps which side is
+# authoritative; the audit ledger keeps both paths visible.
+_HOT_PATH = os.getenv("VM_HOT_PATH", "langgraph").lower()
 _SHADOW_ENABLED = os.getenv("VM_LIVE_SHADOW_ENABLED", "1") not in ("0", "false", "")
 
 log = logging.getLogger("vm.service.i2c.router")
@@ -313,6 +318,159 @@ def _shadow_compare_and_log(
         log.warning("failed to write live_divergence row: %s", e)
 
 
+# ── ADR-015 C12 — LangGraph-as-primary helpers ─────────────────────────
+
+
+def _decide_via_langgraph(
+    *,
+    person_id: UUID,
+    facility_id: str,
+    amount_minor: int,
+    binding_id: UUID,
+    jurisdiction: str = "US-NJ",
+) -> tuple[AuthResponse, dict[str, Any]]:
+    """Run the LIVE graph in WRITE mode (simulate=False) as production.
+
+    Returns (response, final_state). The final_state is what the
+    inverse shadow (`_shadow_via_evaluator`) compares against.
+
+    The graph's `commit_decision` node writes credit.limit_event +
+    audit.event_log + stamps the compiled_artifact_id — so when this
+    path is authoritative, replays from credit.limit_event are
+    byte-identical (REPLAY-mode graph can pin the exact rule set).
+    """
+    from vm.decisions.decide import get_decide_graph
+
+    amount_major = float(amount_minor) / 100.0
+    final = dict(get_decide_graph().invoke({
+        "person_id":    str(person_id),
+        "facility_id":  str(facility_id),
+        "event_ctx":    {"drawdown": {"amount": amount_major}},
+        "jurisdiction": jurisdiction,
+        "actor_id":     f"i2c:{binding_id}",
+        "simulate":     False,
+    }))
+
+    decision_str = final.get("decision", "AUTHORISE")
+    response = AuthResponse(
+        auth_request_id="",   # filled in by the caller
+        decision=decision_str,
+        reason_code=final.get("reason_code"),
+        approved_amount_minor=amount_minor if decision_str != "DECLINE" else None,
+        vm_decision_id=final.get("limit_event_id"),
+    )
+    return response, final
+
+
+def _shadow_via_evaluator(
+    *,
+    primary_response: AuthResponse,
+    primary_state: dict[str, Any],
+    person_id: UUID,
+    facility: dict[str, Any],
+    amount_minor: int,
+    binding_id: UUID,
+    auth_request_id: str,
+    jurisdiction: str = "US-NJ",
+) -> None:
+    """C12 inverse shadow: LangGraph is primary, Evaluator runs as the
+    differential side. Logs disagreements to audit.live_divergence with
+    the same column semantics (live_* = the primary, legacy_* = the
+    differential check — i.e., always 'the LangGraph said X, Evaluator
+    said Y').
+
+    Must be called inside `scoped_dsn(person_dsn)`. Exception-safe;
+    never blocks production return.
+    """
+    if not _SHADOW_ENABLED:
+        return
+
+    try:
+        evaluator = _evaluator
+        legacy_decision = evaluator.decide(
+            person_id=str(person_id),
+            facility=facility,
+            event_ctx={"drawdown": {"amount": float(amount_minor) / 100.0}},
+            jurisdiction=jurisdiction,
+        )
+    except Exception as e:
+        log.warning("shadow Evaluator invocation failed: %s", e)
+        return
+
+    # Map the Evaluator's Decision → response strings (mirrors api.py)
+    legacy_winner = legacy_decision.winning
+    if legacy_winner and legacy_winner.effect in ("block_drawdown", "freeze", "revoke"):
+        legacy_decision_str = "DECLINE"
+        legacy_reason       = legacy_winner.reason_code
+    elif legacy_winner and legacy_winner.effect in ("alert", "require_review", "decrease"):
+        legacy_decision_str = "DECLINE_WITH_REASON"
+        legacy_reason       = legacy_winner.reason_code
+    else:
+        legacy_decision_str = "AUTHORISE"
+        legacy_reason       = None
+
+    # Compare (same first-difference-wins discriminator as C11)
+    live_decision_str = primary_response.decision
+    live_reason       = primary_response.reason_code
+    live_winner_id    = (primary_state.get("winning_rule") or {}).get("rule_id")
+    legacy_winner_id  = legacy_winner.rule_id if legacy_winner else None
+
+    diff_kind: str | None = None
+    if live_decision_str != legacy_decision_str:
+        diff_kind = "decision"
+    elif (live_reason or None) != (legacy_reason or None):
+        diff_kind = "reason_code"
+    elif (live_winner_id or None) != (legacy_winner_id or None):
+        diff_kind = "winning_rule"
+
+    if diff_kind is None:
+        return
+
+    log.warning(
+        "C12 shadow divergence on %s: live=%s/%s legacy=%s/%s diff_kind=%s",
+        auth_request_id, live_decision_str, live_reason,
+        legacy_decision_str, legacy_reason, diff_kind,
+    )
+
+    live_firings = ((primary_state.get("tier1_firings") or [])
+                    + (primary_state.get("tier2_firings") or []))
+    legacy_firings = [
+        {"rule_id": f.rule_id, "tier": f.tier, "effect": f.effect,
+         "reason_code": f.reason_code}
+        for f in (legacy_decision.contributing or ())
+    ]
+
+    try:
+        with cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO audit.live_divergence (
+                  auth_request_id, binding_id, jurisdiction,
+                  live_decision, live_reason_code, live_winning_rule_id,
+                  live_artifact_id,
+                  legacy_decision, legacy_reason_code, legacy_winning_rule_id,
+                  diff_kind,
+                  live_firings, legacy_firings, feature_snapshot
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                        %s::jsonb, %s::jsonb, %s::jsonb)
+                """,
+                (
+                    auth_request_id, str(binding_id), jurisdiction,
+                    live_decision_str, live_reason, live_winner_id,
+                    primary_state.get("compiled_artifact_id"),
+                    legacy_decision_str, legacy_reason, legacy_winner_id,
+                    diff_kind,
+                    json.dumps(live_firings, default=str),
+                    json.dumps(legacy_firings, default=str),
+                    json.dumps(primary_state.get("feature_snapshot") or {},
+                               default=str),
+                ),
+            )
+    except Exception as e:
+        log.warning("failed to write live_divergence row (C12): %s", e)
+
+
 # ── The hot path ───────────────────────────────────────────────────────
 
 
@@ -448,90 +606,130 @@ async def decide(
                 reason_code=ReasonCode.FACILITY_FROZEN.value,
             )
 
-        # 6 ── Evaluate (Tier 1 + Tier 2)
-        try:
-            decision = _evaluator.decide(
-                person_id=str(res.person_id),
+        # 6 ── Evaluate. The hot-path source-of-truth is the LangGraph
+        # by default (ADR-015 C12); `VM_HOT_PATH=legacy` reverts to the
+        # flat-Python Evaluator. The OTHER side runs as shadow.
+        if _HOT_PATH == "langgraph":
+            try:
+                response, primary_state = _decide_via_langgraph(
+                    person_id=res.person_id,
+                    facility_id=facility["facility_id"],
+                    amount_minor=req.amount_minor,
+                    binding_id=res.binding_id,
+                )
+            except Exception as e:
+                log.exception("LangGraph hot path failed: %s", e)
+                _record_audit(
+                    auth_request_id=req.auth_request_id, req=req,
+                    signature_verified=True,
+                    resolved_person_id=res.person_id,
+                    resolved_operator_id=res.operator_id,
+                    resolved_binding_id=res.binding_id,
+                    decision="DECLINE",
+                    reason_code=ReasonCode.DECISION_ERROR.value,
+                    latency_ms=int((time.perf_counter() - t0) * 1000),
+                )
+                return AuthResponse(
+                    auth_request_id=req.auth_request_id,
+                    decision="DECLINE",
+                    reason_code=ReasonCode.DECISION_ERROR.value,
+                )
+
+            # auth_request_id wasn't passed into the inner helper to
+            # keep its signature minimal — patch it in here.
+            response = AuthResponse(
+                auth_request_id=req.auth_request_id,
+                decision=response.decision,
+                reason_code=response.reason_code,
+                approved_amount_minor=response.approved_amount_minor,
+                vm_decision_id=response.vm_decision_id,
+            )
+
+            # Shadow: legacy Evaluator now occupies the differential
+            # role. Same audit.live_divergence ledger; live_* columns
+            # are the LangGraph output, legacy_* are Evaluator's.
+            _shadow_via_evaluator(
+                primary_response=response,
+                primary_state=primary_state,
+                person_id=res.person_id,
                 facility=facility,
-                event_ctx={"drawdown": {"amount": float(req.amount_decimal())}},
+                amount_minor=req.amount_minor,
+                binding_id=res.binding_id,
+                auth_request_id=req.auth_request_id,
+            )
+
+        else:  # _HOT_PATH == "legacy" — kept for rollback parity
+            try:
+                decision = _evaluator.decide(
+                    person_id=str(res.person_id),
+                    facility=facility,
+                    event_ctx={"drawdown": {"amount": float(req.amount_decimal())}},
+                    jurisdiction="US-NJ",
+                )
+            except Exception as e:
+                log.exception("evaluator failed: %s", e)
+                _record_audit(
+                    auth_request_id=req.auth_request_id, req=req,
+                    signature_verified=True,
+                    resolved_person_id=res.person_id,
+                    resolved_operator_id=res.operator_id,
+                    resolved_binding_id=res.binding_id,
+                    decision="DECLINE",
+                    reason_code=ReasonCode.DECISION_ERROR.value,
+                    latency_ms=int((time.perf_counter() - t0) * 1000),
+                )
+                return AuthResponse(
+                    auth_request_id=req.auth_request_id,
+                    decision="DECLINE",
+                    reason_code=ReasonCode.DECISION_ERROR.value,
+                )
+
+            if decision.winning and decision.winning.effect in ("block_drawdown", "freeze", "revoke"):
+                commit_result = _evaluator.commit(
+                    decision, facility_id=facility["facility_id"],
+                    actor_id=f"i2c:{res.binding_id}",
+                )
+                response = AuthResponse(
+                    auth_request_id=req.auth_request_id,
+                    decision="DECLINE",
+                    reason_code=decision.winning.reason_code,
+                    vm_decision_id=commit_result.get("limit_event_id"),
+                )
+            elif decision.winning and decision.winning.effect in ("alert", "require_review", "decrease"):
+                commit_result = _evaluator.commit(
+                    decision, facility_id=facility["facility_id"],
+                    actor_id=f"i2c:{res.binding_id}",
+                )
+                response = AuthResponse(
+                    auth_request_id=req.auth_request_id,
+                    decision="DECLINE_WITH_REASON",
+                    reason_code=decision.winning.reason_code,
+                    approved_amount_minor=req.amount_minor,
+                    vm_decision_id=commit_result.get("limit_event_id"),
+                )
+            else:
+                commit_result = _evaluator.commit(
+                    decision, facility_id=facility["facility_id"],
+                    actor_id=f"i2c:{res.binding_id}",
+                )
+                response = AuthResponse(
+                    auth_request_id=req.auth_request_id,
+                    decision="AUTHORISE",
+                    approved_amount_minor=req.amount_minor,
+                    vm_decision_id=commit_result.get("limit_event_id"),
+                )
+
+            # C11 shadow: LangGraph runs as observer in legacy mode.
+            _shadow_compare_and_log(
+                legacy_response=response,
+                legacy_decision_obj=decision,
+                person_id=res.person_id,
+                facility_id=facility["facility_id"],
+                drawdown_amount_minor=req.amount_minor,
+                binding_id=res.binding_id,
+                auth_request_id=req.auth_request_id,
                 jurisdiction="US-NJ",
             )
-        except Exception as e:
-            log.exception("evaluator failed: %s", e)
-            _record_audit(
-                auth_request_id=req.auth_request_id, req=req,
-                signature_verified=True,
-                resolved_person_id=res.person_id,
-                resolved_operator_id=res.operator_id,
-                resolved_binding_id=res.binding_id,
-                decision="DECLINE",
-                reason_code=ReasonCode.DECISION_ERROR.value,
-                latency_ms=int((time.perf_counter() - t0) * 1000),
-            )
-            return AuthResponse(
-                auth_request_id=req.auth_request_id,
-                decision="DECLINE",
-                reason_code=ReasonCode.DECISION_ERROR.value,
-            )
-
-        # 7 ── Hard decline branch (block_drawdown / freeze / revoke)
-        if decision.winning and decision.winning.effect in ("block_drawdown", "freeze", "revoke"):
-            commit_result = _evaluator.commit(
-                decision,
-                facility_id=facility["facility_id"],
-                actor_id=f"i2c:{res.binding_id}",
-            )
-            response = AuthResponse(
-                auth_request_id=req.auth_request_id,
-                decision="DECLINE",
-                reason_code=decision.winning.reason_code,
-                vm_decision_id=commit_result.get("limit_event_id"),
-            )
-        # 7b ── Soft decline / soft signal → DECLINE_WITH_REASON
-        elif decision.winning and decision.winning.effect in ("alert", "require_review", "decrease"):
-            commit_result = _evaluator.commit(
-                decision,
-                facility_id=facility["facility_id"],
-                actor_id=f"i2c:{res.binding_id}",
-            )
-            response = AuthResponse(
-                auth_request_id=req.auth_request_id,
-                decision="DECLINE_WITH_REASON",
-                reason_code=decision.winning.reason_code,
-                approved_amount_minor=req.amount_minor,
-                vm_decision_id=commit_result.get("limit_event_id"),
-            )
-        # 7c ── Clean authorise
-        else:
-            # No rule fired — record the shadow firings (if any) then approve.
-            commit_result = _evaluator.commit(
-                decision,
-                facility_id=facility["facility_id"],
-                actor_id=f"i2c:{res.binding_id}",
-            )
-            response = AuthResponse(
-                auth_request_id=req.auth_request_id,
-                decision="AUTHORISE",
-                approved_amount_minor=req.amount_minor,
-                vm_decision_id=commit_result.get("limit_event_id"),
-            )
-
-        # 7d ── ADR-015 C11: shadow-test the LIVE LangGraph against the
-        # Evaluator decision. Runs inside the per-person scoped_dsn so
-        # the audit.live_divergence row (if any) lands in the right DB.
-        # Production response is whatever Evaluator returned; the LIVE
-        # graph is only OBSERVING here. Until C12 flips, this is the
-        # only path that records side-by-side disagreement.
-        _shadow_compare_and_log(
-            legacy_response=response,
-            legacy_decision_obj=decision,
-            person_id=res.person_id,
-            facility_id=facility["facility_id"],
-            drawdown_amount_minor=req.amount_minor,
-            binding_id=res.binding_id,
-            auth_request_id=req.auth_request_id,
-            jurisdiction="US-NJ",
-        )
 
     # 8 ── Audit ride-along on vm_platform (idempotency primary key)
     latency_ms = int((time.perf_counter() - t0) * 1000)
