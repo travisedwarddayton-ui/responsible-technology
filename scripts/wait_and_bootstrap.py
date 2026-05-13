@@ -53,12 +53,33 @@ def main() -> int:
     import runpy
     runpy.run_module("scripts.bootstrap", run_name="__main__")
 
-    # Apply any incremental SQL migrations on top of the baseline schema.
-    # Idempotent: re-running on an already-migrated DB is a no-op.
-    print("[migrations] applying pending", flush=True)
+    # Apply migrations per ADR-017 partitioning:
+    #  · person-scoped (001-003) → vm (legacy single-DB; will become
+    #    the per-person template once we migrate the fleet)
+    #  · platform-scoped (004+)  → vm_platform (shared catalogue DB)
+    # Both runs are idempotent — re-running on an already-migrated DB
+    # is a no-op via the per-DB vm_meta.migrations_applied ledger.
+    print("[migrations] applying person-scoped to vm", flush=True)
     from scripts.migrations.apply import apply_pending
-    applied = apply_pending()
-    print(f"[migrations] applied: {applied if applied else 'none'}", flush=True)
+    person_dsn = os.getenv(
+        "VM_DATABASE_URL",
+        "postgresql://vm:vm@127.0.0.1:5432/vm",
+    )
+    applied_person = apply_pending(dsn=person_dsn, target="person")
+    print(f"[migrations] vm: {applied_person if applied_person else 'none'}", flush=True)
+
+    # vm_platform exists thanks to entrypoint.sh; on a fresh container
+    # the role/db was created at initdb time. If the DB is somehow
+    # missing (legacy container snapshot from before ADR-017) we
+    # surface the error rather than silently skipping — operators
+    # need to know they're running against a pre-ADR-017 substrate.
+    print("[migrations] applying platform-scoped to vm_platform", flush=True)
+    platform_dsn = os.getenv(
+        "VM_PLATFORM_DATABASE_URL",
+        "postgresql://vm:vm@127.0.0.1:5432/vm_platform",
+    )
+    applied_platform = apply_pending(dsn=platform_dsn, target="platform")
+    print(f"[migrations] vm_platform: {applied_platform if applied_platform else 'none'}", flush=True)
 
     print("[bootstrap] done", flush=True)
     return 0

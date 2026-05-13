@@ -1,0 +1,20 @@
+# Per ADR-017 — classifies each migration as `person`-scoped (applied to
+# every vm_person_<uuid> database) or `platform`-scoped (applied to
+# vm_platform only). The migration runner reads this file and filters
+# accordingly when `--target` is set.
+#
+# A missing entry defaults to `person` because the existing migrations
+# 001-003 are about credit.limit_event + audit.event_log which are
+# per-person data per ADR-017. The platform.person_registry table is
+# the first and currently only platform-scoped migration.
+#
+# Entries are file-keyed so adding a new migration without updating
+# this manifest still works (defaults to person-scope) — the manifest
+# is OPT-IN reclassification, not a registration system. The fail-closed
+# property comes from `scripts.migrations.apply --target <name>`
+# refusing to run if any file's target doesn't match.
+
+001_decisions_replay.sql:           person
+002_grant_decisions_replay.sql:     person
+003_authorise_divergence.sql:       person
+004_person_registry.sql:            platform

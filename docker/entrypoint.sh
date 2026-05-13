@@ -51,8 +51,10 @@ EOF
   as_postgres "$PG_BIN/psql -d postgres <<'SQL'
 CREATE ROLE vm     LOGIN PASSWORD 'vm'     SUPERUSER;
 CREATE ROLE vm_app LOGIN PASSWORD 'vm_app' NOSUPERUSER NOBYPASSRLS;
-CREATE DATABASE vm OWNER vm;
-GRANT CONNECT ON DATABASE vm TO vm_app;
+CREATE DATABASE vm          OWNER vm;
+CREATE DATABASE vm_platform OWNER vm;
+GRANT CONNECT ON DATABASE vm          TO vm_app;
+GRANT CONNECT ON DATABASE vm_platform TO vm_app;
 SQL"
   as_postgres "$PG_BIN/pg_ctl -D $VM_ROOT/pg -w stop"
   echo "[entrypoint] postgres initialized with vm + vm_app roles"
