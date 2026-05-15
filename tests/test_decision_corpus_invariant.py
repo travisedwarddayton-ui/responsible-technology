@@ -246,50 +246,53 @@ def _signed_post(client: TestClient, body: dict, key: bytes):
 
 
 def _divergence_count(dbname: str) -> int:
+    """ADR-018 C18: divergence is recorded in audit.governor_divergence
+    with primary_path='governor' (the new forward-only Evaluator-shadow
+    surface). The legacy audit.live_divergence ledger is historical."""
     with _person_cursor(dbname) as cur:
-        cur.execute("SELECT count(*) AS n FROM audit.live_divergence")
+        cur.execute(
+            "SELECT count(*) AS n FROM audit.governor_divergence "
+            "WHERE primary_path = 'governor'"
+        )
         return cur.fetchone()["n"]
 
 
 def _divergence_rows(dbname: str) -> list[dict]:
     with _person_cursor(dbname) as cur:
         cur.execute(
-            "SELECT auth_request_id, diff_kind, live_decision, "
-            "  legacy_decision, live_reason_code, legacy_reason_code, "
-            "  live_winning_rule_id, legacy_winning_rule_id "
-            "FROM audit.live_divergence ORDER BY recorded_at"
+            "SELECT auth_request_id, diff_kind, "
+            "  primary_decision, primary_reason_code, primary_winning_rule_id, "
+            "  governor_decision, governor_reason_code, governor_winning_rule_id "
+            "FROM audit.governor_divergence "
+            "WHERE primary_path = 'governor' ORDER BY recorded_at"
         )
         return [dict(r) for r in cur.fetchall()]
 
 
 def _reset_divergence(dbname: str) -> None:
-    """Idempotency hack — the divergence ledger is normally append-only;
-    for the corpus test we want a clean slate before each driver runs."""
+    """For the corpus test we want a clean slate before each driver runs."""
     dsn = f"postgresql://vm:vm@127.0.0.1:5432/{dbname}"
     with psycopg.connect(dsn, autocommit=True) as c, c.cursor() as cur:
-        cur.execute("DELETE FROM audit.live_divergence")
+        cur.execute("DELETE FROM audit.governor_divergence")
 
 
 # ── The gate ──────────────────────────────────────────────────────────
 
 
-@pytest.mark.parametrize("hot_path", ["langgraph", "legacy"])
-def test_corpus_invariant_no_divergence_in_either_direction(
-    client, corpus_world, monkeypatch, hot_path
+def test_corpus_invariant_no_divergence_governor_vs_evaluator(
+    client, corpus_world
 ) -> None:
-    """For EVERY corpus row in EITHER hot-path direction, the
-    LangGraph and Evaluator must agree on (decision, reason_code,
-    winning_rule_id). The audit.live_divergence count is the
-    single oracle — non-zero ⇒ regression."""
-    from vm.service.routers import i2c as i2c_mod
-    monkeypatch.setattr(i2c_mod, "_HOT_PATH", hot_path)
-
+    """ADR-018 C18: every corpus row goes through the governor as
+    primary; the flat-Python Evaluator runs as forward-only shadow.
+    The two MUST agree on (decision, reason_code, winning_rule_id).
+    The audit.governor_divergence count (primary_path='governor') is
+    the single oracle — non-zero ⇒ regression."""
     _reset_divergence(corpus_world["dbname"])
 
     for label, limit, amount_minor, jurisdiction in CORPUS:
         _set_facility(corpus_world["dbname"], corpus_world["facility_id"], limit)
         body = {
-            "auth_request_id":  f"corpus-{hot_path}-{label}-{uuid.uuid4().hex[:8]}",
+            "auth_request_id":  f"corpus-{label}-{uuid.uuid4().hex[:8]}",
             "card_token":       corpus_world["card_token"],
             "i2c_merchant_id":  corpus_world["i2c_merchant_id"],
             "amount_minor":     amount_minor,
@@ -297,7 +300,7 @@ def test_corpus_invariant_no_divergence_in_either_direction(
         }
         r = _signed_post(client, body, corpus_world["key_bytes"])
         assert r.status_code == 200, (
-            f"[{hot_path}/{label}] webhook returned {r.status_code}: {r.text}"
+            f"[{label}] webhook returned {r.status_code}: {r.text}"
         )
         # We don't pin the response shape per-case (rules can vary by
         # jurisdiction); the gate is the divergence ledger, not the
@@ -305,11 +308,11 @@ def test_corpus_invariant_no_divergence_in_either_direction(
 
     divergences = _divergence_rows(corpus_world["dbname"])
     assert len(divergences) == 0, (
-        f"\n[{hot_path}] CORPUS DIVERGENCE — gate failed:\n"
+        "\nCORPUS DIVERGENCE — gate failed:\n"
         + "\n".join(
             f"  · {r['auth_request_id'][:40]} diff_kind={r['diff_kind']} "
-            f"live={r['live_decision']}/{r['live_reason_code']} "
-            f"legacy={r['legacy_decision']}/{r['legacy_reason_code']}"
+            f"gov={r['primary_decision']}/{r['primary_reason_code']} "
+            f"eval={r['governor_decision']}/{r['governor_reason_code']}"
             for r in divergences
         )
     )

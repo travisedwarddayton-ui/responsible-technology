@@ -32,3 +32,4 @@ from vm.governor.state     import GovernorState                      # noqa: F40
 from vm.governor.artifact  import compute_compiled_artifact_id        # noqa: F401
 from vm.governor.graph     import get_governor_graph, regulate        # noqa: F401
 from vm.governor.promotion import is_promoted                         # noqa: F401
+from vm.governor.denylist  import is_denied                           # noqa: F401
