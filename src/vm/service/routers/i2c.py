@@ -64,6 +64,21 @@ from vm.service.i2c import (
 _HOT_PATH = os.getenv("VM_HOT_PATH", "langgraph").lower()
 _SHADOW_ENABLED = os.getenv("VM_LIVE_SHADOW_ENABLED", "1") not in ("0", "false", "")
 
+# ── ADR-018 C16 — regulatory-governor shadow on Phase B ────────────────
+#
+# Enables the strangler's first migration step: every Phase-B decision
+# ALSO runs through `vm.governor` in dry-run mode AFTER the production
+# response is built. Disagreements with the production primary land in
+# audit.governor_divergence (migration 008). The production response
+# is unchanged — the governor is OBSERVING here.
+#
+# Default ON. The first commit of the strangler arc (this one) is
+# specifically about turning up confidence on the governor against
+# real traffic, not just the 13-row CI corpus.
+_GOVERNOR_SHADOW_ENABLED = os.getenv(
+    "VM_GOVERNOR_SHADOW_ENABLED", "1"
+) not in ("0", "false", "")
+
 log = logging.getLogger("vm.service.i2c.router")
 
 # ── Module-level evaluator (warm + reloadable) ──────────────────────────
@@ -471,6 +486,133 @@ def _shadow_via_evaluator(
         log.warning("failed to write live_divergence row (C12): %s", e)
 
 
+# ── ADR-018 C16 — regulatory-governor shadow ──────────────────────────
+
+
+def _governor_shadow_compare_and_log(
+    *,
+    primary_response: AuthResponse,
+    primary_path_name: str,
+    primary_winning_rule_id: str | None,
+    primary_firings: list[dict[str, Any]],
+    person_id: UUID,
+    binding_id: UUID,
+    drawdown_amount_minor: int,
+    auth_request_id: str,
+    jurisdiction: str = "US-NJ",
+) -> None:
+    """Run the regulatory governor in dry-run mode against the same
+    inputs the production primary just decided on; log disagreements
+    to audit.governor_divergence.
+
+    Must be called from INSIDE `scoped_dsn(person_dsn)` so the divergence
+    row (if any) lands in the right per-person DB. Production response
+    is unchanged whether this returns cleanly or raises — a shadow-run
+    exception is logged and swallowed.
+
+    Per ADR-018 strangler: this is the first commit that puts the
+    governor on every Phase-B request. Steady-state count of rows
+    in audit.governor_divergence is the gate that has to be zero
+    before C18 promotes the governor to primary.
+    """
+    if not _GOVERNOR_SHADOW_ENABLED:
+        return
+
+    import time as _time
+    t0 = _time.perf_counter()
+
+    # Lazy import — the governor module loads FalkorDB + the rules
+    # corpus on first call. Don't drag that into the request path
+    # when the flag is off.
+    try:
+        from vm.governor import regulate
+        from vm.governor.entries import entry_from_decision
+
+        seed = entry_from_decision(
+            person_id=person_id,
+            drawdown_amount_minor=drawdown_amount_minor,
+            binding_id=binding_id,
+            jurisdiction=jurisdiction,
+            effect_mode="dry-run",  # shadow MUST NOT commit
+        )
+        gov_final = regulate(seed)
+    except Exception as e:
+        log.warning("governor shadow invocation failed: %s", e)
+        return
+
+    governor_latency_ms = int((_time.perf_counter() - t0) * 1000)
+
+    # Pull the governor's view
+    gov_decision  = gov_final.get("decision", "AUTHORISE")
+    gov_reason    = gov_final.get("reason_code")
+    gov_winner    = (gov_final.get("winning_rule") or {}).get("rule_id")
+    gov_artifact  = gov_final.get("compiled_artifact_id")
+
+    primary_decision = primary_response.decision
+    primary_reason   = primary_response.reason_code
+
+    # First-difference-wins discriminator. None ⇒ full agreement;
+    # we do NOT write a row in that case.
+    diff_kind: str | None = None
+    if gov_decision != primary_decision:
+        diff_kind = "decision"
+    elif (gov_reason or None) != (primary_reason or None):
+        diff_kind = "reason_code"
+    elif (gov_winner or None) != (primary_winning_rule_id or None):
+        diff_kind = "winning_rule"
+
+    if diff_kind is None:
+        return
+
+    log.warning(
+        "ADR-018 governor-shadow divergence on %s: "
+        "governor=%s/%s primary=%s/%s diff_kind=%s",
+        auth_request_id,
+        gov_decision, gov_reason,
+        primary_decision, primary_reason,
+        diff_kind,
+    )
+
+    governor_firings = (
+        (gov_final.get("tier1_firings") or []) +
+        (gov_final.get("tier2_firings") or [])
+    )
+
+    try:
+        with cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO audit.governor_divergence (
+                  auth_request_id, binding_id, jurisdiction,
+                  primary_path,
+                  primary_decision, primary_reason_code,
+                  primary_winning_rule_id,
+                  governor_decision, governor_reason_code,
+                  governor_winning_rule_id, governor_artifact_id,
+                  diff_kind,
+                  primary_firings, governor_firings, feature_snapshot,
+                  governor_latency_ms
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                        %s::jsonb, %s::jsonb, %s::jsonb, %s)
+                """,
+                (
+                    auth_request_id, str(binding_id), jurisdiction,
+                    primary_path_name,
+                    primary_decision, primary_reason,
+                    primary_winning_rule_id,
+                    gov_decision, gov_reason, gov_winner, gov_artifact,
+                    diff_kind,
+                    json.dumps(primary_firings, default=str),
+                    json.dumps(governor_firings, default=str),
+                    json.dumps(gov_final.get("features") or {}, default=str),
+                    governor_latency_ms,
+                ),
+            )
+    except Exception as e:
+        log.warning("failed to write governor_divergence row: %s", e)
+
+
 # ── The hot path ───────────────────────────────────────────────────────
 
 
@@ -658,6 +800,28 @@ async def decide(
                 auth_request_id=req.auth_request_id,
             )
 
+            # ADR-018 C16 — governor shadow alongside.
+            # The governor runs in dry-run mode here on every Phase-B
+            # request; disagreements land in audit.governor_divergence.
+            # Independent of _SHADOW_ENABLED (the live/legacy comparison) —
+            # this is its OWN flag so an operator can disable one
+            # ledger without disabling the other.
+            primary_firings_for_gov = (
+                (primary_state.get("tier1_firings") or []) +
+                (primary_state.get("tier2_firings") or [])
+            )
+            primary_winner_id = (primary_state.get("winning_rule") or {}).get("rule_id")
+            _governor_shadow_compare_and_log(
+                primary_response=response,
+                primary_path_name="langgraph",
+                primary_winning_rule_id=primary_winner_id,
+                primary_firings=primary_firings_for_gov,
+                person_id=res.person_id,
+                binding_id=res.binding_id,
+                drawdown_amount_minor=req.amount_minor,
+                auth_request_id=req.auth_request_id,
+            )
+
         else:  # _HOT_PATH == "legacy" — kept for rollback parity
             try:
                 decision = _evaluator.decide(
@@ -729,6 +893,26 @@ async def decide(
                 binding_id=res.binding_id,
                 auth_request_id=req.auth_request_id,
                 jurisdiction="US-NJ",
+            )
+
+            # ADR-018 C16 — governor shadow alongside (legacy branch).
+            # Same shadow contract as the langgraph branch, just with
+            # the legacy Evaluator as the production primary.
+            legacy_firings_for_gov = [
+                {"rule_id": f.rule_id, "tier": f.tier, "effect": f.effect,
+                 "reason_code": f.reason_code, "priority": f.priority}
+                for f in (decision.contributing or ())
+            ]
+            legacy_winner_id = decision.winning.rule_id if decision.winning else None
+            _governor_shadow_compare_and_log(
+                primary_response=response,
+                primary_path_name="legacy",
+                primary_winning_rule_id=legacy_winner_id,
+                primary_firings=legacy_firings_for_gov,
+                person_id=res.person_id,
+                binding_id=res.binding_id,
+                drawdown_amount_minor=req.amount_minor,
+                auth_request_id=req.auth_request_id,
             )
 
     # 8 ── Audit ride-along on vm_platform (idempotency primary key)

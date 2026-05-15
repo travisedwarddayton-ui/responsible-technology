@@ -21,3 +21,4 @@
 005_i2c_webhook.sql:                platform
 006_live_divergence.sql:            person
 007_transaction_posted.sql:         person
+008_governor_divergence.sql:        person
