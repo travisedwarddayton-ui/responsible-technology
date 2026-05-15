@@ -66,6 +66,7 @@ alternatives we considered and why we ruled them out.
 | ADR-015 | 2026-05-13 17:35 | Decision endpoints become LangGraphs compiled from the FalkorDB :Rule subgraph; trust over latency | architecture · langgraph · trust-contract · refinement (ADR-009) |
 | ADR-016 | 2026-05-13 20:30 | Three resolutions from the requirements-trace pass: Python (not Go); `DECLINE_WITH_REASON` (not `AUTHORISE_WITH_REASON`); explain endpoint at `/v1/decisions/{event_id}/explain` canonical + `/v1/audit/limit-event/{id}/explain` GET alias | engagement · language · api-contract · doc-alignment |
 | ADR-017 | 2026-05-13 22:10 | One Postgres database per person (`vm_person_<uuid>`); shared catalogues stay in `vm_platform`; right-to-delete = `DROP DATABASE`; concept layer declares `scope: person \| platform` | data-model · purpose-binding · data-minimisation · privacy |
+| ADR-018 | 2026-05-15 18:00 | The patent's core mechanism is captured as ONE regulatory-governor LangGraph with many entry/exit doors, not four sibling phase graphs. Strangler migration: governor stands alongside existing handlers, each phase migrates to route through it in its own commit. | architecture · langgraph · patent-core · strangler-migration |
 
 ---
 
@@ -970,3 +971,73 @@ The :Concept layer was already the agent-side schema oracle (ADR-014); making it
 - Refines: ADR-006 (i2c is the platform substrate) by specifying how the OLTP spine is partitioned; ADR-014 (FalkorDB ontology) by adding the `scope` property to :Concept.
 - Updates: `docs/architecture.md` v0.3 → v0.4 (data-model amendment header).
 - HiveMind: persisted as `vm-adr-017-per-person-db` in workspace `responsible-technology`.
+
+---
+
+## ADR-018 — Regulatory governor: the patent's core captured as ONE LangGraph
+
+**Workspace ID:** `pending-sync`
+**Date:** 2026-05-15 18:00 UTC
+**Status:** Active · partially implemented (strangler in progress — C15 ships the skeleton)
+**Tags:** architecture, langgraph, patent-core, strangler-migration, governor
+
+### Context
+
+By commit 14 we had four operational LangGraph / handler surfaces:
+  - Phase B `/webhooks/i2c/decision` — a compiled LangGraph (`vm.decisions.decide`)
+  - Phase C `/webhooks/i2c/transaction-posted` — a procedural handler
+  - `POST /v1/decisions/simulate` — invokes the Phase-B LangGraph in dry-run
+  - REPLAY explain — its own LangGraph
+
+This decomposition mirrored the deployment topology (one webhook per phase) rather than the patent's claim topology. The patent's actual invention is one regulatory function with many invocation points — **"regulate the spending of a player based on conditions held in the database"** (Travis, 2026-05-15).
+
+Four sibling graphs duplicate effort and let the trust contract drift per-phase. The right shape is one graph whose nodes ARE the patent's claim elements, with entry adapters that map each trigger payload into the same state shape.
+
+### Decision
+
+**1 · One regulatory-governor LangGraph.** `vm.governor` is the single compiled graph. Its 14 nodes are organised in three regions:
+
+  - **Loaders** (6 nodes): `load_person`, `load_facility`, `load_rules`, `load_features`, `load_compliance`, `load_bindings`
+  - **Regulators** (3 nodes): `regulate_tier1`, `regulate_tier2`, `resolve_outcome`
+  - **Effects** (5 nodes): `compute_effects`, `render_disclosure`, `emit_audit_trail`, `commit_effects`, `propagate`
+
+Plus `compute_artifact` to stamp the version pin between loaders and regulators.
+
+**2 · Many entry/exit doors.** `vm.governor.entries.*` adapt each trigger (`decision`, `posted`, `simulate`, `reuw`, `operator`) into a `GovernorState` seed. `vm.governor.exits.*` project the final state into caller-specific responses. The core graph is identical across triggers.
+
+**3 · Fresh re-implementation of the regulator sweep.** `vm.governor.nodes.regulators` does NOT delegate to `vm.evaluator`. The sweep, restrictiveness ordering, winner-resolution, and response-string mapping are independent implementations. The DSL evaluator (`vm.rules.dsl.eval_expr`) is shared because it's a pure language interpreter; nothing else is.
+
+**4 · Differential ledger is meaningful from day one.** A frozen 13-case corpus (`test_governor_vs_evaluator_corpus.py`) gates every commit by asserting the governor's decision matches the legacy Evaluator's. The moment they disagree on any corpus row, CI fails red. This is the load-bearing property — and it works only because (3) above is honoured.
+
+**5 · Strangler migration.** The governor stands NEXT TO existing handlers. Each phase migrates to route through the governor in its own follow-up commit, behind a `VM_GOVERNOR_HOT_PATH=on/off` env flag with a shadow-comparison window:
+
+  - **C15 (this commit)**: governor skeleton + corpus gate.
+  - **C16**: `/webhooks/i2c/decision` routes through the governor in shadow mode.
+  - **C17**: `/webhooks/i2c/transaction-posted` routes through it.
+  - **C18**: `/v1/decisions/simulate` routes through it.
+  - **C19**: `propagate` (Phase D — cross-operator broadcast) lit up.
+  - **C20+**: continuous re-underwriting (Phase C4) reuses the same core.
+
+**6 · Compiled-artifact id covers everything.** `compute_compiled_artifact_id` folds (rule_versions_hash, feature_catalog_hash, governor_handler_version, schema_version) into one content-addressed key stamped on every `credit.limit_event`. Replay loads the exact compiled bundle.
+
+### Reasoning
+
+The four-graph decomposition was wrong because it mirrored the deployment topology rather than the patent's claim topology. The governor framing puts the patent's actual invention at the centre of the codebase rather than letting it be an emergent property of four separate flows.
+
+Strangler over big-bang because the existing Phase B + C handlers are 195/229 of our test suite — a big-bang refactor would put a quarter of the test surface at risk for one commit. Strangler lets each phase migrate behind a feature flag with the divergence ledger as the safety net.
+
+Fresh re-implementation over delegation because the divergence ledger only catches drift if the two sides are independent code paths. A delegating implementation produces zero divergence by construction — the ledger becomes wallpaper. Fresh code makes it a real regression catcher.
+
+### Consequences
+
+- `vm.governor` is a new top-level module (~800 lines across state, nodes, entries, exits, graph, artifact).
+- 25 new tests gate the governor: 11 skeleton-shape / artifact / dry-run / replay tests + 13 differential-corpus rows + 1 size pin.
+- `docs/patent-workflow-engineering.md` v1 (973 lines) documented the 4-phase decomposition; that doc gets a v2 once C16/17/18 have moved traffic onto the governor. Until then it's an accurate description of the implementation-side topology + the governor is the authoritative architecture.
+- ADR-018 supersedes the four-graph implicit framing carried in earlier ADRs.
+- **Future runtime work (NOT in this commit):** C16/17/18 wire each phase through the governor. C19 implements `propagate`. C20+ reuses the core for stream re-uw + audit-query agent.
+
+### Cross-references
+
+- Anchors on: US Pat 12,573,261 B2 (the invention); `docs/patent-workflow-engineering.md` (the implementation-side teardown); VM brief §3 (decision response contract).
+- Refines: ADR-015 (LangGraph trust contract) by generalising the LIVE-graph pattern from one decision endpoint to one universal regulator; ADR-017 (per-person DB) by making PersonRouter scoping the only routing concern the governor's loaders care about.
+- HiveMind: persisted as `vm-regulatory-governor-framing` (the framing decision) + `vm-commit-15-governor-skeleton` (this commit).
