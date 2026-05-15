@@ -22,3 +22,4 @@
 006_live_divergence.sql:            person
 007_transaction_posted.sql:         person
 008_governor_divergence.sql:        person
+009_governor_promotion.sql:         platform

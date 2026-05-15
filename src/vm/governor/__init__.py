@@ -28,6 +28,7 @@ Strangler migration (multi-commit):
     · C19: implement propagate node (Phase D — fan-out webhooks)
 """
 
-from vm.governor.state    import GovernorState                      # noqa: F401
-from vm.governor.artifact import compute_compiled_artifact_id        # noqa: F401
-from vm.governor.graph    import get_governor_graph, regulate        # noqa: F401
+from vm.governor.state     import GovernorState                      # noqa: F401
+from vm.governor.artifact  import compute_compiled_artifact_id        # noqa: F401
+from vm.governor.graph     import get_governor_graph, regulate        # noqa: F401
+from vm.governor.promotion import is_promoted                         # noqa: F401

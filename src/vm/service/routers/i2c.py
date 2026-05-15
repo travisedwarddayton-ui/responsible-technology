@@ -613,6 +613,190 @@ def _governor_shadow_compare_and_log(
         log.warning("failed to write governor_divergence row: %s", e)
 
 
+# ── ADR-018 C17 — regulatory-governor as PRIMARY (per-binding) ────────
+#
+# When a binding is on the platform.governor_promotion allowlist, the
+# governor decides LIVE: it owns the credit.limit_event write, the audit
+# row, and the response that goes back to i2c. The LangGraph LIVE graph
+# (which was primary in C16) now runs in shadow mode (simulate=True) so
+# divergence still lands in audit.governor_divergence — only the
+# direction is inverted (primary_path='governor').
+#
+# The allowlist is a small operator-curated table. C18 will flip the
+# default for everyone; C17 is the canary surface.
+
+
+def _decide_via_governor(
+    *,
+    person_id: UUID,
+    binding_id: UUID,
+    amount_minor: int,
+    auth_request_id: str,
+    jurisdiction: str = "US-NJ",
+) -> tuple[AuthResponse, dict[str, Any]]:
+    """Run the regulatory governor LIVE as the production primary.
+
+    Returns (AuthResponse, final GovernorState). Caller must be inside
+    `scoped_dsn(person_dsn)` — the governor's commit_effects writes to
+    credit.limit_event in the per-person DB.
+
+    The audit.event_log row is written by emit_audit_trail INSIDE the
+    governor graph; the i2c-side audit row (vm_platform.audit.i2c_webhook)
+    is written by the caller after this returns. Same posture as
+    _decide_via_langgraph — the two ledgers stay separate.
+    """
+    from vm.governor import regulate
+    from vm.governor.entries import entry_from_decision
+    from vm.governor.exits import exit_to_auth_response
+
+    seed = entry_from_decision(
+        person_id=person_id,
+        drawdown_amount_minor=amount_minor,
+        binding_id=binding_id,
+        jurisdiction=jurisdiction,
+        effect_mode="live",
+    )
+    final = regulate(seed)
+
+    resp_dict = exit_to_auth_response(final, auth_request_id=auth_request_id)
+    response = AuthResponse(
+        auth_request_id=auth_request_id,
+        decision=resp_dict["decision"],
+        reason_code=resp_dict["reason_code"],
+        approved_amount_minor=resp_dict["approved_amount_minor"],
+        vm_decision_id=resp_dict["vm_decision_id"],
+    )
+    return response, final
+
+
+def _shadow_via_langgraph_for_governor(
+    *,
+    primary_response: AuthResponse,
+    primary_state: dict[str, Any],
+    person_id: UUID,
+    facility_id: str,
+    amount_minor: int,
+    binding_id: UUID,
+    auth_request_id: str,
+    jurisdiction: str = "US-NJ",
+) -> None:
+    """C17 inverse shadow: governor is primary, LangGraph LIVE runs in
+    simulate=True mode and disagreements land in audit.governor_divergence
+    with primary_path='governor'.
+
+    Exception-safe. Production response is already returned by the time
+    this runs in the steady-state code path; a shadow exception is logged.
+    """
+    if not _GOVERNOR_SHADOW_ENABLED:
+        # Same kill-switch as C16. An operator who disables governor
+        # shadowing entirely also disables the inverse shadow in
+        # governor-primary mode — symmetric posture.
+        return
+
+    import time as _time
+    t0 = _time.perf_counter()
+
+    try:
+        from vm.decisions.decide import get_decide_graph
+        amount_major = float(amount_minor) / 100.0
+        shadow_final = dict(get_decide_graph().invoke({
+            "person_id":    str(person_id),
+            "facility_id":  str(facility_id),
+            "event_ctx":    {"drawdown": {"amount": amount_major}},
+            "jurisdiction": jurisdiction,
+            "actor_id":     f"i2c-shadow:{binding_id}",
+            "simulate":     True,  # MUST NOT commit; governor already did
+        }))
+    except Exception as e:
+        log.warning("langgraph shadow (governor primary) failed: %s", e)
+        return
+
+    shadow_latency_ms = int((_time.perf_counter() - t0) * 1000)
+
+    shadow_decision = shadow_final.get("decision", "AUTHORISE")
+    shadow_reason   = shadow_final.get("reason_code")
+    shadow_winner   = (shadow_final.get("winning_rule") or {}).get("rule_id")
+
+    primary_decision = primary_response.decision
+    primary_reason   = primary_response.reason_code
+    primary_winner   = (primary_state.get("winning_rule") or {}).get("rule_id")
+    primary_artifact = primary_state.get("compiled_artifact_id")
+
+    diff_kind: str | None = None
+    if primary_decision != shadow_decision:
+        diff_kind = "decision"
+    elif (primary_reason or None) != (shadow_reason or None):
+        diff_kind = "reason_code"
+    elif (primary_winner or None) != (shadow_winner or None):
+        diff_kind = "winning_rule"
+
+    if diff_kind is None:
+        return
+
+    log.warning(
+        "ADR-018 C17 governor-primary divergence on %s: "
+        "governor=%s/%s langgraph(shadow)=%s/%s diff_kind=%s",
+        auth_request_id,
+        primary_decision, primary_reason,
+        shadow_decision, shadow_reason,
+        diff_kind,
+    )
+
+    primary_firings = (
+        (primary_state.get("tier1_firings") or []) +
+        (primary_state.get("tier2_firings") or [])
+    )
+    shadow_firings = (
+        (shadow_final.get("tier1_firings") or []) +
+        (shadow_final.get("tier2_firings") or [])
+    )
+
+    # The 'governor' side of the audit.governor_divergence schema is
+    # by convention the strangler-target; in C17, the governor IS the
+    # primary. We continue to store it in the "primary" columns and
+    # use the legacy/langgraph as the "governor" side of the diff
+    # — but invert the column semantics via primary_path='governor'
+    # so a query knows which engine WAS authoritative for this row.
+    # The columns end up holding:
+    #   primary_*  = governor's verdict (it owns production)
+    #   governor_* = langgraph shadow's verdict (the strangler target's
+    #                  former owner)
+    # primary_path='governor' is the discriminator that flips the read.
+    try:
+        with cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO audit.governor_divergence (
+                  auth_request_id, binding_id, jurisdiction,
+                  primary_path,
+                  primary_decision, primary_reason_code,
+                  primary_winning_rule_id,
+                  governor_decision, governor_reason_code,
+                  governor_winning_rule_id, governor_artifact_id,
+                  diff_kind,
+                  primary_firings, governor_firings, feature_snapshot,
+                  governor_latency_ms
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                        %s::jsonb, %s::jsonb, %s::jsonb, %s)
+                """,
+                (
+                    auth_request_id, str(binding_id), jurisdiction,
+                    "governor",
+                    primary_decision, primary_reason, primary_winner,
+                    shadow_decision, shadow_reason, shadow_winner,
+                    primary_artifact,
+                    diff_kind,
+                    json.dumps(primary_firings, default=str),
+                    json.dumps(shadow_firings, default=str),
+                    json.dumps(primary_state.get("features") or {}, default=str),
+                    shadow_latency_ms,
+                ),
+            )
+    except Exception as e:
+        log.warning("failed to write governor_divergence row (C17): %s", e)
+
+
 # ── The hot path ───────────────────────────────────────────────────────
 
 
@@ -748,10 +932,69 @@ async def decide(
                 reason_code=ReasonCode.FACILITY_FROZEN.value,
             )
 
-        # 6 ── Evaluate. The hot-path source-of-truth is the LangGraph
-        # by default (ADR-015 C12); `VM_HOT_PATH=legacy` reverts to the
-        # flat-Python Evaluator. The OTHER side runs as shadow.
-        if _HOT_PATH == "langgraph":
+        # 6 ── Evaluate.
+        #
+        # Routing precedence:
+        #   (a) ADR-018 C17 — if this binding is on the
+        #       platform.governor_promotion allowlist, the GOVERNOR is
+        #       the production primary; the LangGraph LIVE graph runs
+        #       as shadow (simulate=True). Disagreements land in
+        #       audit.governor_divergence with primary_path='governor'.
+        #   (b) Otherwise — the C12/C16 flow:
+        #         VM_HOT_PATH=langgraph (default): LangGraph LIVE is
+        #           primary, Evaluator is shadow, governor is dry-run shadow.
+        #         VM_HOT_PATH=legacy: Evaluator is primary, LangGraph is
+        #           shadow, governor is dry-run shadow.
+        #
+        # The two paths share the upstream binding+facility steps; only
+        # the regulator differs from this branch onward.
+        from vm.governor.promotion import is_promoted
+        try:
+            governor_is_primary = is_promoted(res.binding_id)
+        except Exception as e:
+            # is_promoted is itself fail-closed but guard here too —
+            # any exception in the allowlist read MUST NOT promote.
+            log.warning("is_promoted failed-closed: %s", e)
+            governor_is_primary = False
+
+        if governor_is_primary:
+            try:
+                response, primary_state = _decide_via_governor(
+                    person_id=res.person_id,
+                    binding_id=res.binding_id,
+                    amount_minor=req.amount_minor,
+                    auth_request_id=req.auth_request_id,
+                )
+            except Exception as e:
+                log.exception("governor primary path failed: %s", e)
+                _record_audit(
+                    auth_request_id=req.auth_request_id, req=req,
+                    signature_verified=True,
+                    resolved_person_id=res.person_id,
+                    resolved_operator_id=res.operator_id,
+                    resolved_binding_id=res.binding_id,
+                    decision="DECLINE",
+                    reason_code=ReasonCode.DECISION_ERROR.value,
+                    latency_ms=int((time.perf_counter() - t0) * 1000),
+                )
+                return AuthResponse(
+                    auth_request_id=req.auth_request_id,
+                    decision="DECLINE",
+                    reason_code=ReasonCode.DECISION_ERROR.value,
+                )
+
+            # Inverse shadow — what the C12 LangGraph WOULD have said.
+            _shadow_via_langgraph_for_governor(
+                primary_response=response,
+                primary_state=primary_state,
+                person_id=res.person_id,
+                facility_id=facility["facility_id"],
+                amount_minor=req.amount_minor,
+                binding_id=res.binding_id,
+                auth_request_id=req.auth_request_id,
+            )
+
+        elif _HOT_PATH == "langgraph":
             try:
                 response, primary_state = _decide_via_langgraph(
                     person_id=res.person_id,
