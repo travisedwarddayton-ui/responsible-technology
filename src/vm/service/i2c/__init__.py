@@ -9,5 +9,11 @@ whole transitive graph):
 """
 
 from vm.service.i2c.signing  import SignatureError, SignatureFailure, sign, verify  # noqa: F401
-from vm.service.i2c.types    import AuthRequest, AuthResponse, ReasonCode            # noqa: F401
+from vm.service.i2c.types    import (  # noqa: F401
+    AuthRequest,
+    AuthResponse,
+    ReasonCode,
+    TransactionPostedRequest,
+    TransactionPostedResponse,
+)
 from vm.service.i2c.resolver import ResolutionFailure, ResolutionResult, resolve_binding  # noqa: F401

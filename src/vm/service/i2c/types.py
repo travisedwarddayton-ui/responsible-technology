@@ -104,3 +104,89 @@ class AuthResponse(BaseModel):
     # served out of audit.i2c_webhook rather than freshly evaluated.
     # Helps operators tell a retry from a fresh decision in logs.
     replayed: bool = False
+
+
+# ── Phase C — close-the-loop (transaction.posted) ──────────────────────
+
+
+class TransactionPostedRequest(BaseModel):
+    """i2c → VM notification that an authorised transaction has
+    posted to the card ledger (or has been reversed).
+
+    Status discriminator:
+      `posted`   — money moved at the auth-time approved amount
+      `partial`  — money moved at LESS than the auth-time amount;
+                   `posted_amount_minor` reflects the actual debit
+      `reversed` — the transaction was rolled back (chargeback,
+                   void, dispute against operator); `reverses_transaction_id`
+                   identifies the original posting
+    """
+
+    transaction_id: str = Field(
+        ...,
+        min_length=4,
+        max_length=128,
+        description=(
+            "i2c's unique id for this posting. PK in "
+            "audit.transaction_posted — i2c retries collide and "
+            "the handler replays the prior response."
+        ),
+    )
+    auth_request_id: str = Field(
+        ...,
+        min_length=4,
+        max_length=128,
+        description=(
+            "The auth request this posting closes the loop on. "
+            "Must match an existing audit.i2c_webhook row with "
+            "decision='AUTHORISE' or 'DECLINE_WITH_REASON'."
+        ),
+    )
+    status: Literal["posted", "partial", "reversed"] = "posted"
+    posted_amount_minor: int = Field(..., ge=0)
+    currency: Literal["USD"] = "USD"
+    posted_at: str | None = Field(
+        None,
+        description="ISO-8601 timestamp i2c posted the transaction.",
+    )
+    reverses_transaction_id: str | None = Field(
+        None,
+        description="Set when status='reversed'; references the original posting.",
+    )
+
+    @field_validator("transaction_id", "auth_request_id")
+    @classmethod
+    def _no_whitespace(cls, v: str) -> str:
+        if any(c.isspace() for c in v):
+            raise ValueError("transaction_id / auth_request_id must not contain whitespace")
+        return v
+
+
+class TransactionPostedResponse(BaseModel):
+    """VM → i2c acknowledgement that the posting has been recorded.
+
+    Idempotent: i2c retries get the SAME response (replayed=True) so
+    the operator side can tell retries from fresh acks in logs.
+    """
+
+    transaction_id: str
+    accepted: bool = Field(
+        ...,
+        description=(
+            "True when the posting was successfully recorded. False on "
+            "any failure mode (unknown auth, declined auth, amount mismatch); "
+            "the i2c side still expects a 200 — failure-to-record is "
+            "captured by the rejection_reason field for the operator."
+        ),
+    )
+    rejection_reason: str | None = Field(
+        None,
+        description=(
+            "One of: AUTH_NOT_FOUND, AUTH_DECLINED, AMOUNT_EXCEEDS_AUTH, "
+            "REVERSAL_TARGET_NOT_FOUND, FACILITY_NOT_FOUND, INTERNAL_ERROR. "
+            "Always None when accepted=True."
+        ),
+    )
+    drawdown_id: UUID | None = None
+    audit_sequence_no: int | None = None
+    replayed: bool = False

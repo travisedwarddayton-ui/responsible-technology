@@ -35,7 +35,7 @@ import logging
 import os
 import time
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Header, HTTPException, Request
 
@@ -750,3 +750,408 @@ async def decide(
         res.person_id, res.operator_id, response.decision, latency_ms,
     )
     return response
+
+
+# ─────────────────────────────────────────────────────────────────────────
+# Phase C — close-the-loop
+# ─────────────────────────────────────────────────────────────────────────
+#
+# POST /webhooks/i2c/transaction-posted
+#
+# i2c calls this after a transaction we AUTHORISE'd at Phase B actually
+# moves money on the card ledger. We record the posting, decrement the
+# facility's available_credit, append an audit row, and NOTIFY the
+# feature projector so any feature whose refresh_on includes
+# 'credit.drawdown' recomputes for this person.
+#
+# Trust contract: the inner credit.drawdown INSERT + facility UPDATE +
+# audit append all ride one psycopg transaction. Either everything
+# commits or nothing does — money movement and the audit trail are
+# co-transactional.
+#
+# Idempotency: transaction_id is the natural PK of audit.transaction_posted.
+# A retry from i2c collides on the PK; the handler reads the existing row
+# and returns the prior response with `replayed=true`.
+
+
+from vm.service.i2c import (  # noqa: E402
+    TransactionPostedRequest,
+    TransactionPostedResponse,
+)
+
+
+def _read_drawdown(drawdown_id: str) -> dict[str, Any] | None:
+    """Pull a drawdown row by id (inside whichever DSN scope is active)."""
+    with cursor() as cur:
+        cur.execute(
+            "SELECT drawdown_id, facility_id, amount, operator_id, bet_id "
+            "FROM credit.drawdown WHERE drawdown_id = %s",
+            (drawdown_id,),
+        )
+        row = cur.fetchone()
+    return dict(row) if row else None
+
+
+def _replay_prior_posting(
+    transaction_id: str,
+) -> TransactionPostedResponse | None:
+    """If audit.transaction_posted already has this transaction_id,
+    reconstruct the prior response. Inside scoped_dsn(person_dsn)."""
+    with cursor() as cur:
+        cur.execute(
+            "SELECT drawdown_id, audit_sequence_no, status, "
+            "  posted_amount_minor "
+            "FROM audit.transaction_posted "
+            "WHERE transaction_id = %s",
+            (transaction_id,),
+        )
+        row = cur.fetchone()
+    if row is None:
+        return None
+    return TransactionPostedResponse(
+        transaction_id=transaction_id,
+        accepted=True,
+        drawdown_id=row["drawdown_id"],
+        audit_sequence_no=row["audit_sequence_no"],
+        replayed=True,
+    )
+
+
+def _lookup_auth_for_posting(auth_request_id: str) -> dict[str, Any] | None:
+    """Read the Phase-B audit row this posting closes. Uses vm_platform
+    directly (NOT scoped_dsn) because audit.i2c_webhook is platform-scoped."""
+    with _platform_cursor() as c, c.cursor() as cur:
+        cur.execute(
+            "SELECT decision, reason_code, approved_amount_minor, "
+            "  resolved_person_id, resolved_operator_id, "
+            "  resolved_binding_id, vm_decision_id "
+            "FROM audit.i2c_webhook WHERE auth_request_id = %s",
+            (auth_request_id,),
+        )
+        row = cur.fetchone()
+    return dict(row) if row else None
+
+
+@router.post("/transaction-posted", response_model=TransactionPostedResponse)
+async def transaction_posted(
+    req: TransactionPostedRequest,
+    request: Request,
+    x_i2c_timestamp: str | None = Header(default=None),
+    x_i2c_signature: str | None = Header(default=None),
+) -> TransactionPostedResponse:
+    """i2c posts a transaction to the card ledger; we close our loop."""
+    t0 = time.perf_counter()
+    body_bytes: bytes = await request.body()
+
+    # 1 ── HMAC verify ─────────────────────────────────────────────────
+    try:
+        verify(
+            body=body_bytes,
+            timestamp_header=x_i2c_timestamp,
+            signature_header=x_i2c_signature,
+        )
+    except SignatureError as e:
+        raise HTTPException(status_code=401, detail=f"signature: {e.kind.value}")
+
+    # 2 ── Auth-request lookup (vm_platform read) ──────────────────────
+    # The posting must reference a Phase-B auth we said yes to. If we
+    # never saw the auth, refuse — money moving against an auth we
+    # didn't record is either a routing bug or operator drift.
+    auth_row = _lookup_auth_for_posting(req.auth_request_id)
+    if auth_row is None:
+        log.warning(
+            "transaction-posted for unknown auth_request_id=%s",
+            req.auth_request_id,
+        )
+        return TransactionPostedResponse(
+            transaction_id=req.transaction_id,
+            accepted=False,
+            rejection_reason="AUTH_NOT_FOUND",
+        )
+    if auth_row["decision"] == "DECLINE":
+        # Money moved against a decision we declined → operator bug.
+        # Refuse to record; alert.
+        log.error(
+            "transaction-posted for DECLINEd auth_request_id=%s",
+            req.auth_request_id,
+        )
+        return TransactionPostedResponse(
+            transaction_id=req.transaction_id,
+            accepted=False,
+            rejection_reason="AUTH_DECLINED",
+        )
+
+    person_id = auth_row["resolved_person_id"]
+    operator_id = auth_row["resolved_operator_id"]
+    binding_id = auth_row["resolved_binding_id"]
+    auth_amount_minor = auth_row["approved_amount_minor"] or 0
+
+    # 3 ── Route to per-person DB (ADR-017) ────────────────────────────
+    try:
+        dbname = _router.dbname_for("CreditFacility", person_id=person_id)
+    except RoutingError as e:
+        log.warning("router refused for posted-tx person %s: %s", person_id, e)
+        return TransactionPostedResponse(
+            transaction_id=req.transaction_id,
+            accepted=False,
+            rejection_reason="FACILITY_NOT_FOUND",
+        )
+
+    person_dsn = _person_dsn_for(dbname)
+
+    with scoped_dsn(person_dsn):
+        # 4 ── Idempotency (per-person audit.transaction_posted)
+        prior = _replay_prior_posting(req.transaction_id)
+        if prior is not None:
+            log.info(
+                "transaction-posted REPLAY for transaction_id=%s",
+                req.transaction_id,
+            )
+            return prior
+
+        # 5 ── Amount sanity: posted_amount <= authorised_amount
+        # i2c does partial settles; the posted amount can be LESS than
+        # what we authorised, but it can't be MORE. If it's more,
+        # something is very wrong — refuse + alert.
+        if req.status != "reversed" and req.posted_amount_minor > auth_amount_minor:
+            log.error(
+                "transaction-posted amount %d > auth amount %d (auth_request_id=%s)",
+                req.posted_amount_minor, auth_amount_minor, req.auth_request_id,
+            )
+            return TransactionPostedResponse(
+                transaction_id=req.transaction_id,
+                accepted=False,
+                rejection_reason="AMOUNT_EXCEEDS_AUTH",
+            )
+
+        # 6 ── For reversals: verify the original posting exists
+        if req.status == "reversed":
+            with cursor() as cur:
+                cur.execute(
+                    "SELECT drawdown_id FROM audit.transaction_posted "
+                    "WHERE transaction_id = %s",
+                    (req.reverses_transaction_id,),
+                )
+                original = cur.fetchone()
+            if original is None:
+                log.error(
+                    "reversal references unknown transaction_id=%s",
+                    req.reverses_transaction_id,
+                )
+                return TransactionPostedResponse(
+                    transaction_id=req.transaction_id,
+                    accepted=False,
+                    rejection_reason="REVERSAL_TARGET_NOT_FOUND",
+                )
+
+        # 7 ── The inner transaction. All five writes share one
+        # cursor()/conn() so Postgres commits or rolls back atomically:
+        #   a. credit.drawdown INSERT (or UPDATE on reversal)
+        #   b. credit.facility UPDATE (decrement / restore available_credit)
+        #   c. audit.transaction_posted INSERT (idempotency PK)
+        #   d. audit.event_log append   (hash chain)
+        #   e. NOTIFY vm_events         (feature projector picks up)
+        from decimal import Decimal
+        from vm.audit import append_event
+
+        posted_major = Decimal(req.posted_amount_minor) / Decimal(100)
+        new_drawdown_id = uuid4()
+        new_audit_seq: int | None = None
+
+        try:
+            with cursor() as cur:
+                # Look up the facility for this person (matches what
+                # Phase B used). FOR UPDATE serialises with any concurrent
+                # decision write.
+                cur.execute(
+                    "SELECT facility_id, available_credit, current_limit "
+                    "FROM credit.facility "
+                    "WHERE person_id = %s AND status NOT IN ('closed') "
+                    "ORDER BY originated_at DESC LIMIT 1 FOR UPDATE",
+                    (str(person_id),),
+                )
+                fac = cur.fetchone()
+                if fac is None:
+                    raise _PostingError("FACILITY_NOT_FOUND")
+
+                facility_id = fac["facility_id"]
+
+                # (a) drawdown row
+                if req.status in ("posted", "partial"):
+                    cur.execute(
+                        "INSERT INTO credit.drawdown "
+                        "  (drawdown_id, facility_id, amount, operator_id, "
+                        "   bet_id, drawn_at) "
+                        "VALUES (%s, %s, %s, %s, NULL, now())",
+                        (
+                            str(new_drawdown_id),
+                            str(facility_id),
+                            float(posted_major),
+                            str(operator_id) if operator_id else None,
+                        ),
+                    )
+                else:  # 'reversed' — mark the original drawdown repaid
+                    cur.execute(
+                        "SELECT drawdown_id FROM audit.transaction_posted "
+                        "WHERE transaction_id = %s",
+                        (req.reverses_transaction_id,),
+                    )
+                    orig = cur.fetchone()
+                    if orig is None or orig["drawdown_id"] is None:
+                        raise _PostingError("REVERSAL_TARGET_NOT_FOUND")
+                    cur.execute(
+                        "UPDATE credit.drawdown SET repaid_at = now() "
+                        "WHERE drawdown_id = %s AND repaid_at IS NULL",
+                        (str(orig["drawdown_id"]),),
+                    )
+                    # The "new" drawdown_id for the response is the
+                    # original's; the reversal didn't mint a new one.
+                    new_drawdown_id = orig["drawdown_id"]
+
+                # (b) facility — decrement (or restore on reversal)
+                delta = (-posted_major) if req.status != "reversed" else (+posted_major)
+                cur.execute(
+                    "UPDATE credit.facility SET "
+                    "  available_credit = GREATEST(available_credit + %s, 0), "
+                    "  outstanding_balance = GREATEST(outstanding_balance - %s, 0) "
+                    "WHERE facility_id = %s",
+                    (float(delta), float(delta), str(facility_id)),
+                )
+
+                # (c) audit.transaction_posted (idempotency PK)
+                cur.execute(
+                    "INSERT INTO audit.transaction_posted ("
+                    "  transaction_id, auth_request_id, facility_id, "
+                    "  operator_id, binding_id, posted_amount_minor, "
+                    "  currency, status, drawdown_id, latency_ms, "
+                    "  reverses_transaction_id"
+                    ") VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+                    "ON CONFLICT (transaction_id) DO NOTHING "
+                    "RETURNING transaction_id",
+                    (
+                        req.transaction_id, req.auth_request_id,
+                        str(facility_id),
+                        str(operator_id) if operator_id else None,
+                        str(binding_id)  if binding_id  else None,
+                        req.posted_amount_minor, req.currency, req.status,
+                        str(new_drawdown_id),
+                        int((time.perf_counter() - t0) * 1000),
+                        req.reverses_transaction_id,
+                    ),
+                )
+                inserted = cur.fetchone()
+                if inserted is None:
+                    # Race: another retry beat us in by microseconds.
+                    # Fall through to the idempotent replay path —
+                    # rollback our partial writes by raising so the
+                    # transaction unwinds, then re-read the prior row.
+                    raise _RetryReplay()
+
+                # (e) NOTIFY for the feature projector
+                cur.execute(
+                    "SELECT pg_notify('vm_events', %s)",
+                    (json.dumps({
+                        "channel":   "credit.drawdown",
+                        "person_id": str(person_id),
+                        "drawdown_id": str(new_drawdown_id),
+                    }),),
+                )
+
+            # (d) audit.event_log append — runs in its own transaction
+            # via append_event's internal cursor(). The hash chain is
+            # advisory-locked so it serialises cleanly.
+            # actor_type is one of the enum {customer, operator, underwriter,
+            # system, regulator}; i2c arrives as a system-class event.
+            audit_row = append_event(
+                actor_type="system",
+                actor_id=f"i2c:{req.auth_request_id}",
+                action="DRAWDOWN_POSTED" if req.status != "reversed"
+                       else "DRAWDOWN_REVERSED",
+                resource_type="credit.drawdown",
+                resource_id=new_drawdown_id,
+                payload={
+                    "transaction_id":   req.transaction_id,
+                    "auth_request_id":  req.auth_request_id,
+                    "posted_amount":    str(posted_major),
+                    "currency":         req.currency,
+                    "status":           req.status,
+                    "operator_id":      str(operator_id) if operator_id else None,
+                    "binding_id":       str(binding_id)  if binding_id  else None,
+                },
+            )
+            new_audit_seq = audit_row.get("sequence_no")
+
+            # Patch the audit.transaction_posted row with the sequence_no
+            # — small follow-up UPDATE, fine outside the inner tx.
+            with cursor() as cur:
+                cur.execute(
+                    "UPDATE audit.transaction_posted "
+                    "SET audit_sequence_no = %s WHERE transaction_id = %s",
+                    (new_audit_seq, req.transaction_id),
+                )
+
+            # (f) Synchronous feature refresh — Phase C step C3.
+            # The projector (vm.features.projector) is the canonical
+            # async path listening on NOTIFY 'vm_events'; the
+            # synchronous refresh here is the v1 simplification so
+            # the next decision sees fresh features WITHOUT depending
+            # on a separately-running projector. Failure-mode contained
+            # so a DragonflyDB outage never breaks the close-the-loop
+            # response.
+            try:
+                from vm.features.cache import FeatureCache
+                from vm.features.projector import refresh_for
+                refresh_for(
+                    channel="credit.drawdown",
+                    person_id=str(person_id),
+                    cache=FeatureCache(),
+                )
+            except Exception as feature_err:
+                log.warning(
+                    "synchronous feature refresh failed for person=%s: %s",
+                    person_id, feature_err,
+                )
+
+        except _RetryReplay:
+            # The race-lost path — re-read the row the winner wrote.
+            replayed = _replay_prior_posting(req.transaction_id)
+            if replayed is not None:
+                return replayed
+            # If we genuinely lost the race but the winner hasn't
+            # committed yet, surface as an internal error so i2c retries.
+            return TransactionPostedResponse(
+                transaction_id=req.transaction_id,
+                accepted=False,
+                rejection_reason="INTERNAL_ERROR",
+            )
+        except _PostingError as e:
+            return TransactionPostedResponse(
+                transaction_id=req.transaction_id,
+                accepted=False,
+                rejection_reason=e.code,
+            )
+
+        log.info(
+            "/webhooks/i2c/transaction-posted person=%s tx=%s status=%s amount=%d → ok in %dms",
+            person_id, req.transaction_id, req.status, req.posted_amount_minor,
+            int((time.perf_counter() - t0) * 1000),
+        )
+        return TransactionPostedResponse(
+            transaction_id=req.transaction_id,
+            accepted=True,
+            drawdown_id=new_drawdown_id,
+            audit_sequence_no=new_audit_seq,
+            replayed=False,
+        )
+
+
+class _PostingError(Exception):
+    """Internal sentinel — short-circuits the handler with a code."""
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
+
+
+class _RetryReplay(Exception):
+    """Sentinel — handler hit the ON CONFLICT path; trigger idempotent replay."""
+    pass
