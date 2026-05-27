@@ -17,6 +17,7 @@ dependencies = [
     "PyJWT>=2.8",
     "PyYAML>=6.0",
     "langgraph>=0.2",
+    "langgraph-checkpoint-postgres>=2.0",
     "openai>=1.40",
     "cryptography>=42",
 ]
