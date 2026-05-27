@@ -36,6 +36,7 @@ from vm.service.routers.decisions import (
     router as decisions_router,
 )
 from vm.service.routers.i2c import router as i2c_router
+from vm.service.routers.workflows import router as workflows_router
 
 log = logging.getLogger("vm.service")
 app = FastAPI(title="Virtual Marker Decision Service", version="0.1.0")
@@ -58,6 +59,12 @@ app.include_router(decisions_audit_router)
 # vm_platform, then PersonRouter scopes the decision write into the
 # right vm_person_<uuid>. HMAC-verified; idempotent on auth_request_id.
 app.include_router(i2c_router)
+
+# Patent-workflow LangGraphs (Phase A + Phase A QA).
+# POST /v1/workflows/phase_a/execute     — invoke Phase A
+# POST /v1/workflows/phase_a/qa          — run QA against the compiled graph
+# GET  /v1/workflows/phase_a/qa/runs/{id}/report
+app.include_router(workflows_router)
 
 # Static UI
 WEB_DIR = pathlib.Path(__file__).parent.parent.parent.parent / "web"

@@ -92,6 +92,18 @@ class GovernorState(TypedDict, total=False):
     """Resolved jurisdiction for THIS decision. Either jurisdiction_override
     or person.jurisdiction_code."""
 
+    # ── PATENT §1(d-g) two-tier arithmetic (populated by two_tier_check) ─
+    two_tier_verdict: str
+    """'cash_only' | 'cash_plus_credit' | 'insufficient'."""
+
+    two_tier_new_cash: str | None
+    """C after the transaction per the patent's §1(e/g) arithmetic, or
+    None when verdict='insufficient'. String for Decimal serialisation."""
+
+    two_tier_new_credit: str | None
+    """X after the transaction per the patent's §1(g) arithmetic (C+X-S),
+    or None when verdict='insufficient'."""
+
     # ── REGULATED (populated by regulator nodes) ───────────────────────
     tier1_firings: list[dict[str, Any]]
     """Hard-limit rule firings (tier=1)."""
