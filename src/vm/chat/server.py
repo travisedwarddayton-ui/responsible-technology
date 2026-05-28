@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
+import uuid
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
@@ -21,6 +23,53 @@ from openai import OpenAI
 from pydantic import BaseModel
 
 from vm.chat.tools import all_schemas, call as call_tool
+
+
+# ─── Qwen3-Coder XML tool-call rescue ────────────────────────────────────────
+# vLLM's `--tool-call-parser hermes` only recognises Hermes JSON tool calls
+# (JSON inside <tool_call>...</tool_call>). Qwen3-Coder emits its own XML
+# dialect — `<function=NAME>` plus `<parameter=KEY>VALUE</parameter>` — which
+# the hermes parser drops through as plain assistant text. The model has
+# clearly *tried* to call a tool; we just need to translate the dialect so
+# the rest of the loop can execute it.
+_QWEN_TOOL_CALL_RE = re.compile(r"<tool_call>\s*(.*?)\s*</tool_call>", re.DOTALL)
+_QWEN_FUNCTION_RE  = re.compile(r"<function=([^>\s]+)>\s*(.*?)\s*</function>", re.DOTALL)
+_QWEN_PARAM_RE     = re.compile(r"<parameter=([^>\s]+)>\s*(.*?)\s*</parameter>", re.DOTALL)
+
+
+def _parse_qwen_xml_tool_calls(content: str | None) -> tuple[list[dict], str | None]:
+    """Convert Qwen3-Coder XML tool calls into OpenAI structured shape.
+
+    Returns (tool_calls, residual_content). residual_content is whatever
+    natural-language text surrounds the tool_call blocks (often empty).
+    A parameter value is JSON-decoded when possible (numbers, bools, null),
+    otherwise kept as the trimmed string.
+    """
+    if not content or "<tool_call>" not in content:
+        return [], content
+
+    calls: list[dict] = []
+    for block in _QWEN_TOOL_CALL_RE.findall(content):
+        fmatch = _QWEN_FUNCTION_RE.search(block)
+        if not fmatch:
+            continue
+        name = fmatch.group(1).strip()
+        body = fmatch.group(2)
+        args: dict[str, Any] = {}
+        for k, v in _QWEN_PARAM_RE.findall(body):
+            v = v.strip()
+            try:
+                args[k.strip()] = json.loads(v)
+            except Exception:
+                args[k.strip()] = v
+        calls.append({
+            "id": f"call_{uuid.uuid4().hex[:24]}",
+            "type": "function",
+            "function": {"name": name, "arguments": json.dumps(args)},
+        })
+
+    residual = _QWEN_TOOL_CALL_RE.sub("", content).strip() or None
+    return calls, residual
 
 log = logging.getLogger("vm.chat")
 router = APIRouter(prefix="/chat", tags=["chat"])
@@ -140,22 +189,42 @@ def chat(req: ChatRequest):
         choice = resp.choices[0]
         msg = choice.message
 
-        # Append the assistant turn
-        assistant_msg = {"role": "assistant",
-                         "content": msg.content,
-                         "tool_calls": [tc.model_dump() for tc in (msg.tool_calls or [])]
-                                        if msg.tool_calls else None}
-        msgs.append(assistant_msg)
+        # Normalise tool calls to a list of (id, name, arg_str). When vLLM
+        # parses correctly we get pydantic ChatCompletionMessageToolCall; when
+        # qwen3-coder emits XML and hermes-parser misses it, we rescue from
+        # msg.content and end up with plain dicts.
+        norm_calls: list[dict] = []
+        rescued_content: str | None = msg.content
+        if msg.tool_calls:
+            for tc in msg.tool_calls:
+                norm_calls.append({
+                    "id": tc.id,
+                    "type": "function",
+                    "function": {"name": tc.function.name,
+                                 "arguments": tc.function.arguments or "{}"},
+                })
+        else:
+            xml_calls, residual = _parse_qwen_xml_tool_calls(msg.content)
+            if xml_calls:
+                norm_calls = xml_calls
+                rescued_content = residual
+                log.info("rescued %d qwen-xml tool call(s) from text fallback",
+                         len(xml_calls))
+
+        # Append the assistant turn (with rescued tool_calls if applicable)
+        msgs.append({"role": "assistant",
+                     "content": rescued_content,
+                     "tool_calls": norm_calls or None})
 
         # If no tool calls — we're done
-        if not msg.tool_calls:
+        if not norm_calls:
             break
 
         # Run every requested tool
-        for tc in msg.tool_calls:
-            name = tc.function.name
+        for tc in norm_calls:
+            name = tc["function"]["name"]
             try:
-                args = json.loads(tc.function.arguments or "{}")
+                args = json.loads(tc["function"]["arguments"] or "{}")
             except Exception:
                 args = {}
             log.info("tool call: %s(%s)", name, args)
@@ -163,7 +232,7 @@ def chat(req: ChatRequest):
             tool_call_log.append({"name": name, "arguments": args, "result": result})
             msgs.append({
                 "role": "tool",
-                "tool_call_id": tc.id,
+                "tool_call_id": tc["id"],
                 "name": name,
                 "content": json.dumps(result, default=str),
             })

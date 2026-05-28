@@ -65,8 +65,14 @@ log = logging.getLogger("vm.provision_person")
 # CREATE DATABASE requires SUPERUSER (or CREATEDB). The provisioner DSN
 # is separate from the runtime DSN so the app role doesn't need CREATEDB.
 PROVISIONER_DSN = os.getenv(
-    "VM_PROVISIONER_DATABASE_URL",
-    "postgresql://vm:vm@127.0.0.1:5432/postgres",
+    # Dedicated admin-DB env var: connecting to the `postgres` admin DB
+    # is required for CREATE DATABASE which cannot run inside the target
+    # vm DB. Falls back to docker-network hostname (`postgres`) which is
+    # the path the service container actually uses; CLI invocations
+    # outside the container should set VM_PROVISIONER_ADMIN_DATABASE_URL
+    # to a host-reachable DSN.
+    "VM_PROVISIONER_ADMIN_DATABASE_URL",
+    "postgresql://vm:vm@postgres:5432/postgres",
 )
 
 
