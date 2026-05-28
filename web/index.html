@@ -15,6 +15,10 @@
       <span class="dot"></span>
       <h1>Virtual Marker™ <span class="dim">· Rules Engine Console</span></h1>
     </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="chat" role="tab" aria-selected="true">Chat</button>
+      <button class="tab"        data-view="workflows" role="tab" aria-selected="false">Workflows</button>
+    </nav>
     <div class="hint" id="health">checking…</div>
     <button id="menu-toggle" aria-label="Toggle prompts panel" aria-expanded="false">☰</button>
   </header>
@@ -92,10 +96,35 @@
         <button type="submit" id="send" aria-label="Send">↑</button>
       </form>
     </section>
+
+    <section id="workflows" hidden>
+      <div class="wf-header">
+        <div class="wf-graph-picker" id="wf-graph-picker"></div>
+        <div class="wf-desc" id="wf-desc"></div>
+      </div>
+      <div class="wf-body">
+        <div class="wf-runs">
+          <h3>Recent runs</h3>
+          <ul id="wf-runs-list" class="wf-runs-list"><li class="wf-empty">loading…</li></ul>
+        </div>
+        <div class="wf-diagram">
+          <h3 id="wf-diagram-title">Topology</h3>
+          <div class="mermaid" id="wf-mermaid">graph TD; loading[loading…];</div>
+          <div class="wf-trace" id="wf-trace" hidden>
+            <h3>Trace <span class="dim" id="wf-trace-run"></span></h3>
+            <table class="wf-trace-table">
+              <thead><tr><th>#</th><th>action</th><th>resource</th><th>node</th><th>at</th></tr></thead>
+              <tbody id="wf-trace-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div id="sidebar-backdrop" hidden></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

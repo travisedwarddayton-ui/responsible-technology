@@ -227,3 +227,165 @@ appendAssistant(
   "Welcome. Ask me anything about the rules engine — personas, decisions, " +
   "rules, simulations, audit chain. Click a prompt on the left to try one."
 );
+
+// ── Workflows tab ───────────────────────────────────────────────────────
+// Topology + per-run trace for the compiled LangGraphs exposed at
+// /v1/graphs. Pure read view — does not invoke any graph.
+
+const wf = {
+  graphs: [],            // [{name, description, node_count, edge_count}]
+  active: null,          // current graph name
+  topology: null,        // {name, mermaid, nodes, edges, description}
+  runs: [],              // [{run_id, graph, ...}]
+  activeRun: null,       // currently selected run_id
+};
+
+function $$(id) { return document.getElementById(id); }
+
+if (window.mermaid) {
+  mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'loose' });
+}
+
+async function wfLoadGraphs() {
+  const r = await fetch('/v1/graphs');
+  wf.graphs = await r.json();
+  const $picker = $$('wf-graph-picker');
+  $picker.innerHTML = wf.graphs.map(g =>
+    `<button class="wf-graph-btn" data-name="${g.name}">${g.name}
+       <span class="dim">· ${g.node_count}n / ${g.edge_count}e</span></button>`
+  ).join('');
+  $picker.querySelectorAll('.wf-graph-btn').forEach(b => {
+    b.addEventListener('click', () => wfSelectGraph(b.dataset.name));
+  });
+  if (wf.graphs.length) wfSelectGraph(wf.graphs[0].name);
+}
+
+async function wfSelectGraph(name) {
+  wf.active = name;
+  document.querySelectorAll('.wf-graph-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.name === name);
+  });
+  const r = await fetch(`/v1/graphs/${name}/topology`);
+  wf.topology = await r.json();
+  $$('wf-desc').textContent = wf.topology.description || '';
+  $$('wf-diagram-title').textContent = `Topology — ${name}`;
+  await wfRenderMermaid(wf.topology.mermaid, new Set());
+  $$('wf-trace').hidden = true;
+  wf.activeRun = null;
+  wfHighlightRunsForGraph();
+}
+
+async function wfRenderMermaid(src, litNodes) {
+  const el = $$('wf-mermaid');
+  el.removeAttribute('data-processed');
+  // Mermaid won't re-render unless we give it fresh text content.
+  el.textContent = src;
+  if (!window.mermaid) {
+    el.innerHTML = '<pre class="wf-mermaid-fallback">' +
+      src.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])) + '</pre>';
+    return;
+  }
+  try {
+    const { svg } = await mermaid.render('wf-mermaid-svg-' + Date.now(), src);
+    el.innerHTML = svg;
+  } catch (e) {
+    el.innerHTML = `<div class="wf-err">mermaid render failed: ${e.message || e}</div>`;
+    return;
+  }
+  // Highlight the nodes that fired (overlays the rendered SVG).
+  if (litNodes && litNodes.size) {
+    el.querySelectorAll('g.node').forEach(n => {
+      const label = (n.textContent || '').trim();
+      if (litNodes.has(label)) n.classList.add('wf-lit');
+    });
+  }
+}
+
+async function wfLoadRuns() {
+  const r = await fetch('/v1/graphs/runs?limit=50');
+  wf.runs = await r.json();
+  wfHighlightRunsForGraph();
+}
+
+function wfHighlightRunsForGraph() {
+  const $ul = $$('wf-runs-list');
+  const rows = wf.runs.filter(r => !wf.active || r.graph === wf.active);
+  if (!rows.length) {
+    $ul.innerHTML = '<li class="wf-empty">no runs yet for this graph</li>';
+    return;
+  }
+  $ul.innerHTML = rows.map(r => {
+    const short = r.run_id.slice(0, 8);
+    const when = new Date(r.effective_at).toLocaleString();
+    return `<li class="wf-run ${r.run_id === wf.activeRun ? 'active' : ''}"
+                data-id="${r.run_id}">
+      <div class="wf-run-head">
+        <span class="wf-run-id">${short}</span>
+        <span class="wf-run-when dim">${when}</span>
+      </div>
+      <div class="wf-run-meta">
+        <span class="wf-pill ${r.change_type}">${r.change_type}</span>
+        Δ ${r.delta} · ${r.rule_id || '—'} · <span class="dim">${r.reason_code}</span>
+      </div>
+    </li>`;
+  }).join('');
+  $ul.querySelectorAll('.wf-run').forEach(li => {
+    li.addEventListener('click', () => wfSelectRun(li.dataset.id));
+  });
+}
+
+async function wfSelectRun(runId) {
+  wf.activeRun = runId;
+  document.querySelectorAll('.wf-run').forEach(li => {
+    li.classList.toggle('active', li.dataset.id === runId);
+  });
+  const r = await fetch(`/v1/graphs/runs/${runId}/trace`);
+  if (!r.ok) {
+    $$('wf-trace').hidden = false;
+    $$('wf-trace-body').innerHTML =
+      `<tr><td colspan="5" class="wf-err">trace fetch failed (${r.status})</td></tr>`;
+    return;
+  }
+  const trace = await r.json();
+  const litNodes = new Set(Object.keys(trace.node_actions || {}));
+  // Re-render topology with these nodes highlighted.
+  if (wf.topology) await wfRenderMermaid(wf.topology.mermaid, litNodes);
+  // Render trace table.
+  $$('wf-trace').hidden = false;
+  $$('wf-trace-run').textContent = `· ${runId.slice(0, 8)}`;
+  $$('wf-trace-body').innerHTML = trace.events.map(e => {
+    const t = new Date(e.occurred_at).toLocaleTimeString();
+    const node = Object.entries(trace.node_actions || {})
+      .find(([, acts]) => acts.includes(e.action))?.[0] || '';
+    return `<tr>
+      <td class="wf-seq">${e.sequence_no}</td>
+      <td><code>${e.action}</code></td>
+      <td class="dim">${e.resource_type}</td>
+      <td>${node ? `<span class="wf-node-tag">${node}</span>` : ''}</td>
+      <td class="dim">${t}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="wf-empty">no audit events linked to this run</td></tr>';
+}
+
+// ── Tab switching ───────────────────────────────────────────────────────
+let wfInitDone = false;
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', async () => {
+    const view = t.dataset.view;
+    document.querySelectorAll('.tab').forEach(b => {
+      const on = b === t;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $$('chat').hidden       = view !== 'chat';
+    $$('workflows').hidden  = view !== 'workflows';
+    if (view === 'workflows' && !wfInitDone) {
+      wfInitDone = true;
+      try { await wfLoadGraphs(); await wfLoadRuns(); }
+      catch (e) {
+        $$('wf-mermaid').innerHTML =
+          `<div class="wf-err">load failed: ${e.message || e}</div>`;
+      }
+    }
+  });
+});

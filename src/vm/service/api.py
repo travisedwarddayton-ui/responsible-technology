@@ -35,6 +35,7 @@ from vm.service.routers.decisions import (
     audit_router as decisions_audit_router,
     router as decisions_router,
 )
+from vm.service.routers.graphs import router as graphs_router
 from vm.service.routers.i2c import router as i2c_router
 from vm.service.routers.workflows import router as workflows_router
 
@@ -65,6 +66,10 @@ app.include_router(i2c_router)
 # POST /v1/workflows/phase_a/qa          — run QA against the compiled graph
 # GET  /v1/workflows/phase_a/qa/runs/{id}/report
 app.include_router(workflows_router)
+
+# Workflow inspector — topology + per-run trace for the compiled LangGraphs.
+# Read-only; does not invoke any graph.
+app.include_router(graphs_router)
 
 # Static UI
 WEB_DIR = pathlib.Path(__file__).parent.parent.parent.parent / "web"
