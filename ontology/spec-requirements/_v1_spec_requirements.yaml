@@ -494,6 +494,8 @@ tables:
     realises_concept: null
     spec_section: "§3.8"
     summary: Per-operator contractual terms, versioned.
+    implementation_status: implemented
+    implementation_path: src/vm/db/schema.sql (D8 block) + scripts/migrations/010_p0-4.sql
 
   - id: T_REF_POLICY_RULES
     table_name: ref.policy_rules
