@@ -1,6 +1,6 @@
 # Remediation dry-run report — P0
 
-**Run ID:** `20260604T142056Z`
+**Run ID:** `20260604T143353Z`
 **Gap analysis SHA:** `a1d06c85884a08ec5fe7b92d09025ab06e19695d74d4ccab164320350a780355`
 **Mode:** dry-run (no working-tree writes)
 
@@ -13,16 +13,16 @@ Baseline (from docs/gap-analysis.md):
 | After tier | ✅ | 🟡 | ❌ | 🅳 | items applied | items blocked |
 |---|---:|---:|---:|---:|---:|---:|
 | P0 | 71 | 14 | 17 | 7 | 5 | 1 |
-| P1 | 71 | 14 | 17 | 7 | 0 | 0 |
-| P2 | 71 | 14 | 17 | 7 | 0 | 0 |
+| P1 | 77 | 14 | 11 | 7 | 6 | 0 |
+| P2 | 77 | 14 | 11 | 7 | 0 | 0 |
 
-Predicted at end of P2: **71/109 items resolved** (65%) + 1 routed to human review.
+Predicted at end of P2: **77/109 items resolved** (71%) + 1 routed to human review.
 ## Summary
 
 | Tier | total | done | quarantined | blocked | pending |
 |---|---:|---:|---:|---:|---:|
 | P0 | 6 | 5 | 0 | 1 | 0 |
-| P1 | 0 | 0 | 0 | 0 | 0 |
+| P1 | 6 | 6 | 0 | 0 | 0 |
 | P2 | 0 | 0 | 0 | 0 | 0 |
 
 
@@ -149,6 +149,131 @@ Predicted at end of P2: **71/109 items resolved** (65%) + 1 routed to human revi
   - record_success: status=done
 
 
+## P1 items
+
+### P1-10 — OC-2 follow-through: generate Python + JS SDKs from OpenAPI
+
+- **id:** `eb884f123a788cc2`
+- **status:** `done`
+- **routed to:** `code_proposal`
+- **spec:** `docs/remediation/specs/P1-10-generate-sdks.md`
+- **affected files:** .github/workflows/sdk-publish.yml, scripts/generate_sdks.sh, sdks/python/, sdks/typescript/, pyproject.toml
+- **affected tests:** tests/test_sdk_python_import.py
+- **blocked_by:** none
+- **acceptance criteria:** 5 items
+- **invariants:** 2 items
+- **verify plan:** 4 stages — lint, typecheck, test, invariants
+- **dry-run verdict:** `True` (mode=dry_run)
+- **history:**
+  - classifier: declared=code_proposal, heuristic=infra_change (kept declared)
+  - load_target_context: 5 files, 1 tests
+  - qwen_proposal_node: verify_plan emitted
+  - apply_change: dry-run no-op
+  - verify: dry-run; report synthesised
+  - record_success: status=done
+
+### P1-11 — P-5: PL4 cache invalidation (Dragonfly pub/sub + bloom)
+
+- **id:** `a5df0b11102a16a9`
+- **status:** `done`
+- **routed to:** `code_proposal`
+- **spec:** `docs/remediation/specs/P1-11-cache-invalidation.md`
+- **affected files:** src/vm/features/cache.py, src/vm/governor/nodes/effects.py, src/vm/service/auth.py, src/vm/governor/denylist.py
+- **affected tests:** tests/test_cache_invalidation.py, tests/test_denylist_bloom.py
+- **blocked_by:** none
+- **acceptance criteria:** 4 items
+- **invariants:** 3 items
+- **verify plan:** 4 stages — lint, typecheck, test, invariants
+- **dry-run verdict:** `True` (mode=dry_run)
+- **history:**
+  - load_target_context: 4 files, 2 tests
+  - qwen_proposal_node: verify_plan emitted
+  - apply_change: dry-run no-op
+  - verify: dry-run; report synthesised
+  - record_success: status=done
+
+### P1-12 — P-2: extend RLS to wallet.*, activity.*, rg.* boundaries
+
+- **id:** `c65d1d3620d009a6`
+- **status:** `done`
+- **routed to:** `schema_migration`
+- **spec:** `docs/remediation/specs/P1-12-rls-extension.md`
+- **affected files:** src/vm/db/schema.sql, scripts/migrations/, src/vm/compliance/purpose.py
+- **affected tests:** tests/test_purpose_rls.py, tests/test_rls_wallet_activity_rg.py
+- **blocked_by:** none
+- **acceptance criteria:** 6 items
+- **invariants:** 3 items
+- **verify plan:** 4 stages — lint, typecheck, test, invariants
+- **dry-run verdict:** `True` (mode=dry_run)
+- **history:**
+  - load_target_context: 3 files, 2 tests
+  - schema_migration_node: verify_plan emitted
+  - apply_change: dry-run no-op
+  - verify: dry-run; report synthesised
+  - record_success: status=done
+
+### P1-7 — P-3: S3 Object Lock for audit.daily_anchor.external_witness (Spec §6.5 P5)
+
+- **id:** `4171507176371fa7`
+- **status:** `done`
+- **routed to:** `code_proposal`
+- **spec:** `docs/remediation/specs/P1-7-s3-object-lock-merkle.md`
+- **affected files:** src/vm/audit/merkle.py, scripts/witness_anchor_to_s3.py, docs/decisions.md
+- **affected tests:** tests/test_merkle.py, tests/test_witness_s3.py
+- **blocked_by:** none
+- **acceptance criteria:** 5 items
+- **invariants:** 3 items
+- **verify plan:** 4 stages — lint, typecheck, test, invariants
+- **dry-run verdict:** `True` (mode=dry_run)
+- **history:**
+  - load_target_context: 3 files, 2 tests
+  - qwen_proposal_node: verify_plan emitted
+  - apply_change: dry-run no-op
+  - verify: dry-run; report synthesised
+  - record_success: status=done
+
+### P1-8 — P-6: T_COMPLIANCE_DSR fulfillment workflow
+
+- **id:** `cd78509541a13adf`
+- **status:** `done`
+- **routed to:** `code_proposal`
+- **spec:** `docs/remediation/specs/P1-8-dsr-workflow.md`
+- **affected files:** src/vm/workflows/dsr/__init__.py, src/vm/workflows/dsr/state.py, src/vm/workflows/dsr/graph.py, src/vm/workflows/dsr/nodes/, src/vm/service/api.py
+- **affected tests:** tests/test_dsr_workflow.py
+- **blocked_by:** none
+- **acceptance criteria:** 6 items
+- **invariants:** 3 items
+- **verify plan:** 4 stages — lint, typecheck, test, invariants
+- **dry-run verdict:** `True` (mode=dry_run)
+- **history:**
+  - load_target_context: 5 files, 1 tests
+  - qwen_proposal_node: verify_plan emitted
+  - apply_change: dry-run no-op
+  - verify: dry-run; report synthesised
+  - record_success: status=done
+
+### P1-9 — SO-2: intervention workflows for rg.harm_signal
+
+- **id:** `e40ce6386ea44a26`
+- **status:** `done`
+- **routed to:** `code_proposal`
+- **spec:** `docs/remediation/specs/P1-9-intervention-workflow.md`
+- **affected files:** src/vm/workflows/intervention/__init__.py, src/vm/workflows/intervention/state.py, src/vm/workflows/intervention/graph.py, src/vm/workflows/intervention/nodes/, src/vm/db/schema.sql
+- **affected tests:** tests/test_intervention_workflow.py
+- **blocked_by:** none
+- **acceptance criteria:** 6 items
+- **invariants:** 3 items
+- **verify plan:** 4 stages — lint, typecheck, test, invariants
+- **dry-run verdict:** `True` (mode=dry_run)
+- **history:**
+  - classifier: declared=code_proposal, heuristic=schema_migration (kept declared)
+  - load_target_context: 5 files, 1 tests
+  - qwen_proposal_node: verify_plan emitted
+  - apply_change: dry-run no-op
+  - verify: dry-run; report synthesised
+  - record_success: status=done
+
+
 ## Audit events
 
 ```json
@@ -160,13 +285,13 @@ Predicted at end of P2: **71/109 items resolved** (65%) + 1 routed to human revi
   },
   {
     "node": "extract_and_classify",
-    "n_items": 6
+    "n_items": 12
   },
   {
     "node": "prioritize_queue",
     "current_tier": "P0",
     "p0": 6,
-    "p1": 0,
+    "p1": 6,
     "p2": 0
   },
   {
@@ -243,14 +368,87 @@ Predicted at end of P2: **71/109 items resolved** (65%) + 1 routed to human revi
     "blocked": 1
   },
   {
+    "node": "tier_dispatcher",
+    "tier": "P1"
+  },
+  {
+    "node": "fan_out_workers",
+    "tier": "P1",
+    "started": 6
+  },
+  {
+    "node": "emit_audit",
+    "spec_id": "P1-10",
+    "item_id": "eb884f123a788cc2",
+    "item_type": "code_proposal",
+    "status": "done",
+    "content_hash": "2f1fa6bce0430651",
+    "dry_run": true
+  },
+  {
+    "node": "emit_audit",
+    "spec_id": "P1-11",
+    "item_id": "a5df0b11102a16a9",
+    "item_type": "code_proposal",
+    "status": "done",
+    "content_hash": "9b29c54578ab0899",
+    "dry_run": true
+  },
+  {
+    "node": "emit_audit",
+    "spec_id": "P1-12",
+    "item_id": "c65d1d3620d009a6",
+    "item_type": "schema_migration",
+    "status": "done",
+    "content_hash": "940485f26ae11231",
+    "dry_run": true
+  },
+  {
+    "node": "emit_audit",
+    "spec_id": "P1-7",
+    "item_id": "4171507176371fa7",
+    "item_type": "code_proposal",
+    "status": "done",
+    "content_hash": "c69eff0bdf471829",
+    "dry_run": true
+  },
+  {
+    "node": "emit_audit",
+    "spec_id": "P1-8",
+    "item_id": "cd78509541a13adf",
+    "item_type": "code_proposal",
+    "status": "done",
+    "content_hash": "5c98e7285c1aa137",
+    "dry_run": true
+  },
+  {
+    "node": "emit_audit",
+    "spec_id": "P1-9",
+    "item_id": "e40ce6386ea44a26",
+    "item_type": "code_proposal",
+    "status": "done",
+    "content_hash": "23413d90f401da48",
+    "dry_run": true
+  },
+  {
+    "node": "process_tier",
+    "tier": "P1"
+  },
+  {
+    "node": "aggregate_results",
+    "completed": 11,
+    "quarantined": 0,
+    "blocked": 1
+  },
+  {
     "node": "open_pr_for_tier",
-    "tier": "P0",
+    "tier": "P1",
     "dry_run": true,
     "branch": "gap-closure/p0-dry-run"
   },
   {
     "node": "summarize",
-    "completed": 5,
+    "completed": 11,
     "quarantined": 0,
     "blocked": 1
   }

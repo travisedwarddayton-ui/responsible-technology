@@ -64,9 +64,10 @@ def test_each_p0_spec_loads_with_required_fields():
 
 def test_extract_work_items_produces_one_per_spec():
     items = extract_work_items(str(SPECS_DIR))
-    assert len(items) == 6
     spec_ids = {i["spec_id"] for i in items}
-    assert spec_ids == {"P0-1", "P0-2", "P0-3", "P0-4", "P0-5", "P0-6"}
+    # P0 set must be fully present; P1/P2 grow as specs are drafted.
+    assert {"P0-1", "P0-2", "P0-3", "P0-4", "P0-5", "P0-6"}.issubset(spec_ids)
+    assert len(items) == len(sorted(SPECS_DIR.glob("*.md")))
     for wi in items:
         assert wi["status"] == "pending"
         assert wi["attempts"] == 0

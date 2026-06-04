@@ -114,6 +114,7 @@ def _initial_state() -> RemediationState:
 def test_end_to_end_dry_run_closes_5_blocks_1_in_p0():
     out = _drive_dry_run(_initial_state())
     p0 = [wi for wi in out["work_items"] if wi["priority"] == "P0"]
+    # P0 is invariant: 6 specs, 5 closable, 1 blocked (P0-3 marketing).
     assert len(p0) == 6
     done = [wi for wi in p0 if wi["status"] == "done"]
     blocked = [wi for wi in p0 if wi["status"] == "blocked"]
@@ -125,7 +126,10 @@ def test_end_to_end_dry_run_closes_5_blocks_1_in_p0():
 def test_audit_chain_has_one_entry_per_item_completion():
     out = _drive_dry_run(_initial_state())
     emit_events = [ev for ev in out["audit_events"] if ev["node"] == "emit_audit"]
-    assert len(emit_events) == 6   # one per P0 item
+    # One per work item that reached a terminal state (done OR blocked).
+    terminal = [wi for wi in out["work_items"]
+                if wi["status"] in ("done", "blocked", "quarantined")]
+    assert len(emit_events) == len(terminal)
 
 
 def test_all_done_p0_items_have_verify_plans():
@@ -149,9 +153,12 @@ def test_summarize_event_records_counts():
     out = _drive_dry_run(_initial_state())
     summ = [ev for ev in out["audit_events"] if ev["node"] == "summarize"]
     assert len(summ) == 1
-    assert summ[0]["completed"] == 5
-    assert summ[0]["blocked"] == 1
-    assert summ[0]["quarantined"] == 0
+    done = sum(1 for wi in out["work_items"] if wi["status"] == "done")
+    blocked = sum(1 for wi in out["work_items"] if wi["status"] == "blocked")
+    q = sum(1 for wi in out["work_items"] if wi["status"] == "quarantined")
+    assert summ[0]["completed"] == done
+    assert summ[0]["blocked"] == blocked
+    assert summ[0]["quarantined"] == q
 
 
 def test_dry_run_does_not_write_to_working_tree():
