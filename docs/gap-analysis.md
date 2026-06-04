@@ -66,14 +66,28 @@ The data substrate for the waterfall is already present:
 
 Only the auth handler logic is missing.
 
-### 1.2 Claims 2–10 — unknown coverage
+### 1.2 Claims 2–10 — retrieved 2026-06-04 (P0-6 closed)
 
-The USPTO Official Gazette publishes only the first claim. Claims 2–10 (likely dependent claims narrowing claim 1, plus possibly an independent system claim) are in the full grant on:
+Full text in `docs/us-12573261-b2.md`. Two independent claims (1 method + 7 system); eight dependents. Cross-walk:
 
-- `https://ppubs.uspto.gov/pubwebapp/external.html?q=12573261.pn.&db=USPAT`
-- Google Patents `US12573261B2`
+| Claim | Type | Coverage | Evidence |
+|---|---|---|---|
+| 2 (dep. 1) | Method — credit_score from a credit facility (preexisting contract) | 🟡 partial | `identity.document.verification_provider` + `u3_fetch_external_credit`; preexisting-contract narrative isn't a distinct field but is consistent with the operator-issued i2c card path. |
+| 3 (dep. 2) | Method — credit facility is a credit/debit card | ✅ | i2c card; `platform.i2c_card` table; `patent-workflow-engineering.md` A2. |
+| 4 (dep. 2) | Method — credit facility via HELOC | ❌ N/A | HELOC source not implemented; out of product scope. |
+| 5 (dep. 1) | Method — threshold reviewed upon user request | ✅ | `credit.trigger_source_t='customer_request'`. |
+| 6 (dep. 1) | Method — threshold continually reviewed by play/payment patterns | ✅ | `phase_c.c4_reunderwrite_optional` + `governor`. |
+| 7 (independent) | System claim (apparatus mirror of Claim 1) | 4/8 covered | Same cash-then-credit waterfall gap as Claim 1; P0-1 closes both. |
+| 8 (dep. 7) | System — same as Claim 5 | ✅ | (inherits Claim 5's coverage) |
+| 9 (dep. 7) | System — same as Claim 6 | ✅ | (inherits Claim 6's coverage) |
+| 10 (dep. 7) | System — multiple credit facilities + real-time gaming subscriber access + historical winnings/losses | 🟡 partial | Multi-operator `platform.binding` + `ref.operator_contracts` (landed via P0-4) + `phase_d` broadcast cover the subscription + real-time pieces. The "historical winnings/losses" clause needs the analytical-warehouse surface (P2-15). |
 
-Until pulled, dependent-claim coverage is **unknown**. Risk: a dependent claim may narrow or widen the waterfall logic, or attach additional constraints (e.g., refresh frequency, jurisdiction-keyed thresholds, specific external-source bindings). These could change the severity rating of the §1.1 gaps in either direction.
+**Net effect on the gap analysis:**
+- Claim 4 (HELOC) — not a product gap; informational only.
+- Claim 7 — adds 8 step-level items mirroring Claim 1; 4 already covered, 4 share Claim 1's waterfall gap (P0-1 closes both at once).
+- Claim 10 — couples to existing P2-15 analytical-warehouse work; no new roadmap item.
+
+**No new P0 items added.** P0-1's importance is reinforced (closes both Claims 1 and 7); P0-4 turned out to be foundational to Claim 10 coverage.
 
 ### 1.3 Patent-vs-implementation summary
 
