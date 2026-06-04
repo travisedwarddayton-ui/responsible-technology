@@ -1,6 +1,6 @@
 # Remediation dry-run report — P0
 
-**Run ID:** `20260604T143353Z`
+**Run ID:** `20260604T150445Z`
 **Gap analysis SHA:** `a1d06c85884a08ec5fe7b92d09025ab06e19695d74d4ccab164320350a780355`
 **Mode:** dry-run (no working-tree writes)
 
@@ -14,16 +14,16 @@ Baseline (from docs/gap-analysis.md):
 |---|---:|---:|---:|---:|---:|---:|
 | P0 | 71 | 14 | 17 | 7 | 5 | 1 |
 | P1 | 77 | 14 | 11 | 7 | 6 | 0 |
-| P2 | 77 | 14 | 11 | 7 | 0 | 0 |
+| P2 | 77 | 14 | 11 | 7 | 0 | 5 |
 
-Predicted at end of P2: **77/109 items resolved** (71%) + 1 routed to human review.
+Predicted at end of P2: **77/109 items resolved** (71%) + 6 routed to human review.
 ## Summary
 
 | Tier | total | done | quarantined | blocked | pending |
 |---|---:|---:|---:|---:|---:|
 | P0 | 6 | 5 | 0 | 1 | 0 |
 | P1 | 6 | 6 | 0 | 0 | 0 |
-| P2 | 0 | 0 | 0 | 0 | 0 |
+| P2 | 5 | 0 | 0 | 5 | 0 |
 
 
 ## P0 items
@@ -274,6 +274,98 @@ Predicted at end of P2: **77/109 items resolved** (71%) + 1 routed to human revi
   - record_success: status=done
 
 
+## P2 items
+
+### P2-13 — M-1: §7 canonical Kafka event topics (broker selection + outbox)
+
+- **id:** `07d37f185af1cca2`
+- **status:** `blocked`
+- **routed to:** `infra_change`
+- **spec:** `docs/remediation/specs/P2-13-eventing-backbone.md`
+- **affected files:** docs/decisions.md, src/vm/db/schema.sql, src/vm/eventing/, src/vm/governor/nodes/effects.py, src/vm/workflows/phase_d/nodes/common.py
+- **affected tests:** tests/test_outbox.py, tests/test_event_topics.py
+- **blocked_by:** none
+- **acceptance criteria:** 5 items
+- **invariants:** 3 items
+- **verify plan:** 0 stages — 
+- **dry-run verdict:** `None` (mode=None)
+- **history:**
+  - classifier: declared=infra_change, heuristic=schema_migration (kept declared)
+  - load_target_context: 5 files, 2 tests
+  - human_review_node: status=blocked
+
+### P2-14 — §4.1 single-instance topology / OC-3 99.99% SLA
+
+- **id:** `d8b11950f0107234`
+- **status:** `blocked`
+- **routed to:** `infra_change`
+- **spec:** `docs/remediation/specs/P2-14-aws-hosting.md`
+- **affected files:** none
+- **affected tests:** none
+- **blocked_by:** none
+- **acceptance criteria:** 7 items
+- **invariants:** 3 items
+- **verify plan:** 0 stages — 
+- **dry-run verdict:** `None` (mode=None)
+- **history:**
+  - load_target_context: 0 files, 0 tests
+  - human_review_node: status=blocked
+
+### P2-15 — SQ1: analytical warehouse (Postgres + ClickHouse / BigQuery)
+
+- **id:** `0ae724a93e8c8dea`
+- **status:** `blocked`
+- **routed to:** `infra_change`
+- **spec:** `docs/remediation/specs/P2-15-analytical-warehouse.md`
+- **affected files:** docs/decisions.md
+- **affected tests:** none
+- **blocked_by:** P2-13
+- **acceptance criteria:** 4 items
+- **invariants:** 2 items
+- **verify plan:** 0 stages — 
+- **dry-run verdict:** `None` (mode=None)
+- **history:**
+  - classifier: declared=infra_change, heuristic=doc_edit (kept declared)
+  - load_target_context: 1 files, 0 tests
+  - human_review_node: status=blocked
+
+### P2-16 — SQ3: data residency / multi-region
+
+- **id:** `b935dcb09229b9be`
+- **status:** `blocked`
+- **routed to:** `infra_change`
+- **spec:** `docs/remediation/specs/P2-16-multi-region.md`
+- **affected files:** docs/decisions.md
+- **affected tests:** none
+- **blocked_by:** P2-14
+- **acceptance criteria:** 3 items
+- **invariants:** 2 items
+- **verify plan:** 0 stages — 
+- **dry-run verdict:** `None` (mode=None)
+- **history:**
+  - classifier: declared=infra_change, heuristic=doc_edit (kept declared)
+  - load_target_context: 1 files, 0 tests
+  - human_review_node: status=blocked
+
+### P2-17 — SO-1: SOC 2 Type II program substrate
+
+- **id:** `fc1c2d75593d86d0`
+- **status:** `blocked`
+- **routed to:** `infra_change`
+- **spec:** `docs/remediation/specs/P2-17-soc-2-program.md`
+- **affected files:** docs/decisions.md
+- **affected tests:** none
+- **blocked_by:** P2-14
+- **acceptance criteria:** 3 items
+- **invariants:** 2 items
+- **verify plan:** 0 stages — 
+- **dry-run verdict:** `None` (mode=None)
+- **history:**
+  - classifier: declared=infra_change, heuristic=doc_edit (kept declared)
+  - load_target_context: 1 files, 0 tests
+  - human_review_node: status=blocked
+
+
 ## Audit events
 
 ```json
@@ -285,14 +377,14 @@ Predicted at end of P2: **77/109 items resolved** (71%) + 1 routed to human revi
   },
   {
     "node": "extract_and_classify",
-    "n_items": 12
+    "n_items": 17
   },
   {
     "node": "prioritize_queue",
     "current_tier": "P0",
     "p0": 6,
     "p1": 6,
-    "p2": 0
+    "p2": 5
   },
   {
     "node": "tier_dispatcher",
@@ -441,8 +533,72 @@ Predicted at end of P2: **77/109 items resolved** (71%) + 1 routed to human revi
     "blocked": 1
   },
   {
+    "node": "tier_dispatcher",
+    "tier": "P2"
+  },
+  {
+    "node": "fan_out_workers",
+    "tier": "P2",
+    "started": 5
+  },
+  {
+    "node": "emit_audit",
+    "spec_id": "P2-13",
+    "item_id": "07d37f185af1cca2",
+    "item_type": "infra_change",
+    "status": "blocked",
+    "content_hash": null,
+    "dry_run": true
+  },
+  {
+    "node": "emit_audit",
+    "spec_id": "P2-14",
+    "item_id": "d8b11950f0107234",
+    "item_type": "infra_change",
+    "status": "blocked",
+    "content_hash": null,
+    "dry_run": true
+  },
+  {
+    "node": "emit_audit",
+    "spec_id": "P2-15",
+    "item_id": "0ae724a93e8c8dea",
+    "item_type": "infra_change",
+    "status": "blocked",
+    "content_hash": null,
+    "dry_run": true
+  },
+  {
+    "node": "emit_audit",
+    "spec_id": "P2-16",
+    "item_id": "b935dcb09229b9be",
+    "item_type": "infra_change",
+    "status": "blocked",
+    "content_hash": null,
+    "dry_run": true
+  },
+  {
+    "node": "emit_audit",
+    "spec_id": "P2-17",
+    "item_id": "fc1c2d75593d86d0",
+    "item_type": "infra_change",
+    "status": "blocked",
+    "content_hash": null,
+    "dry_run": true
+  },
+  {
+    "node": "process_tier",
+    "tier": "P2"
+  },
+  {
+    "node": "aggregate_results",
+    "completed": 11,
+    "quarantined": 0,
+    "blocked": 6
+  },
+  {
     "node": "open_pr_for_tier",
-    "tier": "P1",
+    "tier": "P2",
     "dry_run": true,
     "branch": "gap-closure/p0-dry-run"
   },
@@ -450,7 +606,7 @@ Predicted at end of P2: **77/109 items resolved** (71%) + 1 routed to human revi
     "node": "summarize",
     "completed": 11,
     "quarantined": 0,
-    "blocked": 1
+    "blocked": 6
   }
 ]
 ```
