@@ -1,7 +1,7 @@
 # Remediation dry-run report — P0
 
-**Run ID:** `20260604T150445Z`
-**Gap analysis SHA:** `a1d06c85884a08ec5fe7b92d09025ab06e19695d74d4ccab164320350a780355`
+**Run ID:** `20260604T151116Z`
+**Gap analysis SHA:** `abb318dfdd3e8f5c8223eac202abe07f14b741fe47e646ec0d78acc4352b1717`
 **Mode:** dry-run (no working-tree writes)
 
 
@@ -372,7 +372,7 @@ Predicted at end of P2: **77/109 items resolved** (71%) + 6 routed to human revi
 [
   {
     "node": "load_gap_analysis",
-    "sha": "a1d06c85884a08ec5fe7b92d09025ab06e19695d74d4ccab164320350a780355",
+    "sha": "abb318dfdd3e8f5c8223eac202abe07f14b741fe47e646ec0d78acc4352b1717",
     "path": "docs/gap-analysis.md"
   },
   {
