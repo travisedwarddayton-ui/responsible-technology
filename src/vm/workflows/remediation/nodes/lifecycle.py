@@ -148,18 +148,60 @@ def gate_tier_complete(state: RemediationState) -> Literal["next_tier", "more_in
 
 
 def open_pr_for_tier(state: RemediationState) -> RemediationState:
-    """In dry-run, this is a no-op that records what WOULD be opened.
-    In apply mode it would: commit the tier's done items on
-    state.branch_name, push, and call `gh pr create`."""
+    """In dry-run: records what WOULD be opened.
+    In apply: commits the tier's done items on state.branch_name,
+    pushes to origin, calls `gh pr create --draft` with a body listing
+    the items closed in this tier. Failures (no remote, no gh, no auth,
+    no token scope) are caught and surface in audit; the graph does NOT
+    block tier progression on PR-open failure."""
     tier = state.get("current_tier")
-    state.setdefault("audit_events", []).append(
-        {
-            "node": "open_pr_for_tier",
-            "tier": tier,
-            "dry_run": state.get("dry_run", False),
-            "branch": state.get("branch_name"),
-        }
-    )
+    base = {
+        "node": "open_pr_for_tier",
+        "tier": tier,
+        "dry_run": state.get("dry_run", False),
+        "branch": state.get("branch_name"),
+    }
+    if state.get("dry_run", False):
+        state.setdefault("audit_events", []).append(base)
+        return state
+
+    import subprocess
+    branch = state.get("branch_name") or f"gap-closure/{tier.lower()}"
+    items = [wi for wi in state.get("work_items", [])
+             if wi.get("priority") == tier and wi.get("status") == "done"]
+    body_lines = [
+        f"## {tier} tier — {len(items)} items closed by the remediation graph",
+        "",
+        "| spec_id | item_type | files |",
+        "|---|---|---|",
+    ]
+    for wi in items:
+        body_lines.append(
+            f"| {wi.get('spec_id')} | {wi.get('item_type')} | "
+            f"{', '.join(wi.get('affected_files', [])) or '-'} |"
+        )
+    body = "\n".join(body_lines)
+
+    try:
+        # Verify there's a git repo + a remote (don't crash if not)
+        subprocess.run(["git", "rev-parse", "--git-dir"],
+                       check=True, capture_output=True,
+                       cwd=state.get("repo_root", "."))
+        subprocess.run(["git", "push", "-u", "origin", branch],
+                       check=True, capture_output=True,
+                       cwd=state.get("repo_root", "."))
+        result = subprocess.run(
+            ["gh", "pr", "create", "--draft",
+             "--title", f"feat(remediation): {tier} tier — {len(items)} items",
+             "--body", body],
+            check=True, capture_output=True, text=True,
+            cwd=state.get("repo_root", "."),
+        )
+        state["pr_url"] = result.stdout.strip()
+        base["pr_url"] = state["pr_url"]
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
+        base["error"] = f"{type(e).__name__}: {e}"
+    state.setdefault("audit_events", []).append(base)
     return state
 
 

@@ -44,6 +44,13 @@ from typing import Literal
 
 from langgraph.graph import END, StateGraph
 
+try:
+    from langgraph.checkpoint.postgres import PostgresSaver
+    HAS_PG_CHECKPOINTER = True
+except ImportError:
+    PostgresSaver = None
+    HAS_PG_CHECKPOINTER = False
+
 from vm.workflows.remediation.nodes.audit import (
     emit_audit,
     quarantine,
@@ -195,12 +202,14 @@ def build_remediation_graph(*, with_checkpointer: bool = False):
     g.add_edge("summarize", END)
 
     if with_checkpointer:
-        from langgraph.checkpoint.postgres import PostgresSaver
-        # Same pattern as agent/graph.py — wire to VM_CHECKPOINTER_DSN
-        # at instantiation; left to the caller for now.
-        raise NotImplementedError(
-            "PostgresSaver wiring scheduled for apply-mode PR"
-        )
+        if not HAS_PG_CHECKPOINTER:
+            raise RuntimeError(
+                "with_checkpointer=True but langgraph-checkpoint-postgres "
+                "is not installed"
+            )
+        from vm.db.postgres import DATABASE_URL
+        ck = PostgresSaver.from_conn_string(DATABASE_URL)
+        return g.compile(checkpointer=ck)
 
     return g.compile()
 
