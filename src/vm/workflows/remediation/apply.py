@@ -55,24 +55,48 @@ class DiffBlock:
         return "\n".join(self.plus_lines)
 
 
-def _split_diff_line(prefix: str, line: str) -> str | None:
-    """Strict unified-diff parser. `-content` and `+content`; the marker
-    is stripped, the remainder (including indentation) is preserved
-    verbatim. Skip diff-header lines like `--- a/...` or `+++ b/...`."""
-    if not line.startswith(prefix):
-        return None
-    if line.startswith(prefix * 3):
-        return None
-    return line[len(prefix):]
+def _reconstruct_diff(body: str) -> tuple[list[str], list[str]]:
+    """Unified-diff reconstruction.
+
+      ` content`  → context, present in BOTH before and after
+      `-content`  → deletion, present in BEFORE only
+      `+content`  → insertion, present in AFTER only
+      `--- ...` / `+++ ...` → diff headers; ignored
+      anything else (blank line, comment) → ignored
+
+    Returns (before_lines, after_lines), each with the marker stripped
+    and content preserved verbatim including indentation.
+    """
+    before: list[str] = []
+    after: list[str] = []
+    for ln in body.splitlines():
+        if ln.startswith("---") or ln.startswith("+++"):
+            continue
+        if not ln:
+            continue
+        marker, content = ln[0], ln[1:]
+        if marker == "-":
+            before.append(content)
+        elif marker == "+":
+            after.append(content)
+        elif marker == " ":
+            before.append(content)
+            after.append(content)
+        # Any other leading char: treat as raw context with no marker
+        # (some authors omit the leading space). Add to both sides.
+        else:
+            before.append(ln)
+            after.append(ln)
+    return before, after
 
 
 def parse_diff_blocks(spec_md: str) -> list[DiffBlock]:
     """Return one DiffBlock per fenced ```diff block in the spec body.
 
     target_path is inferred by scanning backward for the nearest ###
-    header that contains a file path (matched by _TARGET_HEADER_RE).
-    Blocks without an inferred target return target_path=None; callers
-    should fall back to the WorkItem's affected_files[0].
+    header that contains a file path. Blocks without an inferred
+    target return target_path=None; callers should fall back to the
+    WorkItem's affected_files[0].
     """
     blocks: list[DiffBlock] = []
     header_anchors: list[tuple[int, str]] = []
@@ -83,17 +107,7 @@ def parse_diff_blocks(spec_md: str) -> list[DiffBlock]:
 
     for m in _DIFF_FENCE_RE.finditer(spec_md):
         body = m.group(1)
-        minus: list[str] = []
-        plus: list[str] = []
-        for ln in body.splitlines():
-            stripped_minus = _split_diff_line("-", ln)
-            if stripped_minus is not None:
-                minus.append(stripped_minus)
-                continue
-            stripped_plus = _split_diff_line("+", ln)
-            if stripped_plus is not None:
-                plus.append(stripped_plus)
-                continue
+        before, after = _reconstruct_diff(body)
         target = None
         for off, t in header_anchors:
             if off < m.start():
@@ -103,8 +117,8 @@ def parse_diff_blocks(spec_md: str) -> list[DiffBlock]:
         blocks.append(
             DiffBlock(
                 target_path=target,
-                minus_lines=minus,
-                plus_lines=plus,
+                minus_lines=before,
+                plus_lines=after,
                 raw=body,
             )
         )
@@ -112,8 +126,10 @@ def parse_diff_blocks(spec_md: str) -> list[DiffBlock]:
 
 
 def apply_diff_block(repo_root: Path, block: DiffBlock) -> bool:
-    """Surgical find/replace. Fails closed if the before-text isn't an
-    exact substring (per memory: mechanical edits never retry creatively)."""
+    """Surgical find/replace. Idempotent: returns True if the `after`
+    text is already present (treat as already-applied).
+    Fails closed if the `before` text isn't an exact substring (per
+    memory: mechanical edits never retry creatively)."""
     if block.target_path is None:
         return False
     path = repo_root / block.target_path
@@ -123,6 +139,12 @@ def apply_diff_block(repo_root: Path, block: DiffBlock) -> bool:
     if block.before and block.before in text:
         new_text = text.replace(block.before, block.after, 1)
         path.write_text(new_text, encoding="utf-8")
+        return True
+    # Idempotency: if `after` is already present (full block) AND
+    # `before` is gone, treat as already-applied.
+    if block.after and block.after in text and (
+        not block.before or block.before not in text
+    ):
         return True
     return False
 

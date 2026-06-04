@@ -39,8 +39,41 @@ def verify(wi: WorkItem, state: RemediationState) -> WorkItem:
         wi.setdefault("history", []).append("verify: dry-run; report synthesised")
         return wi
 
-    # Apply-mode verification — scheduled for a follow-up PR.
-    raise NotImplementedError("verify: apply mode not yet implemented")
+    # Apply-mode soft verify — file-shape checks per extension.
+    # Full lint/type/pytest/invariant runs are deferred to a follow-up.
+    from pathlib import Path
+    repo = Path(state.get("repo_root", "."))
+    errors: list[str] = []
+    for f in wi.get("affected_files", []):
+        if "*" in f or "/migrations/" == f.rstrip("/") + "/":
+            continue
+        p = repo / f
+        if not p.is_file():
+            continue
+        try:
+            if f.endswith((".yaml", ".yml")):
+                import yaml
+                yaml.safe_load(p.read_text(encoding="utf-8"))
+            elif f.endswith(".py"):
+                import ast
+                ast.parse(p.read_text(encoding="utf-8"))
+            elif f.endswith(".sql"):
+                # No portable SQL parser; just ensure non-empty.
+                if not p.read_text(encoding="utf-8").strip():
+                    errors.append(f"{f}: empty SQL")
+            # .md / .json / others — no syntax check at this stage
+        except Exception as e:
+            errors.append(f"{f}: {type(e).__name__}: {e}")
+    wi["verify_report"] = {
+        "passed": not errors,
+        "mode": "apply_soft",
+        "checked": [f for f in wi.get("affected_files", []) if (repo / f).is_file()],
+        "errors": errors,
+    }
+    wi.setdefault("history", []).append(
+        f"verify: apply_soft; {len(errors)} errors"
+    )
+    return wi
 
 
 def gate_invariants(wi: WorkItem, state: RemediationState) -> Literal[

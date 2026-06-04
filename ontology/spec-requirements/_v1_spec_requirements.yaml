@@ -516,14 +516,18 @@ tables:
 
 principles:
   - id: P1
-    name: Lawful Basis Tagging
+    name: Lawful Basis Tagging (per-table-per-purpose)
     spec_section: "§6.1"
     description: >
-      Every column in every table carries metadata: lawful_basis (consent |
-      contract | legal_obligation | legitimate_interest), purpose,
-      retention_days, encryption_at_rest. Enforced through a data
-      catalogue (DataHub, Collibra) — code cannot create a column without
-      the tags.
+      Every (table, purpose) pair carries metadata: lawful_basis (consent |
+      contract | legal_obligation | legitimate_interests | vital_interests |
+      public_task), retention_days, dpia_required, statutory citation,
+      free-text notes. Stored in compliance.processing_basis (Postgres) and
+      authored in ontology/compliance/processing_basis.yaml. Lookup via
+      vm.compliance.basis.get_basis(table, purpose). Adding a (table,
+      purpose) without a basis raises at first read; tests/test_lawful_basis.py
+      enforces presence for the hot-path purposes. Per-column tagging via a
+      data-catalogue (DataHub/Collibra) is a future addition (P1++).
 
   - id: P2
     name: Purpose Binding
@@ -606,8 +610,19 @@ api_endpoints:
 
 
 # ─────────────────────────────────────────────────────────────────────
-# §7  CANONICAL EVENT TOPICS (KAFKA)
+# §7  CANONICAL EVENT TOPICS (target: broker / current: LISTEN/NOTIFY + webhook)
 # ─────────────────────────────────────────────────────────────────────
+#
+# As of 2026-Q2 the system emits events via:
+#   (1) PostgreSQL LISTEN/NOTIFY 'vm_events' (intra-cluster, consumed by
+#       the feature projector and any future internal subscribers); AND
+#   (2) HTTP webhook fan-out from workflows/phase_d for the four
+#       operator-facing events (limit_changed, self_excluded,
+#       binding_revoked, denylist_changed).
+#
+# The named topics below describe the target broker surface. Migration
+# from NOTIFY+webhooks → broker is roadmap item P2-13 (outbox + Redpanda
+# or NATS, broker selection routed to human review).
 
 event_topics:
   - id: E_IDENTITY_PERSON_VERIFIED
@@ -786,9 +801,11 @@ open_decisions:
 
   - id: SQ6
     question: Audit log backing store — PostgreSQL with hash chain, or QLDB / immutable ledger DB?
-    spec_recommendation: undecided.
+    spec_recommendation: Postgres + per-row hash chain + daily merkle anchor in audit.daily_anchor (S3 Object Lock for off-site witness deferred to P-3).
     spec_section: "§9 (6)"
-    status: open
+    status: decided
+    decided_at: "2026-06-04"
+    implementation: src/vm/audit/hash_chain.py + src/vm/audit/merkle.py + audit.event_log + audit.daily_anchor
 
 # ─────────────────────────────────────────────────────────────────────
 # §1  STRATEGIC INTENT — three product capabilities
@@ -857,6 +874,13 @@ plumbing:
       writes a credit.limit_event row, updates credit.facility.current_limit,
       invalidates the feature store cache, emits credit.limit.changed.
       Target end-to-end latency 50–500 ms from feature change to live limit.
+    notes: >
+      As implemented (2026-Q2), the warm-path stream uses PostgreSQL
+      LISTEN/NOTIFY on channel 'vm_events' (see src/vm/features/projector.py)
+      rather than Flink/Kafka-Streams. Functionally equivalent at single-node
+      scale; horizontal scale-out requires introducing an eventing backbone
+      (see roadmap P2 item: outbox + broker). Spec text retained for
+      directional accuracy on the target architecture.
   - id: PL3
     name: Hot-deployable rule examples (loss_chasing_freeze + good_standing_increase)
     spec_section: "§4.2"
