@@ -28,6 +28,67 @@ def _first_text(rule: dict[str, Any], reason_codes: list[dict[str, Any]]) -> str
     return (rule.get("description") or rule.get("name") or "").strip() or "no description recorded"
 
 
+# ── Localised label sets ───────────────────────────────────────────────────
+# Reg 9316 §6.3(C) requires PR consumer disclosures to be bilingual. Only the
+# fixed labels/phrases are translated here; variable content (rule id,
+# condition_dsl, citation source/title, feature values) is technical and stays
+# verbatim across languages. `en` strings reproduce the original output
+# byte-for-byte — the differential test against the legacy explainer depends on
+# it, so `lang="en"` (the default) is guaranteed unchanged.
+_LABELS: dict[str, dict[str, Any]] = {
+    "en": {
+        "clean": (
+            "No adverse action was taken on this event. The transaction "
+            "was authorised under the credit facility's standing limits "
+            "with no rule firings."
+        ),
+        "decision": {
+            "freeze":         "Your credit facility was FROZEN.",
+            "block_drawdown": "The requested transaction was DECLINED.",
+            "decrease":       "Your credit limit was DECREASED.",
+            "revoke":         "Your credit facility was REVOKED.",
+            "require_review": "Your transaction was held for manual review.",
+            "alert":          "An advisory flag was recorded on your account.",
+        },
+        "action_taken": "Action taken: {ct}.",
+        "reason_code":  "Reason code: {rc}",
+        "reason":       "Reason: {txt}",
+        "rule_applied": "Rule applied: {rid} ({rname}) version {rver}",
+        "condition":    "Condition: {cond}",
+        "provenance":   "Threshold provenance: {prov}",
+        "authority":    "Regulatory authority:",
+        "jurisdiction": "Jurisdiction: {codes}",
+        "snapshot":     "Feature snapshot at decision time:",
+        "unknown":      "unknown",
+    },
+    "es": {
+        "clean": (
+            "No se tomó ninguna medida adversa en esta operación. La "
+            "transacción fue autorizada conforme a los límites vigentes de la "
+            "facilidad de crédito, sin que se activara ninguna regla."
+        ),
+        "decision": {
+            "freeze":         "Su facilidad de crédito fue CONGELADA.",
+            "block_drawdown": "La transacción solicitada fue RECHAZADA.",
+            "decrease":       "Su límite de crédito fue REDUCIDO.",
+            "revoke":         "Su facilidad de crédito fue REVOCADA.",
+            "require_review": "Su transacción fue retenida para revisión manual.",
+            "alert":          "Se registró una alerta informativa en su cuenta.",
+        },
+        "action_taken": "Medida tomada: {ct}.",
+        "reason_code":  "Código de razón: {rc}",
+        "reason":       "Razón: {txt}",
+        "rule_applied": "Regla aplicada: {rid} ({rname}) versión {rver}",
+        "condition":    "Condición: {cond}",
+        "provenance":   "Procedencia del umbral: {prov}",
+        "authority":    "Autoridad reguladora:",
+        "jurisdiction": "Jurisdicción: {codes}",
+        "snapshot":     "Valores de las características al momento de la decisión:",
+        "unknown":      "desconocido",
+    },
+}
+
+
 def render_notice(
     *,
     limit_event: dict[str, Any],
@@ -36,6 +97,7 @@ def render_notice(
     citations: list[dict[str, Any]],
     jurisdictions: list[dict[str, Any]],
     feature_snapshot: dict[str, Any],
+    lang: str = "en",
 ) -> str:
     """Render the assembled Reg B notice text. Sections in fixed order:
 
@@ -45,55 +107,49 @@ def render_notice(
       4. Jurisdictional context
       5. Feature snapshot    — the values that drove the decision
 
-    If no rule fired (clean AUTHORISE), the renderer emits a much
-    shorter "no adverse action taken" notice so the same endpoint can
-    serve both decline and authorise events.
+    `lang` selects the label set ("en" default, "es" for Puerto Rico /
+    Reg 9316 §6.3(C)); an unknown code falls back to "en". If no rule fired
+    (clean AUTHORISE), the renderer emits a much shorter "no adverse action
+    taken" notice so the same endpoint can serve both decline and authorise
+    events.
     """
+    L = _LABELS.get(lang, _LABELS["en"])
+    unknown = L["unknown"]
     change_type = (limit_event.get("change_type") or "").strip()
     reason_code = (limit_event.get("reason_code") or "").strip()
 
     # Clean-authorise short form.
     if not winning_rule.get("id") and change_type not in {"freeze", "decrease", "revoke", "require_review"}:
-        return (
-            "No adverse action was taken on this event. The transaction "
-            "was authorised under the credit facility's standing limits "
-            "with no rule firings."
-        )
+        return L["clean"]
 
     # ── 1. Decision line ────────────────────────────────────────────────
-    decision_phrase = {
-        "freeze":         "Your credit facility was FROZEN.",
-        "block_drawdown": "The requested transaction was DECLINED.",
-        "decrease":       "Your credit limit was DECREASED.",
-        "revoke":         "Your credit facility was REVOKED.",
-        "require_review": "Your transaction was held for manual review.",
-        "alert":          "An advisory flag was recorded on your account.",
-    }.get(change_type, f"Action taken: {change_type or 'unknown'}.")
+    decision_phrase = L["decision"].get(
+        change_type, L["action_taken"].format(ct=change_type or unknown))
 
     lines: list[str] = [decision_phrase]
     if reason_code:
-        lines.append(f"Reason code: {reason_code}")
+        lines.append(L["reason_code"].format(rc=reason_code))
     notice_text = _first_text(winning_rule, reason_codes)
     if notice_text:
-        lines.append(f"Reason: {notice_text}")
+        lines.append(L["reason"].format(txt=notice_text))
     lines.append("")
 
     # ── 2. Rule clause ─────────────────────────────────────────────────
-    rid = winning_rule.get("id") or "unknown"
-    rname = winning_rule.get("name") or "unknown"
-    rver = winning_rule.get("version") or "unknown"
-    lines.append(f"Rule applied: {rid} ({rname}) version {rver}")
+    rid = winning_rule.get("id") or unknown
+    rname = winning_rule.get("name") or unknown
+    rver = winning_rule.get("version") or unknown
+    lines.append(L["rule_applied"].format(rid=rid, rname=rname, rver=rver))
     cond = (winning_rule.get("condition_dsl") or "").strip()
     if cond:
-        lines.append(f"Condition: {cond}")
+        lines.append(L["condition"].format(cond=cond))
     prov = (winning_rule.get("threshold_provenance") or "").strip()
     if prov:
-        lines.append(f"Threshold provenance: {prov}")
+        lines.append(L["provenance"].format(prov=prov))
     lines.append("")
 
     # ── 3. Citation chain ──────────────────────────────────────────────
     if citations:
-        lines.append("Regulatory authority:")
+        lines.append(L["authority"])
         seen: set[str] = set()
         # Deterministic order: by source then title.
         for c in sorted(citations, key=lambda x: ((x.get("source") or ""), (x.get("title") or ""))):
@@ -115,12 +171,12 @@ def render_notice(
     if jurisdictions:
         codes = sorted({(j.get("code") or "").strip() for j in jurisdictions if j.get("code")})
         if codes:
-            lines.append(f"Jurisdiction: {', '.join(codes)}")
+            lines.append(L["jurisdiction"].format(codes=", ".join(codes)))
             lines.append("")
 
     # ── 5. Feature snapshot ────────────────────────────────────────────
     if feature_snapshot:
-        lines.append("Feature snapshot at decision time:")
+        lines.append(L["snapshot"])
         for key in sorted(feature_snapshot.keys()):
             lines.append(f"  - {key}: {feature_snapshot[key]}")
 
