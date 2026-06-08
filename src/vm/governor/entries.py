@@ -10,6 +10,8 @@ does not change.
 
 from __future__ import annotations
 
+from vm.config import DEFAULT_JURISDICTION
+
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -67,7 +69,7 @@ def entry_from_simulate(
     *,
     person_id: UUID | str,
     amount: float,
-    jurisdiction: str = "US-NJ",
+    jurisdiction: str = DEFAULT_JURISDICTION,
     actor_id: str = "simulate:anonymous",
 ) -> GovernorState:
     """From a POST /v1/decisions/simulate request.

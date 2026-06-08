@@ -14,6 +14,8 @@ Gated by `VM_DECISIONS_REPLAY_ENABLED=1` (default off — dark launch).
 
 from __future__ import annotations
 
+from vm.config import DEFAULT_JURISDICTION
+
 import logging
 import os
 from typing import Any
@@ -244,7 +246,7 @@ class SimulateRequest(BaseModel):
         description="Drawdown amount in major units (dollars), not minor.",
     )
     jurisdiction: str = Field(
-        default="US-NJ",
+        default=DEFAULT_JURISDICTION,
         description="Jurisdiction code the rules engine filters by.",
     )
     actor_id: str = Field(

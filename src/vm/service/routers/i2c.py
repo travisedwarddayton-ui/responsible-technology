@@ -30,6 +30,8 @@ and short-circuit. No double-decisioning.
 
 from __future__ import annotations
 
+from vm.config import DEFAULT_JURISDICTION
+
 import json
 import logging
 import os
@@ -227,7 +229,7 @@ def _decide_via_governor_live(
     binding_id: UUID,
     amount_minor: int,
     auth_request_id: str,
-    jurisdiction: str = "US-NJ",
+    jurisdiction: str = DEFAULT_JURISDICTION,
 ) -> tuple[AuthResponse, dict[str, Any]]:
     """Run the regulatory governor in LIVE mode as THE primary.
 
@@ -287,7 +289,7 @@ def _decide_via_legacy_for_denied(
         person_id=str(person_id),
         facility=facility,
         event_ctx={"drawdown": {"amount": float(amount_minor) / 100.0}},
-        jurisdiction="US-NJ",
+        jurisdiction=DEFAULT_JURISDICTION,
     )
 
     if decision.winning and decision.winning.effect in ("block_drawdown", "freeze", "revoke"):
@@ -335,7 +337,7 @@ def _evaluator_forward_shadow(
     amount_minor: int,
     binding_id: UUID,
     auth_request_id: str,
-    jurisdiction: str = "US-NJ",
+    jurisdiction: str = DEFAULT_JURISDICTION,
 ) -> None:
     """C18 differential canary: governor decided LIVE; run the flat-
     Python Evaluator forward as a write-free shadow and log any

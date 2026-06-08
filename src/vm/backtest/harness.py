@@ -20,6 +20,8 @@ events that preceded each drawdown.
 
 from __future__ import annotations
 
+from vm.config import DEFAULT_JURISDICTION
+
 import argparse
 import datetime as dt
 import json
@@ -127,7 +129,7 @@ def run_backtest(
             facilities_seen.add(str(row["facility_id"]))
 
             ctx = {
-                "person":   {"jurisdiction_code": "US-NJ"},
+                "person":   {"jurisdiction_code": DEFAULT_JURISDICTION},
                 "facility": {
                     "current_limit":     float(row["current_limit"]),
                     "outstanding_balance": 0,
@@ -138,7 +140,7 @@ def run_backtest(
                 "drawdown": {"amount": float(row["amount"])},
                 "deposit":  {},
                 "limit_change": {},
-                "jurisdiction": {"code": "US-NJ", "banned_list": []},
+                "jurisdiction": {"code": DEFAULT_JURISDICTION, "banned_list": []},
             }
 
             try:

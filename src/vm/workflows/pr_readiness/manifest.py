@@ -80,6 +80,11 @@ class Ctx:
         src = root / "src"
         if src.exists():
             for f in src.rglob("*.py"):
+                # Don't count this loop's own definitional references to the
+                # string "US-NJ" (the deliverable text, the counter itself) —
+                # an early run inflated the tally by measuring the measurer.
+                if "workflows/pr_readiness" in f.as_posix():
+                    continue
                 try:
                     nj += f.read_text(encoding="utf-8").count("US-NJ")
                 except Exception:

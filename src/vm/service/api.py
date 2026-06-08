@@ -14,6 +14,8 @@ Plus admin:
 
 from __future__ import annotations
 
+from vm.config import DEFAULT_JURISDICTION
+
 import logging
 import pathlib
 from decimal import Decimal
@@ -170,7 +172,7 @@ def authorise(
         person_id=str(p.person_id),
         facility=facility,
         event_ctx={"drawdown": {"amount": float(req.stake)}},
-        jurisdiction="US-NJ",
+        jurisdiction=DEFAULT_JURISDICTION,
     )
 
     # Tier-1/2 hard limit hit → decline

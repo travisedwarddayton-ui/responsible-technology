@@ -20,6 +20,8 @@ Tools designed for testing/debugging the rules engine:
 
 from __future__ import annotations
 
+from vm.config import DEFAULT_JURISDICTION
+
 import json
 import os
 from typing import Any
@@ -315,7 +317,7 @@ def simulate_authorise(person_name_or_id: str, amount: float) -> dict:
                   ("current_limit", "outstanding_balance", "utilisation_pct",
                    "affordability_score", "status")},
         event_ctx={"drawdown": {"amount": float(amount)}},
-        jurisdiction="US-NJ",
+        jurisdiction=DEFAULT_JURISDICTION,
     )
     return {
         # Response-string contract pinned to VM brief §3 (ADR-016):

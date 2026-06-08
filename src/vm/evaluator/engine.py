@@ -16,6 +16,8 @@ Outputs:
 
 from __future__ import annotations
 
+from vm.config import DEFAULT_JURISDICTION
+
 import json
 from dataclasses import dataclass, field
 from typing import Any, Iterable
@@ -94,7 +96,7 @@ class Evaluator:
         person_id: str,
         facility: dict[str, Any],
         event_ctx: dict[str, Any] | None = None,
-        jurisdiction: str = "US-NJ",
+        jurisdiction: str = DEFAULT_JURISDICTION,
     ) -> Decision:
         """Evaluate every applicable rule against the live feature snapshot."""
         # 1. Build context

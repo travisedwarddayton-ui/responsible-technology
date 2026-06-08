@@ -22,6 +22,8 @@ typed state are the stable seam.
 
 from __future__ import annotations
 
+from vm.config import DEFAULT_JURISDICTION
+
 import hashlib
 import logging
 import uuid
@@ -147,7 +149,7 @@ def evaluate(state: DecideState) -> DecideState:
         person_id=state["person_id"],
         facility=facility,
         event_ctx=state.get("event_ctx") or {},
-        jurisdiction=state.get("jurisdiction") or "US-NJ",
+        jurisdiction=state.get("jurisdiction") or DEFAULT_JURISDICTION,
     )
 
     return {

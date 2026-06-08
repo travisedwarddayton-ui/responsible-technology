@@ -22,6 +22,8 @@ Programmatic: `replay_event(limit_event_id) -> ReplayResult`.
 """
 from __future__ import annotations
 
+from vm.config import DEFAULT_JURISDICTION
+
 import argparse
 import json
 import sys
@@ -129,7 +131,7 @@ def replay_event(limit_event_id: str | UUID) -> ReplayResult:
         "deposit":      {},
         "limit_change": {},
         "jurisdiction": {
-            "code": person.get("jurisdiction_code") or "US-NJ",
+            "code": person.get("jurisdiction_code") or DEFAULT_JURISDICTION,
             "banned_list": [],
         },
     }
