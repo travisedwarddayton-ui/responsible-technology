@@ -399,11 +399,11 @@ DELIVERABLES: list[Deliverable] = [
         id="D8_financial_capacity", kind="data_integration", weight=4,
         title="Financial-capacity model (Act 2.3(12) patent-cited mandate)",
         check=lambda c: (
-            "pr_wager_exceeds_financial_capacity" in c.catalog_src
-            and "financial_capacity" in c.catalog_src.lower(),
-            "financial-capacity feature backed"
-            if "pr_wager_exceeds_financial_capacity" in c.catalog_src
-            else "no financial-capacity model (R-PR-018/019, the patent-foundation rules)",
+            "pr_risk_pattern_score" in c.catalog_src and "STUB(D8)" not in c.catalog_src,
+            "financial-capacity model backs the PR capacity features"
+            if ("pr_risk_pattern_score" in c.catalog_src and "STUB(D8)" not in c.catalog_src)
+            else "PR capacity features are STUBs (return 0/false) — needs the income→ceiling "
+                 "scoring model (R-PR-018/019, the patent-foundation rules)",
         ),
         apply=_noop_apply(
             "blocked_external",

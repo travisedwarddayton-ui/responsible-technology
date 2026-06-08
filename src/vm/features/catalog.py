@@ -414,6 +414,205 @@ FEATURE_CATALOG: dict[str, FeatureSpec] = {
         refresh_on=frozenset({"activity.deposit"}),
         ttl_s=600,
     ),
+
+    # ═══════════════════════════════════════════════════════════════════
+    # Puerto Rico — Act 81-2019 / Reg 9316  (vm.workflows.pr_readiness D5)
+    # The features the US-PR rule bundle READS. Entries computable from
+    # existing tables carry real SQL; the rest are SAFE-DEFAULT stubs that
+    # return a NON-firing value (false / 0) and are annotated with the
+    # external feed (D6/D7), data model (D8), schema, or event-context still
+    # required. Stubs keep the projector error-free; the unbacked Tier-1
+    # blocks therefore fail-OPEN until their source is wired — the honest
+    # state, surfaced rather than hidden.  _PR_STUB = "SELECT <default> AS v".
+    # ═══════════════════════════════════════════════════════════════════
+
+    # ── Exclusion lists (Reg 9316 §7.7(E)) — external PRGC feed, 72h sync ──
+    "is_pr_on_voluntary_exclusion_list": FeatureSpec(
+        name="is_pr_on_voluntary_exclusion_list",
+        sql="SELECT false AS v",  # STUB
+        ttl_s=0,
+        description="STUB(D6) — PRGC Voluntary Exclusion List membership; needs the 72h-cadence PRGC feed. Reg 9316 §7.7(E).",
+    ),
+    "is_pr_on_involuntary_exclusion_list": FeatureSpec(
+        name="is_pr_on_involuntary_exclusion_list",
+        sql="SELECT false AS v",  # STUB
+        ttl_s=0,
+        description="STUB(D6) — PRGC Involuntary Exclusion List (incl. OFAC SDN cross-link); needs PRGC + OFAC feeds. Reg 9316 §7.7(E).",
+    ),
+
+    # ── Self-exclusion / timeout (Reg 9316 §7.7(C)) ──
+    "is_pr_self_excluded": FeatureSpec(
+        name="is_pr_self_excluded",
+        sql=(
+            "SELECT EXISTS(SELECT 1 FROM rg.self_exclusion "
+            "WHERE person_id = %(person_id)s "
+            "AND (ends_at IS NULL OR ends_at > now())) AS v"
+        ),
+        refresh_on=frozenset({"rg.self_exclusion"}),
+        ttl_s=0,
+        description="Active operator-recorded self-exclusion (1y/3y/5y/life). Reg 9316 §7.7(C).",
+    ),
+    "is_pr_in_active_timeout": FeatureSpec(
+        name="is_pr_in_active_timeout",
+        sql="SELECT false AS v",  # STUB
+        refresh_on=frozenset({"rg.self_exclusion"}),
+        ttl_s=0,
+        description="STUB — needs the ≥72h irrevocable 'timeout' record modeled (e.g. rg.self_exclusion.kind='timeout'). Reg 9316 §7.7(C)(1).",
+    ),
+    "is_pr_new_account_during_self_exclusion": FeatureSpec(
+        name="is_pr_new_account_during_self_exclusion",
+        sql="SELECT false AS v",  # STUB
+        ttl_s=0,
+        description="STUB — needs account-creation-vs-self-exclusion detection (identity dedupe). Reg 9316 §7.7(C)(4).",
+    ),
+    "is_pr_pending_wagers_at_self_exclusion": FeatureSpec(
+        name="is_pr_pending_wagers_at_self_exclusion",
+        sql=(
+            "SELECT (EXISTS(SELECT 1 FROM rg.self_exclusion "
+            "  WHERE person_id = %(person_id)s "
+            "  AND (ends_at IS NULL OR ends_at > now())) "
+            " AND EXISTS(SELECT 1 FROM activity.bet "
+            "  WHERE person_id = %(person_id)s AND status = 'pending')) AS v"
+        ),
+        refresh_on=frozenset({"rg.self_exclusion", "activity.bet"}),
+        ttl_s=60,
+        description="Self-excluded AND has an open/pending wager → internal-controls handling. Reg 9316 §7.7(C)(3).",
+    ),
+
+    # ── KYC / one-account (Reg 9316 §7.1, §7.2) ──
+    "is_pr_kyc_unverified_past_grace": FeatureSpec(
+        name="is_pr_kyc_unverified_past_grace",
+        sql="SELECT false AS v",  # STUB
+        ttl_s=0,
+        description="STUB — needs KYC-failed + 10-day additional-info grace timer (identity.person.kyc_status + created_at). Reg 9316 §7.1(C).",
+    ),
+    "is_pr_second_account_attempt_per_portal": FeatureSpec(
+        name="is_pr_second_account_attempt_per_portal",
+        sql="SELECT false AS v",  # STUB
+        ttl_s=0,
+        description="STUB — needs per-portal account-dedup signal (proxy/duplicate detection). Reg 9316 §7.2.",
+    ),
+
+    # ── Self-imposed limits (Reg 9316 §7.7(A)) ──
+    "is_pr_self_limit_weaker_than_imposed": FeatureSpec(
+        name="is_pr_self_limit_weaker_than_imposed",
+        sql="SELECT false AS v",  # STUB
+        refresh_on=frozenset({"rg.player_limits"}),
+        ttl_s=0,
+        description="STUB — needs self-limit vs operator/Commission-imposed-limit comparison. Reg 9316 §7.7(A)(3).",
+    ),
+    "is_pr_wager_exceeds_active_self_limit": FeatureSpec(
+        name="is_pr_wager_exceeds_active_self_limit",
+        sql="SELECT false AS v",  # STUB
+        refresh_on=frozenset({"rg.player_limits"}),
+        ttl_s=0,
+        description="STUB(event-ctx) — in-flight wager vs active deposit/single/total self-limit; evaluated at auth time. Reg 9316 §7.7(A)(4).",
+    ),
+    "is_pr_self_limit_severity_reduction_in_period": FeatureSpec(
+        name="is_pr_self_limit_severity_reduction_in_period",
+        sql="SELECT false AS v",  # STUB
+        refresh_on=frozenset({"rg.player_limits"}),
+        ttl_s=0,
+        description="STUB — needs self-limit change-log with severity ratchet (decreases deferred to period end). Reg 9316 §7.7(A)(5).",
+    ),
+
+    # ── Credit-funding prohibition (Reg 9316 §6.3(D)) — gated on D10 legal ──
+    "is_pr_funding_from_extended_credit": FeatureSpec(
+        name="is_pr_funding_from_extended_credit",
+        sql="SELECT false AS v",  # STUB
+        ttl_s=0,
+        description="STUB(D10) — wager funded by operator-extended credit. MUST distinguish operator/affiliate credit (prohibited) from independent-issuer credit (the VM model). Pending §6.3(D) legal ruling.",
+    ),
+    "is_pr_deposit_from_operator_affiliated_credit": FeatureSpec(
+        name="is_pr_deposit_from_operator_affiliated_credit",
+        sql="SELECT false AS v",  # STUB
+        ttl_s=0,
+        description="STUB(D10) — deposit traceable to operator-affiliate/agent credit. Pending §6.3(D) classification of funding sources.",
+    ),
+
+    # ── Geolocation / balance / ACH / dormancy ──
+    "is_pr_outside_territory": FeatureSpec(
+        name="is_pr_outside_territory",
+        sql="SELECT false AS v",  # STUB
+        ttl_s=0,
+        description="STUB(D7) — patron geolocation outside PR territorial bounds; needs gaming-grade geolocation provider on the auth path. Act 81-2019 Art. 2.3(7).",
+    ),
+    "is_pr_negative_balance_attempt": FeatureSpec(
+        name="is_pr_negative_balance_attempt",
+        sql="SELECT false AS v",  # STUB
+        ttl_s=0,
+        description="STUB(event-ctx) — wager/withdrawal that would overdraw the account; evaluated at auth time vs live balance. Reg 9316 §7.5(E).",
+    ),
+    "pr_failed_ach_deposit_count_24h": FeatureSpec(
+        name="pr_failed_ach_deposit_count_24h",
+        sql="SELECT 0 AS v",  # STUB
+        refresh_on=frozenset({"activity.deposit"}),
+        ttl_s=300,
+        description="STUB — failed ACH deposit attempts in 24h; needs activity.deposit.method='ach' + failed status. Reg 9316 §7.7(D)(1)(c).",
+    ),
+    "is_pr_account_eligible_for_dormant_closure": FeatureSpec(
+        name="is_pr_account_eligible_for_dormant_closure",
+        sql="SELECT false AS v",  # STUB
+        ttl_s=0,
+        description="STUB — dormant 3y (no login/wager/deposit/withdrawal) + 6mo further inactivity; needs unified last-activity incl. logins. Reg 9316 §7.6.",
+    ),
+
+    # ── Behavioural monitors (Act 2.3(12), Reg 9316 §6.3) ──
+    "is_pr_loss_chasing_signal": FeatureSpec(
+        name="is_pr_loss_chasing_signal",
+        sql=(
+            "WITH chase AS ("
+            "  SELECT count(*) AS c FROM activity.deposit d "
+            "  WHERE d.person_id = %(person_id)s AND d.status = 'completed' "
+            "  AND d.requested_at > now() - interval '7 days' "
+            "  AND EXISTS (SELECT 1 FROM activity.bet b "
+            "    WHERE b.person_id = d.person_id AND b.status = 'lost' "
+            "    AND b.settled_at BETWEEN d.requested_at - interval '15 minutes' AND d.requested_at)), "
+            "inc AS ("
+            "  SELECT count(*) AS c FROM ("
+            "    SELECT stake, lag(stake)  OVER (ORDER BY placed_at) AS p, "
+            "           lag(status) OVER (ORDER BY placed_at) AS ps "
+            "    FROM activity.bet WHERE person_id = %(person_id)s "
+            "    AND placed_at > now() - interval '7 days') o "
+            "  WHERE o.ps = 'lost' AND o.stake > o.p) "
+            "SELECT (chase.c >= 3 AND inc.c >= 2) AS v FROM chase, inc"
+        ),
+        refresh_on=frozenset({"activity.deposit", "activity.bet"}),
+        ttl_s=300,
+        description="3+ deposits within 15min of a loss (7d) AND 2+ post-loss bet-size increases. Reg 9316 §6.3(A) loss-chasing.",
+    ),
+    "pr_risk_pattern_score": FeatureSpec(
+        name="pr_risk_pattern_score",
+        sql="SELECT 0 AS v",  # STUB
+        ttl_s=300,
+        description="STUB(D8) — composite risk-pattern score [0,1] (loss-chase + velocity + session anomaly + capacity breach). Act 81-2019 Art. 2.3(12) patent-foundation; needs the scoring model.",
+    ),
+    "pr_wager_exceeds_financial_capacity": FeatureSpec(
+        name="pr_wager_exceeds_financial_capacity",
+        sql="SELECT false AS v",  # STUB
+        ttl_s=300,
+        description="STUB(D8) — wager vs income-derived capacity ceiling. Act 81-2019 Art. 2.3(12)/(7); needs the financial-capacity model.",
+    ),
+
+    # ── Compliance / product-telemetry monitors (Reg 9316 §6.3) ──
+    "pr_player_protection_page_unreachable_24h": FeatureSpec(
+        name="pr_player_protection_page_unreachable_24h",
+        sql="SELECT false AS v",  # STUB
+        ttl_s=300,
+        description="STUB — player-protection external links unreachable 24h; needs link-health monitoring feed. Reg 9316 §6.3(E).",
+    ),
+    "pr_assmca_helpline_string_missing_session": FeatureSpec(
+        name="pr_assmca_helpline_string_missing_session",
+        sql="SELECT false AS v",  # STUB
+        ttl_s=300,
+        description="STUB — session missing the bilingual ASSMCA PAS-line (1-800-981-0023) disclosure; needs product-render telemetry. Reg 9316 §6.3(C).",
+    ),
+    "pr_induce_continue_count_30d": FeatureSpec(
+        name="pr_induce_continue_count_30d",
+        sql="SELECT 0 AS v",  # STUB
+        ttl_s=3600,
+        description="STUB — count of product comms inducing continuation after a session-end attempt; needs product-comms telemetry. Reg 9316 §6.3(A).",
+    ),
 }
 
 
