@@ -1,3 +1,7 @@
+# DEPRECATED (vm.workflows.pr_readiness D4): NJ-only seeder retained for
+# historical reference. The canonical seeder is scripts/seed_ontology.py,
+# which globs ontology/rules/states/*.yaml (all jurisdictions incl. US-PR)
+# and is what scripts/bootstrap.py runs. Do not extend this file.
 """
 Comprehensive v1 seeder for the Virtual Marker rules engine.
 
